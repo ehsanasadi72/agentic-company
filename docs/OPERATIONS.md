@@ -6,7 +6,7 @@ Use `make local-status` or `make server-status` on the corresponding installatio
 
 In a Workspace, open **Settings → Access, audit and operations**. Compare the queued count, oldest work, running work and unknown outcomes. In OIDC mode, review recent security audit events for relevant changes to access. Capture the exact installation revision with `make server-report`. Store the report privately.
 
-For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. An administrator can reconcile usage from evidence under **Unknown model runs**. Preserve the original outcome and record what was observed.
+For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. An administrator can reconcile usage from evidence under **Unknown model requests**. Preserve the original outcome and record what was observed. [Model connection guide](MODEL_CONNECTIONS.md#request-and-inspect-one-reply)
 
 ## Back up and restore a server installation
 

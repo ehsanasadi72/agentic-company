@@ -98,7 +98,6 @@ export default function ModelConnections({workspaceId}: {workspaceId: string}) {
         <dl className="model-readiness">
           <div><dt>Credential</dt><dd>{item.credential_saved?'Saved':'Missing'}</dd></div>
           <div><dt>Provider connectivity</dt><dd>{item.connectivity === 'not_checked' ? 'Not checked' : item.connectivity.replaceAll('_',' ')}</dd></div>
-          <div><dt>Recorded execution status</dt><dd>{item.execution_available?'Available':'Unavailable'}</dd></div>
         </dl>
         <details className="technical-details"><summary>Provider endpoint</summary><p className="model-connection-url" dir="ltr">{item.base_url}</p></details>
         <div className="model-connection-actions"><ActionButton permission="manage" type="button" disabled={busy} onClick={() => void setEnabled(item)}>{item.enabled ? 'Disable' : 'Enable'}</ActionButton>
