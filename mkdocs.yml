@@ -17,6 +17,7 @@ nav:
   - First workspace: WORKSPACE.md
   - Connect a model: MODEL_CONNECTIONS.md
   - Operations: OPERATIONS.md
+  - MCP catalogs: MCP_CATALOG.md
   - Architecture: ARCHITECTURE.md
   - Blueprint extensions: BLUEPRINT_EXTENSIONS.md
   - Alpha scope: PUBLIC_READINESS.md

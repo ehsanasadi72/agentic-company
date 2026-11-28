@@ -10,7 +10,7 @@ The initial alpha evaluates installing the software, setting up a fresh workspac
 
 ## MCP and extension management
 
-**Current:** the built-in tool registry has typed schemas, versioned grants, scoped execution and receipts. Workspace admins can register operator-approved MCP endpoints, enable or disable discovery, and save a versioned tool catalog from a compatible stateless JSON server. The catalog has a content hash. Tool invocation is planned.
+**Current:** the built-in tool registry has typed schemas, versioned grants, scoped execution and receipts. Workspace admins can register operator-approved MCP endpoints, enable or disable discovery, and save a versioned tool catalog from a compatible stateless JSON server. The catalog has a content hash. Tool invocation is planned. [MCP catalog guide](MCP_CATALOG.md)
 
 **Next:** add write-only credentials, session support and compatibility tests with an independent MCP server. Pin a reviewed schema version to an Agent or Project grant with timeout, call count and revocation. First support operator-approved HTTPS Streamable HTTP discovery and one read tool in an isolated server. Pin the destination across DNS resolution, validate and bound requests and results, handle auth and expiry, and record invocation evidence without secrets. Add explicit review and reconciliation before supporting write effects. Dify's remote MCP server and tool refresh flow set the usability baseline. [Dify tool management](https://github.com/langgenius/dify-docs/blob/main/en/self-host/use-dify/workspace/tools.mdx) · [MCP transport contract](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 
