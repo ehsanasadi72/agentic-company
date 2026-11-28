@@ -31,3 +31,5 @@ The API route policy determines the action. Local mode assumes a trusted operato
 6. **Recovery.** Verify loading, errors, lack of access, and an empty list as separate states. Test reload, Back, keyboard focus, and a narrow viewport without losing the current workspace scope.
 
 Exercise the first two scenarios before changing the common shell. Then test the remaining scenarios against the same route patterns and policies.
+
+[Open the clickable operator preview](operator-preview.html) to inspect the fictional workshop, the waiting prerequisite, Assistant setup, and the editor, reviewer, viewer, and admin states.
