@@ -1,0 +1,219 @@
+"""Persist private response requests and expose their admission readiness."""
+import json
+from uuid import UUID
+from fastapi import FastAPI, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import sessionmaker
+from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
+from agentic_company.conversations import principal
+from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS, admission_for_agent
+from agentic_company.chat_transcript import ChatTranscriptError, build_chat_transcript
+from agentic_company.conversation_context import ConversationContextError
+from agentic_company.context_preview import suggested_knowledge
+from agentic_company.db import (ASSISTANT_PROJECT_CLARIFICATION, AgentModelBindingRow, AgentProfileRow, ConversationMessageRow, ConversationRow,
+                         ConversationTurnRow, MissionTaskRow, ModelBudgetRow, ModelConnectionRow, ModelProfileRow)
+from agentic_company.model_capacity import confirmed_capacity
+from agentic_company.model_budgets import ModelBudgetError, budget_remaining
+from agentic_company.model_budget_units import budget_unit
+from agentic_company.model_prices import confirmed_price
+from agentic_company.model_runs import ModelRunError
+from agentic_company.model_runtime_config import ModelResolutionError
+from agentic_company.knowledge_search import KnowledgeSearchError
+from agentic_company.chat_tool_grant import require_active_chat_grant
+from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
+
+
+class TurnCreate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    request_id: UUID
+    message_id: UUID
+
+
+def view(row):
+    return {'id':row.id, 'conversation_id':row.conversation_id, 'message_id':row.message_id,
+            'state':row.state, 'blocked_reason':row.blocked_reason, 'run_id':row.run_id,
+            'response_available':row.state=='completed' and row.response_text is not None,
+            'response_text':row.response_text if row.state=='completed' else None,
+            'grounding_state':row.grounding_state if row.state=='completed' else None,
+            **({'response_origin':'workspace'} if row.state=='completed' and row.run_id is None and
+               row.blocked_reason == ASSISTANT_PROJECT_CLARIFICATION else {}),
+            'response_evidence':json.loads(row.response_evidence_json) if row.state=='completed' and row.response_evidence_json else [],
+            'created_at':row.created_at}
+
+
+def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
+    route='/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns'
+    def conversation(session, wid, cid, owner):
+        row=session.get(ConversationRow,cid)
+        if not row or row.workspace_id!=wid or row.owner_principal_id!=owner:
+            raise HTTPException(404,'Conversation not found')
+        return row
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/readiness')
+    def readiness(workspace_id: str, conversation_id: str, request: Request,
+                  tool_grant_id: UUID | None = None, turn_id: UUID | None = None,
+                  output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)):
+        """Explain setup without returning credentials or authorizing execution."""
+        owner=principal(request)
+        with factory() as session:
+            conv=conversation(session,workspace_id,conversation_id,owner)
+            security=request.app.state.security
+            role=security.role(workspace_id,request.state.principal) if security.enabled else 'admin'
+            admission=None
+            project_blocker = {}
+            setup_blocker = {}
+            if conv.agent_id and role in {'admin','editor'}:
+                try:
+                    grant = require_active_chat_grant(session, workspace_id, conv.agent_id, str(tool_grant_id)) if tool_grant_id else None
+                    scope, _ = validate_project_conversation(session, workspace_id, conv.id, owner, grant=grant)
+                    admission=admission_for_agent(session,workspace_id,conv.agent_id,
+                        tool_grant_id=str(tool_grant_id) if tool_grant_id else None,
+                        project_id=scope.project_id if scope else None, output_tokens=output_tokens)
+                except ProjectScopeError as error:
+                    project_blocker = {'project_blocker': error.code}
+                except ModelRunError as error:
+                    if error.code.startswith("PROJECT_BUDGET_"):
+                        project_blocker = {'project_blocker': error.code}
+                    elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
+                                         'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
+                        setup_blocker = {'setup_blocker': error.code}
+                except (ModelResolutionError, ModelBudgetError):
+                    pass
+            context_summary = {}
+            if turn_id is not None:
+                turn = session.get(ConversationTurnRow, str(turn_id))
+                if (not turn or turn.workspace_id != workspace_id or
+                        turn.conversation_id != conversation_id):
+                    raise HTTPException(404, 'Conversation turn not found')
+                if admission:
+                    try:
+                        transcript = build_chat_transcript(session, workspace_id, conversation_id,
+                                                           owner, turn.message_id)
+                        context_summary = {'history_state': 'available', 'context_sha256': transcript.sha256,
+                                           'omitted_prior_replies': transcript.omitted_assistant_count}
+                    except (ChatTranscriptError, ConversationContextError) as error:
+                        context_summary = {'history_state': 'unavailable'}
+                        if error.code == 'PRIOR_TURN_UNRESOLVED':
+                            context_summary['history_blocker'] = error.code
+                    if context_summary.get('history_state') == 'available' and not turn.run_id:
+                        try:
+                            image_quote = quote_assistant_images(session, conv, turn)
+                            if image_quote:
+                                context_summary['image_input'] = image_quote
+                                if output_tokens is None and not grant and not scope:
+                                    admission = admission_for_agent(session, workspace_id, conv.agent_id,
+                                        default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS)
+                            elif not grant:
+                                hits = suggested_knowledge(session, workspace_id, owner, conv.agent_id,
+                                                           scope.project_id if scope else None,
+                                                           transcript.items[-1].content)
+                                if hits:
+                                    context_summary['suggested_knowledge'] = hits
+                        except KnowledgeSearchError:
+                            context_summary['knowledge_suggestions_unavailable'] = True
+                        except ModelRunError as error:
+                            if error.code.startswith('ATTACHMENT_'):
+                                context_summary['attachment_blocker'] = error.code
+                            else:
+                                admission = None
+                        except (ModelBudgetError, ModelResolutionError):
+                            admission = None
+            if role!='admin':
+                if not admission:
+                    return {'details_available':False,'execution_available':False,'ready':False,
+                            **project_blocker, **setup_blocker}
+                recipient = session.scalar(select(ModelConnectionRow.name).join(
+                    ModelProfileRow, ModelProfileRow.connection_id == ModelConnectionRow.id).where(
+                        ModelProfileRow.workspace_id == workspace_id, ModelProfileRow.id == admission.profile_id,
+                        ModelConnectionRow.workspace_id == workspace_id))
+                return {'details_available':False,'execution_available':True,'ready':True,
+                    'recipient_name':recipient,
+                    'model_call_limit':admission.model_call_limit,
+                    **admission.reservation_confirmation,
+                    'capacity_revision':admission.capacity_revision,
+                    'price_revision':admission.price_revision,'token_bound_verified':False, **context_summary}
+            agent=session.get(AgentProfileRow,conv.agent_id) if conv.agent_id else None
+            if agent and agent.workspace_id!=workspace_id:agent=None
+            agent_state='not_selected' if not conv.agent_id else 'unavailable' if not agent else 'enabled' if agent.enabled else 'disabled'
+            binding=session.get(AgentModelBindingRow,agent.id) if agent else None
+            if binding and binding.workspace_id!=workspace_id:binding=None
+            model=session.get(ModelProfileRow,binding.model_id) if binding and binding.model_id else None
+            if model and model.workspace_id!=workspace_id:model=None
+            provider=session.get(ModelConnectionRow,model.connection_id) if model else None
+            if provider and provider.workspace_id!=workspace_id:provider=None
+            price=confirmed_price(session,workspace_id,model.id) if model else None
+            capacity=confirmed_capacity(session,workspace_id,model.id) if model else None
+            unit = budget_unit(price.input_microcredits_per_million if price else None)
+            try:
+                remaining = budget_remaining(session.get(ModelBudgetRow,workspace_id), unit)
+            except ModelBudgetError:
+                remaining = None
+            return {'details_available':True, 'agent':agent_state,
+                    **({'recipient_name': provider.name} if provider else {}),
+                    'model':'missing' if not model else 'enabled' if model.enabled else 'disabled',
+                    'connection':'missing' if not provider else 'enabled' if provider.enabled else 'disabled',
+                    'connection_verified':False, 'declared_pricing':bool(price),
+                    'budget':'missing' if remaining is None else 'has_remaining_balance' if remaining > 0 else 'exhausted',
+                    'operator_attested_limits':bool(capacity), 'token_bound_verified':False,
+                    'model_call_limit':admission.model_call_limit if admission else None,
+                    **(admission.reservation_confirmation if admission else {'max_reservation_microusd': None}),
+                    'capacity_revision':admission.capacity_revision if admission else None,
+                    'price_revision':admission.price_revision if admission else None,
+                    'execution_available':bool(admission), 'ready':bool(admission), **context_summary,
+                    **project_blocker, **setup_blocker}
+
+    @app.get(route)
+    def list_turns(workspace_id: str, conversation_id: str, request: Request,
+                   limit: int=Query(default=50,ge=1,le=100), after: str | None=Query(default=None,max_length=36)):
+        owner=principal(request)
+        with factory() as session:
+            conversation(session,workspace_id,conversation_id,owner)
+            query=select(ConversationTurnRow).where(ConversationTurnRow.workspace_id==workspace_id,
+                ConversationTurnRow.conversation_id==conversation_id).order_by(ConversationTurnRow.id).limit(limit+1)
+            if after:
+                try: query=query.where(ConversationTurnRow.id > str(UUID(after)))
+                except ValueError: raise HTTPException(422,'Invalid cursor') from None
+            saved_task_id = (select(MissionTaskRow.id).where(
+                MissionTaskRow.workspace_id == workspace_id, MissionTaskRow.mission_id.is_(None),
+                MissionTaskRow.origin_turn_id == ConversationTurnRow.id, ConversationTurnRow.state == 'completed',
+            ).order_by(MissionTaskRow.created_at.desc(), MissionTaskRow.id).limit(1).scalar_subquery())
+            rows=session.execute(query.add_columns(saved_task_id)).all()
+            return {'items':[{**view(turn), **({'saved_task_id': task_id} if task_id else {})}
+                             for turn, task_id in rows[:limit]],
+                    'next_cursor':rows[limit-1][0].id if len(rows)>limit else None}
+
+    @app.post(route,status_code=201)
+    def create_turn(workspace_id: str, conversation_id: str, request: Request, payload: TurnCreate):
+        owner=principal(request); message_id=str(payload.message_id); key=str(payload.request_id)
+        with factory() as session:
+            conv=conversation(session,workspace_id,conversation_id,owner)
+            message=session.get(ConversationMessageRow,message_id)
+            if (not message or message.workspace_id!=workspace_id or message.conversation_id!=conversation_id or
+                    message.author_principal_id!=owner):
+                raise HTTPException(404,'Message not found')
+            def existing():
+                by_key=session.scalar(select(ConversationTurnRow).where(ConversationTurnRow.conversation_id==conversation_id,
+                                                                          ConversationTurnRow.request_key==key))
+                if by_key and by_key.message_id!=message_id:
+                    raise HTTPException(409,'Request ID already used for another turn')
+                if by_key:return by_key
+                by_message=session.scalar(select(ConversationTurnRow).where(ConversationTurnRow.conversation_id==conversation_id,
+                                                                            ConversationTurnRow.message_id==message_id))
+                if by_message:
+                    raise HTTPException(409,'A turn already exists for this message')
+                return None
+            row=existing()
+            if row:return view(row)
+            agent=session.get(AgentProfileRow,conv.agent_id) if conv.agent_id else None
+            reason=('AGENT_NOT_SELECTED' if not conv.agent_id else 'AGENT_UNAVAILABLE' if not agent or
+                    agent.workspace_id!=workspace_id or not agent.enabled else 'MODEL_EXECUTION_UNAVAILABLE')
+            row=ConversationTurnRow(workspace_id=workspace_id,conversation_id=conversation_id,message_id=message_id,
+                                    request_key=key,state='blocked',blocked_reason=reason)
+            session.add(row)
+            try:session.commit()
+            except IntegrityError:
+                session.rollback();row=existing()
+                if not row:raise HTTPException(409,'Concurrent turn creation') from None
+            return view(row)

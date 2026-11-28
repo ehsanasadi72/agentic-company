@@ -1,0 +1,22 @@
+.ux-agent-detail{display:grid;gap:16px}.ux-agent-detail>.workspace-back-link{justify-self:start}.ux-agent-detail h2,.ux-agent-detail h3{margin:0 0 10px}.ux-agent-detail p{font-size:13px;color:var(--ux-muted,#a9b8cd);line-height:1.5}.ux-agent-profile{display:flex;align-items:start;flex-wrap:wrap;gap:15px}.ux-agent-profile-main{display:flex;align-items:center;gap:14px;flex:1 1 230px;min-width:0}.ux-agent-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--ux-raised,#1b2839);color:var(--ux-accent,#a99aff)}.ux-agent-profile-main h2{font-size:22px;margin:2px 0}.ux-agent-profile-main p:last-child{margin:0}.ux-agent-profile>p{flex-basis:100%;margin:0}.ux-agent-chat{display:inline-flex;gap:8px;align-items:center;background:var(--ux-action,#7862d4);color:#fff;text-decoration:none;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;min-height:42px}.ux-agent-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ux-agent-detail ul{list-style:none;margin:0;padding:0}.ux-agent-detail li{padding:8px 0;border-bottom:1px solid var(--ux-line,#2c3b50);font-size:13px}.ux-agent-detail li small,.ux-agent-detail li strong{display:block}.ux-agent-detail li small{color:var(--ux-muted,#a9b8cd);margin-bottom:3px}.ux-agent-detail dl{display:flex;gap:24px;flex-wrap:wrap}.ux-agent-detail dt{font-size:12px;color:var(--ux-muted,#a9b8cd)}.ux-agent-detail dd{margin:4px 0 0;font-size:13px;overflow-wrap:anywhere}
+.ux-agent-detail-grid{align-items:start}.ux-agent-detail-grid h3:not(:first-child){margin-top:20px}
+.ux-agent-views{display:flex;gap:8px;flex-wrap:wrap}.ux-agent-views button{min-height:40px;padding:8px 13px;border:1px solid var(--ux-line,#2c3b50);border-radius:9px;background:transparent;color:inherit;cursor:pointer}.ux-agent-views button[aria-pressed="true"]{background:var(--ux-raised,#1b2839);border-color:var(--ux-accent,#a99aff)}.ux-agent-detail a{overflow-wrap:anywhere}
+@media(max-width:700px){.ux-agent-detail-grid{grid-template-columns:1fr}}
+@media (max-width: 700px) {
+  .ux-agent-detail-grid .organization-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ux-agent-detail-grid .organization-form label,
+  .ux-agent-detail-grid .organization-form select { min-width: 0; width: 100%; }
+}
+.ux-agent-profile-main>div{min-width:0}.ux-agent-profile-main h2,.ux-agent-profile-main p{overflow-wrap:anywhere}.ux-agent-avatar{flex:none}
+.ux-agent-detail-grid > * { min-width: 0; }
+.ux-agent-detail-grid code { overflow-wrap: anywhere; }
+.ux-agent-config-refresh { justify-self: start; }
+.ux-agent-model-assignment { display: grid; gap: 10px; margin-top: 12px; }
+.ux-agent-model-assignment label { display: grid; gap: 5px; }
+.ux-agent-model-assignment select { width: 100%; min-width: 0; }
+.ux-agent-model-assignment fieldset { display: grid; gap: 8px; min-width: 0; }
+.ux-agent-model-assignment p { margin: 0; }
+.ux-agent-model-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

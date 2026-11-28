@@ -1,0 +1,257 @@
+import { AccessProvider } from './Access';
+import SessionRecovery from './SessionRecovery';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Workspace } from './api';
+import WorkspaceView from './WorkspaceView';
+import { useRoute } from './useRoute';
+import { workspacePath } from './routes';
+import { workspaceAreas, workspaceSections, overviewSections } from './workspaceNavigation';
+import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
+import { Icon, operatingModelIcon } from './ui/Icon';
+import BrandMark from './ui/BrandMark';
+import ReleaseDetails from './ui/ReleaseDetails';
+import './WorkspaceDirectory.css';
+import { invalidateReadContext } from './pendingReads';
+const modelNames: Record<OperatingModel, string> = { company: 'Company', team: 'Team', project: 'Project', mission: 'Mission', custom: 'Custom' };
+export default function App() {
+    const { route, navigate } = useRoute();
+    const [wideNavigation, setWideNavigation] = useState(false);
+    const [auth, setAuth] = useState<AuthSession | null>(null);
+    const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
+    const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+    const [blueprintId, setBlueprintId] = useState('blank');
+    const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [createOutcomeUnknown, setCreateOutcomeUnknown] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const savingRef = useRef(false);
+    const loadSequence = useRef(0);
+    const load = useCallback(async () => {
+        const ticket = ++loadSequence.current;
+        invalidateReadContext();
+        setCSRFToken(null);
+        setLoading(true);
+        setError(null);
+        setAuth(null);
+        setWorkspaces([]);
+        setBlueprints([]);
+        try {
+            const session = await api.authSession();
+            if (ticket !== loadSequence.current)
+                return;
+            setAuth(session);
+            setCSRFToken(session.csrf_token ?? null);
+            if (!session.authenticated) {
+                setWorkspaces([]);
+                return;
+            }
+            const [catalog, items] = await Promise.all([api.blueprints(), api.workspaces()]);
+            if (ticket !== loadSequence.current)
+                return;
+            setBlueprints(catalog);
+            setWorkspaces(items);
+        }
+        catch (cause) {
+            if (ticket === loadSequence.current)
+                setError(cause instanceof Error ? cause.message : 'Unable to load workspaces.');
+        }
+        finally {
+            if (ticket === loadSequence.current)
+                setLoading(false);
+        }
+    }, []);
+    useEffect(() => { void load(); return () => { ++loadSequence.current; }; }, [load]);
+    function startCreate(id = 'blank') {
+        if (!auth?.platform_admin) return;
+        setBlueprintId(id);
+        setName('');
+        setDescription('');
+        setError(null);
+        setCreateOutcomeUnknown(false);
+        navigate('/workspaces/new');
+    }
+    async function createWorkspace(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!auth?.platform_admin || name.trim().length < 2 || savingRef.current || createOutcomeUnknown)
+            return;
+        savingRef.current = true;
+        setSaving(true);
+        setError(null);
+        try {
+            const created = await api.createWorkspace({ name: name.trim(), description: description.trim(), blueprint_id: blueprintId });
+            setWorkspaces(items => [created, ...items]);
+            navigate(workspacePath(created.id));
+        }
+        catch (cause) {
+            const unknown = !(cause instanceof ApiError) || cause.status === 0 || cause.status >= 500;
+            setCreateOutcomeUnknown(unknown);
+            setError(unknown ? 'Workspace creation result is unknown. Check your workspaces before starting a new request.' :
+                cause instanceof Error ? cause.message : 'Could not create workspace.');
+        }
+        finally {
+            savingRef.current = false;
+            setSaving(false);
+        }
+    }
+    const selected = route.screen === 'workspace' ? workspaces.find(w => w.id === route.workspaceId) : undefined;
+    const currentTab = route.screen === 'workspace' ? route.tab : undefined;
+    const navigationTab = route.screen === 'workspace' && route.taskId ? 'tasks' : currentTab;
+    const activeSection = workspaceSections.find(section => section.tab === navigationTab);
+    const activeArea = workspaceAreas.find(area => area.area === activeSection?.area);
+    const areaSections = workspaceSections.filter(section => section.area === activeArea?.area);
+    const selectingOverview = !!selected && currentTab === 'overview';
+    const [overviewHash, setOverviewHash] = useState(() => window.location.hash.slice(1));
+    useEffect(() => {
+        function update() {
+            const hash = window.location.hash.slice(1);
+            setOverviewHash(hash);
+            if (!selectingOverview || !hash || !overviewSections.some(section => section.id === hash)) return;
+            const target = document.getElementById(hash);
+            if (!target) return;
+            const container = target.closest('details');
+            if (container) container.open = true;
+            target.focus({preventScroll: true});
+            target.scrollIntoView({block: 'start'});
+        }
+        update();
+        window.addEventListener('hashchange', update);
+        window.addEventListener('popstate', update);
+        return () => {
+            window.removeEventListener('hashchange', update);
+            window.removeEventListener('popstate', update);
+        };
+    }, [selectingOverview, selected?.id]);
+    useEffect(() => {
+        if (!selected) document.title = route.screen === 'create' ? 'New workspace · Agentic Company' : 'Agentic Company';
+    }, [selected, route.screen]);
+
+    const activeWorkspaces = workspaces.filter(workspace => !workspace.archived_at);
+    const archivedWorkspaces = workspaces.filter(workspace => workspace.archived_at);
+    const selectedBlueprint = blueprints.find(b => b.id === blueprintId);
+    const link = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            navigate(path);
+        }
+    };
+    const workspaceCard = (workspace: Workspace) => {
+        const path = workspacePath(workspace.id);
+        const model = blueprints.find(blueprint => blueprint.id === workspace.blueprint_id)?.operating_model ?? 'custom';
+        return <a className="workspace-directory-card" key={workspace.id} href={path} onClick={link(path)}>
+            <span className="workspace-card-icon"><Icon name={operatingModelIcon[model]} size={20}/></span>
+            <div><strong dir="auto">{workspace.name}</strong>
+              {workspace.description && <p dir="auto">{workspace.description}</p>}
+              <small>{modelNames[model]} workspace</small>
+            </div>
+            <Icon name="chevronRight" size={18}/>
+        </a>;
+    };
+    const brand = <><span className="brand-mark"><BrandMark size={36}/></span>
+        <strong className="brand-wordmark">Agentic Company</strong></>;
+    if (!loading && auth && !auth.authenticated)
+        return <main className="content signin-page">
+    <div className="brand">{brand}</div><h1>Sign in to Agentic Company</h1>
+    <p>Use your organization account to access your workspaces.</p>
+    <a className="primary-button" href="/api/auth/login">Continue to sign in</a></main>;
+    return <div className="app-shell">
+    <SessionRecovery identityId={auth?.identity_id} onResume={session => { setAuth(session); setCSRFToken(session.csrf_token ?? null); }}/>
+    <header className="app-header">
+      <div className="topbar app-masthead">
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        {selected && <button type="button" className="app-rail-toggle" aria-controls="workspace-area-navigation"
+          aria-label={wideNavigation ? 'Compact workspace navigation' : 'Expand workspace navigation'} aria-expanded={wideNavigation}
+          title={wideNavigation ? 'Compact navigation' : 'Expand navigation'} onClick={() => setWideNavigation(value => !value)}>
+          <Icon name="panel" size={19}/>
+        </button>}
+        <div className="app-brand-group">
+          <a className="brand" href="/" onClick={link('/')} aria-label="Agentic Company, all workspaces">{brand}</a>
+          {auth?.authenticated && <ReleaseDetails/>}
+        </div>
+        {auth?.authenticated && <div className="app-header-controls">
+          <WorkspaceSwitcher key={auth.identity_id ?? 'local'} workspaces={activeWorkspaces} blueprints={blueprints} selected={selected} identityId={auth.identity_id ?? 'local'} onNavigate={navigate}/>
+          {auth.mode === 'oidc' && <details className="account-menu">
+            <summary title={auth.display_name}>Account</summary>
+            <button type="button" onClick={() => {
+              void api.logout().then(() => { setCSRFToken(null); window.location.assign('/'); }).catch((cause: Error) => setError(cause.message));
+            }}>Sign out · {auth.display_name}</button>
+          </details>}
+        </div>}
+      </div>
+    </header>
+    <div className="app-workspace-shell" data-workspace={!!selected} data-wide-navigation={wideNavigation}>
+        {selected && <nav className="app-area-nav" id="workspace-area-navigation" aria-label="Workspace areas">
+          {workspaceAreas.map(area => {
+              const path = workspacePath(selected.id, area.tab);
+              return <a key={area.area} data-area={area.area} href={path} onClick={link(path)}
+                aria-current={activeArea === area ? areaSections.length === 1 ? 'page' : 'true' : undefined}>
+                <Icon name={area.icon} size={18}/><span>{area.label}</span>
+              </a>;
+          })}
+        </nav>}
+      <div className="app-workspace-body">
+      {selected && activeArea && areaSections.length > 1 && <nav className="app-section-nav" data-area={activeArea.area} aria-label={`${activeArea.label} sections`}>
+        {areaSections.map(section => {
+            const path = workspacePath(selected.id, section.tab);
+            return <a key={section.tab} href={path} onClick={link(path)} aria-current={navigationTab === section.tab ? 'page' : undefined}>{section.label}</a>;
+        })}
+      </nav>}
+      {selected && currentTab === 'overview' && <nav className="app-section-nav" data-area="overview" aria-label="Overview sections">
+        {overviewSections.map(section => <a key={section.id} href={'#' + section.id}
+          aria-current={section.id === (overviewSections.some(item => item.id === overviewHash) ? overviewHash : 'main-content')
+            ? 'location' : undefined}>{section.label}</a>)}
+      </nav>}
+    <main className={`main-area${currentTab === 'assistant' ? ' workspace-assistant-area' : ''}${currentTab === 'overview' && selected ? ' workspace-overview-area' : ''}`} id="main-content" tabIndex={-1}>
+      <div className="content">
+        {error && <div className="error-banner" role="alert">{error} <button onClick={() => { void load(); }}>Retry loading</button></div>}
+        {loading && <p className="quiet" role="status">Loading your workspaces…</p>}
+        {!loading && auth?.authenticated && route.screen === 'home' && <>
+          <div className="workspace-directory-page">
+            <header className="directory-intro">
+              <div><h1>Your workspaces</h1><p>Bring together the people, agents, and source material for a shared piece of work.</p></div>
+              {auth.platform_admin && <button type="button" className="primary-button" onClick={() => startCreate()}>
+                <Icon name="add"/> New workspace</button>}
+            </header>
+            {!error && <>
+              {activeWorkspaces.length > 0 ? <section className="workspace-directory" aria-label="Active workspaces">{activeWorkspaces.map(workspaceCard)}</section> :
+                <div className="directory-empty"><Icon name="overview" size={25}/><div><h2>No active workspaces</h2>
+                  <p>{auth.platform_admin ? 'Create a blank workspace or start from a template.' : 'Ask an administrator to add you to a workspace.'}</p></div></div>}
+              {auth.platform_admin && <details className="directory-templates" open={!activeWorkspaces.length}>
+                <summary>Workspace templates</summary>
+                <div className="blueprint-grid">{blueprints.map(b => <button className="blueprint-card" key={b.id} onClick={() => startCreate(b.id)}>
+                  <div className="card-top"><span className="card-icon"><Icon name={operatingModelIcon[b.operating_model]}/></span><Icon name="chevronRight"/></div>
+                  <strong>{b.name}</strong><p>{b.description}</p></button>)}</div>
+              </details>}
+              {archivedWorkspaces.length > 0 && <details className="workspace-archive">
+                <summary>Archived workspaces ({archivedWorkspaces.length})</summary>
+                <section className="workspace-directory" aria-label="Archived workspaces">{archivedWorkspaces.map(workspaceCard)}</section>
+              </details>}
+            </>}
+          </div>
+        </>}
+        {!loading && auth?.authenticated && route.screen === 'create' && <>
+          <a className="text-button" href="/" onClick={link('/')}>← All workspaces</a>
+          <div className="page-heading"><h1>New workspace</h1></div>
+          {!auth.platform_admin ? <p role="status">A platform administrator can create workspaces.</p>
+            : <form onSubmit={event => { void createWorkspace(event); }} className="create-layout">
+            <section className="form-panel"><h2>Choose a starting point</h2><div className="template-options">{blueprints.map(b => <button type="button" key={b.id} aria-pressed={blueprintId === b.id} className={`template-option ${blueprintId === b.id ? 'selected' : ''}`} onClick={() => setBlueprintId(b.id)}>
+                <span className="template-icon">{<Icon name={operatingModelIcon[b.operating_model]}/>}</span><span><strong>{b.name}</strong><small>{b.description}</small></span><span className="radio-circle"/></button>)}</div></section>
+            <section className="form-panel form-details"><h2>Workspace details</h2>
+              <label htmlFor="workspace-name">Workspace name</label><input id="workspace-name" required minLength={2} maxLength={120} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Product research"/>
+              <label htmlFor="workspace-description">Description <span>(optional)</span></label><textarea id="workspace-description" maxLength={500} value={description} onChange={e => setDescription(e.target.value)} rows={3}/>
+              <p className="quiet">Suggested roles: {selectedBlueprint?.starter_roles.join(' · ') || 'Add roles when needed'}. Agent profiles are configured separately in Team.</p>
+              <button className="primary-button wide" disabled={!auth?.platform_admin || !selectedBlueprint || saving || createOutcomeUnknown || name.trim().length < 2}>{saving ? 'Creating…' : createOutcomeUnknown ? 'Check workspaces before retrying' : 'Create workspace →'}</button>
+              {createOutcomeUnknown && <a href="/" onClick={link('/')}>Check your workspaces</a>}</section>
+          </form>}
+        </>}
+        {!loading && auth?.authenticated && route.screen === 'workspace' && (selected ?
+            <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}><WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)} identityId={auth.identity_id ?? 'local'} route={route} navigate={navigate} onWorkspaceChange={workspace => setWorkspaces(rows => rows.map(row => row.id === workspace.id && (row.version ?? 0) <= (workspace.version ?? 0) ? workspace : row))}/></AccessProvider> :
+            <section className="empty-state"><h1>Workspace unavailable</h1><p>This workspace is not in your accessible list. It may have been removed, or you may need access.</p><a href="/" onClick={link('/')}>Return to your workspaces</a></section>)}
+        {!loading && route.screen === 'not-found' && <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
+      </div>
+    </main>
+      </div>
+    </div>
+  </div>;
+}

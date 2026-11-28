@@ -1,0 +1,301 @@
+"""Exercise conversation-first Assistant and durable action links in a browser."""
+import argparse
+from base64 import b64decode
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+from smoke_task_assistant_browser import AGENT, CHAT, MESSAGE, TASK, TURN
+
+
+WORKSPACE = "12345678-1234-4123-8123-123456789abc"
+SPECIALIST = "66666666-6666-4666-8666-666666666666"
+CONSULT = "77777777-7777-4777-8777-777777777777"
+CONSULT_TURN = "88888888-8888-4888-8888-888888888888"
+PROFILE = "99999999-9999-4999-8999-999999999999"
+FOLLOWUP = "11111111-1111-4111-8111-111111111111"
+FOLLOWUP_TURN = "22222222-2222-4222-8222-222222222222"
+STAMP = "2026-11-22T00:00:00Z"
+PROMPT = "برای چک‌اوت یک تسک بساز و نظر متخصص را بگیر."
+PNG = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7bUAAAAASUVORK5CYII=")
+
+
+def run(base_url, chrome):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, executable_path=chrome)
+        for width in (1360, 390):
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.set_default_timeout(10000)
+            root = f"/api/workspaces/{WORKSPACE}"
+            conversation = dict(id=CHAT, workspace_id=WORKSPACE, title=PROMPT,
+                agent_id=AGENT, created_at=STAMP, visibility="private", assistant_mode=True)
+            message = dict(id=MESSAGE, conversation_id=CHAT, sequence=1, role="user", content=PROMPT, created_at=STAMP)
+            turn = dict(id=TURN, conversation_id=CHAT, message_id=MESSAGE, state="blocked", run_id=None,
+                blocked_reason="MODEL_EXECUTION_UNAVAILABLE", response_available=False, response_text=None,
+                grounding_state=None, response_evidence=[], created_at=STAMP)
+            messages, turns = [message], [turn]
+            consulted = {**turn, "id": CONSULT_TURN, "conversation_id": CONSULT}
+            specialist = dict(id=SPECIALIST, name="Checkout specialist", role="Store verification",
+                              enabled=True, capabilities=["Review"], skills=[])
+            actions = [
+                dict(kind="create_task", title="Verify checkout", expected_result="Record the checkout outcome", index=0),
+                dict(kind="create_agent", name="Store analyst", role="Audit checkout", index=1),
+                dict(kind="consult_agent", agent_id=SPECIALIST, question="What should we verify?", index=2),
+            ]
+            for index, item in enumerate(actions):
+                item.update(proposal_hash=("%x" % (index+1))*64, target_id=None, consultation=None,
+                            agent=specialist if index==2 else None)
+            writes, rows, errors, repairs = [], [], [], []
+            attempts = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            action_path = f"/assistant/turns/{TURN}/actions"
+            turn_path = f"/conversations/{CHAT}/turns/{TURN}/start"
+            specialist_path = f"/conversations/{CONSULT}/turns/{CONSULT_TURN}/start"
+
+            def fixture(route):
+                request = route.request
+                parsed = urlsplit(request.url)
+                path = parsed.path.removeprefix(root)
+                if request.method == "GET":
+                    if path == "/api/auth/session":
+                        return route.fulfill(json={"mode":"local","authenticated":True,"platform_admin":True,
+                                                   "identity_id":"assistant-fixture"})
+                    if path == "/api/workspaces":
+                        return route.fulfill(json=[{"id":WORKSPACE,"name":"Fixture workspace","blueprint_id":"company",
+                                                    "description":"","created_at":STAMP}])
+                    if path in ("/api/blueprints", "/missions", "/organization/teams", "/organization/relations"):
+                        return route.fulfill(json=[])
+                    if path == "/capabilities":
+                        return route.fulfill(json={"mode":"local","role":"operator","edit":True,"review":True,"manage":True,
+                            "operations":[{"method":"POST","route":root+key} for key in
+                                ("/assistant/requests","/artifacts",action_path+"/{index}","/conversations/{cid}/turns/{tid}/start")]})
+                    if path == "/assistant/settings":
+                        return route.fulfill(json={"agent_id":None,"version":0})
+                    if path == "/organization/agents":
+                        return route.fulfill(json=[dict(id=AGENT,name="Coordinator",enabled=True),specialist])
+                    if path == "/conversations":
+                        assert parse_qs(parsed.query).get("assistant") == ["true"]
+                        return route.fulfill(json={"items":rows,"next_cursor":None})
+                    if path == f"/conversations/{CHAT}":
+                        return route.fulfill(json=conversation)
+                    if path == f"/conversations/{CHAT}/messages":
+                        return route.fulfill(json={"items":messages,"next_cursor":None})
+                    if path == f"/conversations/{CHAT}/turns":
+                        return route.fulfill(json={"items":turns,"next_cursor":None})
+                    if path == f"/assistant/conversations/{CHAT}/activity":
+                        events = [{"id": MESSAGE, "kind": "message_saved", "at": STAMP,
+                                   "turn_id": TURN, "mission_id": None, "detail": None, "state": None}]
+                        return route.fulfill(json={"events": events, "repairs": repairs,
+                                                   "latest_request": None, "history_limited": False})
+                    if path.endswith("/readiness"):
+                        quoted_turn = parse_qs(parsed.query).get("turn_id")
+                        if quoted_turn == [FOLLOWUP_TURN]:
+                            if repairs:
+                                return route.fulfill(json={"ready":True,"capacity_revision":1,"price_revision":2,
+                                    "max_reservation_microcredits":1000,"reservation_currency":"codex_credit",
+                                    "history_state":"available","context_sha256":"b"*64,"recipient_name":"Review provider",
+                                    "image_input":{"manifest_sha256":"a"*64,"image_count":1}})
+                            return route.fulfill(json={"ready":True,"history_state":"unavailable",
+                                                      "history_blocker":"PRIOR_TURN_UNRESOLVED"})
+                        assert quoted_turn in ([TURN],[CONSULT_TURN])
+                        return route.fulfill(json={"ready":True,"capacity_revision":1,"price_revision":2,
+                            "max_reservation_microcredits":1000,"reservation_currency":"codex_credit",
+                            "history_state":"available","context_sha256":"a"*64})
+                    if path == action_path:
+                        return route.fulfill(json={"items":actions})
+                    return route.fulfill(json={"items":[],"total":0,"next_cursor":None})
+                writes.append(path)
+                body = request.post_data_json
+                if path == "/assistant/requests":
+                    if body.get("conversation_id"):
+                        assert body["conversation_id"] == CHAT and body["repair_mission_id"] == PROFILE
+                        assert body["attachments"] == [{"artifact_id":TASK,"sha256":"c"*64}]
+                        attempts.append(body["request_id"])
+                        if len(attempts) == 1:
+                            return route.fulfill(status=503, json={"detail":"Receipt unavailable"})
+                        messages[-1].update(content=body["content"], repair_mission_id=PROFILE)
+                        return route.fulfill(json={"conversation":conversation,"message":messages[-1],"turn":turns[-1],
+                            "repair_reference":{"id":PROFILE,"title":"Second repair","project_id":TASK,"plan_sha256":"b"*64}})
+                    assert body["content"] == PROMPT and not body.get("agent_id") and not body.get("conversation_id")
+                    rows.append(conversation)
+                    return route.fulfill(status=201,json={"conversation":conversation,"message":message,"turn":turn})
+                if path in (turn_path,specialist_path):
+                    assert body["confirm_max_reservation_microcredits"] == 1000
+                    assert body["expected_context_sha256"] == "a"*64
+                    record = turn if path == turn_path else consulted
+                    record.update(state="completed",blocked_reason="",response_available=True,
+                                  response_text="Proposed workspace actions." if record is turn else "Check the final total.")
+                    return route.fulfill(status=202,json=record)
+                if path.startswith(action_path+"/"):
+                    index=int(path.rsplit("/",1)[-1])
+                    assert body == {"proposal_hash":actions[index]["proposal_hash"]}
+                    actions[index]["target_id"] = [TASK,PROFILE,CONSULT][index]
+                    if index==2:
+                        actions[index]["consultation"] = consulted
+                    return route.fulfill(status=201,json={"target_id":actions[index]["target_id"]})
+                raise AssertionError(f"Unexpected write {path}")
+
+            page.route("**/api/**", fixture)
+            overview = f"{base_url}/workspaces/{WORKSPACE}"
+            url = f"{overview}/assistant"
+            page.goto(overview, wait_until="networkidle")
+            page.locator('.overview-other-starts > summary').click()
+            quick_start = page.get_by_role("navigation", name="Other ways to start")
+            expect(quick_start.get_by_role("link", name="Create a task")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
+            expect(quick_start.get_by_role("link", name="Plan a mission")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/missions/new")
+            expect(quick_start.get_by_role("link", name="Chat with an agent")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/conversations/new")
+            page.get_by_role("button", name="Open Assistant").click()
+            expect(page).to_have_url(url)
+            expect(page.get_by_label("Message the Assistant")).to_have_value("")
+            page.go_back()
+            draft = page.get_by_label("Ask the Assistant")
+            draft.fill(PROMPT)
+            page.get_by_role("button", name="Continue in Assistant").click()
+            expect(page.get_by_role("heading",name="What would you like to get done?")).to_be_visible()
+            composer = page.get_by_label("Message the Assistant")
+            expect(composer).to_be_visible()
+            expect(composer).to_have_value(PROMPT)
+            assert not page.get_by_label("Conversation title").count()
+            page.get_by_role("button",name="Review agents").click()
+            expanded_draft = PROMPT + "\n\nWhich agents are available, and what work can they handle?"
+            expect(composer).to_have_value(expanded_draft)
+            page.go_back()
+            expect(draft).to_have_value(expanded_draft)
+            draft.fill(PROMPT)
+            page.get_by_role("button", name="Continue in Assistant").click()
+            expect(composer).to_have_value(PROMPT)
+            assert not writes
+            page.get_by_role("button",name="Send",exact=True).click()
+            expect(page).to_have_url(url + f"/{CHAT}")
+            expect(page.get_by_text(PROMPT,exact=True).last).to_be_visible()
+            expect(page.get_by_role("heading", name=PROMPT, exact=True)).to_have_attribute("lang", "fa")
+            expect(page.get_by_role("button", name="Send", exact=True)).to_have_count(1)
+            assert writes == ["/assistant/requests"]
+            page.go_back()
+            expect(page).to_have_url(url)
+            expect(composer).to_have_value("")
+            page.go_forward()
+            expect(page).to_have_url(url + f"/{CHAT}")
+            expect(page.locator(".assistant-request-status")).to_contain_text("Review the model quote or setup")
+            page.get_by_role("button", name="Open latest request").click()
+            expect(page.locator(f"#assistant-turn-{TURN}")).to_be_focused()
+            assert writes == ["/assistant/requests"]
+            page.get_by_role("button",name="Confirm model request").click()
+            expect(page.get_by_role("button",name="Create task",exact=True)).to_be_visible()
+            expect(page.locator(".assistant-request-status")).to_have_count(0)
+            page.get_by_role("button",name="View latest reply").click()
+            expect(page.locator(f"#assistant-turn-{TURN} .conversation-agent-response")).to_be_focused()
+            assert writes == ["/assistant/requests",turn_path]
+
+            page.get_by_role("button",name="Create task",exact=True).click()
+            expect(page.get_by_role("link",name="Open saved task")).to_have_attribute("href",f"/workspaces/{WORKSPACE}/tasks/{TASK}")
+            page.get_by_role("button",name="Create disabled agent").click()
+            expect(page.get_by_role("link",name="Open disabled profile")).to_be_visible()
+            page.get_by_role("button",name="Prepare consultation").click()
+            expect(page.get_by_role("button",name="Confirm specialist request")).to_be_visible()
+            assert writes[-1] == action_path + "/2"
+            page.get_by_role("button",name="Confirm specialist request").click()
+            expect(page.get_by_text("Check the final total.")).to_be_visible()
+            assert writes[-1] == specialist_path
+            page.reload(wait_until="networkidle")
+            expect(page.get_by_role("link",name="Open saved task")).to_be_visible()
+            expect(page.get_by_text("Check the final total.")).to_be_visible()
+            assert not page.get_by_role("button",name="Create task",exact=True).count()
+            composer.fill("پیگیری کار")
+            if width == 390:
+                page.set_viewport_size({"width":390,"height":440})
+                send = page.get_by_role("button",name="Send",exact=True)
+                expect(send).to_be_in_viewport(ratio=1)
+                assert send.evaluate("""e => {
+                    const r = e.getBoundingClientRect();
+                    return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+                }""")
+                composer.fill("پیگیری کار\nORDER-SAMPLE-SKU-1")
+                page.locator('.assistant-composer input[type=file]').set_input_files({
+                    "name":"order.png","mimeType":"image/png","buffer":PNG})
+                expect(page.get_by_role("button",name="Remove order.png")).to_be_visible()
+                page.wait_for_function("""() => {
+                    const send = document.querySelector(".assistant-send");
+                    const bounds = send.getBoundingClientRect();
+                    const target = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+                    return send.contains(target) &&
+                        document.querySelector(".conversation-content").clientHeight <= innerHeight &&
+                        document.querySelector(".conversation-transcript").clientHeight > 0;
+                }""")
+                page.get_by_role("button",name="Remove order.png").click()
+                page.set_viewport_size({"width":390,"height":900})
+                composer.fill("پیگیری کار")
+            page.locator('.assistant-composer input[type=file]').set_input_files({
+                "name":"evidence.txt","mimeType":"text/plain","buffer":b"fixture evidence"})
+            expect(page.locator(".assistant-composer")).to_contain_text("evidence.txt")
+            page.get_by_role("link", name="Open saved task").click()
+            expect(page).to_have_url(f"{overview}/tasks/{TASK}")
+            page.go_back()
+            expect(composer).to_have_value("پیگیری کار")
+            expect(page.locator(".assistant-composer")).to_contain_text("evidence.txt")
+            assert len(writes) == 6 and not errors and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            print(f"{width}px: Overview entry, editable draft roundtrip, explicit intake, reviewed actions and receipts PASS")
+
+            messages.append({**message, "id": FOLLOWUP, "sequence": 2, "content": "A saved follow-up"})
+            turns.append({**turn, "id": FOLLOWUP_TURN, "message_id": FOLLOWUP, "state": "blocked",
+                          "run_id": None, "response_available": False, "response_text": None})
+            turn.update(state="unknown", run_id=PROFILE, blocked_reason="USAGE_EXCEEDS_BOUND",
+                        response_available=False, response_text=None)
+            page.reload(wait_until="networkidle")
+            expect(page.get_by_text("A saved follow-up", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Open latest request").click()
+            expect(page.locator(f"#assistant-turn-{FOLLOWUP_TURN}")).to_be_focused()
+            expect(page.get_by_text("The model reported usage above the confirmed limit. The reservation needs review.")).to_be_visible()
+            expect(page.get_by_text("An earlier request is still pending", exact=False)).to_be_visible()
+            expect(page.get_by_role("button", name="Confirm model request")).to_have_count(0)
+            page.get_by_role("button", name="Start a new conversation").click()
+            expect(page).to_have_url(url)
+            expect(composer).to_have_value("")
+            page.go_back(wait_until="networkidle")
+            expect(page.get_by_text("A saved follow-up", exact=True)).to_be_visible()
+            assert len(writes) == 6 and not errors
+            print(f"{width}px: unresolved earlier run explains the hold, opens a separate draft and preserves the message PASS")
+            project = {"id":TASK,"name":"Scoped project"}
+            progress = {"project":project,"plan_sha256":"b"*64,"checked_at":STAMP,"next_step":None,
+                        "tasks":[],"issues":[],"execution_state":None,"work_reported":False,"qa":None,"can_prepare":False}
+            for mid, title in ((SPECIALIST,"First repair"),(PROFILE,"Second repair")):
+                repairs.append({"id":mid,"title":title,"turn_id":TURN,"state":"reviewed","progress":progress})
+            page.reload(wait_until="networkidle")
+            status = page.get_by_role("region", name="Request work status")
+            status.get_by_text("Other missions in this conversation",exact=False).click()
+            status.locator("article").filter(has_text="Second repair").get_by_role("button",name="Follow up on this mission").click()
+            expect(status.locator(":scope > article")).to_contain_text("Second repair")
+            expect(page.locator(".assistant-repair-target")).to_contain_text("Second repair")
+            composer.fill("Check this screenshot")
+            page.locator('.assistant-composer input[type=file]').set_input_files({
+                "name":"evidence.png","mimeType":"image/png","buffer":b"fixture image"})
+            page.route("**/artifacts*", lambda r: r.fulfill(json={"id":TASK,"sha256":"c"*64}))
+            page.get_by_role("button",name="Send",exact=True).click()
+            retry = page.get_by_role("button",name="Retry request")
+            expect(retry).to_be_visible()
+            status.get_by_role("link",name="Second repair",exact=True).click()
+            page.go_back()
+            expect(retry).to_be_visible()
+            retry.click()
+            expect(composer).to_have_value("")
+            assert len(attempts)==2 and attempts[0]==attempts[1]
+            for reload_page in (False,True):
+                if reload_page:
+                    page.reload(wait_until="networkidle")
+                expect(status.locator(":scope > article")).to_contain_text("Second repair")
+                followup = page.locator(f"#assistant-turn-{FOLLOWUP_TURN}")
+                expect(followup).to_contain_text("1 attached image will be shared with Review provider.")
+                expect(followup.get_by_role("checkbox")).to_have_count(0)
+                expect(followup.get_by_role("button",name="Analyze and prepare repair")).to_have_count(0)
+            assert not errors, errors
+            print(f"{width}px: scoped evidence, selected mission, same-request retry and reloaded model quote PASS")
+            page.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", default="http://127.0.0.1:5173")
+    parser.add_argument("--chrome", default="/usr/bin/google-chrome")
+    args = parser.parse_args()
+    run(args.base_url.rstrip("/"), args.chrome)

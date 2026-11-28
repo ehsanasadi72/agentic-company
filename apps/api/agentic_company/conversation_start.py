@@ -1,0 +1,169 @@
+"""Explicit user-confirmed admission of one saved private turn to the model queue."""
+import json
+from uuid import UUID
+
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy.orm import sessionmaker
+
+from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
+from agentic_company.chat_admission import MAX_CHAT_OUTPUT_TOKENS, MAX_REQUEST_OUTPUT_TOKENS, admission_for_agent
+from agentic_company.chat_run_preparation import prepare_linked_chat_run
+from agentic_company.chat_transcript import ChatTranscriptError
+from agentic_company.conversation_context import ConversationContextError
+from agentic_company.conversation_runs import ConversationRunLinkError
+from agentic_company.conversation_turns import view
+from agentic_company.conversations import principal
+from agentic_company.context_preview import ContextSelection
+from agentic_company.db import AssistantRepairIntentRow, ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.mission_coordination import can_approve_repair
+from agentic_company.model_budgets import ModelBudgetError
+from agentic_company.model_budget_units import BudgetUnit, budget_unit
+from agentic_company.model_run_calls import run_call_limit
+from agentic_company.model_runs import ModelRunError
+from agentic_company.model_runtime_config import ModelResolutionError
+from agentic_company.run_references import canonical_claims
+from agentic_company.project_scope import ProjectScopeError, visible_project_scope
+from agentic_company.skill_improvements import check_improvement_admission
+
+
+class StartTurnRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    expected_capacity_revision: int = Field(ge=1)
+    expected_price_revision: int = Field(ge=1)
+    confirm_max_reservation_microusd: int | None = Field(default=None, ge=1)
+    confirm_max_reservation_microcredits: int | None = Field(default=None, ge=1)
+    output_tokens: int | None = Field(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)
+    expected_context_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    confirm_image_manifest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    selected_references: ContextSelection | None = None
+    confirm_reference_send: bool = False
+    tool_grant_id: str | None = Field(default=None,
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    confirm_workspace_read: bool = False
+    prepare_repair_plan: bool = False
+    save_proposed_task: bool = False
+    start_repair_after_scope: bool = False
+
+    @model_validator(mode="after")
+    def explicit_reference_consent(self):
+        if (self.confirm_max_reservation_microusd is None) == (self.confirm_max_reservation_microcredits is None):
+            raise ValueError("Confirm the maximum reservation in one currency")
+        if (self.selected_references is None) != (not self.confirm_reference_send):
+            raise ValueError("Reference send confirmation must match the selection")
+        if (self.tool_grant_id is None) != (not self.confirm_workspace_read):
+            raise ValueError("Tool read confirmation must match the selected grant")
+        if self.tool_grant_id is not None and self.selected_references is not None:
+            raise ValueError("Select either references or a read tool grant")
+        if self.confirm_image_manifest_sha256 and (self.tool_grant_id or self.selected_references is not None
+                                                   or not self.expected_context_sha256):
+            raise ValueError("Confirm the image request with its quoted conversation context")
+        if self.start_repair_after_scope and not self.prepare_repair_plan:
+            raise ValueError("Confirm automatic repair preparation before authorizing work")
+        if self.save_proposed_task and self.prepare_repair_plan:
+            raise ValueError("Choose one kind of Assistant follow-up work")
+        return self
+
+    @property
+    def unit(self) -> BudgetUnit:
+        return budget_unit(self.confirm_max_reservation_microcredits)
+
+    @property
+    def confirmed_amount(self) -> int:
+        return (self.confirm_max_reservation_microcredits if self.confirm_max_reservation_microcredits is not None
+                else self.confirm_max_reservation_microusd)
+
+
+def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
+    route = "/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/start"
+
+    @app.post(route, status_code=202)
+    def start_turn(workspace_id: str, conversation_id: UUID, turn_id: UUID,
+                   payload: StartTurnRequest, request: Request):
+        actor = principal(request)
+        cid, tid = str(conversation_id), str(turn_id)
+        with factory.begin() as session:
+            conversation = session.get(ConversationRow, cid)
+            turn = session.get(ConversationTurnRow, tid)
+            if (not conversation or conversation.workspace_id != workspace_id or
+                    conversation.owner_principal_id != actor or not turn or
+                    turn.workspace_id != workspace_id or turn.conversation_id != cid):
+                raise HTTPException(404, "Conversation turn not found")
+            work_kind = "repair" if payload.prepare_repair_plan else "task" if payload.save_proposed_task else None
+            if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
+                    or payload.selected_references or payload.tool_grant_id):
+                raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
+            if turn.run_id:
+                # The same turn can never request another paid execution.
+                run = session.get(ModelRunRow, turn.run_id)
+                if (not run or run.workspace_id != workspace_id or
+                        run.reference_claims_json != canonical_claims(payload.selected_references) or
+                        run.attachment_manifest_sha256 != payload.confirm_image_manifest_sha256 or
+                        run.tool_grant_id != (str(payload.tool_grant_id) if payload.tool_grant_id else None) or
+                        budget_unit(run.budget_microcredits) != payload.unit or
+                        (run.budget_microcredits or run.budget_microusd) != payload.confirmed_amount or
+                        (payload.output_tokens is not None and
+                         run.output_token_bound != payload.output_tokens * run_call_limit(run))):
+                    raise HTTPException(409, "Reservation, output limit or reference selection differs from the queued request")
+                if payload.expected_context_sha256 and run.context_sha256 != payload.expected_context_sha256:
+                    raise HTTPException(409, "Conversation context differs from the queued request")
+                intent = session.get(AssistantRepairIntentRow, tid)
+                if ((intent.work_kind if intent else None) != work_kind or
+                        bool(intent and intent.start_after_scope) != payload.start_repair_after_scope):
+                    raise HTTPException(409, "Assistant follow-up consent differs from the queued request")
+                return view(turn)
+            if turn.state != "blocked" or not conversation.agent_id:
+                raise HTTPException(409, "Conversation turn is not ready")
+            if payload.start_repair_after_scope and not can_approve_repair(request, workspace_id):
+                raise HTTPException(403, "A workspace reviewer must authorize automatic repair coordination.")
+            check_improvement_admission(session, workspace_id, tid, extra_context=(
+                payload.tool_grant_id or payload.selected_references or payload.confirm_image_manifest_sha256))
+            try:
+                scope = visible_project_scope(session, workspace_id, cid)
+                image_quote = quote_assistant_images(session, conversation, turn)
+                image_digest = image_quote['manifest_sha256'] if image_quote else None
+                if image_digest != payload.confirm_image_manifest_sha256:
+                    raise HTTPException(409, "Confirm the current message's image inputs before starting")
+                admission = admission_for_agent(session, workspace_id, conversation.agent_id,
+                    tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
+                    project_id=scope.project_id if scope else None, output_tokens=payload.output_tokens,
+                    default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS if image_digest else MAX_CHAT_OUTPUT_TOKENS)
+                if (admission.capacity_revision != payload.expected_capacity_revision or
+                        admission.price_revision != payload.expected_price_revision or
+                        admission.currency != payload.unit or admission.reservation_amount != payload.confirmed_amount):
+                    raise HTTPException(409, "Model cost or limits changed; refresh before starting")
+                run, transcript = prepare_linked_chat_run(session, request.app.state.security.settings, actor,
+                    workspace_id, cid, tid, admission.input_token_bound,
+                    admission.output_token_bound, admission.capacity_revision_id,
+                    selected_references=payload.selected_references,
+                    tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
+                    attachment_manifest_sha256=image_digest)
+                if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
+                    raise HTTPException(409, "Conversation context changed; refresh before starting")
+                snapshot = json.loads(run.config_snapshot_json)
+                if (run.price_revision_id != admission.price_revision_id or
+                        snapshot.get("profile_id") != admission.profile_id or
+                        budget_unit(run.budget_microcredits) != admission.currency or
+                        (run.budget_microcredits or run.budget_microusd) != admission.reservation_amount or
+                        run_call_limit(run) != admission.model_call_limit):
+                    raise ModelRunError("ADMISSION_CHANGED")
+            except ModelRunError as error:
+                if error.code == "SKILL_CONTEXT_TOO_LARGE":
+                    raise HTTPException(413, "Active Skills and conversation exceed the declared context capacity") from None
+                if error.code.startswith("ATTACHMENT_"):
+                    raise HTTPException(409, "The current attachments cannot be sent with this model request") from None
+                if error.code == "REFERENCE_CONTEXT_TOO_LARGE":
+                    raise HTTPException(413, "Selected references exceed the declared context byte ceiling") from None
+                if error.code.startswith("PROJECT_BUDGET_"):
+                    raise HTTPException(409, "Project budget is missing or has insufficient balance") from None
+                raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
+            except ProjectScopeError:
+                raise HTTPException(409, "Project execution target, access or tool is unavailable") from None
+            except (ModelResolutionError, ModelBudgetError,
+                    ConversationRunLinkError, ConversationContextError, ChatTranscriptError):
+                raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
+            if work_kind:
+                session.add(AssistantRepairIntentRow(turn_id=tid, workspace_id=workspace_id,
+                                                      work_kind=work_kind,
+                                                      start_after_scope=payload.start_repair_after_scope))
+            return view(turn)

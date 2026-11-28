@@ -1,0 +1,41 @@
+"""Turn one validated provider proposal into a scoped, durable read result.
+
+This is an internal step, not a complete model loop. A dispatcher must first
+reserve and claim its Run, then account for all provider steps before finishing.
+"""
+import json
+from uuid import NAMESPACE_URL, uuid5
+
+from sqlalchemy.orm import Session
+
+from agentic_company.db import ModelRunRow
+from agentic_company.provider_results import ReadToolProposal
+from agentic_company.tool_invocation import ToolInvocationError, invoke_workspace_read
+from agentic_company.tool_registry import READ_TOOL_INPUTS
+
+
+def execute_read_tool_step(session: Session, workspace_id: str, run_id: str,
+                           grant_id: str, proposal: ReadToolProposal) -> dict:
+    """Use a dispatcher-selected grant; the model cannot choose or enlarge it.
+
+    The Run/call ID maps to one durable request key. Repeating the exact call
+    revalidates source and grant; changed arguments conflict instead of
+    consuming another grant call or returning a stale result.
+    """
+    if not isinstance(proposal, ReadToolProposal) or proposal.tool_key not in READ_TOOL_INPUTS:
+        raise ToolInvocationError("TOOL_PROPOSAL_INVALID")
+    run = session.get(ModelRunRow, run_id)
+    if not run or run.workspace_id != workspace_id or run.tool_grant_id != grant_id:
+        raise ToolInvocationError("TOOL_SCOPE_DENIED")
+    try:
+        model_id = json.loads(run.config_snapshot_json)["model_id"]
+    except (TypeError, ValueError, KeyError):
+        raise ToolInvocationError("TOOL_PROPOSAL_INVALID") from None
+    if model_id != proposal.model_id:
+        raise ToolInvocationError("TOOL_PROPOSAL_INVALID")
+    request_key = str(uuid5(NAMESPACE_URL, run_id + ":" + proposal.call_id))
+    result = invoke_workspace_read(session, workspace_id, run_id, grant_id,
+                                    request_key, proposal.tool_key, proposal.arguments)
+    return {"role": "tool", "tool_call_id": proposal.call_id,
+            "content": json.dumps(result, ensure_ascii=False, sort_keys=True,
+                                  separators=(",", ":"))}

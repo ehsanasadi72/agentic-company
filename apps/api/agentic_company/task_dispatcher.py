@@ -1,0 +1,175 @@
+"""Opt-in Task-to-Agent dispatch through the existing real LangGraph advisory worker.
+
+This worker only changes durable PostgreSQL business/queue records. It never
+runs shell tools, executes repository code, accepts QA, or changes ownership
+without the pre-approved dispatch request's declared capability constraints.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+from agentic_company.secrets import database_url as resolve_database_url
+import time
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from agentic_company.db import (
+    AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
+    MissionTaskConsultationRow, MissionTaskRow, OrganizationRelationRow,
+    TaskDispatchRow, make_session_factory,
+)
+from agentic_company.mission_tasks import (
+    MAX_ATTEMPTS, approved_mission, latest_consultation, lock_task_graph,
+    move, pending_dependencies,
+)
+
+LOG = logging.getLogger("agentic_company.task_dispatcher")
+
+
+def capabilities_match(agent: AgentProfileRow, required: list[str]) -> bool:
+    if not agent.enabled:
+        return False
+    try:
+        declared = json.loads(agent.capabilities_json)
+        if not isinstance(declared, list):
+            return False
+        offered = {value.casefold().strip() for value in declared if isinstance(value, str)}
+    except (TypeError, ValueError):
+        return False
+    return set(required).issubset(offered)
+
+
+def pick_specialist(session: Session, wid: str, owner: AgentProfileRow,
+                    required: list[str]) -> AgentProfileRow | None:
+    candidates = [agent for agent in session.scalars(select(AgentProfileRow).where(
+        AgentProfileRow.workspace_id == wid,
+        AgentProfileRow.enabled.is_(True),
+    )) if agent.id != owner.id and capabilities_match(agent, required)]
+    if not candidates:
+        return None
+    # Prefer a declared consult edge; never infer authorization from a profile name.
+    related = set(session.scalars(select(OrganizationRelationRow.target_id).where(
+        OrganizationRelationRow.workspace_id == wid,
+        OrganizationRelationRow.source_id == owner.id,
+        OrganizationRelationRow.kind == "consults",
+    )).all())
+    return min(candidates, key=lambda agent: (
+        agent.id not in related, agent.name.casefold(), agent.id,
+    ))
+
+
+def process_one(factory: sessionmaker) -> bool:
+    """Claim and dispatch one intent atomically; no model call in this transaction."""
+    with factory.begin() as session:
+        dispatch = session.scalar(
+            select(TaskDispatchRow).where(TaskDispatchRow.state == "queued")
+            .order_by(TaskDispatchRow.created_at, TaskDispatchRow.task_id)
+            .with_for_update(skip_locked=True).limit(1)
+        )
+        if dispatch is None:
+            return False
+        lock_task_graph(session, dispatch.mission_id)
+
+        def block(reason: str) -> bool:
+            dispatch.state = "blocked"
+            dispatch.error_code = reason
+            return True
+
+        try:
+            _, approved_sha = approved_mission(
+                session, dispatch.workspace_id, dispatch.mission_id
+            )
+        except HTTPException:
+            return block("TASK_PLAN_NOT_APPROVED")
+
+        task = session.get(MissionTaskRow, dispatch.task_id)
+        if (not task or task.workspace_id != dispatch.workspace_id or
+                task.mission_id != dispatch.mission_id or
+                task.plan_sha256 != approved_sha or task.state != "pending" or
+                task.version != dispatch.expected_version):
+            return block("TASK_CHANGED_BEFORE_DISPATCH")
+        if task.attempts >= MAX_ATTEMPTS:
+            return block("TASK_ATTEMPTS_EXHAUSTED")
+        if pending_dependencies(session, task):
+            return block("TASK_DEPENDENCIES_PENDING")
+        if latest_consultation(session, task.id):
+            return block("TASK_ALREADY_HAS_CONSULTATION")
+
+        owner_required = json.loads(dispatch.owner_capabilities_json)
+        specialist_required = json.loads(dispatch.specialist_capabilities_json)
+        if task.owner_agent_id:
+            owner = session.get(AgentProfileRow, task.owner_agent_id)
+            if not owner or owner.workspace_id != dispatch.workspace_id or not capabilities_match(owner, owner_required):
+                return block("OWNER_CAPABILITY_MISMATCH")
+        else:
+            available = [agent for agent in session.scalars(select(AgentProfileRow).where(
+                AgentProfileRow.workspace_id == dispatch.workspace_id,
+                AgentProfileRow.enabled.is_(True),
+            )) if capabilities_match(agent, owner_required)]
+            if not available:
+                return block("NO_CAPABLE_OWNER")
+            owner = min(available, key=lambda agent: (agent.name.casefold(), agent.id))
+
+        specialist = pick_specialist(session, dispatch.workspace_id, owner, specialist_required)
+        if not specialist:
+            return block("NO_CAPABLE_SPECIALIST")
+
+        # The Task ID is server-generated; a stable short hash gives one dispatch key.
+        request_key = "dispatch-" + hashlib.sha256(
+            (dispatch.mission_id + ":" + task.id).encode()
+        ).hexdigest()[:28]
+        consultation = CollaborationRequestRow(
+            workspace_id=dispatch.workspace_id, mission_id=dispatch.mission_id,
+            parent_id=None, from_agent_id=owner.id, to_agent_id=specialist.id,
+            kind="consult", request_key=request_key,
+            purpose="Investigate Task: " + task.title,
+            expected_result=task.expected_result, hops=1, state="pending",
+        )
+        session.add(consultation)
+        session.flush()
+        session.add(CollaborationRunRow(
+            collaboration_id=consultation.id, workspace_id=dispatch.workspace_id,
+            state="queued", attempts=0,
+        ))
+        task_link = MissionTaskConsultationRow(
+            workspace_id=dispatch.workspace_id, mission_id=dispatch.mission_id,
+            task_id=task.id, collaboration_id=consultation.id, state="waiting",
+        )
+        session.add(task_link)
+        session.flush()
+        move(session, task, dispatch.expected_version, "advisory_dispatched",
+             owner_agent_id=owner.id, state="active",
+             attempts=MissionTaskRow.attempts + 1)
+        dispatch.state = "dispatched"
+        dispatch.consultation_id = task_link.id
+        dispatch.error_code = None
+        return True
+
+
+from agentic_company.worker_observation import observed_worker
+
+
+@observed_worker('dispatcher')
+def main() -> None:
+    logging.basicConfig(level=logging.INFO)
+    url = resolve_database_url()
+    if not url.startswith("postgresql"):
+        raise RuntimeError("Task dispatcher requires PostgreSQL")
+    engine, factory = make_session_factory(url, expected_role=os.getenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE"))
+    LOG.info("Task dispatcher ready: explicit advisory-only requests")
+    try:
+        while True:
+            if not process_one(factory):
+                time.sleep(2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    main()

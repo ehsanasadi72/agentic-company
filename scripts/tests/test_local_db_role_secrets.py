@@ -1,0 +1,56 @@
+"""Local role files stay private and cannot silently drift from their source."""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "apps/api"))
+from agentic_company.db_role_config import DB_ROLE_FILES
+from local_db_role_secrets import prepare_runtime_copy, verify_runtime_copy
+
+
+def _source(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir(mode=0o700)
+    for name, role in DB_ROLE_FILES.items():
+        path = source / name
+        path.write_text(f"postgresql+psycopg://{role}:fixture-{role}@db:5432/agentic_company\n")
+        path.chmod(0o600)
+    return source
+
+
+def _docker_available():
+    return bool(shutil.which("docker") and subprocess.run(
+        ["docker", "info", "--format", "{{.ServerVersion}}"],
+        capture_output=True, check=False).returncode == 0)
+
+
+@pytest.mark.skipif(not _docker_available(), reason="Local Docker daemon unavailable")
+def test_runtime_copy_is_private_idempotent_and_detects_drift(tmp_path):
+    source = _source(tmp_path)
+    runtime = tmp_path / "runtime"
+    prepare_runtime_copy(source, runtime)
+    verify_runtime_copy(source, runtime)
+    prepare_runtime_copy(source, runtime)
+    assert runtime.stat().st_mode & 0o777 == 0o711
+    assert all((runtime / name).stat().st_mode & 0o777 == 0o600 for name in DB_ROLE_FILES)
+    changed = source / "api_url"
+    changed.write_text("postgresql+psycopg://agentic_company_api:changed-fixture@db:5432/agentic_company\n")
+    changed.chmod(0o600)
+    with pytest.raises(ValueError, match="differs"):
+        verify_runtime_copy(source, runtime)
+    with pytest.raises(ValueError, match="differs"):
+        prepare_runtime_copy(source, runtime)
+
+
+def test_runtime_copy_rejects_source_as_target_and_public_source(tmp_path):
+    source = _source(tmp_path)
+    with pytest.raises(ValueError, match="separate"):
+        prepare_runtime_copy(source, source)
+    (source / "model_url").chmod(0o644)
+    with pytest.raises(ValueError, match="private regular file"):
+        prepare_runtime_copy(source, tmp_path / "runtime")

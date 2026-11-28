@@ -1,0 +1,18 @@
+.skill-builder{padding-top:3px;margin-top:0;color:var(--ink)}
+.skill-builder h3{margin:0 0 8px;font-size:16px;color:var(--ink)}
+.skill-builder p,.skill-builder small{color:var(--muted);font-size:12px;line-height:1.6}
+.skill-builder-form,.skill-builder-actions{display:grid;gap:12px;margin-top:16px}
+.skill-builder label{display:grid;gap:6px;color:var(--ink);font-size:12px;font-weight:700}
+.skill-builder input,.skill-builder select,.skill-builder textarea{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink);padding:10px 12px;font:inherit}
+.skill-builder textarea{resize:vertical;min-height:75px}
+.skill-builder button{border:1px solid var(--accent-action);border-radius:8px;background:var(--accent-action);color:#fff;padding:9px 13px;font-weight:700;font-size:12px;cursor:pointer}
+.skill-builder button:disabled{opacity:.5;cursor:not-allowed}
+.skill-builder-error{background:#392229;padding:8px;border-radius:8px;color:#ffd6dd!important}
+.skill-builder-review{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px}
+.skill-builder-review strong,.skill-builder-review small{display:block;margin-bottom:6px}
+.skill-builder-review p{white-space:pre-wrap;overflow-wrap:anywhere}
+.skill-builder-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.skill-builder-history{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.skill-builder-history strong,.skill-builder-history small{display:block}
+.skill-builder-history ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.skill-builder-history li{display:grid;gap:3px;color:var(--muted);font-size:12px}

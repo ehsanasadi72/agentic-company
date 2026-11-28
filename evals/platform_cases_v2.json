@@ -1,0 +1,24 @@
+{
+  "version": "platform-cases-v2",
+  "fixture_cases": [
+    {"id": "m0_plan_unicode", "test_node": "apps/api/tests/test_mission_tasks.py::test_materialization_preserves_full_approved_unicode_steps_and_replays"},
+    {"id": "m0_schema", "test_node": "apps/api/tests/test_migrations.py::test_initial_migration_matches_application_metadata"},
+    {"id": "m0_scope", "test_node": "apps/api/tests/test_security.py::test_workspace_rbac_filters_lists_and_both_path_parameter_styles"},
+    {"id": "m0_route_inventory", "test_node": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied"},
+    {"id": "m1_usage_unknown", "test_node": "apps/api/tests/test_model_run_results.py::test_missing_usage_never_releases_reservation_or_claims_success"},
+    {"id": "m2_knowledge_acl", "test_node": "apps/api/tests/test_knowledge_sources.py::test_workspace_visibility_private_owner_and_role"},
+    {"id": "m2_cited_answer_fixture", "test_node": "apps/api/tests/test_grounded_response.py::test_cited_answer_is_structured_and_settled"},
+    {"id": "m2_no_answer_fixture", "test_node": "apps/api/tests/test_grounded_response.py::test_no_answer_is_explicit_and_settled"},
+    {"id": "m3_bounded_read_fixture", "test_node": "apps/api/tests/test_chat_tool_dispatch.py::test_confirmed_tool_turn_reads_once_and_settles_both_provider_steps"},
+    {"id": "m3_revoked_source_fixture", "test_node": "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send"},
+    {"id": "m4_reviewed_child_fixture", "test_node": "apps/api/tests/test_task_interactions.py::test_parent_consultation_uses_only_a_verified_child_return[none-sqlite]"},
+    {"id": "m4_changed_child_fixture", "test_node": "apps/api/tests/test_task_interactions.py::test_parent_consultation_uses_only_a_verified_child_return[finish-sqlite]"},
+    {"id": "m4_consultation_stop_fixture", "test_node": "apps/api/tests/test_mission_tasks.py::test_task_consultation_count_stops_additional_model_requests"}
+  ],
+  "live_cases": [
+    {"id": "m1_real_provider_two_turn", "requires": "authorized provider response and measured usage"},
+    {"id": "m2_grounded_citation", "requires": "ingest, retrieval and live model evidence"},
+    {"id": "m3_external_effect_reconcile", "requires": "disposable external target and verified operation ledger"},
+    {"id": "m4_delegated_return", "requires": "versioned plan and bounded collaboration runtime"}
+  ]
+}

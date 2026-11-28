@@ -1,0 +1,116 @@
+body { color: var(--ink); background: var(--page); }
+a { color: var(--accent); }
+button { transition: background var(--ux-motion-fast), border-color var(--ux-motion-fast); }
+
+
+.workspace-header, .hub-heading { margin-block: 0 16px; }
+.workspace-header h1, .hub-heading h1, .workspace-page-header h1 { margin: 3px 0 0; color: var(--ink); font-weight: 700; }
+.workspace-header p:not(.eyebrow) { margin-block: 5px 0; color: var(--muted); }
+.workspace-page-header { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 0 0 18px; }
+.workspace-page-header .eyebrow { margin: 0 0 4px; color: var(--muted); }
+.workspace-page-header .primary-button { margin: 0; white-space: nowrap; }
+.workspace-back-link { display: inline-flex; align-items: center; margin: 0 0 13px; color: var(--accent); font-size: 13px; font-weight: 650; text-decoration: none; }
+.workspace-archive { margin-bottom: 24px; color: var(--muted); }
+.workspace-archive summary { width: fit-content; padding: 8px 0; cursor: pointer; }
+.workspace-archive .workspace-directory { margin: 10px 0 0; }
+.workspace-directory { margin-bottom: 16px; }
+.workspace-directory-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 110px;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--ux-radius-panel);
+}
+.workspace-directory-card strong { color: var(--ink); font-size: 16px; }
+.workspace-directory-card p { margin: 5px 0 11px; color: var(--muted); font-size: 13px; }
+.workspace-directory-card span { margin-top: auto; color: var(--accent); font-weight: 650; }
+.workspace-directory-card:hover { border-color: var(--accent); }
+.template-option.selected { color: var(--ink); background: var(--accent-pale); }
+
+.empty-state, .workspace-settings, .setup-guide, .session-recovery {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.empty-state :is(h1,h3) { color: var(--ink); }
+.access-status { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.access-status span { color: var(--muted); }
+.access-status button, .setup-guide button, .session-recovery button {
+  color: var(--ink);
+  background: var(--paper-muted);
+  border-color: var(--line-strong);
+}
+.conversations-panel, .manual-tasks, .work-inbox, .knowledge-panel { color: var(--ink); }
+.conversations-layout aside, .conversation-content, .manual-task-form, .manual-task-list > li,
+.knowledge-layout > aside, .knowledge-layout > div {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.conversations-panel h3, .knowledge-panel h3, .manual-task-list strong, .work-inbox-list strong { color: var(--ink); }
+.conversations-panel > p, .work-inbox .section-heading p, .knowledge-panel > p { color: var(--muted); }
+.conversation-form { background: var(--paper-muted); border-color: var(--line); }
+.conversation-content-empty p { color: var(--muted); }
+.conversation-form :is(input,textarea,select), .manual-task-form :is(input,textarea,select),
+.knowledge-panel :is(input,textarea,select), .work-inbox-filters select {
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+}
+.conversation-list button[aria-pressed="true"], .knowledge-panel li button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--accent-pale);
+  border-color: var(--accent);
+}
+.conversations-panel button, .manual-tasks button, .work-inbox button, .knowledge-panel button {
+  color: var(--ink);
+  background: var(--paper-muted);
+  border-color: var(--line-strong);
+}
+.conversations-panel .conversation-new-button, .conversations-panel .conversation-composer-footer button,
+.manual-tasks .manual-task-create-footer button, .work-inbox .work-inbox-new,
+.mission-refresh, .mission-approve, .mission-evidence button, .organization-heading button, .organization-form button {
+  color: #fff;
+  background: var(--accent-action);
+  border-color: var(--accent-action);
+  font-weight: 680;
+}
+.conversation-agent-response, .conversation-task-draft { color: var(--ink); }
+.missions-panel, .mission-card, .mission-evidence, .organization-panel {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.mission-card strong, .organization-panel :is(h2,h3), .organization-agent-card strong { color: var(--ink); }
+.mission-card p, .mission-proposal, .organization-heading p:not(.eyebrow), .organization-note,
+.organization-directory-heading p, .organization-agent-card summary small { color: var(--muted); }
+.mission-state, .organization-chip { color: var(--accent); background: var(--accent-pale); border-color: var(--line); }
+.organization-agent-card, .organization-team { background: var(--paper-muted); border-color: var(--line); }
+.organization-section, .organization-directory, .organization-customize { border-top-color: var(--line); }
+.organization-form :is(input,select) { color: var(--ink); background: var(--field); border-color: var(--line-strong); }
+.organization-customize { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+.organization-customize > h3 { margin: 0 0 5px; color: var(--ink); font-size: 16px; }
+.organization-customize > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.organization-settings-group {
+  margin: 7px 0;
+  padding-inline: 13px;
+  background: var(--paper-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--ux-radius-panel);
+}
+.organization-settings-group > summary { padding-block: 11px; color: var(--ink); font-size: 13px; font-weight: 650; cursor: pointer; }
+.organization-settings-group[open] > summary { border-bottom: 1px solid var(--line); }
+.organization-settings-group .organization-section { margin: 0; padding-block: 13px; border-top: 0; }
+.organization-settings-group .organization-form label { color: var(--muted); font-size: 12px; }
+.organization-settings-group :is(.organization-relation,.organization-templates button) { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.organization-settings-group :is(.organization-relation p,.organization-relation small,.organization-templates small) { color: var(--muted); }
+.director-actions small { color: var(--muted); }
+.director-actions button { color: #fff; background: var(--accent-action); }
+
+@media (max-width: 650px) {
+  .workspace-page-header { flex-direction: column; align-items: stretch; }
+  .workspace-page-header .primary-button { width: 100%; }
+}

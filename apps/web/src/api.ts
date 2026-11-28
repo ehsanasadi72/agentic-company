@@ -1,0 +1,1348 @@
+import type { AttachmentMedia } from './managedArtifactMedia';
+import {coalesceRead,forgetPendingReads,invalidateReadContext,readContextVersion} from './pendingReads';
+import { clearAccess, permitsRequest, type Capabilities } from './accessState';
+export type OperatingModel = 'company' | 'team' | 'project' | 'mission' | 'custom';
+
+export type Blueprint = {
+  id: string;
+  name: string;
+  operating_model: OperatingModel;
+  description: string;
+  starter_roles: string[];
+};
+
+export type Workspace = {
+  id: string;
+  name: string;
+  description: string;
+  blueprint_id: string;
+  created_at: string;
+  version?: number;
+  archived_at?: string | null;
+};
+export type WorkspaceLifecycleUpdate = {
+  expected_version: number;
+  name?: string;
+  description?: string;
+  status?: 'active' | 'archived';
+};
+export type AssistantSettings = {agent_id:string|null;version:number};
+export type Project = {id:string;workspace_id:string;name:string;description:string;
+  aliases?:string[]|null;
+  status:'active'|'archived';version:number;created_at:string;updated_at:string};
+export type ProjectWork = {missions:{id:string;objective:string;state:string}[];
+  tasks:{id:string;mission_id:string|null;title:string;state:string}[];
+  next_mission_cursor:string|null;next_task_cursor:string|null};
+export type StoreEnvironment = {
+  id:string; slug:string; kind:'staging'|'production'; origin:string; status:'active'|'archived'; version:number;
+  platform_version:string; commerce_version:string; theme_version:string; observed_at:string|null;
+};
+export type StoreSite = {id:string; slug:string; name:string; status:'active'|'archived'; version:number; environments:StoreEnvironment[]};
+export type ExternalOperationProposal = {
+  request_id:string; site_id:string; environment_id:string; expected_environment_version:number;
+  resource_id:string; expected_revision:number; label:string;
+};
+export type ExternalOperation = {
+  id:string; state:'proposed'|'queued'|'dispatching'|'verified'|'blocked'|'unknown';
+  origin:string; environment_id:string; environment_version:number; resource_id:string;
+  label:string; expected_revision:number; version:number; proposal_sha256:string; error_code:string|null;
+  applied_revision:number|null; observed_revision:number|null; receipt_sha256:string|null;
+  reconcile_attempts:number; next_check_at:string|null;
+};
+export type CatalogEvidence = {
+  status:'found'|'not_found'; environment_id:string; origin:string; sku:string; observed_at:string; sha256:string;
+  workspace_id:string; project_id:string; site_id:string; project_version:number; environment_version:number;
+  product:{id:number; name:string; sku:string; type:string; status:string}|null;
+  variations:{id:number;sku:string;status:string}[]; variation_count:number;
+};
+export type Goal = {id:string;workspace_id:string;title:string;description:string;
+  metric_name:string;metric_unit:string;baseline_value:string;target_value:string;
+  direction:'increase'|'decrease';horizon_on:string;status:'active'|'archived';
+  version:number;owner_is_current_user:boolean;created_at:string;updated_at:string};
+export type GoalObservation = {id:string;goal_id:string;measured_value:string;
+  evidence_note:string;recorded_by_current_user:boolean;verification:'unverified';created_at:string};
+export type GoalSchedule = {version:number;every_days:number;starts_at:string;next_due_at:string|null;enabled:boolean};
+export type GoalCheckIn = {id:string;task_id:string;scheduled_for:string;schedule_version:number;observation_id:string|null};
+export type GoalCitation = Pick<KnowledgeHit, 'source_id' | 'revision' | 'quote' | 'start' | 'end' | 'content_sha256'>;
+export type GoalReview = {review_version:number;verdict:'accepted'|'rejected';
+  state:'accepted'|'rejected'|'evidence_stale';reason:string;policy_version:string;
+  citation:(GoalCitation & {source_title:string})|null;reviewer_is_current_user:boolean;created_at:string};
+export type GoalProgress = {observation_id:string|null;review_state:GoalReview['state']|'no_observation'|'awaiting_review';
+  review:GoalReview|null;progress_percent:string|null};
+
+export type ManualTask = {id: string; workspace_id: string; title: string; expected_result: string;
+  owner_agent_id: string | null; owner_type: 'human' | 'agent' | 'unassigned'; owner_is_current_user: boolean;
+  priority: 'low' | 'normal' | 'high' | 'urgent'; due_on: string | null;
+  state: string; version: number; execution_available: boolean; unfinished_prerequisites?: number;
+  origin_kind?: 'conversation_response'; origin_conversation_id?: string; origin_turn_id?: string};
+export type ManualTaskFilters = {priority?: string; owner?: string; state?: string; due_before?: string; q?: string; goal_id?: string};
+export type ManualTaskRelationships = {
+  task_version: number;
+  prerequisite_limit: number;
+  goal: Pick<Goal, 'id' | 'title' | 'status'> | null;
+  prerequisites: {id: string; title: string | null; reported_done: boolean}[];
+};
+export type TaskOwnerIssue = {code: string; required_capabilities: string[]};
+export type TaskQAStatus = {state: string; verdict: string | null; revision: string;
+  job_id?: string; receipt_id?: string | null; version?: number};
+export type WorkInboxItem = {work_readiness?: string | null; owner_issue?: TaskOwnerIssue | null; functional_qa?: TaskQAStatus | null;attention?:{cue:string;read:boolean};id:string;kind:'standalone'|'mission';mission_id:string|null;title:string;expected_result?:string;
+  state:string;owner_agent_id:string|null;owner_type:'human'|'agent'|'unassigned';
+  owner_is_current_user:boolean;priority:ManualTask['priority'];due_on:string|null;created_at:string;tags?:string[];
+  unfinished_prerequisites?: number; projects?: {id: string; name: string}[]};
+export type WorkInboxFilters = {kind?:'standalone'|'mission';owner?:'mine'|'agent'|'unassigned';
+  project_id?:string;tag?:string;q?:string;attention?:'true'};
+export type ManualTaskProgress = {id: string; action: string; note: string; from_state: string; to_state: string; task_version: number; actor_is_current_user: boolean; created_at: string};
+export type ModelConnection = {id: string; workspace_id: string; name: string; provider_kind: string;
+  transport: string; base_url: string; enabled: boolean; version: number; credential_saved: boolean;
+  connectivity: string; execution_available: boolean};
+export type ModelProfile = {id: string; workspace_id: string; connection_id: string; name: string; model_id: string;
+  reasoning_effort: string; timeout_seconds: number; enabled: boolean; version: number;
+  image_input_enabled: boolean; response_model_id: string | null;
+  connection_enabled: boolean; connection_version: number; connection_version_at_registration: number;
+  availability: string; execution_available: boolean};
+export type AgentModelBinding = {agent_id: string; model_profile_id: string | null; version: number; execution_available: boolean;
+  model_id?: string | null; consultation_readiness?: {ready: boolean; blocker: string | null;
+    reservation_currency?: BudgetCurrency; max_reservation_microusd?: number; max_reservation_microcredits?: number;
+    output_tokens?: number}};
+export type ReadToolKey = 'knowledge.search'|'knowledge.artifact_excerpt'|'http.read'|'repository.inspect'|'woocommerce.catalog_read';
+export type KnowledgeReadScope = {source_ids:string[];project_id?:string};
+export type CatalogToolTarget = {project_id:string;site_id:string;environment_id:string;
+  project_version:number;site_version:number;environment_version:number};
+export type AgentKnowledgePolicy = {source_ids:string[];suggest_references:boolean};
+export type AgentKnowledgePolicyView = {revision:number;policy:AgentKnowledgePolicy|null};
+export type ToolGrant = {id:string;agent_id:string;tool_key:ReadToolKey;tool_version:number;
+  scope:{visibility:'workspace';source_ids?:string[];project_id?:string}|{url:string}|{checkout_id:string;revision_sha:string}|CatalogToolTarget;max_calls:number;used_calls:number;
+  status:'active'|'revoked'|'expired';version:number;expires_at:string;created_at:string};
+export type ToolSpec = {key:string;version:number;effect:'read'|'write';scope:string;
+  timeout_seconds:number;credential_required:boolean};
+export type ProjectExecutor = {principal_id:string; enabled:boolean; version:number};
+export type ProjectCheckout = {checkout_id:string; revision_sha:string; enabled:boolean; version:number};
+export type ProjectExecution = {can_execute:boolean; own_executor:ProjectExecutor|null; budget_configured:boolean;
+  checkouts:ProjectCheckout[]; has_more_checkouts:boolean};
+export type Conversation = {id: string; workspace_id: string; title: string; agent_id: string | null; visibility: 'private'; response_available: boolean; created_at: string;
+  project_id?:string; checkout_id?:string|null; checkout_revision_sha?:string|null; assistant_mode?:boolean};
+export type MessageAttachmentRef = {artifact_id:string;sha256:string};
+export type MessageAttachment = {artifact_id:string;available:true;filename:string;media_type:string;size_bytes:number}|
+  {artifact_id:string;available:false};
+export type ConversationMessage = {id: string; conversation_id: string; sequence: number; role: 'user'; content: string; created_at: string;
+  attachments?:MessageAttachment[]; repair_mission_id?:string};
+export type ConversationTurn = {id: string; conversation_id: string; message_id: string;
+  state: 'blocked' | 'queued' | 'completed' | 'unknown'; blocked_reason: string;
+  run_id: string | null; response_available: boolean; response_text: string | null;
+  saved_task_id?: string;
+  response_origin?: 'workspace';
+  grounding_state: 'cited' | 'conflicting_sources' | 'no_answer' | 'unverified' | null;
+  response_evidence: ({kind:'knowledge_quote';source_id:string;revision:number;start:number;end:number;content_sha256?:string}
+    | {kind:'memory_note';record_id:string;revision:number;confidence_basis:string;content_sha256?:string})[];
+  created_at: string};
+export type RepairIssue = {
+  code: string; message: string; task_id: string | null; required_capabilities: string[];
+};
+export type RepairProgress = {
+  project: {id: string; name: string} | null;
+  plan_sha256: string | null;
+  checked_at: string;
+  next_step: RepairIssue | null;
+  tasks: {id: string; title: string; state: string; owner_name: string | null; owner_agent_id?: string | null; owned: boolean; readiness: string | null}[];
+  issues: RepairIssue[];
+  execution_state: string | null;
+  work_reported: boolean;
+  work_report_task_id?: string | null;
+  qa: (TaskQAStatus & {task_id: string}) | null;
+  can_prepare: boolean;
+};
+export type AssistantActivity = {
+  events: { id: string; kind: string; at: string; turn_id: string | null; mission_id: string | null;
+    detail: string | null; state: string | null }[];
+  repairs: { id: string; title: string; turn_id: string; state: Mission['state']; project_name: string | null;
+    task_count: number; assigned_count: number; execution_state: string | null; qa_state: string | null; blockers: string[]; progress?: RepairProgress }[];
+  latest_request: { state: string; has_run: boolean; run_state: string | null; response_available: boolean } | null;
+  history_limited: boolean;
+};
+export type AssistantAction = {
+  index:number; proposal_hash:string; agent:OrgAgent|null; target_id:string|null; consultation:ConversationTurn|null;
+} & ({kind:'create_task'; title:string; expected_result:string} |
+  {kind:'create_repair_mission'; title:string; expected_result:string; project_id:string|null; project_name:string|null;
+   plan_prepared?:boolean; can_choose_project?:boolean; plan_sha256?:string|null; mission_state?:string|null} |
+  {kind:'create_agent'; name:string; role:string} |
+  {kind:'consult_agent'; agent_id:string; question:string} |
+  {kind:'inspect_agent'; agent_id:string});
+export type ModelCallEvidence = {sequence:number;state:'started'|'recorded'|'not_sent'|'unknown';
+  started_at:string;finished_at:string|null;input_tokens:number|null;output_tokens:number|null};
+export type MemberRole = 'viewer'|'editor'|'reviewer'|'admin';
+export type WorkspaceMember = {principal_id: string; subject: string; role: MemberRole};
+export type WorkspaceAudit = {id: string; request_id: string; principal_id: string|null; target_principal_id: string|null;
+  target_role: string|null; action: string; route: string; method: string; status_code: number; created_at: number};
+export type McpServer = {id:string;name:string;endpoint:string;enabled:boolean;approved:boolean;version:number;
+  catalog_sha256:string|null;tools:{name:string;description:string;input_schema:Record<string,unknown>}[]};
+export type OperationsSnapshot = {observed_at: string; active: Record<string,number>; recent: Record<string,number>;
+  oldest_queued_at: string|null; failures: {reason:string;count:number}[]};
+export type BudgetCurrency = 'USD'|'codex_credit';
+type ReservationAmounts = {currency?:BudgetCurrency;reserved_microusd?:number;reserved_microcredits?:number;
+  actual_microusd?:number|null;actual_microcredits?:number|null};
+type ChargeAmounts = {currency?:BudgetCurrency;charged_microusd?:number;charged_microcredits?:number};
+type UnknownChargeSource = 'conservative_declared_max'|'operator_reviewed_usage';
+export type ReceiptModelCall = {sequence:number;input_tokens:number;output_tokens:number};
+export type RunInspection = {id:string;state:string;turn_state:string;blocked_reason:string;
+  created_at:string;input_tokens_used:number|null;output_tokens_used:number|null;
+  can_cancel?:boolean;model_calls?:ModelCallEvidence[];
+  usage_steps:[number,number][];
+  prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
+  reservation:({state:string;source:'administrator_declared_price'|UnknownChargeSource} & ReservationAmounts)|null;
+  unknown_close:({created_at:string} & ChargeAmounts)|null;
+  tool_calls:{id:string;tool_key:string;state:string;created_at:string;
+    source_ref?:{kind:'https';url:string;body_sha256:string;captured_at:string}|
+      {kind:'repository';revision_sha:string}|{kind:'knowledge';revision:number}|
+      {kind:'catalog';sku:string;status:'found'|'not_found';environment_id:string;report_sha256:string}}[];
+  tool_calls_truncated:boolean};
+export type RunStateEvent = {id:number;run_version:number;state:string;reason:string;created_at:string};
+export type RunStateEventPage = {items:RunStateEvent[];next_cursor:number|null;history_complete:boolean};
+export type UnknownModelRun = {run_id:string;run_version:number;created_at:string;
+  reservation_state:'reserved'|'settled';
+  model?:{provider_kind:'nine_router'|'openai_compatible';model_id:string}|null;
+  model_calls?:ModelCallEvidence[];
+  charge_source:UnknownChargeSource|null;first_usage_recorded:boolean;
+  receipt_call_limit?:number;receipt_has_call_fences?:boolean;
+  reviewed_receipt?:{evidence_sha256:string;currency:BudgetCurrency;calls:ReceiptModelCall[]};
+} & ReservationAmounts & ChargeAmounts;
+export type ConversationReadiness = {
+  details_available: boolean; recipient_name?: string; agent?: string; model?: string; connection?: string; connection_verified?: boolean;
+  declared_pricing?: boolean; budget?: string; operator_attested_limits?: boolean; token_bound_verified?: boolean;
+  max_reservation_microusd?: number | null; capacity_revision?: number | null; price_revision?: number | null;
+  max_reservation_microcredits?: number|null; reservation_currency?: BudgetCurrency;
+  output_tokens?: number;
+  model_call_limit?: number | null;
+  execution_available: boolean; ready: boolean;
+  history_state?: 'available' | 'unavailable'; context_sha256?: string; omitted_prior_replies?: number;
+  history_blocker?: 'PRIOR_TURN_UNRESOLVED';
+  image_input?: {manifest_sha256:string; image_count:number};
+  suggested_knowledge?: KnowledgeHit[];
+  knowledge_suggestions_unavailable?: boolean;
+  attachment_blocker?: string;
+  setup_blocker?: string;
+  project_blocker?: string;
+};
+export type OverviewWorkProject = {id:string;workspace_id:string;name:string;status:'active'|'archived';mission_ids:string[];task_ids:string[]};
+export type OverviewSite = {id:string;name:string;staging_count:number;production_count:number;
+  projects:{id:string;name:string;agents:{id:string;name:string}[]}[]};
+export type OverviewResources = {my_conversations:number;standalone_tasks:number;visible_knowledge_sources:number;
+  work_projects?:OverviewWorkProject[];project_preview_truncated?:boolean;
+  task_activity?:{in_progress:number;blocked:number};sites?:{total:number;items:OverviewSite[];truncated:boolean}};
+export type KnowledgeSource = {id: string; workspace_id: string; title: string; format: 'text' | 'markdown';
+  visibility: 'private' | 'workspace'; status: 'active' | 'revoked'; owner_is_current_user:boolean; version: number;
+  current_revision: number; content_revision?: number; content?: string; content_sha256?: string; artifact_id?: string|null; parser_version?: string|null; created_at: string};
+export type ManagedArtifact = {id:string;workspace_id:string;filename:string;media_type:string;
+  visibility:'private'|'workspace';status:'active';size_bytes:number;sha256:string;
+  owner_is_current_user:boolean;created_at:string};
+export type KnowledgeExport = {schema:'agentic-company-knowledge-source-v1';
+  source:Pick<KnowledgeSource,'id'|'workspace_id'|'title'|'format'|'visibility'|'version'|'current_revision'>;
+  revision:{number:number;content_sha256:string;parser_version:string|null;content:string}};
+export type KnowledgeHit = {source_id:string;source_title:string;revision:number;quote:string;
+  snippet:string;start:number;end:number;content_sha256:string};
+export type KnowledgeImprovementProof = Pick<KnowledgeHit,'source_id'|'revision'|'quote'|'start'|'end'|'content_sha256'>
+  & {stance:'supports'|'conflicts'};
+export type KnowledgeImprovementReceipt = {id:string;base_revision:number;created_at:string;
+  applied_revision:number|null;reverted_revision:number|null};
+export type KnowledgeImprovement = KnowledgeImprovementReceipt & {
+  state:'ready'|'stale'|'conflicting'|'applied'|'reverted'; review_sha256:string; evidence_available:boolean;
+  before?:string;after?:string;reason?:string;evidence?:(KnowledgeImprovementProof & {source_title:string})[]};
+export type KnowledgeImportJob = {id:string;title:string;state:'queued'|'processing'|'completed'|'failed'|'cancelled';
+  attempts:number;source_id:string|null;error_code:string|null;created_at:string};
+export type MemoryNoteKind = 'fact'|'preference'|'procedure';
+export type MemoryExcerpt = {message_id:string;start:number;end:number};
+export type MemorySummarySelection = {conversation_id:string;excerpts:MemoryExcerpt[];expires_at:string|null};
+export type MemorySummaryPreview = {content:string;summary_sha256:string;source_messages:{id:string;sequence:number}[]};
+type MemorySummaryConfirmation = MemorySummarySelection & {request_id:string;expected_summary_sha256:string;confirm_private_summary:true};
+export type MemoryRecord = {id:string;workspace_id:string;kind:MemoryNoteKind|'conversation_summary';
+  visibility:'private'|'workspace';status:'active';version:number;current_revision:number;
+  revision:number;supersedes_revision:number|null;content:string;content_sha256:string;
+  confidence_basis:'self_reported'|'model_suggested'|'conversation_excerpt';
+  source_kind:'user_note'|'conversation_response'|'conversation_summary';
+  source_conversation_id?:string;source_messages?:{id:string;sequence:number;start:number;end:number}[];
+  source_unavailable?:boolean;
+  source_turn_id?:string;source_response_sha256?:string;expires_at:string|null;expired:boolean;
+  owner_is_current_user:boolean;created_at:string};
+export type MemoryHit = {record_id:string;kind:MemoryRecord['kind'];revision:number;
+  content_sha256:string;confidence_basis:MemoryRecord['confidence_basis'];visibility:MemoryRecord['visibility'];
+  start:number;end:number;quote:string;snippet:string};
+export type ContextPreview = {items:({kind:'knowledge_quote'|'memory_note';text:string;revision:number;
+  content_sha256:string;source_id?:string;record_id?:string;confidence_basis?:MemoryRecord['confidence_basis']})[];
+  utf8_bytes:number;sha256:string;model_context_granted:false};
+export type SelectedReferences = {knowledge:KnowledgeHit[];memory:MemoryHit[]};
+
+export function referenceClaims(knowledge:KnowledgeHit[],memory:MemoryHit[]) {
+  return {knowledge:knowledge.map(hit=>({source_id:hit.source_id,revision:hit.revision,
+    content_sha256:hit.content_sha256,start:hit.start,end:hit.end,quote:hit.quote})),
+  memory:memory.map(hit=>({record_id:hit.record_id,revision:hit.revision,
+    content_sha256:hit.content_sha256}))};
+}
+export type ModelBudget = {configured:boolean;currency:BudgetCurrency;period:'fixed';version:number;enforcement_available:boolean;
+  limit_microusd?:number|null;reserved_microusd?:number;spent_microusd?:number;
+  limit_microcredits?:number|null;reserved_microcredits?:number;spent_microcredits?:number};
+export type TextModelRates = {input_microusd_per_million?:number|null;output_microusd_per_million?:number|null;
+  input_microcredits_per_million?:number|null;output_microcredits_per_million?:number|null};
+export type ModelPrice = {configured:boolean;revision:number;currency:BudgetCurrency;source:'administrator_declared';
+  verified:boolean;estimation_available:boolean} & TextModelRates;
+export type ModelCapacity = {configured:boolean;revision:number;context_tokens:number|null;output_tokens:number|null;source_kind:'provider_documented'|'operator_contract'|null;verified_by_provider:boolean};
+export type DiscoveredModel = {model_id: string; registered: boolean; reported_context_tokens: number | null;
+  reported_max_output_tokens: number | null; reported_vision: boolean | null; reported_tools: boolean | null;
+  reported_reasoning: boolean | null};
+
+export type RepositorySource = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  url: string;
+  connection_state: 'unverified' | 'reachable' | 'auth_required' | 'unreachable';
+};
+
+export type Checkout = {
+  id: string;
+  workspace_id: string;
+  source_id: string;
+  credential_profile: string | null;
+  state: 'queued' | 'running' | 'ready' | 'failed';
+  attempts: number;
+  error_code: string | null;
+  revision_sha: string | null;
+  stack: {
+    technologies: string[];
+    evidence: Record<string, string[]>;
+    monorepo_hint: boolean;
+    scanned_entries: number;
+    truncated: boolean;
+    method: string;
+  } | null;
+};
+
+export type GitWorktree = {
+  id: string;
+  workspace_id: string;
+  checkout_id: string;
+  task_label: string;
+  branch: string;
+  state: 'queued' | 'running' | 'ready' | 'failed';
+  attempts: number;
+  error_code: string | null;
+  revision_sha: string | null;
+};
+
+export type MissionPlanQuote = {
+  agent_id: string; project_id: string | null; capacity_revision_id: string; price_revision_id: string;
+  currency: BudgetCurrency; maximum_reservation: number; output_tokens: number;
+};
+export type MissionPlanConfirmation = MissionPlanQuote & { request_key: string };
+export type PlanRevisionQuote = MissionPlanQuote & {
+  source_plan_sha256: string; clarifications_sha256: string; answer_versions: number[];
+};
+export type PlanRevisionRequest = { request_id: string; source_plan_sha256: string;
+  clarifications_sha256?: string; model?: MissionPlanQuote };
+export type Mission = {
+  assistant_repair?: boolean;
+  assistant_origin?: {conversation_id:string;turn_id:string}|null;
+  id: string;
+  workspace_id: string;
+  goal_id?: string | null;
+  objective: string;
+  state: 'draft' | 'queued' | 'planning' | 'blocked' | 'failed' | 'interrupted' | 'revision_failed' | 'proposed' | 'approved' | 'execution_queued' | 'executing' | 'review_ready' | 'reviewed' | 'changes_required' | 'execution_failed' | 'execution_interrupted';
+  attempts: number;
+  error_code: string | null;
+  plan_sha256?: string | null;
+  proposal: {
+    summary: string;
+    steps: string[];
+    acceptance_criteria: string[];
+    open_questions: string[];
+    tasks?: {key:string;title:string;deliverable:string;required_capabilities:string[];depends_on:string[]}[];
+  } | null;
+};
+
+
+export type GoalMissionSummary = Pick<Mission, 'id' | 'objective' | 'state'> & {
+  latest_reviewed_task: { id: string; title: string; review_level: string; evidence_sha256: string } | null;
+};
+
+export type MissionExecution = {
+  id: string;
+  mission_id: string;
+  workspace_id: string;
+  worktree_id: string;
+  file_path: string;
+  expected_sha256: string;
+  replacement_sha256: string;
+  state: 'queued' | 'running' | 'review_ready' | 'reviewed' | 'changes_required' | 'failed' | 'interrupted' | 'cancelled' | 'invalid';
+  error_code: string | null;
+  attempts: number;
+  control_version?: number;
+  evidence: {
+    verification: string;
+    functional_tests: string;
+    after_sha256?: string;
+    file_path: string;
+    recovered_prior_write: boolean;
+    human_review?: { decision: string; note: string };
+  } | null;
+};
+
+export type PatchProposal = {
+  id: string;
+  mission_id: string;
+  workspace_id: string;
+  worktree_id: string;
+  file_path: string;
+  state: 'queued' | 'reading' | 'ready_for_model' | 'drafting' |
+    'proposed' | 'accepted' | 'failed' | 'blocked' | 'interrupted' | 'invalid';
+  phase: 'snapshot' | 'model';
+  error_code: string | null;
+  attempts: number;
+  preimage_sha256: string | null;
+  proposed_sha256: string | null;
+  original: string | null;
+  replacement: string | null;
+  rationale: string | null;
+  suggested_tests: string[];
+};
+
+export type StaticQA = {
+  execution_id: string;
+  mission_id: string;
+  workspace_id: string;
+  state: 'queued' | 'running' | 'blocked' | 'failed' | 'invalid' | 'interrupted';
+  attempts: number;
+  error_code: string | null;
+  functional_tests: 'not_run';
+  release_ready: false;
+  note: string;
+  report: {
+    status: 'blocked' | 'failed';
+    evidence_sha256: string;
+    checks: { name: string; status: 'pass' | 'fail' | 'not_run'; code: string }[];
+    functional_tests: 'not_run';
+    release_ready: false;
+  } | null;
+};
+
+export type TaskFunctionalQA = {
+  source_sha256?: string;
+  job_id: string;
+  task_id: string;
+  execution_id: string;
+  state: string;
+  attempts: number;
+  version: number;
+  evidence_run_id: string | null;
+  functional_tests: string;
+  task_done: boolean;
+  release_ready: boolean;
+  artifact?: {
+    schema_version: number;
+    revision_sha256: string;
+    recipe_sha256: string;
+    sandbox_image_id: string;
+    storage: 'archived' | 'worktree_bound';
+    size_bytes: number | null;
+    source_path: string;
+    files: { path: string; sha256: string }[];
+  } | null;
+  result?: { tests_collected: number; tests_passed: number; tests_failed: number; tests_skipped: number;
+    result_sha256: string; receipt_sha256: string } | null;
+  review?: { verdict: 'accepted' | 'changes_required'; note: string; reviewed_at: string; reviewer_ref?: string; reviewer_is_current_user?: boolean } | null;
+  review_blocker?: string | null;
+};
+export type TaskDevelopment = {
+  task_id: string;
+  state: string;
+  patch_id?: string;
+  patch_state?: string;
+  execution_state?: string | null;
+  error_code?: string | null;
+  execution_id: string | null;
+  static_qa_state: string | null;
+  functional_tests: string;
+  functional_qa: TaskFunctionalQA | null;
+  release_ready: boolean;
+};
+
+export type TaskWorkReport = {
+  id: string;
+  kind: 'reproduction' | 'patch_candidate' | 'local_validation';
+  summary: string;
+  created_at: string;
+  source_revision: string | null;
+  task_version: number;
+  artifact_sha256: string;
+  artifact: { id: string; filename: string } | null;
+};
+export type MissionTask = {
+  functional_qa?: TaskQAStatus | null;
+  work_readiness?: string | null;
+  owner_issue?: TaskOwnerIssue | null;
+  id: string; workspace_id: string; mission_id: string; plan_sha256: string;
+  task_key: string; title: string; expected_result: string;
+  required_capabilities: string[];
+  owner_agent_id: string | null;
+  state: 'pending' | 'active' | 'review_ready' | 'reviewed' | 'needs_changes';
+  readiness: string; attempts: number; attempt_limit: number; version: number;
+  prerequisite_ids: string[]; waiting_for_ids: string[];
+  work_reports?: TaskWorkReport[];
+  waiting_for_delegated_child_ids: string[];
+  delegation_depth?: number; delegation_hop_limit?: number;
+  evidence_kind: string | null; evidence_ref_id: string | null;
+  evidence_sha256: string | null; review_note: string | null;
+  review_level: 'advisory_only' | null;
+  consultation_id: string | null; consultation_state: string | null;
+  consultation_error?: string | null;
+  consultation_run?: {id:string;state:string;version:number;model_calls:ModelCallEvidence[];
+    reservation_state:string|null;currency?:BudgetCurrency;reserved_microusd?:number|null;settled_microusd?:number|null;
+    reserved_microcredits?:number|null;settled_microcredits?:number|null} | null;
+  consultation_count?: number; consultation_limit?: number;
+  created_at: string | null;
+};
+export type TaskInteraction = {
+  task_id: string; collaboration_id: string;
+  kind: 'delegate' | 'handoff' | 'escalate' | 'report' | null;
+  to_agent_id: string | null; request_state: string;
+  state: string; child_task_id: string | null; error_code: string | null;
+  response: string | null; return_status: string | null;
+  child_return: {
+    child_task_id: string; evidence_kind: 'consultation';
+    evidence_sha256: string; evidence_ref_id: string;
+    review_version: number; receipt_sha256: string; release_ready: false;
+  } | null;
+};
+export type TaskDispatchStatus = {
+  task_id: string; state: string; error_code: string | null;
+  consultation_id: string | null; consultation_run_state: string | null;
+};
+
+export type MissionTaskEvent = {
+  event_kind: string; from_state: string | null; to_state: string;
+  review_feedback?: string | null;
+  version: number; evidence_sha256: string | null; created_at: string;
+};
+
+export type SkillManifest = {
+  slug: string; title: string; description: string; instructions: string;
+  mode: 'advisory_prompt'; scope: 'consultation'|'conversation'|'planning';
+};
+export type SkillRevision = {
+  id: string; workspace_id: string; slug: string; version: number;
+  content_sha256: string; manifest: SkillManifest;
+  evaluation_state: 'pending' | 'schema_valid' | 'rejected';
+  evaluation: { kind: string; checks: Record<string, boolean>;
+    human_review_required: boolean; functional_evaluation: 'not_run' } | null;
+};
+export type SkillSummary = {
+  slug: string; latest_version: number; latest_sha256: string;
+  generation: number; revision_id: string | null; active: boolean;
+  latest_evaluation_state?: SkillRevision['evaluation_state'];
+  active_version?: number | null; active_sha256?: string | null;
+};
+
+export type OrgAgent = {
+  id: string; workspace_id: string; name: string; role: string;
+  capabilities: string[]; skills: string[]; model_profile: string | null;
+  enabled: boolean; version: number;
+};
+export type OrgTeam = {
+  id: string; workspace_id: string; name: string; member_ids: string[];
+  template?: { name: string; version: number };
+};
+export type OrgRelation = {
+  id: string; source_id: string; target_id: string;
+  kind: 'reports_to' | 'consults' | 'delegates_to' | 'escalates_to' | 'reviews_for' | 'peers';
+};
+export type OrgTemplateDefinition = {
+  name: string; team_name: string;
+  roles: { key: string; title: string; capabilities: string[]; skills: string[] }[];
+  edges: { source: string; target: string; kind: OrgRelation['kind'] }[];
+};
+export type OrgTemplate = { id: string; builtin: boolean; version?: number; definition: OrgTemplateDefinition };
+export type OrgTemplateImport =
+  | { action: 'existing' | 'saved'; template_id: string; version: number }
+  | {
+    action: 'create' | 'revise';
+    version: number;
+    definition: OrgTemplateDefinition;
+    changes: { field: string; before: unknown; after: unknown }[];
+    plan_sha256: string;
+  };
+export type OrgTemplatePreview = {
+  template_id: string;
+  version: number;
+  team_name: string;
+  agents: { key: string; name: string; title: string; capabilities: string[]; skills: string[] }[];
+  relations: { source: string; target: string; kind: OrgRelation['kind'] }[];
+  plan_sha256: string;
+  conflicts: string[];
+  upgrade?: {
+    team_id: string;
+    from_version: number;
+    changes: { field: string; before: unknown; after: unknown;
+      action: 'add' | 'update' | 'conflict' | 'already_present' | 'retain_member' }[];
+  };
+};
+export type OrgCollaboration = {
+  id: string; mission_id: string | null; parent_id: string | null;
+  from_agent_id: string; to_agent_id: string;
+  kind: 'consult' | 'delegate' | 'handoff' | 'escalate' | 'report';
+  purpose: string; expected_result: string; state: string; response: string | null; hops: number;
+};
+
+export type AuthSession = {
+  mode: 'local' | 'oidc'; authenticated: boolean; platform_admin?: boolean;
+  display_name?: string; identity_id?: string; csrf_token?: string | null; login_url?: string;
+};
+let csrfToken: string | null = null;
+let sessionPaused = false;
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('agentic_company:session-expired', invalidateReadContext);
+  window.addEventListener('agentic_company:permissions-refresh', invalidateReadContext);
+}
+export function setCSRFToken(value: string | null) { csrfToken = value; sessionPaused = false; }
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); this.name = 'ApiError'; }
+}
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (sessionPaused && path !== '/auth/session') throw new ApiError(401, 'Requests are paused until you sign in again. No action was retried.');
+  const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(init?.method ?? 'GET');
+  if (mutating && /^\/workspaces\/[^/]+\//.test(path) && !permitsRequest(init?.method ?? 'GET', '/api' + path)) throw new ApiError(403, 'This action is unavailable for your current access. Refresh access before trying again.');
+  const contextVersion = readContextVersion();
+  let response: Response;
+  try { response = await fetch(`/api${path}`, {
+    ...init,
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json',
+      ...(mutating && csrfToken ? { 'X-CSRF-Token': csrfToken } : {}), ...(init?.headers ?? {}) },
+  });
+  } catch { if(mutating) forgetPendingReads(); throw new ApiError(0, mutating ? 'Connection lost. The operation outcome may be unknown. Refresh saved state before retrying; unsaved text remains in this tab.' : 'Connection unavailable. Refresh to retrieve current state.'); }
+  if (mutating) forgetPendingReads();
+  if (!mutating && contextVersion !== readContextVersion()) {
+    throw new ApiError(0, 'Access context changed. Refresh to retrieve current state.');
+  }
+  if (!response.ok) {
+    if (response.status === 401) {
+      setCSRFToken(null); sessionPaused = true; clearAccess(); window.dispatchEvent(new Event('agentic_company:session-expired'));
+    } else if (response.status === 403 && mutating) window.dispatchEvent(new Event('agentic_company:permissions-refresh'));
+    let detail = response.status === 401 ? 'Your session expired. Your form remains in this tab; sign in again before retrying.' :
+      response.status === 403 ? 'Permission denied. The action was not retried.' :
+      response.status === 409 ? 'The saved state changed. Refresh and inspect it before retrying.' : `Request failed (${response.status}). No automatic retry was made.`;
+    try { const body = await response.json(); if (typeof body.detail === 'string' && ![401,403].includes(response.status)) detail += ' ' + body.detail; } catch { /* Keep the safe status message. */ }
+    throw new ApiError(response.status, detail);
+  }
+
+  if (response.status === 204) return undefined as T;
+  const value = await response.json() as T;
+  if (!mutating && contextVersion !== readContextVersion()) {
+    throw new ApiError(0, 'Access context changed. Refresh to retrieve current state.');
+  }
+  return value;
+}
+
+function metadataRead<T>(path: string): Promise<T> {
+  return coalesceRead(path, () => request<T>(path));
+}
+
+export const api = {
+  goals: (wid:string,after?:string,includeArchived=false) => request<{items:Goal[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/goals?include_archived=${includeArchived}${after?'&after='+encodeURIComponent(after):''}`),
+  goal: (wid:string,gid:string) => request<Goal>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}`),
+  goalMissions: (wid: string, gid: string, after?: string) =>
+    request<{ items: GoalMissionSummary[]; next_cursor: string | null }>(
+      `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/missions${after ? '?after=' + encodeURIComponent(after) : ''}`),
+  createGoalMission: (wid: string, gid: string, objective: string, requestId: string) =>
+    request<Mission>(`/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/missions`,
+      { method: 'POST', body: JSON.stringify({ objective, request_id: requestId }) }),
+  linkGoalMission: (wid: string, gid: string, mid: string) =>
+    request<Mission>(`/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/missions/${encodeURIComponent(mid)}`,
+      { method: 'PUT' }),
+  createGoal: (wid:string,body:{request_id:string;title:string;description:string;metric_name:string;
+    metric_unit:string;baseline_value:string;target_value:string;direction:'increase'|'decrease';horizon_on:string}) =>
+    request<Goal>(`/workspaces/${encodeURIComponent(wid)}/goals`,{method:'POST',body:JSON.stringify(body)}),
+  updateGoalStatus: (wid:string,gid:string,expectedVersion:number,status:Goal['status']) => request<Goal>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/status`,
+    {method:'PUT',body:JSON.stringify({expected_version:expectedVersion,status})}),
+  goalObservations: (wid:string,gid:string,after?:string) => request<{items:GoalObservation[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/observations${after?'?after='+encodeURIComponent(after):''}`),
+  goalObservation: (wid:string,gid:string,id:string) => request<GoalObservation>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/observations/${encodeURIComponent(id)}`),
+  goalProgress: (wid:string,gid:string) => request<GoalProgress>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/progress`),
+  goalSchedule: (wid:string,gid:string) => request<GoalSchedule|null>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/schedule`),
+  saveGoalSchedule: (wid:string,gid:string,body:{expected_version:number;every_days:number;starts_at:string;enabled:boolean}) =>
+    request<GoalSchedule>(`/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/schedule`,
+      {method:'PUT',body:JSON.stringify(body)}),
+  goalCheckIns: (wid:string,gid:string,after?:string) => request<{items:GoalCheckIn[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/schedule/check-ins${after?'?after='+encodeURIComponent(after):''}`),
+  reportGoalCheckIn: (wid:string,gid:string,id:string,body:{request_id:string;measured_value:string;evidence_note:string}) =>
+    request<GoalObservation>(`/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/schedule/check-ins/${encodeURIComponent(id)}/report`,
+      {method:'POST',body:JSON.stringify(body)}),
+  goalReviews: (wid:string,gid:string,oid:string,before?:number) => request<{items:GoalReview[];next_cursor:number|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/observations/${encodeURIComponent(oid)}/reviews${before ? '?before='+before : ''}`),
+  recordGoalReview: (wid:string,gid:string,oid:string,body:{request_id:string;expected_review_version:number;
+    verdict:GoalReview['verdict'];reason:string;citation:GoalCitation|null}) => request<GoalReview>(
+    `/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/observations/${encodeURIComponent(oid)}/reviews`,
+    {method:'POST',body:JSON.stringify(body)}),
+  addGoalObservation: (wid:string,gid:string,body:{request_id:string;measured_value:string;evidence_note:string}) =>
+    request<GoalObservation>(`/workspaces/${encodeURIComponent(wid)}/goals/${encodeURIComponent(gid)}/observations`,
+      {method:'POST',body:JSON.stringify(body)}),
+  projects: (wid:string, after?:string, includeArchived=false) => request<{items:Project[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects?include_archived=${includeArchived}${after?'&after='+encodeURIComponent(after):''}`),
+  project: (wid:string,pid:string) => request<Project>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}`),
+  projectExecution: (wid:string,pid:string) => request<ProjectExecution>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/execution`),
+  projectBudget: (wid:string,pid:string,currency:BudgetCurrency='USD') => request<ModelBudget>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/execution/budget${currency==='USD'?'':'?currency=codex_credit'}`),
+  setProjectBudget: (wid:string,pid:string,expectedVersion:number,limit:number,currency:BudgetCurrency='USD') => request<ModelBudget>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/execution/budget`,
+    {method:'PUT',body:JSON.stringify({expected_version:expectedVersion,[currency==='USD'?'limit_microusd':'limit_microcredits']:limit})}),
+  setProjectExecutor: (wid:string,pid:string,actor:string,expectedVersion:number,enabled:boolean) => request<ProjectExecutor>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/execution/executors/${encodeURIComponent(actor)}`,
+    {method:'PUT',body:JSON.stringify({expected_version:expectedVersion,enabled})}),
+  setProjectCheckout: (wid:string,pid:string,cid:string,expectedVersion:number,enabled:boolean,sha:string) => request<ProjectCheckout>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/execution/checkouts/${encodeURIComponent(cid)}`,
+    {method:'PUT',body:JSON.stringify({expected_version:expectedVersion,enabled,expected_sha:sha})}),
+  workspaceSites: (wid:string,after?:string) => request<{items:StoreSite[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/sites${after ? '?after='+encodeURIComponent(after) : ''}`),
+  linkProjectSite: (wid:string,pid:string,sid:string) => request<{linked:boolean}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/sites/${encodeURIComponent(sid)}`, {method:'PUT'}),
+  projectSites: (wid:string,pid:string,after?:string) => request<{items:StoreSite[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/sites${after ? '?after='+encodeURIComponent(after) : ''}`),
+  externalOperations: (wid:string,pid:string,after?:string) => request<{items:ExternalOperation[];next_cursor:string|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations${after ? '?after='+encodeURIComponent(after) : ''}`),
+  proposeExternalOperation: (wid:string,pid:string,body:ExternalOperationProposal) => request<ExternalOperation>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations`,
+    {method:'POST',body:JSON.stringify(body)}),
+  reviewExternalOperation: (wid:string,pid:string,operation:ExternalOperation,action:'approve'|'reconcile') => request<ExternalOperation>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations/${encodeURIComponent(operation.id)}/${action}`,
+    {method:'POST',body:JSON.stringify({expected_version:operation.version,proposal_sha256:operation.proposal_sha256})}),
+  catalogStatus: (wid:string,pid:string,sid:string,eid:string) => request<{status:'configured'|'unconfigured'}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/sites/${encodeURIComponent(sid)}/environments/${encodeURIComponent(eid)}/catalog`),
+  inspectCatalog: (wid:string,pid:string,sid:string,eid:string,sku:string,environmentVersion:number,projectVersion:number) => request<CatalogEvidence>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/sites/${encodeURIComponent(sid)}/environments/${encodeURIComponent(eid)}/catalog`,
+    {method:'POST',body:JSON.stringify({sku,expected_environment_version:environmentVersion,expected_project_version:projectVersion})}),
+  createProject: (wid:string,body:{request_id:string;name:string;description:string}) => request<Project>(
+    `/workspaces/${encodeURIComponent(wid)}/projects`,{method:'POST',body:JSON.stringify(body)}),
+  updateProject: (wid:string,pid:string,body:{expected_version:number;name:string;description:string;aliases?:string[];status:Project['status']}) => request<Project>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}`,{method:'PUT',body:JSON.stringify(body)}),
+  projectWork: (wid:string,pid:string,kind?:'mission'|'task',after?:string) => {
+    const query=new URLSearchParams();if(kind&&after)query.set(kind+'_after',after);
+    return request<ProjectWork>(`/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/work${query.size?'?'+query:''}`);
+  },
+  linkProjectTask: (wid:string,pid:string,tid:string) => request<{linked:true}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/tasks/${encodeURIComponent(tid)}`,{method:'PUT'}),
+  unlinkProjectTask: (wid:string,pid:string,tid:string) => request<void>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/tasks/${encodeURIComponent(tid)}`,{method:'DELETE'}),
+  linkProjectMission: (wid:string,pid:string,mid:string) => request<{linked:true}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/missions/${encodeURIComponent(mid)}`,{method:'PUT'}),
+  unlinkProjectMission: (wid:string,pid:string,mid:string) => request<void>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/missions/${encodeURIComponent(mid)}`,{method:'DELETE'}),
+  uploadArtifact: (wid:string,file:File,mediaType:AttachmentMedia,requestId:string,visibility:'private'|'workspace') => request<ManagedArtifact>(
+    `/workspaces/${encodeURIComponent(wid)}/artifacts?request_id=${encodeURIComponent(requestId)}&filename=${encodeURIComponent(file.name)}&visibility=${visibility}&confirm_workspace_visibility=${visibility==='workspace'}`,
+    {method:'POST',headers:{'Content-Type':mediaType},body:file}),
+  importTextArtifact: (wid:string,artifactId:string,requestId:string,title:string) => request<KnowledgeSource>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/from-artifact`,
+    {method:'POST',body:JSON.stringify({request_id:requestId,artifact_id:artifactId,title})}),
+  revokeTextArtifact: (wid:string,artifactId:string) => request<void>(
+    `/workspaces/${encodeURIComponent(wid)}/artifacts/${encodeURIComponent(artifactId)}`,{method:'DELETE'}),
+  previewReferences: (wid:string,knowledge:KnowledgeHit[],memory:MemoryHit[]) => request<ContextPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/context-preview`,{method:'POST',body:JSON.stringify({
+      ...referenceClaims(knowledge,memory)})}),
+  searchKnowledge: (wid: string, query: string, workspaceOnly = false) => request<{items: KnowledgeHit[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/search?q=${encodeURIComponent(query)}${workspaceOnly ? '&workspace_only=true' : ''}`),
+  searchConversationKnowledge: (wid:string,cid:string,query:string) => request<{items:KnowledgeHit[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/knowledge/search?q=${encodeURIComponent(query)}`),
+  previewConversationReferences: (wid:string,cid:string,references:SelectedReferences) => request<ContextPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/knowledge/preview`,
+    {method:'POST',body:JSON.stringify(referenceClaims(references.knowledge,references.memory))}),
+  knowledgeImportJobs: (wid:string) => request<{items:KnowledgeImportJob[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`),
+  queueKnowledgeImport: (wid:string,artifactId:string,requestId:string,title:string) => request<KnowledgeImportJob>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`,{method:'POST',
+      body:JSON.stringify({artifact_id:artifactId,request_id:requestId,title})}),
+  cancelKnowledgeImport: (wid:string,jobId:string) => request<KnowledgeImportJob>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs/${encodeURIComponent(jobId)}/cancel`,{method:'POST'}),
+  verifyKnowledgeCitation: (wid:string,hit:KnowledgeHit) => request<{verified:true;source_id:string;revision:number;quote:string}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/citations/verify`,{method:'POST',body:JSON.stringify({
+      source_id:hit.source_id,revision:hit.revision,content_sha256:hit.content_sha256,
+      start:hit.start,end:hit.end,quote:hit.quote})}),
+  knowledgeSources: (wid: string, after?: string) => request<{items:KnowledgeSource[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/knowledge/sources${after ? '?after='+encodeURIComponent(after) : ''}`),
+  knowledgeSource: (wid: string, sid: string, revision?: number) => request<KnowledgeSource>(`/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}${revision ? '/revisions/'+revision : ''}`),
+  createKnowledgeSource: (wid: string, body: {request_id:string;title:string;content:string;format:'text'|'markdown';visibility:'private'|'workspace'}) => request<KnowledgeSource>(`/workspaces/${encodeURIComponent(wid)}/knowledge/sources`,{method:'POST',body:JSON.stringify(body)}),
+  reviseKnowledgeSource: (wid: string, sid: string, body: {request_id:string;expected_version:number;content:string}) => request<KnowledgeSource>(`/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/revisions`,{method:'POST',body:JSON.stringify(body)}),
+  knowledgeImprovements: (wid:string,sid:string,offset=0) => request<{items:KnowledgeImprovementReceipt[];has_more:boolean}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/improvements?offset=${offset}`),
+  knowledgeImprovement: (wid:string,sid:string,id:string) => request<KnowledgeImprovement>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/improvements/${encodeURIComponent(id)}`),
+  proposeKnowledgeImprovement: (wid:string,sid:string,body:{request_id:string;expected_version:number;
+    expected_revision:number;content:string;reason:string;evidence:KnowledgeImprovementProof[]}) => request<{id:string}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/improvements`,
+    {method:'POST',body:JSON.stringify(body)}),
+  decideKnowledgeImprovement: (wid:string,sid:string,id:string,action:'apply'|'revert',review_sha256:string) =>
+    request<KnowledgeImprovementReceipt>(
+      `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/improvements/${encodeURIComponent(id)}/${action}`,
+      {method:'POST',body:JSON.stringify({review_sha256,confirm:true})}),
+  revokeKnowledgeSource: (wid: string, sid: string, version: number) => request<void>(`/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}?expected_version=${version}`,{method:'DELETE'}),
+  exportKnowledgeSource: (wid:string,sid:string,version:number,revision:number) => request<KnowledgeExport>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/export?expected_version=${version}&expected_revision=${revision}`),
+  reindexKnowledgeSource: (wid:string,sid:string,version:number,revision:number) => request<{
+    source_id:string;source_version:number;indexed_revision:number;content_sha256:string;parser_version:string;chunk_count:number}>(
+    `/workspaces/${encodeURIComponent(wid)}/knowledge/sources/${encodeURIComponent(sid)}/reindex`,
+    {method:'POST',body:JSON.stringify({expected_version:version,expected_revision:revision})}),
+  discoverModels: (wid: string, cid: string, version: number) => request<{items:DiscoveredModel[];listing:string;availability:string;execution_available:boolean}>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/discover-models`,{method:'POST',body:JSON.stringify({expected_connection_version:version})}),
+  manualTask: (wid: string, tid: string) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}`),
+  manualTaskRelationships: (wid: string, tid: string) => request<ManualTaskRelationships>(
+    `/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/relationships`),
+  updateManualTaskRelationships: (wid: string, tid: string, body: {expected_version: number; goal_id: string | null; prerequisite_ids: string[]}) =>
+    request<ManualTaskRelationships>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/relationships`,
+      {method: 'PUT', body: JSON.stringify(body)}),
+  manualTaskProgress: (wid: string, tid: string, after?: number) => request<{items:ManualTaskProgress[];next_cursor:number|null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress${after ? '?after='+after : ''}`),
+  reportManualTaskProgress: (wid: string, tid: string, body: {request_id:string;expected_version:number;action:string;note:string}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress`, {method:'POST',body:JSON.stringify(body)}),
+  conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number) => {
+    const params = new URLSearchParams();
+    if (toolGrantId) params.set('tool_grant_id', toolGrantId);
+    if (turnId) params.set('turn_id', turnId);
+    if (outputTokens !== undefined) params.set('output_tokens', String(outputTokens));
+    const query = params.toString();
+    return request<ConversationReadiness>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/readiness${query ? '?' + query : ''}`);
+  },
+  workspaceMembers: (wid:string) => request<WorkspaceMember[]>(`/workspaces/${encodeURIComponent(wid)}/members`),
+  setWorkspaceMember: (wid:string, subject:string, role:MemberRole) => request<Pick<WorkspaceMember,'principal_id'|'role'>>(
+    `/workspaces/${encodeURIComponent(wid)}/members`,{method:'PUT',body:JSON.stringify({subject,role})}),
+  removeWorkspaceMember: (wid:string,id:string) => request<void>(
+    `/workspaces/${encodeURIComponent(wid)}/members/${encodeURIComponent(id)}`,{method:'DELETE'}),
+  workspaceAudit: (wid:string) => request<WorkspaceAudit[]>(`/workspaces/${encodeURIComponent(wid)}/security-audit`),
+  mcpServers: (wid:string) => request<McpServer[]>(`/workspaces/${encodeURIComponent(wid)}/mcp-servers`),
+  addMcpServer: (wid:string,name:string,endpoint:string) => request<McpServer>(
+    `/workspaces/${encodeURIComponent(wid)}/mcp-servers`,{method:'POST',body:JSON.stringify({name,endpoint})}),
+  setMcpState: (wid:string,server:McpServer) => request<McpServer>(
+    `/workspaces/${encodeURIComponent(wid)}/mcp-servers/${encodeURIComponent(server.id)}`,
+    {method:'PATCH',body:JSON.stringify({enabled:!server.enabled,expected_version:server.version})}),
+  discoverMcpTools: (wid:string,server:McpServer) => request<McpServer>(
+    `/workspaces/${encodeURIComponent(wid)}/mcp-servers/${encodeURIComponent(server.id)}/discover`,
+    {method:'POST',body:JSON.stringify({expected_version:server.version})}),
+  operationsSnapshot: (wid:string) => request<OperationsSnapshot>(`/workspaces/${encodeURIComponent(wid)}/operations`),
+  unknownModelRuns: (wid:string, after?:string) => request<{items:UnknownModelRun[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/model-runs/unknown${after?'?after='+encodeURIComponent(after):''}`),
+  researchBrief: (wid:string, cid:string, tid:string) => request<{filename:string;markdown:string;sha256:string}>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/research-brief`),
+  closeUnknownModelRun: (wid:string,runId:string,body:{request_id:string;expected_run_version:number;confirm_charge_full_reservation:true}) =>
+    request<{run_id:string;state:'unknown';reservation_state:'settled';source:'conservative_declared_max';version:number;created_at:string} & ChargeAmounts>(`/workspaces/${encodeURIComponent(wid)}/model-runs/${encodeURIComponent(runId)}/close-unknown`,{method:'POST',body:JSON.stringify(body)}),
+  reconcileUnknownModelRun: (wid:string,runId:string,body:{request_id:string;expected_run_version:number;
+    currency:BudgetCurrency;evidence_sha256:string;calls:ReceiptModelCall[];confirm_reviewed_receipt:true}) =>
+    request<{source:'operator_reviewed_usage'} & ChargeAmounts>(`/workspaces/${encodeURIComponent(wid)}/model-runs/${encodeURIComponent(runId)}/reconcile-unknown`,{method:'POST',body:JSON.stringify(body)}),
+  overviewResources: (wid:string) => metadataRead<OverviewResources>(`/workspaces/${encodeURIComponent(wid)}/overview/resources`),
+  assistantSettings: (wid:string) => request<AssistantSettings>(`/workspaces/${encodeURIComponent(wid)}/assistant/settings`),
+  updateAssistantSettings: (wid:string, body:{agent_id:string|null;expected_version:number}) =>
+    request<AssistantSettings>(`/workspaces/${encodeURIComponent(wid)}/assistant/settings`, {method:'PUT', body:JSON.stringify(body)}),
+  submitAssistantRequest: (wid:string, body:{request_id:string; content:string; conversation_id?:string;
+    attachments?:MessageAttachmentRef[]; repair_mission_id?:string; expected_repair_plan_sha256?:string; expected_repair_project_id?:string}) =>
+    request<{conversation:Conversation; message:ConversationMessage; turn:ConversationTurn; repair_reference?:{id:string;title:string;project_id:string|null;plan_sha256:string|null}|null}>(
+      `/workspaces/${encodeURIComponent(wid)}/assistant/requests`,{method:'POST',body:JSON.stringify(body)}),
+  assistantActions: (wid:string,tid:string) => request<{items:AssistantAction[];repair_pending?:boolean;task_pending?:boolean}>(
+    `/workspaces/${encodeURIComponent(wid)}/assistant/turns/${encodeURIComponent(tid)}/actions`),
+  assistantActivity: (wid:string,cid:string, signal?:AbortSignal) => request<AssistantActivity>(
+    `/workspaces/${encodeURIComponent(wid)}/assistant/conversations/${encodeURIComponent(cid)}/activity`, {signal}),
+  applyAssistantAction: (wid:string,tid:string,index:number,proposal_hash:string,
+    repair?:{prepare_repair_plan:true;repair_project_id?:string}) => request<{target_id:string;coordination?:string}>(
+    `/workspaces/${encodeURIComponent(wid)}/assistant/turns/${encodeURIComponent(tid)}/actions/${index}`,
+    {method:'POST',body:JSON.stringify({proposal_hash,...repair})}),
+  repairReadiness: (wid:string,mid:string, signal?:AbortSignal) => request<{
+    state:string;tasks:{title:string;state:string;owner_name:string|null}[];blockers:string[];progress?:RepairProgress;
+  }>(`/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/coordinate`, {signal}),
+  coordinateRepair: (wid:string,mid:string,planSha:string,projectId:string) => request<{
+    mission_id:string;project_name:string;plan_sha256:string;
+    tasks:{title:string;state:string;owner_name:string|null}[];blockers:string[];
+  }>(`/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/coordinate`, {
+    method:'POST',body:JSON.stringify({expected_plan_sha256:planSha,expected_project_id:projectId}),
+  }),
+  conversationTurns: (wid: string, cid: string, after?: string, signal?: AbortSignal) => request<{items: ConversationTurn[]; next_cursor: string | null}>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns${after ? '?after=' + encodeURIComponent(after) : ''}`, {signal}),
+  inspectConversationRun: (wid:string,cid:string,tid:string) => request<RunInspection>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run`),
+  cancelConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/cancel`,
+    {method:'POST'}),
+  conversationRunEvents: (wid:string,cid:string,tid:string,after?:number) => request<RunStateEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/events${after?'?after='+after:''}`),
+  createConversationTurn: (wid: string, cid: string, body: {request_id: string; message_id: string}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns`, {method:'POST', body:JSON.stringify(body)}),
+  startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
+    selected_references:body.selected_references?referenceClaims(body.selected_references.knowledge,body.selected_references.memory):undefined})}),
+  createTaskFromReply: (wid:string,cid:string,tid:string,body:{request_id:string;title:string;expected_result:string;owner_agent_id:null;assign_to_self:true;priority:'normal';due_on:null;confirm_workspace_visibility:true}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/task`,{method:'POST',body:JSON.stringify(body)}),
+  memoryRecords: (wid:string,after?:string) => request<{items:MemoryRecord[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/memory${after?'?after='+encodeURIComponent(after):''}`),
+  searchMemory: (wid:string,query:string) => request<{items:MemoryHit[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/memory/search?q=${encodeURIComponent(query)}`),
+  memoryRecord: (wid:string,id:string,revision?:number) => request<MemoryRecord>(`/workspaces/${encodeURIComponent(wid)}/memory/${encodeURIComponent(id)}${revision?'/revisions/'+revision:''}`),
+  previewMemorySummary: (wid:string,body:MemorySummarySelection) => request<MemorySummaryPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/memory/summaries/preview`,{method:'POST',body:JSON.stringify(body)}),
+  createMemorySummary: (wid:string,body:MemorySummaryConfirmation) => request<MemoryRecord>(
+    `/workspaces/${encodeURIComponent(wid)}/memory/summaries`,{method:'POST',body:JSON.stringify(body)}),
+  reviseMemorySummary: (wid:string,id:string,body:MemorySummaryConfirmation & {expected_version:number}) => request<MemoryRecord>(
+    `/workspaces/${encodeURIComponent(wid)}/memory/summaries/${encodeURIComponent(id)}/revisions`,{method:'POST',body:JSON.stringify(body)}),
+  createMemory: (wid:string,body:{request_id:string;kind:MemoryNoteKind;content:string;visibility:MemoryRecord['visibility'];confirm_workspace_visibility:boolean;source_turn_id:string|null;expires_at:string|null}) => request<MemoryRecord>(`/workspaces/${encodeURIComponent(wid)}/memory`,{method:'POST',body:JSON.stringify(body)}),
+  reviseMemory: (wid:string,id:string,body:{request_id:string;expected_version:number;content:string;source_turn_id:string|null;expires_at:string|null}) => request<MemoryRecord>(`/workspaces/${encodeURIComponent(wid)}/memory/${encodeURIComponent(id)}/revisions`,{method:'POST',body:JSON.stringify(body)}),
+  forgetMemory: (wid:string,id:string,version:number) => request<void>(`/workspaces/${encodeURIComponent(wid)}/memory/${encodeURIComponent(id)}?expected_version=${version}`,{method:'DELETE'}),
+  modelPrice: (wid: string, cid: string, pid: string) => request<ModelPrice>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/pricing`),
+  setModelPrice: (wid: string, cid: string, pid: string, body: {expected_revision: number; expected_connection_version: number; expected_model_version: number} & TextModelRates) => request<ModelPrice>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/pricing`, {method:'PUT', body:JSON.stringify(body)}),
+  modelCapacity: (wid:string,cid:string,pid:string) => request<ModelCapacity>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/capacity`),
+  setModelCapacity: (wid:string,cid:string,pid:string,body:{expected_revision:number;expected_connection_version:number;expected_model_version:number;context_tokens:number;output_tokens:number;source_kind:'provider_documented'|'operator_contract'}) => request<ModelCapacity>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/capacity`,{method:'PUT',body:JSON.stringify(body)}),
+  modelBudget: (wid: string, currency:BudgetCurrency='USD') => request<ModelBudget>(`/workspaces/${encodeURIComponent(wid)}/model-connections/budget-policy/current${currency==='USD'?'':'?currency=codex_credit'}`),
+  setModelBudget: (wid: string, limit: number, expected_version: number, currency:BudgetCurrency='USD') => request<ModelBudget>(`/workspaces/${encodeURIComponent(wid)}/model-connections/budget-policy/current`, {method:'PUT', body:JSON.stringify({[currency==='USD'?'limit_microusd':'limit_microcredits']:limit, expected_version})}),
+  conversations: (wid: string, after?: string, assistant?:boolean) => {
+    const query = new URLSearchParams();
+    if (after) query.set('after',after);
+    if (assistant !== undefined) query.set('assistant',String(assistant));
+    return request<{items:Conversation[]; next_cursor:string|null}>(
+      `/workspaces/${encodeURIComponent(wid)}/conversations${query.size ? '?' + query : ''}`);
+  },
+  conversation: (wid: string, cid: string) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}`),
+  createConversation: (wid: string, body: {request_id: string; title: string; agent_id: string | null; project_id?: string; checkout_id?: string}) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations`, {method:'POST', body:JSON.stringify(body)}),
+  conversationMessages: (wid: string, cid: string, after?: number) => request<{items: ConversationMessage[]; next_cursor: number | null}>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages${after ? '?after=' + after : ''}`),
+  createConversationMessage: (wid: string, cid: string, body: {request_id: string; content: string;attachments?:MessageAttachmentRef[]}) => request<ConversationMessage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages`, {method:'POST', body:JSON.stringify(body)}),
+  agentModelBinding: (wid: string, aid: string, includeReadiness = false) => request<AgentModelBinding>(
+    `/workspaces/${encodeURIComponent(wid)}/model-connections/agent-bindings/${encodeURIComponent(aid)}${includeReadiness ? '?include_consultation_readiness=true' : ''}`),
+  updateAgentModelBinding: (wid: string, aid: string, body: {expected_version: number; model_id: string | null; expected_model_version?: number; expected_connection_version?: number}) =>
+    request<AgentModelBinding>(`/workspaces/${encodeURIComponent(wid)}/model-connections/agent-bindings/${encodeURIComponent(aid)}`, {method:'PUT', body:JSON.stringify(body)}),
+  modelConnections: (wid: string) => request<ModelConnection[]>(`/workspaces/${encodeURIComponent(wid)}/model-connections`),
+  createModelConnection: (wid: string, body: {request_id: string; name: string; provider_kind: string; transport: string; base_url: string; api_key: string}) =>
+    request<ModelConnection>(`/workspaces/${encodeURIComponent(wid)}/model-connections`, {method: 'POST', body: JSON.stringify(body)}),
+  replaceModelConnection: (wid: string, id: string, body: {expected_version: number; name: string; provider_kind: string; transport: string; base_url: string; api_key: string}) =>
+    request<ModelConnection>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(id)}`, {method: 'PUT', body: JSON.stringify(body)}),
+  setModelConnectionEnabled: (wid: string, id: string, version: number, enabled: boolean) =>
+    request<ModelConnection>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(id)}/${enabled ? 'enable' : 'disable'}`,
+      {method: 'POST', body: JSON.stringify({expected_version: version})}),
+  modelProfiles: (wid: string, cid: string, after?: string) => request<{items: ModelProfile[]; next_cursor: string | null}>(
+    `/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models${after ? '?after=' + encodeURIComponent(after) : ''}`),
+  createModelProfile: (wid: string, cid: string, body: {request_id: string; expected_connection_version: number; name: string; model_id: string; reasoning_effort: string; timeout_seconds: number}) =>
+    request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models`, {method:'POST', body:JSON.stringify(body)}),
+  updateModelProfile: (wid: string, cid: string, pid: string, body: {expected_version: number; expected_connection_version: number; name: string; reasoning_effort: string; timeout_seconds: number; image_input_enabled?: boolean; response_model_id?: string | null}) =>
+    request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}`, {method:'PUT', body:JSON.stringify(body)}),
+  reconfirmModelProfile: (wid: string, cid: string, pid: string, version: number, connectionVersion: number) =>
+    request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/reconfirm`, {
+      method:'POST', body:JSON.stringify({expected_version:version, expected_connection_version:connectionVersion, confirm:true}),
+    }),
+  setModelProfileEnabled: (wid: string, cid: string, pid: string, version: number, connectionVersion: number, enabled: boolean) =>
+    request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/${enabled ? 'enable' : 'disable'}`,
+      {method:'POST', body:JSON.stringify({expected_version:version, expected_connection_version:connectionVersion})}),
+  manualTasks: (wid: string, after?: string, filters: ManualTaskFilters = {}) => {
+    const params = new URLSearchParams();
+    if (after) params.set('after', after);
+    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+    const query = params.toString();
+    return request<{items: ManualTask[]; next_cursor: string | null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks${query ? '?' + query : ''}`);
+  },
+  workInbox: (wid:string, after?:string, filters:WorkInboxFilters = {}) => {
+    const params = new URLSearchParams();
+    if (after) params.set('after', after);
+    for (const [key,value] of Object.entries(filters)) if (value) params.set(key,value);
+    const query = params.toString();
+    return metadataRead<{items:WorkInboxItem[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/work-inbox${query?'?'+query:''}`);
+  },
+  workTags: (wid:string) => request<{items:string[]}>(`/workspaces/${encodeURIComponent(wid)}/work-tags`),
+  markTaskAttentionRead: (wid:string, tid:string, cue:string) => request<{cue:string;read:boolean}>(
+    `/workspaces/${encodeURIComponent(wid)}/work-inbox/${encodeURIComponent(tid)}/attention-read`,
+    {method:'PUT',body:JSON.stringify({cue})}),
+  taskTags: (wid:string, tid:string) => request<{tags:string[]}>(`/workspaces/${encodeURIComponent(wid)}/work-inbox/${encodeURIComponent(tid)}/tags`),
+  addTaskTag: (wid:string, tid:string, label:string) => request<{tags:string[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/work-inbox/${encodeURIComponent(tid)}/tags`,
+    {method:'PUT',body:JSON.stringify({label})}),
+  removeTaskTag: (wid:string, tid:string, label:string) => request<{tags:string[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/work-inbox/${encodeURIComponent(tid)}/tags?tag=${encodeURIComponent(label)}`,
+    {method:'DELETE'}),
+  createManualTask: (wid: string, body: {request_id: string; title: string; expected_result: string; owner_agent_id: string | null; assign_to_self?: boolean; priority?: ManualTask['priority']; due_on?: string | null}) =>
+    request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks`, {method: 'POST', body: JSON.stringify(body)}),
+  updateManualTask: (wid: string, tid: string, body: {expected_version: number; title: string; expected_result: string; owner_agent_id: string | null; assign_to_self?: boolean | null; priority?: ManualTask['priority']; due_on?: string | null}) =>
+    request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}`, {method: 'PUT', body: JSON.stringify(body)}),
+  capabilities: (wid: string) => request<Capabilities>(`/workspaces/${wid}/capabilities`),
+  setup: (wid: string) => request<SetupStatus>(`/workspaces/${wid}/setup`),
+  reviews: (wid: string, offset=0) => metadataRead<ReviewInbox>(`/workspaces/${wid}/reviews?offset=${offset}`),
+  skillImprovements: (wid: string, offset: number) => request<{items: SkillImprovementSummary[]; has_more: boolean}>(
+    `/workspaces/${wid}/skill-improvements?offset=${offset}`),
+  skillImprovement: (wid: string, id: string) => request<SkillImprovement>(`/workspaces/${wid}/skill-improvements/${id}`),
+  proposeSkillImprovement: (wid: string, body: {
+    request_id: string; mission_id: string; task_id: string; feedback_version: number; slug: string; shared_summary: string;
+  }) => request<{id: string}>(`/workspaces/${wid}/skill-improvements`, {method: 'POST', body: JSON.stringify(body)}),
+  evaluateSkillImprovement: (wid: string, id: string, evaluator_id: string, candidate_sha256: string) =>
+    request<{baseline_turn_id: string; candidate_turn_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/evaluate`, {
+      method: 'POST', body: JSON.stringify({evaluator_id, candidate_sha256}),
+    }),
+  applySkillImprovement: (wid: string, id: string, review_sha256: string) =>
+    request<{revision_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/apply`, {
+      method: 'POST', body: JSON.stringify({review_sha256, confirm: true}),
+    }),
+  processImprovements: (wid: string, pid: string) => request<ProcessImprovementReview>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/process-improvements`),
+  saveProcessImprovement: (wid: string, pid: string, evidence_sha256: string) => request<ProcessImprovement>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/process-improvements`,
+    {method: 'POST', body: JSON.stringify({evidence_sha256})}),
+  processEvaluation: (wid:string,pid:string,id:string) => request<ProcessEvaluation & {candidates:ProcessEvaluationMission[]}>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/process-improvements/${encodeURIComponent(id)}/evaluation`),
+  scheduleProcessEvaluation: (wid:string,pid:string,id:string,body:{mission_id:string;plan_sha256:string;interval_days:number;max_checks:number;confirm:true}) =>
+    request<ProcessEvaluation>(`/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/process-improvements/${encodeURIComponent(id)}/evaluation`,
+      {method:'PUT',body:JSON.stringify(body)}),
+  stopProcessEvaluation: (wid:string,pid:string,id:string) => request<void>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/process-improvements/${encodeURIComponent(id)}/evaluation`,
+    {method:'DELETE'}),
+  questions: (wid: string, mid: string) => request<PlanQuestions>(`/workspaces/${wid}/missions/${mid}/questions`),
+  answerQuestion: (wid: string, mid: string, body: {plan_sha256: string; question_index: number; expected_version: number; answer: string}) => request<PlanQuestions>(`/workspaces/${wid}/missions/${mid}/questions`, {method:'PUT', body:JSON.stringify(body)}),
+  planRevisions: (wid: string, mid: string) => request<{items: PlanRevision[]}>(`/workspaces/${wid}/missions/${mid}/plan/revisions`),
+  planRevisionQuote: (wid: string, mid: string, agentId: string) => request<PlanRevisionQuote>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan/revisions/readiness?agent_id=${encodeURIComponent(agentId)}`),
+  revisePlan: (wid: string, mid: string, body: PlanRevisionRequest) => request<Mission>(`/workspaces/${wid}/missions/${mid}/plan/revisions`, {method:'POST', body:JSON.stringify(body)}),
+  authSession: () => request<AuthSession>('/auth/session'),
+  logout: () => { invalidateReadContext(); return request<void>('/auth/logout', { method: 'POST' }); },
+  blueprints: () => request<Blueprint[]>('/blueprints'),
+  skills: (wid: string) => request<SkillSummary[]>(
+    `/workspaces/${encodeURIComponent(wid)}/skills`),
+  skillRevisions: (wid: string, slug: string) => request<SkillRevision[]>(
+    `/workspaces/${encodeURIComponent(wid)}/skills/${encodeURIComponent(slug)}/revisions`),
+  proposeSkill: (wid: string, manifest: SkillManifest, expected_latest_version: number) =>
+    request<SkillRevision>(`/workspaces/${encodeURIComponent(wid)}/skills/revisions`, {
+      method: 'POST', body: JSON.stringify({ manifest, expected_latest_version }),
+    }),
+  evaluateSkill: (wid: string, revision: SkillRevision) => request<SkillRevision>(
+    `/workspaces/${encodeURIComponent(wid)}/skills/${encodeURIComponent(revision.slug)}/revisions/${encodeURIComponent(revision.id)}/evaluate`,
+    { method: 'POST' },
+  ),
+  activateSkill: (wid: string, revision: SkillRevision, expected_generation: number) =>
+    request<{ slug: string; generation: number; active: boolean; revision_id: string }>(
+      `/workspaces/${encodeURIComponent(wid)}/skills/${encodeURIComponent(revision.slug)}/activate`,
+      { method: 'POST', body: JSON.stringify({
+        revision_id: revision.id, content_sha256: revision.content_sha256,
+        expected_generation, confirm: true,
+      }) },
+    ),
+  deactivateSkill: (wid: string, slug: string, expected_generation: number) =>
+    request<{ slug: string; generation: number; active: boolean; revision_id: null }>(
+      `/workspaces/${encodeURIComponent(wid)}/skills/${encodeURIComponent(slug)}/deactivate`,
+      { method: 'POST', body: JSON.stringify({ expected_generation, confirm: true }) },
+    ),
+  skillHistory: (wid: string, slug: string) => request<{
+    kind: string; from_revision_id: string | null; to_revision_id: string | null;
+    from_generation: number; to_generation: number; timestamp: string;
+  }[]>(`/workspaces/${encodeURIComponent(wid)}/skills/${encodeURIComponent(slug)}/history`),
+  orgTemplates: (wid: string) => request<OrgTemplate[]>(`/workspaces/${encodeURIComponent(wid)}/organization/templates`),
+  orgImportTemplate: (wid: string, portable: unknown, expectedPlanSha256?: string) => request<OrgTemplateImport>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/templates`,
+    { method: 'POST', body: JSON.stringify({ portable, expected_plan_sha256: expectedPlanSha256 }) },
+  ),
+  orgPreviewTemplate: (wid: string, templateId: string, upgradeTeamId?: string) => request<OrgTemplatePreview>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/templates/${encodeURIComponent(templateId)}/apply`,
+    { method: 'POST', body: JSON.stringify({ dry_run: true, upgrade_team_id: upgradeTeamId }) },
+  ),
+  orgApplyTemplate: (wid: string, templateId: string, expectedPlanSha256?: string, upgradeTeamId?: string) => request<{ team_id: string }>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/templates/${encodeURIComponent(templateId)}/apply`,
+    { method: 'POST', body: JSON.stringify({ expected_plan_sha256: expectedPlanSha256, upgrade_team_id: upgradeTeamId }) },
+  ),
+  orgAgents: (wid: string) => metadataRead<OrgAgent[]>(`/workspaces/${encodeURIComponent(wid)}/organization/agents`),
+  toolCatalog: (wid:string) => request<{items:ToolSpec[]}>(`/workspaces/${encodeURIComponent(wid)}/tool-catalog`),
+  toolGrants: (wid:string,aid:string) => request<{items:ToolGrant[]}>(`/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/tool-grants`),
+  agentKnowledgePolicy: (wid:string,aid:string,projectId:string) => request<AgentKnowledgePolicyView>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/knowledge-policy${projectId?'?project_id='+encodeURIComponent(projectId):''}`),
+  saveAgentKnowledgePolicy: (wid:string,aid:string,projectId:string,body:AgentKnowledgePolicy&{expected_revision:number}) =>
+    request<AgentKnowledgePolicyView>(
+      `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/knowledge-policy${projectId?'?project_id='+encodeURIComponent(projectId):''}`,
+      {method:'PUT',body:JSON.stringify(body)}),
+  createToolGrant: (wid:string,aid:string,body:{request_id:string;tool_key:ReadToolKey;max_calls:number;expires_in_minutes:number;confirm_workspace_data_to_agent:true;approved_url?:string;approved_checkout_id?:string;expected_checkout_sha?:string;knowledge_scope?:KnowledgeReadScope;catalog_target?:CatalogToolTarget}) =>
+    request<ToolGrant>(`/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/tool-grants`,{method:'POST',body:JSON.stringify(body)}),
+  revokeToolGrant: (wid:string,aid:string,gid:string,expected_version:number) =>
+    request<ToolGrant>(`/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/tool-grants/${encodeURIComponent(gid)}/revoke`,{method:'POST',body:JSON.stringify({expected_version})}),
+  orgCreateAgent: (wid: string, name: string, role: string, skills: string[] = []) => request<OrgAgent>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents`,
+    { method: 'POST', body: JSON.stringify({ name, role, skills }) },
+  ),
+  orgTeams: (wid: string) => metadataRead<OrgTeam[]>(`/workspaces/${encodeURIComponent(wid)}/organization/teams`),
+  orgRelations: (wid: string) => metadataRead<OrgRelation[]>(`/workspaces/${encodeURIComponent(wid)}/organization/relations`),
+  orgAddRelation: (wid: string, source_id: string, target_id: string, kind: OrgRelation['kind']) =>
+    request<OrgRelation>(`/workspaces/${encodeURIComponent(wid)}/organization/relations`,
+      { method: 'POST', body: JSON.stringify({ source_id, target_id, kind }) }),
+  orgRemoveRelation: (wid: string, relationId: string) =>
+    request<void>(`/workspaces/${encodeURIComponent(wid)}/organization/relations/${encodeURIComponent(relationId)}`,
+      { method: 'DELETE' }),
+  orgCollaborations: (wid: string) =>
+    request<OrgCollaboration[]>(`/workspaces/${encodeURIComponent(wid)}/organization/collaborations`),
+  retrySpecialistConsultation: (wid: string, cid: string) =>
+    request<{ collaboration_id: string; state: string; attempts: number }>(
+      `/workspaces/${encodeURIComponent(wid)}/organization/collaborations/${encodeURIComponent(cid)}/retry`,
+      { method: 'POST' },
+    ),
+  stopSpecialistConsultation: (wid: string, cid: string) =>
+    request<{ collaboration_id: string; state: 'cancelled'; attempts: number }>(
+      `/workspaces/${encodeURIComponent(wid)}/organization/collaborations/${encodeURIComponent(cid)}/stop`,
+      { method: 'POST' },
+    ),
+  orgCreateCollaboration: (
+    wid: string, from_agent_id: string, to_agent_id: string,
+    kind: OrgCollaboration['kind'], purpose: string, expected_result: string,
+    mission_id: string | null,
+  ) => request<OrgCollaboration>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/collaborations`,
+    { method: 'POST', body: JSON.stringify({
+      request_key: crypto.randomUUID().replaceAll('-', ''), from_agent_id, to_agent_id,
+      kind, purpose, expected_result, mission_id,
+    }) },
+  ),
+  orgAutoConsult: (
+    wid: string, from_agent_id: string, required_capabilities: string[],
+    purpose: string, expected_result: string, mission_id: string | null,
+  ) => request<OrgCollaboration>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/collaborations/auto-consult`,
+    { method: 'POST', body: JSON.stringify({
+      request_key: crypto.randomUUID().replaceAll('-', ''),
+      from_agent_id, required_capabilities, purpose, expected_result, mission_id,
+    }) },
+  ),
+  orgAssignMission: (wid: string, mid: string, agent_id: string) =>
+    request<{ mission_id: string; agent_id: string }>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/owner`,
+      { method: 'POST', body: JSON.stringify({ agent_id }) },
+    ),
+
+  taskDevelopment: (wid: string, mid: string, tid: string) =>
+    request<TaskDevelopment | null>(`/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/develop`),
+  taskFunctionalQA: (wid: string, mid: string, tid: string) =>
+    request<TaskFunctionalQA | null>(`/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/functional-qa`),
+  queueTaskFunctionalQA: (wid: string, mid: string, tid: string, version: number) =>
+    request<TaskFunctionalQA>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/functional-qa`,
+      { method: 'POST', body: JSON.stringify({ expected_version: version, confirm: true }) },
+    ),
+  reviewTaskFunctionalQA: (wid: string, mid: string, tid: string, body: {
+    job_id: string; evidence_run_id: string; expected_version: number;
+    verdict: 'accepted' | 'changes_required'; note: string; confirm: true;
+  }) => request<TaskFunctionalQA>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/functional-qa/review`,
+    { method: 'POST', body: JSON.stringify(body) },
+  ),
+  missionTasks: (wid: string, mid: string) => request<MissionTask[]>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks`),
+  recordTaskWork: (wid: string, mid: string, tid: string, body: {
+    request_id: string; expected_plan_sha256: string; expected_version: number;
+    kind: TaskWorkReport['kind']; summary: string; source_revision?: string;
+    artifact_id: string; artifact_sha256: string;
+  }) => request<TaskWorkReport>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/work-reports`,
+    { method: 'POST', body: JSON.stringify(body) }),
+  materializeMissionTasks: (wid: string, mid: string) => request<MissionTask[]>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/from-plan`,
+    { method: 'POST', body: JSON.stringify({ confirm: true }) },
+  ),
+  createMissionTask: (wid: string, mid: string, body: {
+    task_key: string; title: string; expected_result: string;
+    owner_agent_id?: string | null; prerequisite_ids?: string[];
+  }) => request<MissionTask>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks`,
+    { method: 'POST', body: JSON.stringify(body) },
+  ),
+  taskInteractions: (wid: string, mid: string, tid: string) =>
+    request<TaskInteraction[]>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/interactions`),
+  taskDelegate: (wid: string, mid: string, tid: string, payload: {
+    expected_version: number; request_key: string; to_agent_id: string;
+    purpose: string; expected_result: string;
+  }) => request<TaskInteraction>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/interactions`,
+      { method: 'POST', body: JSON.stringify({ ...payload, kind: 'delegate' }) },
+    ),
+  respondTaskDelegation: (wid: string, interaction: TaskInteraction, accepted: boolean) =>
+    request<OrgCollaboration>(
+      `/workspaces/${encodeURIComponent(wid)}/organization/collaborations/${encodeURIComponent(interaction.collaboration_id)}/respond`,
+      { method: 'POST', body: JSON.stringify({
+        actor_agent_id: interaction.to_agent_id, accepted,
+        result: accepted
+          ? 'Local operator confirms recipient acceptance; no work is certified.'
+          : 'Local operator declines the delegation; no work was performed.',
+      }) },
+    ),
+  taskDispatch: (wid: string, mid: string, tid: string, version: number,
+                 ownerCaps: string[], specialistCaps: string[]) => request<TaskDispatchStatus>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/dispatch`,
+      { method: 'POST', body: JSON.stringify({
+        confirm: true, expected_version: version,
+        owner_capabilities: ownerCaps, specialist_capabilities: specialistCaps,
+      }) },
+    ),
+  taskEvents: (wid: string, mid: string, tid: string) => request<MissionTaskEvent[]>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/events`),
+  taskAssign: (wid: string, mid: string, tid: string, agent_id: string, expected_version: number) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/assign`,
+      { method: 'POST', body: JSON.stringify({ agent_id, expected_version }) },
+    ),
+  taskAutoAssign: (wid: string, mid: string, tid: string,
+                   expected_version: number, required_capabilities: string[]) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/auto-assign`,
+      { method: 'POST', body: JSON.stringify({ expected_version, required_capabilities }) },
+    ),
+  taskStart: (wid: string, mid: string, tid: string, expected_version: number) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/start`,
+      { method: 'POST', body: JSON.stringify({ expected_version }) },
+    ),
+  taskConsult: (wid: string, mid: string, tid: string, payload: {
+    expected_version: number; request_key: string; to_agent_id: string;
+    purpose: string; expected_result: string; delegation_return_id?: string;
+  }) => request<{ collaboration_id: string; state: string }>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/consult`,
+    { method: 'POST', body: JSON.stringify(payload) },
+  ),
+  taskReview: (wid: string, mid: string, tid: string, expected_version: number,
+               decision: 'accepted' | 'changes_required', note: string) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/review`,
+      { method: 'POST', body: JSON.stringify({ expected_version, decision, note }) },
+    ),
+  taskRework: (wid: string, mid: string, tid: string, expected_version: number, note: string) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/request-rework`,
+      { method: 'POST', body: JSON.stringify({
+        expected_version, decision: 'changes_required', note,
+      }) },
+    ),
+  taskAddDependency: (wid: string, mid: string, tid: string, expected_version: number, prerequisite_id: string) =>
+    request<MissionTask>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/dependencies`,
+      { method: 'POST', body: JSON.stringify({ expected_version, prerequisite_id }) },
+    ),
+  missions: (wid: string) => metadataRead<Mission[]>(`/workspaces/${encodeURIComponent(wid)}/missions`),
+  createMission: (wid: string, objective: string) => request<Mission>(
+    `/workspaces/${encodeURIComponent(wid)}/missions`,
+    { method: 'POST', body: JSON.stringify({ objective }) },
+  ),
+
+  approveMission: (wid: string, mid: string, expected_plan_sha256: string, expected_project_id?: string) => request<{ mission_id: string; plan_sha256: string }>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/approve`,
+    { method: 'POST', body: JSON.stringify({ expected_plan_sha256, expected_project_id }) },
+  ),
+  patchStatus: (wid: string, mid: string) => request<PatchProposal | null>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/patch-draft`,
+  ),
+  requestPatch: (wid: string, mid: string, worktree_id: string, file_path: string, instruction: string) =>
+    request<PatchProposal>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/patch-draft`,
+      { method: 'POST', body: JSON.stringify({
+        worktree_id, file_path, instruction, consent_send_source_to_model: true,
+      }) },
+    ),
+  acceptPatch: (wid: string, mid: string, proposal_id: string, expected_proposal_sha256: string) =>
+    request<{ execution_id: string; state: string; proposal_id: string; proposal_sha256: string }>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/patch-draft/accept`,
+      { method: 'POST', body: JSON.stringify({ proposal_id, expected_proposal_sha256, confirm: true }) },
+    ),
+  retryPatch: (wid: string, mid: string) => request<PatchProposal>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/patch-draft/retry`,
+    { method: 'POST' },
+  ),
+  queueExecution: (
+    wid: string, mid: string, worktree_id: string,
+    file_path: string, expected_sha256: string, replacement: string,
+  ) => request<MissionExecution>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution`,
+    { method: 'POST', body: JSON.stringify({
+      worktree_id, file_path, expected_sha256, replacement, confirm: true,
+    }) },
+  ),
+  controlExecution: (wid:string,mid:string,action:'cancel'|'retry',execution:MissionExecution) => request<MissionExecution>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/${action}`,
+    {method:'POST',body:JSON.stringify({execution_id:execution.id,replacement_sha256:execution.replacement_sha256,
+      expected_attempts:execution.attempts,expected_control_version:execution.control_version})}),
+  qaStatus: (wid: string, mid: string) => request<StaticQA | null>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/qa`,
+  ),
+  requestStaticQA: (wid: string, mid: string) => request<StaticQA>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/qa`,
+    { method: 'POST' },
+  ),
+  retryStaticQA: (wid: string, mid: string) => request<StaticQA>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/qa/retry`,
+    { method: 'POST' },
+  ),
+  executionStatus: (wid: string, mid: string) => request<MissionExecution | null>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution`,
+  ),
+  reviewExecution: (wid: string, mid: string, decision: 'accepted' | 'changes_required', note: string) =>
+    request<MissionExecution>(
+      `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/review`,
+      { method: 'POST', body: JSON.stringify({ decision, note }) },
+    ),
+  missionPlanQuote: (wid: string, mid: string, agent: string) => request<MissionPlanQuote>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan/readiness?agent_id=${encodeURIComponent(agent)}`,
+  ),
+  planMission: (wid: string, mid: string, confirmation: MissionPlanConfirmation) => request<Mission>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan`,
+    { method: 'POST', body: JSON.stringify(confirmation) },
+  ),
+  sources: (workspaceId: string) => request<RepositorySource[]>(`/workspaces/${encodeURIComponent(workspaceId)}/sources`),
+  verifySource: (workspaceId: string, sourceId: string) => request<RepositorySource>(
+    `/workspaces/${encodeURIComponent(workspaceId)}/sources/${encodeURIComponent(sourceId)}/verify`,
+    { method: 'POST' },
+  ),
+  checkouts: (wid: string) => request<Checkout[]>(`/workspaces/${encodeURIComponent(wid)}/checkouts`),
+  checkout: (wid: string, sourceId: string, profile: string | null) => request<Checkout>(
+    `/workspaces/${encodeURIComponent(wid)}/sources/${encodeURIComponent(sourceId)}/checkout`,
+    { method: 'POST', body: JSON.stringify({ credential_profile: profile }) },
+  ),
+  retryCheckout: (wid: string, checkoutId: string, profile: string | null) => request<Checkout>(
+    `/workspaces/${encodeURIComponent(wid)}/checkouts/${encodeURIComponent(checkoutId)}/retry`,
+    { method: 'POST', body: JSON.stringify({ credential_profile: profile }) },
+  ),
+  worktrees: (wid: string, checkoutId: string) => request<GitWorktree[]>(
+    `/workspaces/${encodeURIComponent(wid)}/checkouts/${encodeURIComponent(checkoutId)}/worktrees`,
+  ),
+  addWorktree: (wid: string, checkoutId: string, taskLabel: string) => request<GitWorktree>(
+    `/workspaces/${encodeURIComponent(wid)}/checkouts/${encodeURIComponent(checkoutId)}/worktrees`,
+    { method: 'POST', body: JSON.stringify({ task_label: taskLabel }) },
+  ),
+  retryWorktree: (wid: string, treeId: string) => request<GitWorktree>(
+    `/workspaces/${encodeURIComponent(wid)}/worktrees/${encodeURIComponent(treeId)}/retry`,
+    { method: 'POST' },
+  ),
+  linkSource: (workspaceId: string, url: string) => request<RepositorySource>(
+    `/workspaces/${encodeURIComponent(workspaceId)}/sources`,
+    { method: 'POST', body: JSON.stringify({ url }) },
+  ),
+  workspaces: () => request<Workspace[]>('/workspaces'),
+  workspace: (id: string) => request<Workspace>(`/workspaces/${encodeURIComponent(id)}`),
+  updateWorkspace: (id: string, input: WorkspaceLifecycleUpdate) => request<Workspace>(
+    `/workspaces/${encodeURIComponent(id)}/lifecycle`,
+    { method: 'PATCH', body: JSON.stringify(input) },
+  ),
+  createWorkspace: (input: { name: string; description: string; blueprint_id: string }) =>
+    request<Workspace>('/workspaces', { method: 'POST', body: JSON.stringify(input) }),
+};
+
+
+export type SetupStatus = {enabled_agents: number; ready_checkouts: number; ready_worktrees: number; workers: {kind: string; observation: string; seen_at: number|null; model_configuration: string}[]; provider_connectivity: string; execution_isolation: string; release_ready: false};
+export type ReviewItem = {kind: string; mission_id: string; task_id: string|null; title: string; state: string;
+  review_id?: string; receipt_id?: string; qa_version?: number; projects?: {id:string;name:string}[]; recorded_at?: string;
+  evidence_sha256?: string|null; task_version?: number|null};
+export type ReviewInbox = {items: ReviewItem[]; total: number; offset: number; truncated: boolean; release_ready: false};
+export type SkillImprovementSummary = {id: string; slug: string; applied: boolean};
+type ProcessEvidence = {task_id:string;mission_id:string;receipt_run_id:string;report_id:string};
+export type ProcessImprovement = {
+  id?:string;version?:number;state?:'proposed'|'stale';evidence_sha256:string;
+  proposed_change?:string;evidence?:ProcessEvidence[];
+};
+export type ProcessImprovementReview = {suggestions:ProcessImprovement[];proposals:ProcessImprovement[]};
+export type ProcessEvaluationMission = {mission_id:string;title:string;plan_sha256:string};
+export type ProcessEvaluation = {
+  schedule:{mission_id:string;plan_sha256:string;interval_days:number;max_checks:number;remaining_checks:number;next_due_at:string|null}|null;
+  checks:{due_at:string;recorded_at:string;passed_tasks:number;failed_tasks:number;
+    outcome:'review_needed'|'insufficient_evidence'|'no_recurrence_observed'|'sample_limit_reached'|'scope_changed'}[];
+};
+export type SkillComparisonResult = {
+  turn: ConversationTurn; outcomes: {clear_image: string; unclear_target: string} | null; score: number | null;
+};
+export type SkillImprovement = {
+  id: string; slug: string; state: 'source_changed' | 'skill_changed' | 'no_proposal' | 'awaiting_proposal'
+    | 'proposed' | 'evaluating' | 'proposal_changed' | 'evaluation_inconclusive' | 'ready' | 'applied';
+  applied_revision_id: string | null; applied_at: string | null;
+  task_id?: string; mission_id?: string; feedback_version?: number; base_version?: number;
+  proposal_turn?: ConversationTurn; proposer_id?: string; review_sha256?: string | null;
+  before?: string; after?: string; reason?: string; candidate_sha256?: string;
+  evaluation?: {baseline: SkillComparisonResult; candidate: SkillComparisonResult; comparable: boolean; improved: boolean;
+    scenarios: {clear_image: string; unclear_target: string}};
+};
+export type PlanQuestions = {plan_sha256: string|null; questions: {index: number; question: string; revisions: {answer: string; version: number}[]}[]};
+export type PlanRevision = {number:number;state:string;source_plan_sha256:string;result_plan_sha256:string|null;source:NonNullable<Mission['proposal']>;answers:{index:number;question:string;answer:string;answer_version:number}[];result:Mission['proposal']};

@@ -1,0 +1,17 @@
+.patch-panel{border:1px solid #526079;border-radius:12px;background:#151d2e;padding:16px;margin-top:17px;color:#e1eafa}
+.patch-panel h3{font-size:14px;margin:0 0 9px}
+.patch-panel p{font-size:12px;line-height:1.7;color:#bac9de}
+.patch-form{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.patch-form label{font-size:12px;display:flex;flex-direction:column;gap:6px;color:#d1daef}
+.patch-form select,.patch-form input{border-radius:8px;background:#111725;border:1px solid #566582;padding:10px;color:#fff;font:inherit}
+.patch-panel button{border:0;border-radius:8px;background:#aab7ff;color:#121827;font-size:12px;font-weight:650;padding:10px 15px;cursor:pointer}
+.patch-panel button:disabled{opacity:.4;cursor:not-allowed}
+.patch-form .patch-check,.patch-check{display:flex;flex-direction:row;align-items:center;gap:9px;font-size:12px}
+.patch-check input{width:16px;height:16px;min-height:0;accent-color:#abb3fb}
+.patch-status{padding:8px;background:#232b41;border-radius:7px;overflow-wrap:anywhere}
+.patch-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.patch-compare>div{min-width:0}
+.patch-compare strong{font-size:12px}
+.patch-compare pre{padding:12px;border:1px solid #435171;border-radius:8px;background:#0f1725;color:#d1e2f7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow-y:auto;font-size:11px;line-height:1.5}
+.patch-tests{border-left:2px solid #9eacff;padding-left:11px}
+@media(max-width:750px){.patch-compare{grid-template-columns:1fr}}

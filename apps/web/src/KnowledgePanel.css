@@ -1,0 +1,55 @@
+.knowledge-panel{color:var(--ink);line-height:1.55}
+.knowledge-intro{color:var(--muted);margin:0 0 14px;font-size:14px}
+.knowledge-search{display:flex!important;align-items:end;gap:10px;margin:0 0 24px;max-width:760px}
+.knowledge-search label{display:grid;gap:6px;flex:1;font-size:12px;font-weight:700;color:var(--muted)}
+.knowledge-search input{width:100%;min-height:45px;padding:10px 13px;border:1px solid var(--line-strong);border-radius:9px;background:var(--field);color:var(--ink)}
+.knowledge-search button,.knowledge-toolbar-actions button,.knowledge-editor button{min-height:44px;border:1px solid var(--line-strong);background:var(--paper-muted);border-radius:9px;padding:9px 14px;color:var(--ink);font-weight:650;cursor:pointer}
+.knowledge-search button[type=submit],.knowledge-toolbar-actions button:first-child,.knowledge-editor button[type=submit]{background:var(--accent-action);border-color:var(--accent-action);color:#fff}
+.knowledge-panel button:disabled{opacity:.55;cursor:not-allowed}
+.knowledge-source-actions{display:flex;flex-wrap:wrap;align-items:start;gap:12px;margin:12px 0}
+.knowledge-source-actions>button,.knowledge-source-actions details button{min-height:44px;border:1px solid var(--line-strong);background:var(--paper-muted);border-radius:9px;padding:9px 14px;color:var(--ink);cursor:pointer}
+.knowledge-source-actions details{flex:1;min-width:min(220px,100%);overflow-wrap:anywhere}
+.knowledge-source-actions summary{min-height:44px;padding:9px 0;cursor:pointer}
+.knowledge-source-actions details p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.knowledge-toolbar{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:24px 0 13px}
+.knowledge-toolbar :is(h2,h3){margin:0;font-size:20px;color:var(--ink)}
+.knowledge-toolbar p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.knowledge-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.knowledge-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:14px;align-items:start}
+.knowledge-layout-empty{grid-template-columns:1fr}
+.knowledge-layout>aside,.knowledge-layout>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0;box-shadow:var(--shadow)}
+.knowledge-layout h3{margin:0 0 14px;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.knowledge-layout aside>p{color:var(--muted);font-size:13px}
+.knowledge-layout ul,.knowledge-search-results{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.knowledge-layout li button{display:block;width:100%;padding:11px 12px;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--paper-muted);color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+.knowledge-layout li button[aria-pressed=true]{background:var(--accent-pale);border-color:var(--accent);color:var(--ink)}
+.knowledge-layout label,.knowledge-editor label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:650}
+.knowledge-layout input,.knowledge-layout select,.knowledge-layout textarea,.knowledge-editor input,.knowledge-editor select,.knowledge-editor textarea{width:100%;min-width:0;background:var(--field);color:var(--ink);border:1px solid var(--line-strong);border-radius:9px;padding:10px;font:inherit}
+.knowledge-layout textarea,.knowledge-editor textarea{min-height:130px;resize:vertical}
+.knowledge-layout>div form{display:grid;gap:10px;margin-top:16px}
+.knowledge-layout>div p{color:var(--muted);font-size:13px}
+.knowledge-source-text{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper-muted);border:1px solid var(--line);padding:16px;border-radius:9px;max-height:35rem;overflow:auto;color:var(--ink);font-size:13px}
+.knowledge-source-text.safe-markdown{white-space:normal}.safe-markdown :is(p,li,blockquote){line-height:1.65;overflow-wrap:anywhere}.safe-markdown :is(pre,code){direction:ltr;unicode-bidi:isolate}.safe-markdown pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}.safe-markdown a{overflow-wrap:anywhere}
+.knowledge-editor{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.knowledge-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.knowledge-editor-heading h4{font-size:17px;margin:0}
+.knowledge-editor form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.knowledge-editor-text,.knowledge-editor-file,.knowledge-editor-confirm{grid-column:1/-1}
+.knowledge-editor-file small{font-weight:400;color:var(--muted)}
+.knowledge-editor-confirm{display:flex!important;align-items:center;gap:8px}
+.knowledge-editor-confirm input{width:16px;min-height:16px;flex:none}
+.knowledge-editor form button[type=submit]{justify-self:start}
+.knowledge-search-results{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:14px 0 24px}
+.knowledge-search-results li,.knowledge-preview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.knowledge-search-results li button{margin-right:7px;margin-bottom:8px}
+.knowledge-search-results li p{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.knowledge-error{color:#ffb7c4}
+.knowledge-sections{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.knowledge-sections button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);padding:10px 16px;min-height:42px;cursor:pointer}
+.knowledge-sections button[aria-pressed=true]{background:transparent;box-shadow:inset 0 -3px var(--accent);color:var(--accent);font-weight:750}
+@media(max-width:800px){.knowledge-layout{grid-template-columns:1fr}.knowledge-toolbar{align-items:start;flex-direction:column}.knowledge-editor form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.knowledge-search{display:grid!important;grid-template-columns:1fr}.knowledge-toolbar-actions{width:100%}.knowledge-toolbar-actions button{flex:1}.knowledge-editor form{grid-template-columns:1fr}.knowledge-layout>aside,.knowledge-layout>div,.knowledge-editor{padding:16px}}
+
+.knowledge-source-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+.knowledge-layout > * { min-width: 0; }
+.knowledge-revisions select { min-height: 36px; }

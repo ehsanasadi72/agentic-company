@@ -1,0 +1,12 @@
+# Optional Staging-only catalog credential mount for the Agentic Company API.
+services:
+  api:
+    environment:
+      AGENTIC_COMPANY_WOO_SECRETS_DIR: /run/secrets/woocommerce
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_WOO_SECRETS_PATH:?set the existing private WooCommerce credential directory}
+        target: /run/secrets/woocommerce
+        read_only: true
+        bind:
+          create_host_path: false

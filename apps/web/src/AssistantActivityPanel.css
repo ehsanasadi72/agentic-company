@@ -1,0 +1,30 @@
+.assistant-activity { margin: 14px 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); min-width: 0; }
+.assistant-activity > summary { display: flex; align-items: center; gap: 8px; padding: 10px 13px; cursor: pointer; }
+.assistant-activity > summary svg { color: var(--accent); }
+.assistant-activity > summary span { margin-inline-start: auto; color: var(--muted); font-size: 12px; text-align: end; }
+.assistant-activity > summary strong, .assistant-activity h3 { font-size: 13px; }
+.assistant-activity[open] > summary { border-bottom: 1px solid var(--line); }
+.assistant-activity-body { display: grid; gap: 12px; padding: 12px; min-width: 0; }
+.assistant-activity-body:has(.assistant-activity-repairs) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.assistant-activity-repairs, .assistant-activity-history { min-width: 0; max-height: 264px; overflow: auto; }
+.assistant-activity-repairs { display: grid; gap: 8px; align-content: start; }
+.assistant-activity-repairs article { background: var(--paper-muted); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
+.assistant-activity-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; font-size: 13px; font-weight: 650; }
+.assistant-activity-title a { min-width: 0; }
+.assistant-activity-badge { color: var(--accent); font-size: 11px; }
+.assistant-activity dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin: 6px 0; font-size: 12px; }
+.assistant-activity dt, .assistant-activity time, .assistant-activity small { color: var(--muted); }
+.assistant-activity dd { margin: 0; }
+.assistant-activity-blockers, .assistant-activity-next { margin: 5px 0; font-size: 12px; }
+.assistant-activity-blockers ul { padding-inline-start: 16px; }
+.assistant-activity-history ol { padding: 0 0 0 8px; margin: 7px 0; list-style: none; }
+.assistant-activity-history li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 9px; border-inline-start: 1px solid var(--line-strong); padding: 0 3px 9px 11px; font-size: 12px; overflow-wrap: anywhere; }
+.assistant-activity-history li::before { content: ''; position: absolute; inset-inline-start: -3px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.assistant-activity-history li small { grid-column: 1 / -1; }
+.assistant-activity-tools, .assistant-activity > [role="alert"] { padding: 0 12px 9px; }
+.conversations-panel .assistant-activity button { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+@media (max-width: 850px) {
+  .assistant-activity { margin-inline: 12px; }
+  .assistant-activity-body:has(.assistant-activity-repairs) { grid-template-columns: minmax(0, 1fr); }
+  .assistant-activity-repairs, .assistant-activity-history { max-height: 200px; }
+}

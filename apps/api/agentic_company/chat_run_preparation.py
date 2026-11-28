@@ -1,0 +1,155 @@
+"""Atomically reserve a priced run and bind it to one private response turn."""
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_build_chat_transcript
+from agentic_company.context_preview import ContextSelection
+from agentic_company.conversation_runs import link_queued_run
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow
+from agentic_company.model_capacity import confirmed_capacity
+from agentic_company.model_prices import confirmed_price
+from agentic_company.model_run_calls import run_call_limit
+from agentic_company.model_runs import ModelRunError, claim_model_dispatch, prepare_priced_model_run
+from agentic_company.model_runtime_config import ModelRuntimeConfig, resolve_agent_model
+from agentic_company.oidc import SecuritySettings
+from agentic_company.run_references import checked_preview, pin_selected_references, selected_messages
+from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
+from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
+from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
+from agentic_company.project_scope import validate_project_conversation, validate_project_run
+
+
+def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
+                            actor_principal_id: str, workspace_id: str,
+                            conversation_id: str, turn_id: str,
+                            input_token_upper_bound: int,
+                            output_token_upper_bound: int,
+                            capacity_revision_id: str | None = None,
+                            selected_references: ContextSelection | None = None,
+                            tool_grant_id: str | None = None,
+                            attachment_manifest_sha256: str | None = None,
+                            skill_scope: str = "conversation") -> tuple[ModelRunRow, ChatTranscript]:
+    """One transaction owns membership, transcript, price, reservation and link.
+
+    The caller must prove the token bounds. This function is not an API endpoint,
+    does not count model tokens, and must not trigger provider dispatch by itself.
+    """
+    if session.new or session.dirty or session.deleted:
+        raise ModelRunError("PREPARE_REQUIRES_CLEAN_SESSION")
+    session.expire_all()
+    # The budget row is the serialization point shared with claim/cancel/settle.
+    # Take it before the turn and membership locks to avoid an inverse lock order.
+    budget = session.scalar(select(ModelBudgetRow).where(
+        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    if not budget:
+        raise ModelRunError("BUDGET_NOT_CONFIGURED")
+    turn = session.scalar(select(ConversationTurnRow).where(
+        ConversationTurnRow.id == turn_id,
+        ConversationTurnRow.workspace_id == workspace_id,
+        ConversationTurnRow.conversation_id == conversation_id).with_for_update())
+    conversation = session.get(ConversationRow, conversation_id)
+    if (not turn or not conversation or conversation.workspace_id != workspace_id or
+            conversation.owner_principal_id != actor_principal_id or not conversation.agent_id or
+            turn.state not in {"blocked", "queued"}):
+        raise ModelRunError("CHAT_TURN_NOT_ELIGIBLE")
+    transcript = reauthorize_and_build_chat_transcript(session, settings, actor_principal_id,
+        workspace_id, conversation_id, turn.message_id)
+    grant = None
+    if tool_grant_id is not None:
+        if selected_references is not None:
+            raise ModelRunError("TOOL_AND_REFERENCES_UNSUPPORTED")
+        grant = require_active_chat_grant(session, workspace_id, conversation.agent_id, tool_grant_id)
+    scope, member = validate_project_conversation(session, workspace_id, conversation_id, actor_principal_id,
+                                                  grant=grant)
+    previous = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.workspace_id == workspace_id, ModelRunRow.request_key == turn.request_key))
+    call_limit = run_call_limit(previous) if previous else admitted_call_limit(grant)
+    skills = prompt_skills_for_agent(session, workspace_id, conversation.agent_id, skill_scope)
+    if previous and (previous.context_sha256 != transcript.sha256 or
+                     previous.attachment_manifest_sha256 != attachment_manifest_sha256 or
+                     previous.capacity_revision_id != capacity_revision_id or
+                     previous.tool_grant_id != tool_grant_id or
+                     (previous.prompt_skill_pins_json is not None and previous.prompt_skill_pins_json != skills.pin)):
+        raise ModelRunError("REQUEST_CONFLICT")
+    run = prepare_priced_model_run(session, workspace_id, turn.request_key,
+        conversation.agent_id, input_token_upper_bound, output_token_upper_bound,
+        steps=call_limit,
+        project_binding=(scope.conversation_id, member.version) if scope else None)
+    link_queued_run(session, settings, actor_principal_id, workspace_id,
+                    conversation_id, turn_id, run.id)
+    messages = pin_selected_references(session, run, workspace_id, actor_principal_id,
+        selected_references, transcript, input_token_upper_bound, is_new_run=previous is None,
+        project_id=scope.project_id if scope else None)
+    skills.messages(messages, input_token_upper_bound // call_limit)
+    run.capacity_revision_id = capacity_revision_id
+    run.tool_grant_id = tool_grant_id
+    run.context_sha256 = transcript.sha256
+    run.attachment_manifest_sha256 = attachment_manifest_sha256
+    if previous is None and skills.revisions:
+        run.prompt_skill_pins_json = skills.pin
+    session.flush()
+    return run, transcript
+
+
+def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
+                               workspace_id: str, run_id: str
+                               ) -> tuple[bool, ChatTranscript | None, ModelRuntimeConfig | None]:
+    """Recheck private context and authority before claiming a single dispatch.
+
+    The caller must commit the claim before sending. No provider call or token
+    counting occurs here; an unproven token bound must never reach this function.
+    """
+    if session.new or session.dirty or session.deleted:
+        raise ModelRunError("CLAIM_REQUIRES_CLEAN_SESSION")
+    session.expire_all()
+    budget = session.scalar(select(ModelBudgetRow).where(
+        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    if not budget:
+        raise ModelRunError("RESERVATION_UNAVAILABLE")
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id))
+    if not run:
+        raise ModelRunError("RUN_NOT_FOUND")
+    if run.state != "queued":
+        return False, None, None
+    turn = session.scalar(select(ConversationTurnRow).where(
+        ConversationTurnRow.run_id == run_id,
+        ConversationTurnRow.workspace_id == workspace_id).with_for_update())
+    if not turn or turn.state != "queued" or not run.context_sha256:
+        raise ModelRunError("CHAT_RUN_NOT_READY")
+    conversation = session.get(ConversationRow, turn.conversation_id)
+    if not conversation or conversation.workspace_id != workspace_id or conversation.agent_id != run.agent_id:
+        raise ModelRunError("CHAT_RUN_NOT_READY")
+    transcript = reauthorize_and_build_chat_transcript(session, settings,
+        conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
+    # Membership reauthorization expires objects; refresh the run under the same
+    # budget lock before comparing its immutable preparation snapshot.
+    session.refresh(run, with_for_update=True)
+    if run.state != "queued":
+        return False, None, None
+    if transcript.sha256 != run.context_sha256:
+        raise ModelRunError("CHAT_CONTEXT_CHANGED")
+    grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
+    scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
+                                 grant=grant)
+    preview = checked_preview(session, workspace_id, conversation.owner_principal_id,
+        run.reference_claims_json, run.reference_preview_sha256, agent_id=run.agent_id,
+        project_id=scope.project_id if scope else None)
+    if preview is not None:
+        selected_messages(transcript, preview, run.input_token_bound or 0)
+    if not claim_model_dispatch(session, workspace_id, run_id, track_calls=True):
+        return False, None, None
+    config = resolve_agent_model(session, workspace_id, run.agent_id)
+    current_price = confirmed_price(session, workspace_id, config.profile_id)
+    if not current_price or current_price.id != run.price_revision_id:
+        raise ModelRunError("PRICE_CHANGED")
+    if run.capacity_revision_id is not None:
+        capacity = session.get(ModelCapacityRevisionRow, run.capacity_revision_id)
+        current = confirmed_capacity(session, workspace_id, config.profile_id)
+        if (not capacity or not current or capacity.id != current.id or
+                capacity.workspace_id != workspace_id or capacity.connection_id != config.connection_id or
+                run.input_token_bound != capacity.context_tokens * run_call_limit(run) or
+                run.output_token_bound is None or run.output_token_bound % run_call_limit(run) or
+                not 1 <= run.output_token_bound <= min(MAX_REQUEST_OUTPUT_TOKENS, capacity.output_tokens) * run_call_limit(run)):
+            raise ModelRunError("CAPACITY_CHANGED")
+    return True, transcript, config

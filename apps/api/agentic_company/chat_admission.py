@@ -1,0 +1,80 @@
+"""Conservative, operator-attested admission for explicit paid chat requests."""
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from agentic_company.db import ModelBudgetRow
+from agentic_company.model_capacity import confirmed_capacity
+from agentic_company.model_prices import confirmed_price, estimate_revision_cost
+from agentic_company.model_budgets import budget_remaining
+from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, budget_unit
+from agentic_company.model_runs import ModelRunError
+from agentic_company.model_runtime_config import resolve_agent_model
+from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
+from agentic_company.project_scope_models import ProjectBudgetRow
+
+MAX_CHAT_OUTPUT_TOKENS = 256
+MAX_REQUEST_OUTPUT_TOKENS = 2048
+
+
+@dataclass(frozen=True)
+class ChatAdmission:
+    profile_id: str
+    capacity_revision_id: str
+    capacity_revision: int
+    price_revision_id: str
+    price_revision: int
+    input_token_bound: int
+    output_token_bound: int
+    reservation_amount: int
+    model_call_limit: int
+    currency: BudgetUnit
+
+    @property
+    def reservation_confirmation(self) -> dict:
+        field = "max_reservation_microcredits" if self.currency == CODEX_CREDIT else "max_reservation_microusd"
+        return {field: self.reservation_amount, "reservation_currency": self.currency,
+                "output_tokens": self.output_token_bound // self.model_call_limit}
+
+
+def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
+                        *, tool_grant_id: str | None = None, project_id: str | None = None,
+                        output_tokens: int | None = None,
+                        default_output_tokens: int = MAX_CHAT_OUTPUT_TOKENS) -> ChatAdmission:
+    """Reserve full context capacity; never estimate input tokens from text size.
+
+    This depends on an explicit operator contract and declared token rates. It
+    is a conservative application cap, not provider invoice verification.
+    """
+    config = resolve_agent_model(session, workspace_id, agent_id)
+    capacity = confirmed_capacity(session, workspace_id, config.profile_id)
+    if not capacity or capacity.connection_id != config.connection_id:
+        raise ModelRunError("CAPACITY_NOT_CONFIGURED")
+    if (not 1 <= capacity.context_tokens <= 10_000_000 or
+            not 1 <= capacity.output_tokens <= capacity.context_tokens):
+        raise ModelRunError("CAPACITY_INVALID")
+    grant = require_active_chat_grant(session, workspace_id, agent_id, tool_grant_id) if tool_grant_id else None
+    steps = admitted_call_limit(grant)
+    if capacity.context_tokens * steps > 10_000_000:
+        raise ModelRunError("TOKEN_BOUND_INVALID")
+    price = confirmed_price(session, workspace_id, config.profile_id)
+    if not price:
+        raise ModelRunError("PRICE_NOT_CONFIGURED")
+    output_bound = min(default_output_tokens, capacity.output_tokens) if output_tokens is None else output_tokens
+    if not 1 <= output_bound <= min(MAX_REQUEST_OUTPUT_TOKENS, capacity.output_tokens):
+        raise ModelRunError("OUTPUT_LIMIT_INVALID")
+    unit = budget_unit(price.input_microcredits_per_million)
+    amount = max(1, steps * estimate_revision_cost(price, capacity.context_tokens, output_bound))
+    remaining = budget_remaining(session.get(ModelBudgetRow, workspace_id), unit)
+    if remaining is None:
+        raise ModelRunError("BUDGET_NOT_CONFIGURED")
+    if remaining < amount:
+        raise ModelRunError("BUDGET_EXCEEDED")
+    if project_id:
+        project_remaining = budget_remaining(session.get(ProjectBudgetRow, (workspace_id, project_id)), unit)
+        if project_remaining is None:
+            raise ModelRunError("PROJECT_BUDGET_NOT_CONFIGURED")
+        if project_remaining < amount:
+            raise ModelRunError("PROJECT_BUDGET_EXCEEDED")
+    return ChatAdmission(config.profile_id, capacity.id, capacity.revision, price.id, price.revision,
+                         capacity.context_tokens * steps, output_bound * steps, amount, steps, unit)

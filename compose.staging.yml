@@ -1,0 +1,48 @@
+# Private staging overlay. Keep the web and API bound to loopback from compose.yml.
+x-staging-environment: &staging-environment
+  DATABASE_URL: ${AGENTIC_COMPANY_DATABASE_URL:?set AGENTIC_COMPANY_DATABASE_URL in the private env file}
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${AGENTIC_COMPANY_DB_PASSWORD:?set AGENTIC_COMPANY_DB_PASSWORD in the private env file}
+
+  migrate:
+    build: ./apps/api
+    command: [sh, -ec, "alembic upgrade head && python -m agentic_company.checkpoint_schema provision"]
+    environment: *staging-environment
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    environment:
+      <<: *staging-environment
+      AGENTIC_COMPANY_DB_BOOTSTRAP: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    environment: *staging-environment
+  planner-worker:
+    environment: *staging-environment
+  execution-worker:
+    environment: *staging-environment
+  qa-worker:
+    environment: *staging-environment
+  task-dispatcher:
+    environment: *staging-environment
+  task-delivery-worker:
+    environment: *staging-environment
+  task-interaction-worker:
+    environment: *staging-environment
+  task-coordinator:
+    environment: *staging-environment
+  advisory-worker:
+    environment: *staging-environment
+  patch-snapshot-worker:
+    environment: *staging-environment
+  patch-model-worker:
+    environment: *staging-environment

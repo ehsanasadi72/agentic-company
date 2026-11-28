@@ -1,0 +1,155 @@
+"""Owner-scoped inspection of a conversation Run and its recorded tool calls."""
+import hashlib
+import json
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from sqlalchemy import select
+from sqlalchemy.orm import sessionmaker
+
+from agentic_company.conversation_turns import view as turn_view
+from agentic_company.conversations import principal
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
+from agentic_company.model_runs import ModelRunError, cancel_unstarted_model_run
+from agentic_company.model_run_calls import call_evidence, call_rows, can_stop_model_run
+from agentic_company.model_run_results import stop_chat_dispatch
+from agentic_company.tool_models import ToolInvocationRow
+from agentic_company.tool_invocation import MAX_RESULT_BYTES
+from agentic_company.tool_registry import approved_http_urls
+from agentic_company.run_events import ModelRunStateEventRow
+from agentic_company.model_unknown_close import ModelUnknownCloseRow, closure_amount, closure_source
+from agentic_company.model_budgets import reservation_amounts
+from agentic_company.research_briefs import research_brief
+
+
+def _private_run(session, workspace_id: str, conversation_id: str, turn_id: str, owner: str):
+    conversation = session.scalar(select(ConversationRow).where(
+        ConversationRow.id == conversation_id,
+        ConversationRow.workspace_id == workspace_id,
+        ConversationRow.owner_principal_id == owner))
+    if conversation is None:
+        raise HTTPException(404, 'Conversation not found')
+    turn = session.scalar(select(ConversationTurnRow).where(
+        ConversationTurnRow.id == turn_id,
+        ConversationTurnRow.conversation_id == conversation_id,
+        ConversationTurnRow.workspace_id == workspace_id))
+    if turn is None or turn.run_id is None:
+        raise HTTPException(404, 'Run not found')
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == turn.run_id,
+        ModelRunRow.workspace_id == workspace_id))
+    if run is None:
+        raise HTTPException(404, 'Run not found')
+    return turn, run
+
+
+def _tool_receipt(call: ToolInvocationRow) -> dict:
+    view = {"id": call.id, "tool_key": call.tool_key, "state": call.state, "created_at": call.created_at}
+    if call.tool_key not in {"http.read", "repository.inspect", "knowledge.artifact_excerpt", "woocommerce.catalog_read"}:
+        return view
+    try:
+        encoded = call.result_json.encode("utf-8")
+        if len(encoded) > MAX_RESULT_BYTES or hashlib.sha256(encoded).hexdigest() != call.result_sha256:
+            return view
+        data = json.loads(encoded)
+        if data.get("workspace_id") != call.workspace_id or data.get("tool_key") != call.tool_key:
+            return view
+        if call.tool_key == "http.read" and data.get("source_url") in approved_http_urls():
+            view["source_ref"] = {"kind": "https", "url": data["source_url"],
+                                  "body_sha256": data["body_sha256"], "captured_at": data["captured_at"]}
+        elif call.tool_key == "repository.inspect":
+            view["source_ref"] = {"kind": "repository", "revision_sha": data["checkout"]["revision_sha"]}
+        elif call.tool_key == "knowledge.artifact_excerpt":
+            view["source_ref"] = {"kind": "knowledge", "revision": data["hits"][0]["revision"]}
+        elif call.tool_key == "woocommerce.catalog_read":
+            catalog = data["catalog"]
+            view["source_ref"] = {"kind": "catalog", "sku": catalog["sku"], "status": catalog["status"],
+                                  "environment_id": catalog["target"]["environment_id"],
+                                  "report_sha256": catalog["report_sha256"]}
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return view
+    return view
+
+
+def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/research-brief')
+    def export_research_brief(workspace_id: str, conversation_id: str, turn_id: str, request: Request, response: Response):
+        owner = principal(request)
+        with factory() as session:
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            response.headers["Cache-Control"] = "no-store"
+            return research_brief(session, workspace_id, conversation_id, owner, turn, run)
+
+    @app.post('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/cancel')
+    def cancel_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+        with factory.begin() as session:
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, principal(request))
+            try:
+                if run.state == "completed" and turn.blocked_reason == "RUN_CANCELLED":
+                    return turn_view(turn)
+                cancelled = cancel_unstarted_model_run(session, workspace_id, run.id)
+                if not cancelled:
+                    cancelled = stop_chat_dispatch(session, workspace_id, run.id, reason="RUN_CANCELLED")
+            except ModelRunError:
+                raise HTTPException(409, 'Run changed. Refresh its status before trying again.') from None
+            if not cancelled:
+                raise HTTPException(409, 'A model call is in flight or the run has ended.')
+            session.flush()
+            session.refresh(turn)
+            return turn_view(turn)
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run')
+    def inspect_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+        owner = principal(request)
+        with factory() as session:
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            reservation = session.scalar(select(ModelBudgetReservationRow).where(
+                ModelBudgetReservationRow.workspace_id == workspace_id,
+                ModelBudgetReservationRow.run_id == run.id))
+            unknown_close = session.get(ModelUnknownCloseRow, run.id)
+            model_calls = call_rows(session, run)
+            calls = session.scalars(select(ToolInvocationRow).where(
+                ToolInvocationRow.workspace_id == workspace_id,
+                ToolInvocationRow.run_id == run.id)
+                .order_by(ToolInvocationRow.created_at, ToolInvocationRow.id).limit(51)).all()
+            return {
+                'id': run.id, 'state': run.state, 'turn_state': turn.state,
+                'blocked_reason': turn.blocked_reason,
+                'created_at': run.created_at,
+                'can_cancel': can_stop_model_run(run, model_calls),
+                'model_calls': call_evidence(run, model_calls),
+                'input_tokens_used': run.input_tokens_used,
+                'output_tokens_used': run.output_tokens_used,
+                'usage_steps': json.loads(run.usage_steps_json) if run.usage_steps_json else [],
+                'prompt_skills': json.loads(run.prompt_skill_pins_json) if run.prompt_skill_pins_json else None,
+                'reservation': None if reservation is None else {
+                    'state': reservation.state,
+                    **reservation_amounts(reservation),
+                    'source': closure_source(unknown_close) if unknown_close else 'administrator_declared_price',
+                },
+                'unknown_close': None if unknown_close is None else {
+                    **closure_amount(unknown_close),
+                    'created_at': unknown_close.created_at,
+                },
+                'tool_calls': [_tool_receipt(call) for call in calls[:50]],
+                'tool_calls_truncated': len(calls) > 50,
+            }
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/events')
+    def list_run_events(workspace_id: str, conversation_id: str, turn_id: str,
+                        request: Request, after: int = Query(default=0, ge=0),
+                        limit: int = Query(default=50, ge=1, le=100)):
+        with factory() as session:
+            _, run = _private_run(session, workspace_id, conversation_id, turn_id, principal(request))
+            first = session.scalar(select(ModelRunStateEventRow).where(
+                ModelRunStateEventRow.workspace_id == workspace_id,
+                ModelRunStateEventRow.run_id == run.id)
+                .order_by(ModelRunStateEventRow.id).limit(1))
+            rows = session.scalars(select(ModelRunStateEventRow).where(
+                ModelRunStateEventRow.workspace_id == workspace_id,
+                ModelRunStateEventRow.run_id == run.id,
+                ModelRunStateEventRow.id > after)
+                .order_by(ModelRunStateEventRow.id).limit(limit + 1)).all()
+            return {'items': [{'id': row.id, 'run_version': row.run_version,
+                               'state': row.state, 'reason': row.reason,
+                               'created_at': row.created_at} for row in rows[:limit]],
+                    'next_cursor': rows[limit - 1].id if len(rows) > limit else None,
+                    'history_complete': bool(first and first.run_version == 1 and first.state == 'queued')}

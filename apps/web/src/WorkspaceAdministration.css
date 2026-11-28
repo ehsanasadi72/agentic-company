@@ -1,0 +1,17 @@
+.workspace-administration { display:grid; gap:20px; margin-top:16px; }
+.workspace-admin-toolbar { display:flex; justify-content:flex-end; }
+.workspace-administration section { border-top:1px solid var(--ux-line); padding-top:16px; min-width:0; }
+.workspace-administration section h3 { margin:0 0 13px; }
+.workspace-operation-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:10px; margin:0; }
+.workspace-operation-metrics div { background:var(--ux-raised); border:1px solid var(--ux-line); border-radius:9px; padding:12px; }
+.workspace-operation-metrics dt { color:var(--ux-muted); font-size:13px; }
+.workspace-operation-metrics dd { color:var(--ux-text); margin:4px 0 0; font-size:25px; font-weight:700; font-variant-numeric:tabular-nums; }
+.workspace-member-form { display:grid; grid-template-columns:minmax(0,1fr) minmax(8rem,12rem) auto; align-items:end; gap:12px; }
+.workspace-member-form label,.workspace-administration label { display:grid; gap:5px; }
+.workspace-administration input,.workspace-administration select { min-height:44px; min-width:0; width:100%; }
+.workspace-member-list,.workspace-audit-list { display:grid; gap:6px; list-style:none; margin:14px 0 0; padding:0; }
+.workspace-member-list li,.workspace-audit-list li { padding:11px; border:1px solid var(--ux-line); border-radius:8px; overflow-wrap:anywhere; }
+.workspace-member-list li,.workspace-member-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.workspace-administration small { display:block; color:var(--ux-muted); }
+.workspace-audit-list { max-height:28rem; overflow-y:auto; }
+@media(max-width:650px){.workspace-member-form{grid-template-columns:1fr;}}

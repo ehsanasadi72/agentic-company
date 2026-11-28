@@ -1,0 +1,35 @@
+{
+  "schema": "agentic-company-knowledge-benchmark-v1",
+  "dataset_version": "knowledge_lexical_fa_en_v1",
+  "documents": [
+    {"key": "a_catalog", "workspace": "alpha", "visibility": "workspace", "title": "Alpha catalog", "content": "كالای نمونه SKU-42 برای فروش در انبار الف موجود است."},
+    {"key": "a_offer", "workspace": "alpha", "visibility": "workspace", "title": "Alpha offer", "content": "پیشنهاد SKU-42 فقط در فروشگاه الف معتبر است."},
+    {"key": "a_language", "workspace": "alpha", "visibility": "workspace", "title": "Language", "content": "در متن آزمایشی مي‌روم به انبار نوشته شده است."},
+    {"key": "a_private", "workspace": "alpha", "visibility": "private", "title": "Owner note", "content": "internal-only alpha marker"},
+    {"key": "b_catalog", "workspace": "beta", "visibility": "workspace", "title": "Beta catalog", "content": "SKU-42 در فروشگاه بتا به محصول دیگری تعلق دارد."}
+  ],
+  "phases": [
+    {"name": "initial", "actions": [], "queries": [
+      {"workspace": "alpha", "actor": "viewer", "query": "sku-42", "expected": ["a_catalog", "a_offer"]},
+      {"workspace": "beta", "actor": "viewer", "query": "SKU-42", "expected": ["b_catalog"]},
+      {"workspace": "alpha", "actor": "viewer", "query": "کالای", "expected": ["a_catalog"]},
+      {"workspace": "alpha", "actor": "viewer", "query": "می روم", "expected": ["a_language"]},
+      {"workspace": "alpha", "actor": "viewer", "query": "internal-only", "expected": []},
+      {"workspace": "alpha", "actor": "owner", "query": "internal-only", "expected": ["a_private"]},
+      {"workspace": "alpha", "actor": "viewer", "query": "unanswered-unknown", "expected": []}
+    ]},
+    {"name": "after_revision", "actions": [
+      {"kind": "revise", "key": "a_catalog", "content": "کالای تازه SKU-99 اکنون در انبار الف موجود است."}
+    ], "queries": [
+      {"workspace": "alpha", "actor": "viewer", "query": "sku-42", "expected": ["a_offer"]},
+      {"workspace": "alpha", "actor": "viewer", "query": "sku-99", "expected": ["a_catalog"]},
+      {"workspace": "beta", "actor": "viewer", "query": "sku-42", "expected": ["b_catalog"]}
+    ]},
+    {"name": "after_revoke", "actions": [
+      {"kind": "revoke", "key": "b_catalog"}
+    ], "queries": [
+      {"workspace": "beta", "actor": "viewer", "query": "sku-42", "expected": []},
+      {"workspace": "alpha", "actor": "viewer", "query": "sku-99", "expected": ["a_catalog"]}
+    ]}
+  ]
+}
