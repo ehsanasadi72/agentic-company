@@ -448,7 +448,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
         content = json.dumps({
             "workspace_id": wid,
             "latest_id": latest.id if latest else None,
-            "portable": payload.portable.model_dump(),
+            "portable": payload.portable.model_dump(exclude_none=True),
         }, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
         if payload.expected_plan_sha256 is None:
@@ -456,6 +456,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
                 "action": "revise" if latest else "create",
                 "version": version,
                 "definition": definition.model_dump(),
+                **({"manifest": payload.portable.manifest.model_dump()} if payload.portable.manifest else {}),
                 "changes": template_changes(previous, definition) if previous else [],
                 "plan_sha256": digest,
             })

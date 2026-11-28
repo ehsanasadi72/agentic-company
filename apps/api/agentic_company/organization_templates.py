@@ -5,7 +5,9 @@ Future users may store custom templates with the same schema.
 """
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from agentic_company.release import API_VERSION
 
 
 RelationKind = Literal["reports_to", "consults", "delegates_to", "escalates_to", "reviews_for", "peers"]
@@ -45,10 +47,32 @@ class OrganizationTemplate(BaseModel):
         return self
 
 
+class BlueprintManifest(BaseModel):
+    """Versioned declaration for one workspace team template."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(pattern=r"^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$", max_length=100)
+    version: str = Field(pattern=r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$", max_length=24)
+    core: str = Field(json_schema_extra={"const": API_VERSION})
+    capability: Literal["organization-template"]
+    scope: Literal["workspace"]
+    effect: Literal["save-template"]
+    required_role: Literal["workspace-admin"]
+    execution: Literal["declarative"]
+
+    @field_validator("core")
+    @classmethod
+    def compatible_core(cls, value: str) -> str:
+        if value != API_VERSION:
+            raise ValueError(f"This manifest requires core {API_VERSION}")
+        return value
+
+
 class PortableOrganizationTemplate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     format: Literal["agentic_company.organization-template.v1"]
     definition: OrganizationTemplate
+    manifest: BlueprintManifest | None = None
 
 
 class TeamTemplateApplication(BaseModel):

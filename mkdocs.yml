@@ -17,6 +17,7 @@ nav:
   - First workspace: WORKSPACE.md
   - Operations: OPERATIONS.md
   - Architecture: ARCHITECTURE.md
+  - Blueprint extensions: BLUEPRINT_EXTENSIONS.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
   - Releases: RELEASING.md

@@ -1,7 +1,9 @@
 """Organization contract tests: independent roles, teams, graph edges and handoffs."""
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+import json
 import os
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -313,6 +315,69 @@ def test_custom_templates_can_evolve_without_mutating_old_versions():
 
 def portable_template(definition):
     return {"format": "agentic_company.organization-template.v1", "definition": definition}
+
+
+def example_blueprint():
+    path = Path(__file__).resolve().parents[3] / "examples" / "review-team.blueprint.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_blueprint_example_preserves_authority_and_reviews_each_revision():
+    extension = example_blueprint()
+    with TestClient(create_app("sqlite:///:memory:")) as client:
+        base = org(workspace(client))
+        other = org(workspace(client, "Other workspace"))
+        path = base + "/templates"
+        assert extension["portable"]["manifest"]["core"] == client.get("/openapi.json").json()["info"]["version"]
+
+        preview = client.post(path, json=extension)
+        assert preview.status_code == 200, preview.text
+        assert preview.json()["manifest"] == extension["portable"]["manifest"]
+        assert all(row["builtin"] for row in client.get(path).json())
+        confirm = {**extension, "expected_plan_sha256": preview.json()["plan_sha256"]}
+        assert client.post(other + "/templates", json=confirm).status_code == 409
+
+        changed = deepcopy(confirm)
+        changed["portable"]["manifest"]["version"] = "1.1.0"
+        assert client.post(path, json=changed).status_code == 409
+        imported = client.post(path, json=confirm)
+        assert imported.status_code == 201, imported.text
+        assert client.get(base + "/teams").json() == []
+        assert client.get(base + "/agents").json() == []
+        assert client.post(path, json=extension).json()["template_id"] == imported.json()["template_id"]
+
+        applied = client.post(f'{path}/{imported.json()["template_id"]}/apply', json={})
+        assert applied.status_code == 201, applied.text
+        assert all(agent["model_profile"] is None for agent in client.get(base + "/agents").json())
+
+        upgrade = deepcopy(extension)
+        upgrade["portable"]["manifest"]["version"] = "1.1.0"
+        upgrade["portable"]["definition"]["roles"][0]["title"] = "Editor"
+        revised = client.post(path, json=upgrade).json()
+        assert revised["action"] == "revise"
+        response = client.post(path, json={**upgrade, "expected_plan_sha256": revised["plan_sha256"]})
+        assert response.status_code == 201, response.text
+        assert response.json()["version"] == 2
+        assert {agent["role"] for agent in client.get(base + "/agents").json()} == {"Writer", "Reviewer"}
+
+
+@pytest.mark.parametrize("overrides", [
+    {"core": "1.0.0"},
+    {"id": "spaces are invalid"},
+    {"version": "01.0.0"},
+    {"scope": "global"},
+    {"required_role": "viewer"},
+    {"endpoint": "https://example.invalid"},
+    {"execution": "script"},
+    {"grants": ["deploy"]},
+])
+def test_blueprint_rejects_unsupported_contracts(overrides):
+    extension = example_blueprint()
+    extension["portable"]["manifest"].update(overrides)
+    with TestClient(create_app("sqlite:///:memory:")) as client:
+        path = org(workspace(client)) + "/templates"
+        assert client.post(path, json=extension).status_code == 422
+        assert all(row["builtin"] for row in client.get(path).json())
 
 
 def test_portable_template_import_reviews_revisions_and_preserves_existing_team():
