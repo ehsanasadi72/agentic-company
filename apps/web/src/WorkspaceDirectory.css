@@ -14,6 +14,14 @@
 .directory-templates { margin:24px 0; }
 .directory-templates summary { color:var(--ux-text); font-weight:700; cursor:pointer; padding:8px 0; }
 .directory-templates .blueprint-grid { margin:12px 0 0; }
+.directory-sample { padding:16px 20px; background:var(--paper); border:1px solid var(--line); border-radius:var(--ux-radius-panel); }
+.directory-sample summary, .create-templates summary { color:var(--ink); font-weight:700; cursor:pointer; min-height:44px; padding-block:11px; }
+.directory-sample p { color:var(--muted); margin:6px 0 10px; }
+.directory-sample-command { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.directory-sample-command code { background:var(--field); border:1px solid var(--line); border-radius:var(--ux-radius-control); padding:8px 10px; overflow-wrap:anywhere; }
+.directory-sample-command button { min-height:44px; padding:6px 12px; border:1px solid var(--line-strong); background:var(--paper); color:var(--ink); border-radius:var(--ux-radius-control); }
+.create-templates { align-self:start; }
+.create-templates .template-options { margin-top:8px; }
 @media (max-width:650px) {
   .directory-intro { flex-direction:column; align-items:flex-start; gap:18px; }
   .directory-intro .primary-button { justify-content:center; width:100%; }

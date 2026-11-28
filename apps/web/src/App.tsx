@@ -10,6 +10,7 @@ import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
 import { Icon, operatingModelIcon } from './ui/Icon';
 import BrandMark from './ui/BrandMark';
 import AppearanceMenu from './ui/AppearanceMenu';
+import LocalSample from './ui/LocalSample';
 import ReleaseDetails from './ui/ReleaseDetails';
 import './WorkspaceDirectory.css';
 import { invalidateReadContext } from './pendingReads';
@@ -212,14 +213,17 @@ export default function App() {
           <div className="workspace-directory-page">
             <header className="directory-intro">
               <div><h1>Your workspaces</h1><p>Bring together the people, agents, and source material for a shared piece of work.</p></div>
-              {auth.platform_admin && <button type="button" className="primary-button" onClick={() => startCreate()}>
-                <Icon name="add"/> New workspace</button>}
+              {auth.platform_admin && !error && <button type="button" className="primary-button" onClick={() => startCreate()}>
+                <Icon name="add"/> {workspaces.length ? 'New workspace' : 'Create your first workspace'}</button>}
             </header>
             {!error && <>
-              {activeWorkspaces.length > 0 ? <section className="workspace-directory" aria-label="Active workspaces">{activeWorkspaces.map(workspaceCard)}</section> :
-                <div className="directory-empty"><Icon name="overview" size={25}/><div><h2>No active workspaces</h2>
-                  <p>{auth.platform_admin ? 'Create a blank workspace or start from a template.' : 'Ask an administrator to add you to a workspace.'}</p></div></div>}
-              {auth.platform_admin && <details className="directory-templates" open={!activeWorkspaces.length}>
+              {activeWorkspaces.length > 0 && <section className="workspace-directory" aria-label="Active workspaces">{activeWorkspaces.map(workspaceCard)}</section>}
+              {!activeWorkspaces.length && !auth.platform_admin && <div className="directory-empty">
+                <Icon name="overview" size={25}/>
+                <div><h2>No active workspaces</h2><p>Ask an administrator to add you to a workspace.</p></div>
+              </div>}
+              {auth.mode === 'local' && auth.platform_admin && !workspaces.length && <LocalSample/>}
+              {auth.platform_admin && <details className="directory-templates">
                 <summary>Workspace templates</summary>
                 <div className="blueprint-grid">{blueprints.map(b => <button className="blueprint-card" key={b.id} onClick={() => startCreate(b.id)}>
                   <div className="card-top"><span className="card-icon"><Icon name={operatingModelIcon[b.operating_model]}/></span><Icon name="chevronRight"/></div>
@@ -237,14 +241,19 @@ export default function App() {
           <div className="page-heading"><h1>New workspace</h1></div>
           {!auth.platform_admin ? <p role="status">A platform administrator can create workspaces.</p>
             : <form onSubmit={event => { void createWorkspace(event); }} className="create-layout">
-            <section className="form-panel"><h2>Choose a starting point</h2><div className="template-options">{blueprints.map(b => <button type="button" key={b.id} aria-pressed={blueprintId === b.id} className={`template-option ${blueprintId === b.id ? 'selected' : ''}`} onClick={() => setBlueprintId(b.id)}>
-                <span className="template-icon">{<Icon name={operatingModelIcon[b.operating_model]}/>}</span><span><strong>{b.name}</strong><small>{b.description}</small></span><span className="radio-circle"/></button>)}</div></section>
             <section className="form-panel form-details"><h2>Workspace details</h2>
               <label htmlFor="workspace-name">Workspace name</label><input id="workspace-name" required minLength={2} maxLength={120} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Product research"/>
               <label htmlFor="workspace-description">Description <span>(optional)</span></label><textarea id="workspace-description" maxLength={500} value={description} onChange={e => setDescription(e.target.value)} rows={3}/>
               <p className="quiet">Suggested roles: {selectedBlueprint?.starter_roles.join(' · ') || 'Add roles when needed'}. Agent profiles are configured separately in Team.</p>
               <button className="primary-button wide" disabled={!auth?.platform_admin || !selectedBlueprint || saving || createOutcomeUnknown || name.trim().length < 2}>{saving ? 'Creating…' : createOutcomeUnknown ? 'Check workspaces before retrying' : 'Create workspace →'}</button>
               {createOutcomeUnknown && <a href="/" onClick={link('/')}>Check your workspaces</a>}</section>
+            <details className="form-panel create-templates" open={blueprintId !== 'blank' ? true : undefined}>
+              <summary>{blueprintId === 'blank' ? 'Use a workspace template' : `Template · ${selectedBlueprint?.name ?? ''}`}</summary>
+              <div className="template-options">{blueprints.map(b => <button type="button" key={b.id} aria-pressed={blueprintId === b.id} className={`template-option ${blueprintId === b.id ? 'selected' : ''}`} onClick={() => setBlueprintId(b.id)}>
+                <span className="template-icon"><Icon name={operatingModelIcon[b.operating_model]}/></span>
+                <span><strong>{b.name}</strong><small>{b.description}</small></span><span className="radio-circle"/>
+              </button>)}</div>
+            </details>
           </form>}
         </>}
         {!loading && auth?.authenticated && route.screen === 'workspace' && (selected ?
