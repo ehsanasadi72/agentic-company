@@ -11,7 +11,9 @@ import pytest
 from sqlalchemy import Column, MetaData, Table, create_engine, inspect, text
 from sqlalchemy.orm import registry
 
-from agentic_company.db import Base, ConversationRow, MissionExecutionRow, MissionPatchDraftRow, MissionTaskEventRow, WorkspaceRow
+from agentic_company.db import (
+    AgentProfileRow, Base, ConversationRow, MissionExecutionRow, MissionPatchDraftRow, MissionTaskEventRow, WorkspaceRow,
+)
 from agentic_company.secrets import database_url
 
 
@@ -27,12 +29,14 @@ POST_TEAM_TEMPLATE_COLUMNS = {
     "mission_task_events": {"review_feedback"},
     "mission_patch_drafts": {"requested_by_principal_id", "accepted_by_principal_id"},
     "task_qa_recipe_pins": {"artifact_size_bytes", "artifact_archive"},
-    "model_runs": {"dispatch_protocol", "model_call_limit", "budget_microcredits", "attachment_manifest_sha256"},
-    "model_profiles": {"minimum_price_revision", "minimum_capacity_revision"},
+    "model_runs": {"dispatch_protocol", "model_call_limit", "budget_microcredits", "attachment_manifest_sha256",
+                   "prompt_skill_pins_json"},
+    "model_profiles": {"minimum_price_revision", "minimum_capacity_revision", "image_input_enabled", "response_model_id"},
     "model_budgets": {"limit_microcredits", "reserved_microcredits", "spent_microcredits"},
     "model_budget_reservations": {"reserved_microcredits", "actual_microcredits"},
     "model_price_revisions": {"input_microcredits_per_million", "output_microcredits_per_million"},
-    "model_unknown_closures": {"charged_microcredits"},
+    "model_unknown_closures": {"charged_microcredits", "receipt_json"},
+    "organization_agents": {"knowledge_policy_json", "knowledge_policy_revision"},
 }
 POST_TEAM_TEMPLATE_TABLES = {"knowledge_import_jobs", "manual_task_goals", "manual_task_dependencies",
                              "goal_observation_review_events", "advisory_model_handoffs",
@@ -43,7 +47,8 @@ POST_TEAM_TEMPLATE_TABLES = {"knowledge_import_jobs", "manual_task_goals", "manu
                              "goal_mission_links", "advisory_project_scopes", "task_tags",
                              "workspace_assistant_settings", "assistant_action_receipts", "skill_improvements",
                              "knowledge_improvements", "process_improvements", "process_evaluation_schedules",
-                             "process_evaluations", "assistant_repair_intents", "mission_task_work_reports"}
+                             "process_evaluations", "assistant_repair_intents", "mission_task_work_reports",
+                             "mcp_servers", "task_attention_reads"}
 historical_mapper = registry()
 
 
@@ -51,7 +56,8 @@ def _map_legacy_row(model, current_model):
     current = current_model.__table__
     excluded = POST_TEAM_TEMPLATE_COLUMNS[current.name]
     table = Table(current.name, historical_mapper.metadata, *(
-        Column(col.name, col.type, primary_key=col.primary_key, nullable=col.nullable, default=copy(col.default))
+        Column(col.name, col.type, primary_key=col.primary_key, nullable=col.nullable,
+               default=copy(col.default), server_default=copy(col.server_default))
         for col in current.columns if col.name not in excluded
     ))
     historical_mapper.map_imperatively(model, table)
@@ -61,6 +67,12 @@ class LegacyWorkspaceRow:
     """Workspace fixture before the lifecycle columns were created."""
 
     __tablename__ = "workspaces"
+
+
+class LegacyAgentProfileRow:
+    """Agent fixture before the knowledge policy revision was stored."""
+
+    __tablename__ = "organization_agents"
 
 
 class LegacyConversationRow:
@@ -88,6 +100,7 @@ class LegacyMissionTaskEventRow:
 
 
 _map_legacy_row(LegacyWorkspaceRow, WorkspaceRow)
+_map_legacy_row(LegacyAgentProfileRow, AgentProfileRow)
 _map_legacy_row(LegacyConversationRow, ConversationRow)
 _map_legacy_row(LegacyMissionExecutionRow, MissionExecutionRow)
 _map_legacy_row(LegacyMissionPatchDraftRow, MissionPatchDraftRow)

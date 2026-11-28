@@ -56,7 +56,8 @@ class PrivilegeCursor:
             ):
                 return ((table, permission) in self.extra,)
             project_tables = {"projects", "project_executors", "project_checkouts",
-                "project_conversations", "project_model_runs", "project_model_budgets"}
+                "project_conversations", "project_model_runs", "project_model_budgets",
+                "workspace_sites", "site_environments", "project_site_links"}
             external_tables = {"external_operations", "projects", "project_executors",
                 "project_site_links", "workspace_sites", "site_environments"}
             if permission in {"INSERT", "UPDATE", "DELETE"} and (
@@ -105,6 +106,9 @@ class PrivilegeCursor:
                 table, column, permission = self.params
                 columns = {
                     ("managed_artifacts", "SELECT"): set(),
+                    ("workspace_sites", "SELECT"): {"id", "workspace_id", "status", "version"},
+                    ("site_environments", "SELECT"): {"id", "workspace_id", "site_id", "kind", "status", "version", "origin"},
+                    ("project_site_links", "SELECT"): {"workspace_id", "project_id", "site_id"},
                     ("project_model_budgets", "UPDATE"): {"reserved_microusd", "spent_microusd",
                                                             "reserved_microcredits", "spent_microcredits", "version"},
                     ("repository_checkouts", "SELECT"): {"id", "workspace_id", "state", "revision_sha"},

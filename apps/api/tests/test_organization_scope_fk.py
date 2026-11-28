@@ -8,9 +8,9 @@ from sqlalchemy import MetaData, Table, bindparam, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from agentic_company.db import (AgentProfileRow, MissionOwnerRow, OrganizationMembershipRow,
+from agentic_company.db import (MissionOwnerRow, OrganizationMembershipRow,
                         OrganizationRelationRow, OrganizationTeamRow)
-from migration_test_helpers import schema_signature, verify_team_template_boundary_schema
+from migration_test_helpers import LegacyAgentProfileRow, schema_signature, verify_team_template_boundary_schema
 from test_task_parent_scope_fk import database, seed as seed_parents  # noqa: F401
 
 PARENT = 'task_parent_scope_fk'
@@ -18,7 +18,7 @@ HEAD = 'organization_scope_fk'
 CONSTRAINTS = {'fk_team_workspace', 'fk_membership_team_scope', 'fk_membership_agent_scope',
                'fk_org_relation_source_scope', 'fk_org_relation_target_scope',
                'fk_mission_owner_mission_scope', 'fk_mission_owner_agent_scope'}
-MODELS = (AgentProfileRow, OrganizationTeamRow, OrganizationMembershipRow, OrganizationRelationRow, MissionOwnerRow)
+MODELS = (LegacyAgentProfileRow, OrganizationTeamRow, OrganizationMembershipRow, OrganizationRelationRow, MissionOwnerRow)
 
 
 @pytest.fixture
@@ -37,14 +37,14 @@ def seed(engine):
             {"id": first, "workspace_id": ids["workspace_a"], "name": "Synthetic team A", "created_at": now},
             {"id": second, "workspace_id": ids["workspace_b"], "name": "Synthetic team B", "created_at": now},
         ])
-        peer = AgentProfileRow(workspace_id=ids['workspace_a'], name='Synthetic peer', role='Reviewer')
+        peer = LegacyAgentProfileRow(workspace_id=ids['workspace_a'], name='Synthetic peer', role='Reviewer')
         session.add(peer); session.flush()
         member = OrganizationMembershipRow(workspace_id=ids['workspace_a'], team_id=first, agent_id=ids['agent_a'])
         relation = OrganizationRelationRow(workspace_id=ids['workspace_a'], source_id=ids['agent_a'],
                                            target_id=peer.id, kind='reports_to')
         owner = MissionOwnerRow(workspace_id=ids['workspace_a'], mission_id=ids['mission_a'], agent_id=ids['agent_a'])
         session.add_all([member, relation, owner])
-        session.get(AgentProfileRow, ids['agent_a']).enabled = False
+        session.get(LegacyAgentProfileRow, ids['agent_a']).enabled = False
         session.commit()
         return {**ids, 'team_a': first, 'team_b': second, 'peer': peer.id,
                 'member': member.id, 'relation': relation.id}
@@ -125,7 +125,8 @@ def test_organization_scope_constraints_preserve_disabled_membership_and_reject_
                 with connection.begin_nested():
                     connection.execute(text('DELETE FROM organization_teams WHERE id=:id'), {'id': ids['team_a']})
             # Disabled is eligibility state, not removal of existing identity links.
-            assert connection.execute(select(AgentProfileRow.enabled).where(AgentProfileRow.id == ids['agent_a'])).scalar_one() is False
+            assert connection.execute(select(LegacyAgentProfileRow.enabled)
+                                      .where(LegacyAgentProfileRow.id == ids['agent_a'])).scalar_one() is False
             assert connection.execute(select(OrganizationMembershipRow.agent_id).where(
                 OrganizationMembershipRow.id == ids['member'])).scalar_one() == ids['agent_a']
             assert connection.execute(select(MissionOwnerRow.agent_id).where(

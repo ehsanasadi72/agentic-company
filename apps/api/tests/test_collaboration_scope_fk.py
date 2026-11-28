@@ -9,10 +9,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from agentic_company.db import (
-    AgentProfileRow, CollaborationRequestRow, CollaborationRunRow, MissionRow,
+    CollaborationRequestRow, CollaborationRunRow, MissionRow,
     MissionTaskConsultationRow, MissionTaskRow, TaskDelegationReturnRow, TaskInteractionRow,
 )
-from migration_test_helpers import schema_signature, verify_team_template_boundary_schema
+from migration_test_helpers import LegacyAgentProfileRow, schema_signature, verify_team_template_boundary_schema
 from test_task_parent_scope_fk import database, seed as seed_parents, snapshot as parent_snapshot  # noqa: F401
 
 PARENT = "patch_qa_scope_fk"
@@ -39,8 +39,8 @@ def collaboration_database(database):
 def seed(engine):
     ids = seed_parents(engine)
     with Session(engine, expire_on_commit=False) as session:
-        recipient = AgentProfileRow(workspace_id=ids["workspace_a"], name="Specialist", role="Fixture")
-        other_agent = AgentProfileRow(workspace_id=ids["workspace_b"], name="Specialist", role="Fixture")
+        recipient = LegacyAgentProfileRow(workspace_id=ids["workspace_a"], name="Specialist", role="Fixture")
+        other_agent = LegacyAgentProfileRow(workspace_id=ids["workspace_b"], name="Specialist", role="Fixture")
         other_mission = MissionRow(workspace_id=ids["workspace_a"], objective="Other synthetic Mission")
         session.add_all([recipient, other_agent, other_mission])
         session.flush()

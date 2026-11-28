@@ -9,9 +9,9 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from migration_test_helpers import LegacyConversationRow, LegacyWorkspaceRow, schema_signature
+from migration_test_helpers import LegacyAgentProfileRow, LegacyConversationRow, LegacyWorkspaceRow, schema_signature
 from agentic_company.db import (
-    AgentProfileRow, KnowledgeSourceRow, ManagedArtifactRow, MemoryRecordRow,
+    KnowledgeSourceRow, ManagedArtifactRow, MemoryRecordRow,
 )
 from test_task_parent_scope_fk import database  # noqa: F401
 
@@ -28,8 +28,8 @@ def populated(database):
         foreign = LegacyWorkspaceRow(name="Other records", blueprint_id="blank")
         session.add_all([local, foreign])
         session.flush()
-        local_agent = AgentProfileRow(workspace_id=local.id, name="Local", role="Assistant")
-        foreign_agent = AgentProfileRow(workspace_id=foreign.id, name="Foreign", role="Assistant")
+        local_agent = LegacyAgentProfileRow(workspace_id=local.id, name="Local", role="Assistant")
+        foreign_agent = LegacyAgentProfileRow(workspace_id=foreign.id, name="Foreign", role="Assistant")
         session.add_all([local_agent, foreign_agent])
         session.flush()
 
