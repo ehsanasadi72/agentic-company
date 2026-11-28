@@ -16,6 +16,7 @@ nav:
   - Quickstart: DEPLOYMENT.md
   - First workspace: WORKSPACE.md
   - Operations: OPERATIONS.md
+  - MCP catalogs: MCP_CATALOG.md
   - Architecture: ARCHITECTURE.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
