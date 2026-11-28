@@ -13,12 +13,15 @@ def run(base_url: str, workspace_id: str, chrome: str) -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=chrome)
         try:
+            model = {"agent_id": AGENT, "model_profile_id": "model-1", "model_id": "example/catalog",
+                     "version": 2, "consultation_readiness": {"ready": True,
+                        "max_reservation_microusd": 1000, "reservation_currency": "USD", "output_tokens": 500}}
             for scenario, binding_status, binding_body, expected in (
                 ("unassigned", 200, {"agent_id": AGENT, "model_profile_id": None, "version": 1, "execution_available": False}, "No model is assigned."),
-                ("available", 200, {"agent_id": AGENT, "model_profile_id": "model-1", "version": 2, "execution_available": True}, "Model execution is available."),
+                ("available", 200, model, "Workspace budget and model setup allow a specialist consultation."),
                 ("unavailable", 403, {"detail": "Forbidden"}, "Model readiness is unavailable."),
-                ("disabled", 200, {"agent_id": AGENT, "model_profile_id": "model-1", "version": 2, "execution_available": True}, "This profile is disabled."),
-                ("viewer", 200, {"agent_id": AGENT, "model_profile_id": "model-1", "version": 2, "execution_available": True}, "Model execution is available."),
+                ("disabled", 200, model, "This profile is disabled."),
+                ("viewer", 200, model, "An administrator can check model readiness."),
                 ("foreign-binding", 200, {"agent_id": "another-agent", "model_profile_id": "foreign-model", "version": 2, "execution_available": True}, "Model readiness is unavailable."),
             ):
                 page = browser.new_page(viewport={"width": 390, "height": 844})
@@ -37,7 +40,11 @@ def run(base_url: str, workspace_id: str, chrome: str) -> None:
                 page.route(prefix + "/organization/agents", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps([profile])))
                 page.route(prefix + "/organization/teams", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps([{"id": "team-1", "workspace_id": workspace_id, "name": "Catalog", "member_ids": [AGENT]}])))
                 page.route(prefix + "/organization/relations", lambda route: route.fulfill(status=200, content_type="application/json", body="[]"))
-                page.route(prefix + f"/model-connections/agent-bindings/{AGENT}", lambda route: route.fulfill(status=binding_status, content_type="application/json", body=json.dumps(binding_body)))
+                binding_reads = []
+                def binding(route):
+                    binding_reads.append(route.request.url)
+                    route.fulfill(status=binding_status, json=binding_body)
+                page.route(prefix + f"/model-connections/agent-bindings/{AGENT}*", binding)
                 grant = lambda grant_id, status: {"id": grant_id, "agent_id": AGENT, "tool_key": "knowledge.search", "tool_version": 1,
                     "scope": {"visibility": "workspace"}, "max_calls": 3, "used_calls": 0, "status": status, "version": 1,
                     "expires_at": "2027-01-01T00:00:00Z", "created_at": "2026-01-01T00:00:00Z"}
@@ -46,15 +53,17 @@ def run(base_url: str, workspace_id: str, chrome: str) -> None:
                 page.get_by_text(expected, exact=False).first.wait_for()
                 page.get_by_role("button", name="Configuration").click()
                 assert page.get_by_text("Advisory skills").count() == 1
-                assert page.get_by_text("Restricted to administrators" if scenario == 'viewer' else "1 active of 2 recorded").count() == 1
-                page.get_by_text('Recorded configuration references', exact=True).click()
-                assert page.locator('.technical-details code').filter(has_text='product-intake').count() == 1
+                assert page.get_by_text("product-intake", exact=True).count() == 1
                 if scenario == 'viewer':
-                    assert not grant_reads and page.get_by_text('grant-1', exact=False).count() == 0
+                    assert not grant_reads and not binding_reads
+                    assert page.get_by_text("Only administrators can view tool grants.").count() == 1
+                    assert page.get_by_text("example/catalog", exact=True).count() == 0
                 else:
-                    assert page.locator('.technical-details code').filter(has_text='grant-1').count() == 1
-                if scenario in ('available', 'disabled', 'viewer'):
-                    assert page.locator('.technical-details code').filter(has_text='model-1').count() == 1
+                    assert any('?include_consultation_readiness=true' in url for url in binding_reads)
+                    assert page.get_by_text("active · 0/3 calls used", exact=True).count() == 1
+                    assert page.get_by_text("revoked · 0/3 calls used", exact=True).count() == 1
+                if scenario in ('available', 'disabled'):
+                    assert page.get_by_text("example/catalog", exact=True).count() == 1
                 if scenario == 'foreign-binding':
                     assert 'foreign-model' not in page.locator('body').inner_text()
                 page.get_by_role("button", name="Relationships").click()

@@ -1,8 +1,7 @@
 import { AccessProvider } from './Access';
 import SessionRecovery from './SessionRecovery';
-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Workspace } from './api';
-import WorkspaceView from './WorkspaceView';
 import { useRoute } from './useRoute';
 import { workspacePath } from './routes';
 import { workspaceAreas, workspaceSections, overviewSections } from './workspaceNavigation';
@@ -12,9 +11,11 @@ import BrandMark from './ui/BrandMark';
 import AppearanceMenu from './ui/AppearanceMenu';
 import LocalSample from './ui/LocalSample';
 import ReleaseDetails from './ui/ReleaseDetails';
+import ChunkBoundary from './ui/ChunkBoundary';
 import './WorkspaceDirectory.css';
 import { invalidateReadContext } from './pendingReads';
 const modelNames: Record<OperatingModel, string> = { company: 'Company', team: 'Team', project: 'Project', mission: 'Mission', custom: 'Custom' };
+const WorkspaceView = lazy(() => import('./WorkspaceView'));
 export default function App() {
     const { route, navigate } = useRoute();
     const [wideNavigation, setWideNavigation] = useState(false);
@@ -257,7 +258,18 @@ export default function App() {
           </form>}
         </>}
         {!loading && auth?.authenticated && route.screen === 'workspace' && (selected ?
-            <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}><WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)} identityId={auth.identity_id ?? 'local'} route={route} navigate={navigate} onWorkspaceChange={workspace => setWorkspaces(rows => rows.map(row => row.id === workspace.id && (row.version ?? 0) <= (workspace.version ?? 0) ? workspace : row))}/></AccessProvider> :
+            <ChunkBoundary key={selected.id} message="The workspace interface could not load. Reload to try again."
+              actionLabel="Reload workspace" onFallback={() => window.location.reload()}>
+              <Suspense fallback={<p className="quiet" role="status">Opening workspace…</p>}>
+                <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}>
+                  <WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)}
+                    identityId={auth.identity_id ?? 'local'} route={route} navigate={navigate}
+                    onWorkspaceChange={workspace => setWorkspaces(rows => rows.map(row =>
+                      row.id === workspace.id && (row.version ?? 0) <= (workspace.version ?? 0) ? workspace : row
+                    ))}/>
+                </AccessProvider>
+              </Suspense>
+            </ChunkBoundary> :
             <section className="empty-state"><h1>Workspace unavailable</h1><p>This workspace is not in your accessible list. It may have been removed, or you may need access.</p><a href="/" onClick={link('/')}>Return to your workspaces</a></section>)}
         {!loading && route.screen === 'not-found' && <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
       </div>

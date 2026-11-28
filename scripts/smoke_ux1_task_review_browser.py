@@ -89,6 +89,9 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
 
             page.route(root + f"/missions/{MISSION}/tasks/{TASK}/review", review)
             page.goto(f"{base_url.rstrip('/')}/workspaces/{workspace_id}/tasks", wait_until="networkidle")
+            filters = page.get_by_role("button", name="Filters", exact=True)
+            if filters.is_visible() and filters.get_attribute("aria-expanded") == "false":
+                filters.click()
             page.get_by_label("Task type").select_option("mission")
             page.locator(".work-inbox-filters select").nth(1).select_option("agent")
             page.get_by_role("button", name="Apply", exact=True).click()
@@ -156,6 +159,7 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
             page.get_by_label("Review note").press('Tab')
             action = page.get_by_role("button", name="Request changes to this advice" if scenario == 'changes' else "Accept this advisory evidence")
             assert action.evaluate('(node) => node === document.activeElement'), 'Review action is not next in keyboard order'
+            task_reads_before_submit = len(task_reads)
             page.keyboard.press('Enter')
             if scenario == 'conflict':
                 page.get_by_text("Task version changed", exact=False).first.wait_for()
@@ -170,7 +174,8 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
                 page.get_by_text('Recorded review feedback', exact=True).wait_for()
                 assert page.get_by_text('Please check source evidence before accepting.', exact=True).count() == 1
                 assert page.get_by_label("Decision for this exact evidence").count() == 0
-            assert len(posts) == 1 and posts[0].endswith("/review") and len(task_reads) >= 3, (posts, task_reads)
+            assert len(posts) == 1 and posts[0].endswith("/review"), posts
+            assert len(task_reads) > task_reads_before_submit, task_reads
             page.get_by_role("link", name="Back to Work inbox").click()
             assert page.get_by_label("Task type").input_value() == "mission"
             assert page.locator(".work-inbox-filters select").nth(1).input_value() == "agent"

@@ -45,7 +45,8 @@ def run(base_url: str, workspace_id: str, chrome: str) -> None:
             page.get_by_text("2 saved connections", exact=False).wait_for()
             assert page.locator(".model-readiness dd").get_by_text("Missing", exact=True).count() == 1
             assert page.locator(".model-readiness dd").get_by_text("Not checked", exact=True).count() == 2
-            assert page.locator(".model-readiness dd").get_by_text("Unavailable", exact=True).count() == 2
+            assert page.locator(".model-readiness dd").get_by_text("Saved", exact=True).count() == 1
+            assert page.locator(".model-readiness dd").get_by_text("Unavailable", exact=True).count() == 0
             page.get_by_text("Models for this connection").first.click()
             page.get_by_text("Saved model", exact=True).wait_for()
             assert page.get_by_text("not checked · execution unavailable", exact=False).count() >= 1
