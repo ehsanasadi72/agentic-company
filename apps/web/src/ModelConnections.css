@@ -13,8 +13,8 @@
 .model-connection-top strong{font-size:16px;color:var(--ink)}
 .model-connection-top span{font-size:12px;color:var(--muted)}
 .model-connection-top>.model-connection-enabled,.model-connection-top>.model-connection-disabled{border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;white-space:nowrap}
-.model-connection-top>.model-connection-enabled{background:#163b34;color:#8be4c6}
-.model-connection-top>.model-connection-disabled{background:#344052;color:#bec8d8}
+.model-connection-top>.model-connection-enabled{background:light-dark(var(--accent-pale),#163b34);color:light-dark(var(--ux-success),#8be4c6)}
+.model-connection-top>.model-connection-disabled{background:light-dark(var(--ux-raised),#344052);color:light-dark(var(--ux-muted),#bec8d8)}
 .model-connection-url{color:var(--muted);font-size:13px;overflow-wrap:anywhere;margin:12px 0 3px}
 .model-connection-note{color:var(--muted);font-size:12px;margin:0 0 14px}
 .model-connection-actions{display:flex;gap:8px;flex-wrap:wrap}

@@ -43,7 +43,7 @@
 .knowledge-search-results li,.knowledge-preview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
 .knowledge-search-results li button{margin-right:7px;margin-bottom:8px}
 .knowledge-search-results li p{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.knowledge-error{color:#ffb7c4}
+.knowledge-error{color:light-dark(var(--ux-danger-text),#ffb7c4)}
 .knowledge-sections{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .knowledge-sections button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);padding:10px 16px;min-height:42px;cursor:pointer}
 .knowledge-sections button[aria-pressed=true]{background:transparent;box-shadow:inset 0 -3px var(--accent);color:var(--accent);font-weight:750}

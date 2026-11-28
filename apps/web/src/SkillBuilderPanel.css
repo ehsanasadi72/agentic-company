@@ -7,7 +7,7 @@
 .skill-builder textarea{resize:vertical;min-height:75px}
 .skill-builder button{border:1px solid var(--accent-action);border-radius:8px;background:var(--accent-action);color:#fff;padding:9px 13px;font-weight:700;font-size:12px;cursor:pointer}
 .skill-builder button:disabled{opacity:.5;cursor:not-allowed}
-.skill-builder-error{background:#392229;padding:8px;border-radius:8px;color:#ffd6dd!important}
+.skill-builder-error{background:light-dark(var(--ux-danger-surface),#392229);padding:8px;border-radius:8px;color:light-dark(var(--ux-danger-text),#ffd6dd)!important}
 .skill-builder-review{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px}
 .skill-builder-review strong,.skill-builder-review small{display:block;margin-bottom:6px}
 .skill-builder-review p{white-space:pre-wrap;overflow-wrap:anywhere}

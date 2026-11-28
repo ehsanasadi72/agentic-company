@@ -17,16 +17,29 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
 }
 :root.agentic-company-ui{
-  color-scheme:dark;
+  color-scheme:light dark;
   font-family:Inter,Vazirmatn,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --ux-page:#0a121c;--ux-sidebar:#0e1927;--ux-surface:#171d25;--ux-raised:#132132;
-  --ux-text:#eaecef;--ux-muted:#aebfd0;--ux-line:#284056;--ux-control:#647b93;
-  --ux-accent:#67e2e7;--ux-focus:#9af1f3;--ux-action:#2962ff;--ux-action-hover:#2458e2;
-  --ux-success:#0ecb81;--ux-warning:#f0b90b;--ux-danger:#f6465d;--ux-info:#58a6ff;
-  --ux-orange:#f0883e;--ux-research:#a78bfa;
+  --ux-page:light-dark(#f5f7f5,#0a121c);
+  --ux-sidebar:light-dark(#edf3f0,#0e1927);
+  --ux-surface:light-dark(#fff,#171d25);
+  --ux-raised:light-dark(#e8f0eb,#132132);
+  --ux-text:light-dark(#17251e,#eaecef);
+  --ux-muted:light-dark(#4e6259,#aebfd0);
+  --ux-line:light-dark(#c5d4cc,#284056);
+  --ux-control:light-dark(#667f72,#647b93);
+  --ux-accent:light-dark(#006956,#67e2e7);
+  --ux-focus:light-dark(#006956,#9af1f3);
+  --ux-action:light-dark(#006956,#2962ff);
+  --ux-action-hover:light-dark(#005443,#2458e2);
+  --ux-success:light-dark(#006a45,#0ecb81);
+  --ux-warning:light-dark(#7a4900,#f0b90b);
+  --ux-danger:light-dark(#9d263b,#f6465d);
+  --ux-info:light-dark(#1f539b,#58a6ff);
+  --ux-orange:light-dark(#883b08,#f0883e);
+  --ux-research:light-dark(#5f399b,#a78bfa);
   --ux-warning-surface:color-mix(in srgb,var(--ux-warning) 7%,var(--ux-page));
   --ux-warning-border:color-mix(in srgb,var(--ux-warning) 30%,var(--ux-page));
-  --ux-danger-text:color-mix(in srgb,var(--ux-danger) 90%,#fff);
+  --ux-danger-text:light-dark(#84213b,color-mix(in srgb,var(--ux-danger) 90%,#fff));
   --ux-danger-surface:color-mix(in srgb,var(--ux-danger) 12%,var(--ux-surface));
   --ux-danger-border:color-mix(in srgb,var(--ux-danger) 58%,var(--ux-line));
   --ux-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -39,9 +52,45 @@
   --page:var(--ux-page);--paper:var(--ux-surface);--paper-muted:var(--ux-raised);
   --ink:var(--ux-text);--muted:var(--ux-muted);--line:var(--ux-line);
   --line-strong:var(--ux-control);--accent:var(--ux-accent);--accent-action:var(--ux-action);
-  --accent-hover:var(--ux-focus);--accent-action-hover:var(--ux-action-hover);--field:#0a121c;--accent-pale:#163943;
+  --accent-hover:var(--ux-focus);--accent-action-hover:var(--ux-action-hover);
+  --field:light-dark(#fbfdfb,#0a121c);--accent-pale:light-dark(#dcefe6,#163943);
   --shadow:0 1px 2px #0003;
 }
+:root.agentic-company-ui[data-appearance="light"] { color-scheme:light; }
+:root.agentic-company-ui[data-appearance="dark"] { color-scheme:dark; }
+.agentic-company-ui .appearance-menu { position:relative; flex:none; }
+.agentic-company-ui .appearance-menu summary {
+  display:grid;
+  width:44px;
+  height:44px;
+  place-items:center;
+  color:var(--ux-muted);
+  border-radius:var(--ux-radius-control);
+  cursor:pointer;
+  list-style:none;
+}
+.agentic-company-ui .appearance-menu summary::-webkit-details-marker { display:none; }
+.agentic-company-ui .appearance-menu summary:hover,
+.agentic-company-ui .appearance-menu[open] summary { color:var(--ux-text); background:var(--ux-raised); }
+.agentic-company-ui .appearance-menu fieldset {
+  position:absolute;
+  z-index:2;
+  inset-inline-end:0;
+  min-width:144px;
+  padding:4px 10px 8px;
+  border:1px solid var(--ux-control);
+  border-radius:var(--ux-radius-panel);
+  color:var(--ux-text);
+  background:var(--ux-surface);
+  box-shadow:var(--shadow);
+}
+.agentic-company-ui .appearance-menu legend {
+  padding-inline:4px;
+  background:var(--ux-surface);
+  font-weight:650;
+}
+.agentic-company-ui .appearance-menu label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.agentic-company-ui .appearance-menu input { accent-color:var(--ux-action); }
 .agentic-company-ui body{background:var(--ux-page);color:var(--ux-text);font-size:var(--ux-type-body);line-height:var(--ux-leading-body)}
 .agentic-company-ui :is(button,input,select,textarea){font:inherit}
 .agentic-company-ui :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--ux-focus);outline-offset:3px}

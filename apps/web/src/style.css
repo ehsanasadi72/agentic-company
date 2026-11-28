@@ -23,7 +23,7 @@ a { color: var(--accent); }
   position: sticky;
   top: 0;
   z-index: 35;
-  background: linear-gradient(105deg, #101e2e, var(--ux-sidebar) 65%);
+  background: linear-gradient(105deg, light-dark(#e4efe8,#101e2e), var(--ux-sidebar) 65%);
 }
 .app-masthead {
   display: flex;
@@ -187,6 +187,12 @@ a { color: var(--accent); }
     width: min(320px, calc(100vw - 28px));
   }
 }
+@media (max-width: 400px) {
+  .app-masthead { gap: 8px; padding-inline: 10px; }
+  .app-masthead .brand-wordmark { width: min-content; font-size: 13px; }
+  .app-header-controls { gap: 6px; }
+  .app-header-controls .workspace-switcher-button { min-width: 42px; }
+}
 .main-area { min-width: 0; }
 .content { width: 100%; margin-inline: auto; padding: 24px var(--ux-gutter) 56px; }
 .signin-page { max-width: 520px; padding-block-start: clamp(44px, 10vh, 120px); }
@@ -247,8 +253,8 @@ a { color: var(--accent); }
   margin-bottom: 14px;
   padding: 10px 13px;
   color: var(--ux-danger-text);
-  background: #2a1b22;
-  border: 1px solid #75424d;
+  background: var(--ux-danger-surface);
+  border: 1px solid var(--ux-danger-border);
   border-radius: var(--ux-radius-control);
 }
 .error-banner button { margin-inline-start: 9px; color: inherit; border: 0; background: none; text-decoration: underline; }

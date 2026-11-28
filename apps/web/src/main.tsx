@@ -1,12 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { applyAppearance, readAppearance } from './ui/appearance';
 import './style.css';
 import './WorkspaceFlow.css';
 import './PlatformDesign.css';
 import './ui/tokens.css';
 
 document.documentElement.classList.add('agentic-company-ui');
+applyAppearance(document.documentElement, readAppearance(() => window.localStorage));
 
 const root=ReactDOM.createRoot(document.getElementById('root')!);
 if(new URLSearchParams(window.location.search).has('ux1-sheet')){

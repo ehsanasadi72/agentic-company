@@ -9,6 +9,7 @@ import { workspaceAreas, workspaceSections, overviewSections } from './workspace
 import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
 import { Icon, operatingModelIcon } from './ui/Icon';
 import BrandMark from './ui/BrandMark';
+import AppearanceMenu from './ui/AppearanceMenu';
 import ReleaseDetails from './ui/ReleaseDetails';
 import './WorkspaceDirectory.css';
 import { invalidateReadContext } from './pendingReads';
@@ -170,6 +171,7 @@ export default function App() {
           {auth?.authenticated && <ReleaseDetails/>}
         </div>
         {auth?.authenticated && <div className="app-header-controls">
+          <AppearanceMenu/>
           <WorkspaceSwitcher key={auth.identity_id ?? 'local'} workspaces={activeWorkspaces} blueprints={blueprints} selected={selected} identityId={auth.identity_id ?? 'local'} onNavigate={navigate}/>
           {auth.mode === 'oidc' && <details className="account-menu">
             <summary title={auth.display_name}>Account</summary>
