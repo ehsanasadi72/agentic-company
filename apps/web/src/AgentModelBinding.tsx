@@ -33,7 +33,7 @@ export default function AgentModelBinding({workspaceId, model, connection}: {wor
     finally {setBusy(false);}
   }
   return <div>
-    <p>Assign this saved selection to an Agent profile. Model execution is not available yet.</p>
+    <p>Assign this model to an Agent. The request screen checks its setup and budget before a run.</p>
     <label>Agent <select value={selected} disabled={busy} onChange={event => void selectAgent(event.target.value)}>
       <option value="">Choose an Agent</option>{agents.map(agent => <option key={agent.id} value={agent.id}>{agent.name}{agent.enabled ? '' : ' (disabled)'}</option>)}
     </select></label>

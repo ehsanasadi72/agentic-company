@@ -26,9 +26,7 @@ Local configuration is kept in `.local/local.env`. If the default ports are in u
 
 ## Connect a model
 
-Open a workspace and visit **Settings → Model connections**. Create a supported connection (for example, an OpenAI-compatible HTTPS endpoint), register the model and its capacity and pricing, and bind the model in the agent's configuration. A user confirms the estimated maximum before requesting a paid response. The setup can be explored with no model configured.
-
-Under **Edit model → Model compatibility**, a workspace admin can allow approved Assistant image inputs after validating support with a synthetic image on that connection. A separate optional field accepts the exact alternate model ID the provider reports in responses. By default image input is off and the response must identify the requested model. Image access still requires consent for the current attachment manifest. Reconfirming a changed connection resets both compatibility settings. Pending runs prepared with a previous profile version require a new request.
+The [model connection guide](MODEL_CONNECTIONS.md) covers private credential storage, model limits and rates, Workspace budget, Agent assignment, and the first confirmed reply.
 
 ## OIDC server profile
 

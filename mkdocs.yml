@@ -15,6 +15,7 @@ nav:
   - Home: index.md
   - Quickstart: DEPLOYMENT.md
   - First workspace: WORKSPACE.md
+  - Connect a model: MODEL_CONNECTIONS.md
   - Operations: OPERATIONS.md
   - Architecture: ARCHITECTURE.md
   - Alpha scope: PUBLIC_READINESS.md
