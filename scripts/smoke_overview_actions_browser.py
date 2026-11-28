@@ -39,7 +39,7 @@ def main() -> None:
                 more = navigation.get_by_role('button', name='More workspace sections')
                 more.click()
                 sections = page.get_by_role('dialog', name='More workspace sections')
-                for section in ('Agent Chat', 'Knowledge', 'Missions', 'Decisions', 'Team', 'Settings'):
+                for section in ('Agent Chat', 'Knowledge', 'Projects', 'Missions', 'Goals', 'Team', 'Settings'):
                     expect(sections.get_by_role('link', name=section, exact=True)).to_be_visible()
                 page.keyboard.press('Escape')
                 expect(sections).to_be_hidden()
@@ -50,9 +50,9 @@ def main() -> None:
                 expect(more).to_have_attribute('aria-current', 'true')
             else:
                 navigation = page.get_by_role('navigation', name='Workspace areas')
-                for area in ('Overview', 'Assistant', 'Work', 'Projects', 'Team', 'Knowledge', 'Settings'):
+                for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
                     expect(navigation.get_by_role('link', name=area, exact=True)).to_be_visible()
-                expect(navigation.get_by_role('link', name='Overview')).to_have_css('color', 'rgb(103, 226, 231)')
+                expect(navigation.get_by_role('link', name='Home', exact=True)).to_have_attribute('aria-current', 'page')
                 compact_width = navigation.bounding_box()['width']
                 page.get_by_role('button', name='Expand workspace navigation').click()
                 expect(page.get_by_role('button', name='Compact workspace navigation')).to_have_attribute('aria-expanded', 'true')
@@ -72,9 +72,9 @@ def main() -> None:
                 page.wait_for_url('**/team')
 
             for tab, landing, section, related, destination in (
-                    ('Work', 'tasks', 'Work sections', 'Decisions', 'reviews'),
+                    ('Work', 'tasks', 'Work sections', 'Projects', 'projects'),
                     ('Work', 'tasks', 'Work sections', 'Missions', 'missions'),
-                    ('Projects', 'projects', 'Projects sections', 'Goals', 'goals'),
+                    ('Work', 'tasks', 'Work sections', 'Goals', 'goals'),
                     ('Assistant', 'assistant', 'Assistant sections', 'Agent Chat', 'conversations')):
                 primary = navigation.get_by_role('link', name=tab, exact=True)
                 primary.click()
@@ -85,7 +85,12 @@ def main() -> None:
                 expect(primary).to_have_attribute('aria-current', 'true')
                 expect(secondary).to_have_attribute('aria-current', 'page')
 
-            navigation.get_by_role('link', name='Overview', exact=True).click()
+            inbox = navigation.get_by_role('link', name='Inbox', exact=True)
+            inbox.click()
+            page.wait_for_url('**/reviews')
+            expect(inbox).to_have_attribute('aria-current', 'page')
+            expect(page.get_by_role('heading', name='Decisions', exact=True)).to_be_visible()
+            navigation.get_by_role('link', name='Home', exact=True).click()
             page.locator('.overview-other-starts > summary').click()
             shortcuts = page.get_by_role('navigation', name='Other ways to start')
             expect(page.get_by_role('region', name='Start work').get_by_role('button', name='Open Assistant')).to_be_visible()

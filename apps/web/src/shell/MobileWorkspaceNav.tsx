@@ -5,7 +5,7 @@ import {workspaceAreas,workspaceSections} from '../workspaceNavigation';
 import {Icon} from '../ui/Icon';
 import {UiDrawer} from '../ui/Primitives';
 
-const main = workspaceAreas.filter(({tab}) => tab === 'overview' || tab === 'assistant' || tab === 'tasks' || tab === 'projects');
+const main = workspaceAreas.filter(({tab}) => tab === 'overview' || tab === 'assistant' || tab === 'tasks' || tab === 'reviews');
 const more = workspaceSections.filter(section => !main.some(primary => primary.tab === section.tab));
 export default function MobileWorkspaceNav({workspaceId,active,navigate}:{workspaceId:string;active:WorkspaceTab;navigate:(path:string)=>void}){
   const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);
@@ -22,7 +22,7 @@ export default function MobileWorkspaceNav({workspaceId,active,navigate}:{worksp
       <button ref={trigger} type="button" onClick={()=>{navigating.current=false;setIsOpen(true);dialog.current?.showModal()}} aria-label="More workspace sections" aria-haspopup="dialog" aria-expanded={isOpen} aria-current={isMoreCurrent?'true':undefined}><Icon name="menu"/><span>More</span></button></nav>
     <UiDrawer ref={dialog} returnFocusRef={trigger} shouldReturnFocus={()=>!navigating.current} className="ux-mobile-nav-dialog" aria-label="More workspace sections" onClose={()=>{navigating.current=false;setIsOpen(false);}}>
       <div className="ux-mobile-nav-dialog-head"><strong>Workspace sections</strong><button type="button" onClick={()=>dialog.current?.close()} aria-label="Close sections"><Icon name="close"/></button></div>
-      {more.map(({tab,label})=><a key={tab} href={workspacePath(workspaceId,tab)} onClick={e=>go(tab,e)} aria-current={active===tab?'page':undefined}>{tab === 'reviews' ? 'Decisions' : label}</a>)}
+      {more.map(({tab,label})=><a key={tab} href={workspacePath(workspaceId,tab)} onClick={e=>go(tab,e)} aria-current={active===tab?'page':undefined}>{label}</a>)}
     </UiDrawer>
   </>;
 }
