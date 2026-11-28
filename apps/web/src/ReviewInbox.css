@@ -20,3 +20,7 @@
 .review-item-meta:first-child > span { color: var(--accent); font-weight: 650; }
 .review-item-meta bdi + bdi::before { content: ' · '; }
 @media(max-width:650px){.review-inbox .section-heading{align-items:stretch;flex-direction:column}.review-inbox .section-heading button{align-self:flex-start}.review-inbox-empty{min-height:260px;padding:24px}}
+.inbox-views { display:flex; flex-wrap:wrap; gap:8px; margin-block-end:18px; }
+.inbox-views a { display:flex; align-items:center; min-height:44px; padding-inline:12px; border-radius:var(--ux-radius-control); color:var(--muted); text-decoration:none; font-weight:650; }
+.inbox-views a:hover { background:var(--paper-muted); }
+.inbox-views a[aria-current="page"] { background:var(--accent-pale); color:var(--accent); }

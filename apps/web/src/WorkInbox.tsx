@@ -2,22 +2,24 @@ import { useEffect, useId, useRef, useState, type MouseEvent, type RefObject } f
 import { api, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem } from './api';
 import { manualTaskPath, newManualTaskPath, workspacePath } from './routes';
 import { taskEvidencePath } from './reviewLinks';
-import { ActionButton } from './Access';
+import { ActionButton, useAccess } from './Access';
 import './WorkInbox.css';
 import { Icon } from './ui/Icon';
 import { boardColumns, workItemStatus, workOwnerLabel } from './workBoard';
 const inboxFilterCache = new Map<string, WorkInboxFilters>();
 type WorkView = 'list' | 'board';
 export type WorkPosition = {scope: string; id: string; pages: number; scrollY: number; rowTop: number; listTop: number};
-export default function WorkInbox({ workspaceId, identityId, selectedTaskId, refreshKey, navigate, position }: {
+export default function WorkInbox({ workspaceId, identityId, selectedTaskId, refreshKey, navigate, position, attentionOnly = false }: {
     workspaceId: string;
     identityId: string;
     selectedTaskId?: string;
     refreshKey: number;
     navigate: (path: string) => void;
     position?: RefObject<WorkPosition | null>;
+    attentionOnly?: boolean;
 }) {
-    const cacheKey = identityId + ':' + workspaceId;
+    const access = useAccess();
+    const cacheKey = identityId + ':' + workspaceId + (attentionOnly ? ':attention' : '');
     const viewKey = 'agentic_company:work-view:' + cacheKey;
     const tagsListId = useId();
     const filterPanelId = useId();
@@ -32,6 +34,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const [draft, setDraft] = useState<WorkInboxFilters>(() => inboxFilterCache.get(cacheKey) ?? {});
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [view, setView] = useState<WorkView>(() => {
+        if (attentionOnly) return 'list';
         try { return window.localStorage.getItem(viewKey) === 'board' ? 'board' : 'list'; }
         catch { return 'list'; }
     });
@@ -41,7 +44,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const projectGeneration = useRef(0);
     const tagsGeneration = useRef(0);
     const previousRefreshKey = useRef(refreshKey);
-    const filters = useRef<WorkInboxFilters>(inboxFilterCache.get(cacheKey) ?? {});
+    const filters = useRef<WorkInboxFilters>(attentionOnly ? {attention: 'true'} : inboxFilterCache.get(cacheKey) ?? {});
     const loadedPages = useRef(0);
     const inbox = useRef<HTMLElement>(null);
     const [returning, setReturning] = useState(() => position?.current?.scope === cacheKey);
@@ -102,19 +105,21 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         setItems([]);
         setCursor(null);
         void load(undefined, position?.current?.scope === cacheKey ? position.current.pages : 1);
-        void loadProjects();
-        void loadTags();
+        if (!attentionOnly) {
+            void loadProjects();
+            void loadTags();
+        }
         let active = true;
         void api.orgAgents(workspaceId).then(rows => { if (active)
             setAgents(rows); }).catch(() => { if (active)
             setAgents([]); });
         return () => { active = false; generation.current++; projectGeneration.current++; tagsGeneration.current++; };
-    }, [workspaceId]);
+    }, [workspaceId, attentionOnly]);
     useEffect(() => {
         if (refreshKey !== previousRefreshKey.current) {
             previousRefreshKey.current = refreshKey;
             void load(undefined, loadedPages.current || 1);
-            void loadTags();
+            if (!attentionOnly) void loadTags();
         }
     }, [refreshKey]);
     useEffect(() => {
@@ -210,14 +215,14 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     }
     return <section ref={inbox} className="work-inbox" aria-label="Workspace work inbox">
     {readError&&attention&&<p role="alert">{readError}</p>}
-    <div className="section-heading"><div className="work-inbox-heading"><h2>Work queue</h2>
-      <div className="work-view-switch" role="group" aria-label="Task view">
+    <div className="section-heading"><div className="work-inbox-heading"><h2>{attentionOnly ? 'Work needing attention' : 'Work queue'}</h2>
+      {!attentionOnly && <div className="work-view-switch" role="group" aria-label="Task view">
       <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')}>List</button>
       <button type="button" aria-pressed={view === 'board'} onClick={() => chooseView('board')}>Board</button>
-      </div></div>
+      </div>}</div>
       <div className="work-inbox-toolbar"><button type="button" disabled={loading} onClick={() => void load()}>Refresh</button>
-        <ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}><Icon name="add"/> New task</ActionButton></div></div>
-    <form className="work-inbox-filters" onSubmit={event => {
+        {!attentionOnly && <ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}><Icon name="add"/> New task</ActionButton>}</div></div>
+    {!attentionOnly && <form className="work-inbox-filters" onSubmit={event => {
       event.preventDefault();
       apply({...draft, tag:draft.tag?.trim() || undefined, q:draft.q?.trim() || undefined});
       setFiltersOpen(false);
@@ -251,13 +256,13 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
       </div>
       <button type="submit" disabled={loading}>Apply</button>
       {filtered && <button type="button" onClick={() => {setDraft({}); apply({});}}>Clear filters</button>}
-    </form>
+    </form>}
     {error && <p role="alert">Work inbox could not be refreshed: {error}. <button type="button" onClick={() =>
       void load(undefined, returning && position?.current?.scope === cacheKey ? position.current.pages : 1)}>Retry</button></p>}
     {loading && <p role="status">Loading workspace work…</p>}
-    {!loading && !error && !items.length && !cursor && <div className="work-inbox-empty"><span className="work-inbox-empty-icon" aria-hidden="true"><Icon name="tasks"/></span><h3>{filtered ? 'No matching tasks' : 'No tasks yet'}</h3>
-      <p>{filtered ? 'Change or clear the filters to see more work.' : 'Create a task with an owner and expected result, or start a mission when several tasks need to move together.'}</p>
-      {!filtered && <div className="work-inbox-empty-actions"><ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}>Create a task</ActionButton><a href={workspacePath(workspaceId, 'missions', 'new')} onClick={open(workspacePath(workspaceId, 'missions', 'new'))}>Start a mission →</a></div>}
+    {!loading && !error && !items.length && !cursor && <div className="work-inbox-empty"><span className="work-inbox-empty-icon" aria-hidden="true"><Icon name="tasks"/></span><h3>{attentionOnly ? 'No work needs attention' : filtered ? 'No matching tasks' : 'No tasks yet'}</h3>
+      <p>{attentionOnly ? 'Blocked tasks and work that needs a decision appear here.' : filtered ? 'Change or clear the filters to see more work.' : access?.edit ? 'Create a task with an owner and expected result, or start a mission when several tasks need to move together.' : 'Tasks will appear here when an editor creates work.'}</p>
+      {!filtered && access?.edit && <div className="work-inbox-empty-actions"><ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}>Create a task</ActionButton><a href={workspacePath(workspaceId, 'missions', 'new')} onClick={open(workspacePath(workspaceId, 'missions', 'new'))}>Start a mission →</a></div>}
     </div>}
     {!loading && !error && !items.length && cursor && <p role="status">No matches in the tasks checked so far.</p>}
     {!!items.length && <p className="work-inbox-loaded" role="status">{items.length} {items.length === 1 ? 'task' : 'tasks'}{cursor || view === 'board' ? ' loaded' : ''}</p>}

@@ -6,7 +6,7 @@ import { ActionButton } from './Access';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Blueprint, Workspace } from './api';
 import type { Route, WorkspaceTab } from './routes';
-import { conversationPath, manualTaskPath, taskAssistantPath, workspaceAssistantPath, workspacePath } from './routes';
+import { conversationPath, inboxAttentionPath, manualTaskPath, taskAssistantPath, workspaceAssistantPath, workspacePath } from './routes';
 import {useLinkedSection} from './useLinkedSection';
 import { useMissions } from './useMissions';
 import { hasSpaNavigation } from './useRoute';
@@ -49,7 +49,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     const [taskListVersion, setTaskListVersion] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
     const workPosition = useRef<WorkPosition | null>(null);
-    const routeKey = [workspace.id, route.tab, route.newTask, route.newConversation, route.taskAssistant, route.missionId, route.taskId, route.projectId, route.goalId, route.agentId, route.agentView, route.sourceId, route.sourceRevision, route.improvementId].join(':');
+    const routeKey = [workspace.id, route.tab, route.newTask, route.newConversation, route.taskAssistant, route.missionId, route.taskId, route.projectId, route.goalId, route.agentId, route.agentView, route.sourceId, route.sourceRevision, route.improvementId, route.inboxView].join(':');
     const previousRoute = useRef(routeKey);
     useLinkedSection('repository-setup', route.tab === 'settings', workspace.id);
     useEffect(() => {
@@ -112,9 +112,20 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
       onOpenTaskAssistant={() => navigate(workspaceAssistantPath(workspace.id))}/>}
     {route.tab === 'knowledge' && <KnowledgePanel key={workspace.id} workspaceId={workspace.id} sourceId={route.sourceId} revision={route.sourceRevision} navigate={navigate}/>}
     {route.tab === 'reviews' && <>
-        {!route.improvementId && <ReviewInbox workspaceId={workspace.id} navigate={navigate}/>}
-        <SkillImprovements key={workspace.id} workspaceId={workspace.id} improvementId={route.improvementId} navigate={navigate}/>
-        {!route.improvementId && <ProcessImprovements key={workspace.id} workspaceId={workspace.id}/>}
+        {!route.improvementId && <nav className="inbox-views" aria-label="Inbox views">
+          <a href={workspacePath(workspace.id,'reviews')} onClick={open(workspacePath(workspace.id,'reviews'))}
+            aria-current={route.inboxView ? undefined : 'page'}>Decisions</a>
+          <a href={inboxAttentionPath(workspace.id)} onClick={open(inboxAttentionPath(workspace.id))}
+            aria-current={route.inboxView === 'attention' ? 'page' : undefined}>Work needing attention</a>
+        </nav>}
+        {route.inboxView === 'attention' ?
+          <WorkInbox key={`${identityId}:${workspace.id}:attention`} workspaceId={workspace.id} identityId={identityId}
+            refreshKey={taskListVersion} navigate={navigate} position={workPosition} attentionOnly/> :
+          <>
+            {!route.improvementId && <ReviewInbox workspaceId={workspace.id} navigate={navigate}/>}
+            <SkillImprovements key={workspace.id} workspaceId={workspace.id} improvementId={route.improvementId} navigate={navigate}/>
+            {!route.improvementId && <ProcessImprovements key={workspace.id} workspaceId={workspace.id}/>}
+          </>}
     </>}
     {route.tab === 'tasks' && (route.newTask ? <>
       <a className="text-button workspace-back-link" href={workspacePath(workspace.id, 'tasks')} onClick={open(workspacePath(workspace.id, 'tasks'))}>← All tasks</a>

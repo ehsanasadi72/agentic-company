@@ -1,6 +1,6 @@
 export type WorkspaceTab = 'overview' | 'assistant' | 'conversations' | 'knowledge' | 'missions' | 'tasks' | 'projects' | 'goals' | 'team' | 'settings' | 'reviews';
 export type Route = { screen: 'home' | 'create' | 'not-found' } |
-  { screen: 'workspace'; workspaceId: string; tab: WorkspaceTab; missionId?: string; taskId?: string; projectId?: string; goalId?: string; agentId?: string; agentView?: 'configuration'; sourceId?: string; sourceRevision?: number; conversationId?: string; improvementId?: string; newTask?: boolean; newConversation?: boolean; newConversationAgentId?: string; taskAssistant?: boolean };
+  { screen: 'workspace'; workspaceId: string; tab: WorkspaceTab; missionId?: string; taskId?: string; projectId?: string; goalId?: string; agentId?: string; agentView?: 'configuration'; sourceId?: string; sourceRevision?: number; conversationId?: string; improvementId?: string; inboxView?: 'attention'; newTask?: boolean; newConversation?: boolean; newConversationAgentId?: string; taskAssistant?: boolean };
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseRoute(pathname: string): Route {
@@ -40,6 +40,8 @@ export function parseRoute(pathname: string): Route {
   if (tab === 'team' && parts.length === 5 && parts[3] === 'agents' && ID.test(parts[4])) return {screen:'workspace',workspaceId:parts[1],tab:'team',agentId:parts[4]};
   if (tab === 'reviews' && parts.length === 5 && parts[3] === 'improvements' && ID.test(parts[4]))
     return {screen: 'workspace', workspaceId: parts[1], tab, improvementId: parts[4]};
+  if (tab === 'reviews' && parts.length === 4 && parts[3] === 'attention')
+    return {screen: 'workspace', workspaceId: parts[1], tab, inboxView: 'attention'};
   if (parts.length > 6 || (parts.length >= 4 && (tab !== 'missions' ||
       (parts[3] !== 'new' && !ID.test(parts[3]))))) return { screen: 'not-found' };
   if (parts.length > 4 && (parts.length !== 6 || parts[4] !== 'tasks' ||
@@ -58,6 +60,10 @@ export function taskPath(workspaceId: string, missionId: string, taskId: string)
 
 export function skillImprovementPath(workspaceId: string, improvementId: string): string {
   return workspacePath(workspaceId, 'reviews') + '/improvements/' + encodeURIComponent(improvementId);
+}
+
+export function inboxAttentionPath(workspaceId: string): string {
+  return workspacePath(workspaceId, 'reviews') + '/attention';
 }
 
 export function manualTaskPath(workspaceId: string, taskId: string): string {

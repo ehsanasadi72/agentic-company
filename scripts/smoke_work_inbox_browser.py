@@ -54,6 +54,9 @@ async def main():
                     await route.fulfill(status=503, json={"detail": "fixture unavailable"})
                     return
                 query = parse_qs(urlsplit(request.url).query)
+                if query.get("attention") == ["true"]:
+                    await route.fulfill(json={"items": items[:1], "next_cursor": None})
+                    return
                 if query.get("owner") == ["mine"]:
                     await route.fulfill(json={"items": items[1:], "next_cursor": None})
                     return
@@ -155,6 +158,20 @@ async def main():
             await expect(mine).to_have_attribute("aria-pressed", "true")
             await mine.click()
             await expect(inbox.get_by_role("link", name="Fixture: Mission task")).to_be_visible()
+            review_url = f"{WEB}/workspaces/{wid}/reviews"
+            await page.goto(review_url, wait_until="networkidle")
+            views = page.get_by_role("navigation", name="Inbox views")
+            await expect(views.get_by_role("link", name="Decisions")).to_have_attribute("aria-current", "page")
+            await views.get_by_role("link", name="Work needing attention").click()
+            await expect(page).to_have_url(f"{review_url}/attention")
+            await expect(inbox.get_by_role("link", name="Fixture: Mission task")).to_be_visible()
+            await expect(inbox.get_by_role("searchbox")).to_have_count(0)
+            assert parse_qs(urlsplit(fixture_hits[-1]).query)["attention"] == ["true"]
+            await inbox.get_by_role("link", name="Fixture: Mission task").click()
+            await expect(page).to_have_url(f"{WEB}/workspaces/{wid}/missions/{MISSION}/tasks/{MISSION_TASK}")
+            await page.go_back()
+            await expect(page).to_have_url(f"{review_url}/attention")
+            await expect(inbox.get_by_role("link", name="Fixture: Mission task")).to_be_focused()
             await page.close()
 
         page = await context.new_page()
