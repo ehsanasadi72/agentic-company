@@ -1,6 +1,5 @@
 """Local role files stay private and cannot silently drift from their source."""
-import shutil
-import subprocess
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,13 +24,10 @@ def _source(tmp_path):
     return source
 
 
-def _docker_available():
-    return bool(shutil.which("docker") and subprocess.run(
-        ["docker", "info", "--format", "{{.ServerVersion}}"],
-        capture_output=True, check=False).returncode == 0)
-
-
-@pytest.mark.skipif(not _docker_available(), reason="Local Docker daemon unavailable")
+@pytest.mark.skipif(
+    os.environ.get("AGENTIC_COMPANY_TEST_DOCKER") != "1",
+    reason="Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install",
+)
 def test_runtime_copy_is_private_idempotent_and_detects_drift(tmp_path):
     source = _source(tmp_path)
     runtime = tmp_path / "runtime"
