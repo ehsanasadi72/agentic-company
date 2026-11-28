@@ -1,0 +1,38 @@
+.product-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 1.15rem 0 1.9rem;
+}
+
+.product-start a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.product-start .product-primary {
+  padding-inline: 1rem;
+  background: #006956;
+  border: 1px solid #005443;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.product-start .product-primary:hover { background: #005443; }
+.product-start a:focus-visible { outline: 2px solid #338b75; outline-offset: 2px; }
+
+img[alt^="Work Board in the workshop sample"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bs-border-color, #7e9388);
+  border-radius: 12px;
+}
+
+.workshop-tour { margin-block: 1rem; }
+.workshop-tour summary { min-height: 44px; display: list-item; padding-block: 10px; cursor: pointer; }
+.workshop-tour video { display: block; width: 100%; border-radius: 8px; background: #0c2721; }

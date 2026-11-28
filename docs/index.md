@@ -1,12 +1,26 @@
-# Build a company staffed by AI agents
+# Run a company with AI agents
 
-Agentic Company is a self-hosted workspace for delegating work, following progress, and reviewing what your team delivers. Organize a company around Projects, clear owners, and shared Knowledge.
+Agentic Company gives your team a shared place to assign work, track what is blocked, and review the result. Organize agents, projects, tasks and knowledge in a workspace you host.
 
-[Start with the keyless demo](DEPLOYMENT.md) · [Browse the source](https://github.com/ehsanasadi72/agentic-company)
+<div class="product-start">
+  <a class="product-primary" href="DEPLOYMENT/">Start with the demo</a>
+  <a href="https://github.com/ehsanasadi72/agentic-company">View source on GitHub</a>
+</div>
 
 ## Try a workshop project
 
-Open the invitation draft in Knowledge and review it on an assigned task. Reporting the review done frees the next task. The fictional project uses the same API and task states as work you create yourself.
+Open a draft invitation, record a review, and watch the follow-up become available. The workshop uses fictional data, runs locally, and needs no model key.
+
+![Work Board in the workshop sample. The invitation review appears under To do and the final invitation is waiting for its prerequisite.](assets/workshop-board.webp)
+
+<details class="workshop-tour">
+  <summary>Watch the 50-second tour</summary>
+  <video controls preload="none" poster="assets/workshop-board.webp" aria-label="Workshop walkthrough with on-screen captions">
+    <source src="assets/workshop-demo.mp4" type="video/mp4">
+  </video>
+</details>
+
+[Follow the sample from draft to review](WORKSPACE.md) · [See the mobile layout](assets/workshop-mobile.webp)
 
 ## Alpha scope
 
