@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from agentic_company.db import McpServerRow, WorkspaceRow
 from agentic_company.provider_egress import ProviderEgressError, _request_https
+from agentic_company.release import API_VERSION
 from agentic_company.tool_registry import approved_https_urls
 
 BASE = '/api/workspaces/{workspace_id}/mcp-servers'
@@ -69,7 +70,7 @@ def mcp_request(endpoint, method, params, request_id, *, initialized=False):
 
 def discover_catalog(endpoint):
     initial = mcp_request(endpoint, 'initialize', {'protocolVersion':PROTOCOL, 'capabilities':{},
-        'clientInfo':{'name':'Agentic Company','version':'0.3.0-alpha.1'}}, 1)
+        'clientInfo':{'name':'Agentic Company','version':API_VERSION}}, 1)
     if (initial.get('protocolVersion') != PROTOCOL or not isinstance(initial.get('capabilities'), dict)
             or not isinstance(initial['capabilities'].get('tools'), dict)):
         raise ValueError('MCP_CAPABILITIES_UNSUPPORTED')

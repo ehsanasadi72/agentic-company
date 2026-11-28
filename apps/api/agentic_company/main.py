@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from agentic_company.catalog import BLUEPRINTS, BY_ID, Blueprint
+from agentic_company.release import API_VERSION
 from agentic_company.db import Base, RepositorySourceRow, RepositoryCheckoutRow, GitWorktreeRow, WorkspaceRow, make_session_factory
 from agentic_company.repositories import SourceCreate, SourceRead, repo_name
 from agentic_company.git_probe import UntrustedRemote, probe_https_remote
@@ -104,7 +105,7 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
                     security.provider.http.close()
                 engine.dispose()
 
-    app = FastAPI(title="Agentic Company API", version="0.3.0-alpha.1", lifespan=lifespan,
+    app = FastAPI(title="Agentic Company API", version=API_VERSION, lifespan=lifespan,
                   dependencies=[Depends(security.authorize), Depends(project_conversation_access(factory)),
                                 Depends(workspace_admission(factory))],
                   docs_url=None if security.enabled else "/docs",

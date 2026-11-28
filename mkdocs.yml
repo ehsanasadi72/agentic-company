@@ -18,6 +18,7 @@ nav:
   - Connect a model: MODEL_CONNECTIONS.md
   - Operations: OPERATIONS.md
   - Architecture: ARCHITECTURE.md
+  - Blueprint extensions: BLUEPRINT_EXTENSIONS.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
   - Releases: RELEASING.md
