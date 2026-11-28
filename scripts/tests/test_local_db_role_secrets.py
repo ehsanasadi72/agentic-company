@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "apps/api"))
 from agentic_company.db_role_config import DB_ROLE_FILES
+import local_db_role_secrets
 from local_db_role_secrets import prepare_runtime_copy, verify_runtime_copy
 
 
@@ -54,3 +56,37 @@ def test_runtime_copy_rejects_source_as_target_and_public_source(tmp_path):
     (source / "model_url").chmod(0o644)
     with pytest.raises(ValueError, match="private regular file"):
         prepare_runtime_copy(source, tmp_path / "runtime")
+
+
+def test_missing_helper_image_is_pulled_before_any_secret_mount(tmp_path, monkeypatch):
+    source = _source(tmp_path)
+    runtime = tmp_path / "runtime"
+    calls = []
+
+    def run(argv, **_kwargs):
+        calls.append(argv)
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(local_db_role_secrets.subprocess, "run", run)
+    with pytest.raises(ValueError, match="Pull the pinned"):
+        prepare_runtime_copy(source, runtime)
+    image = local_db_role_secrets.IMAGE
+    assert calls == [["docker", "image", "inspect", image], ["docker", "pull", image]]
+    assert not runtime.exists()
+
+
+def test_copy_failure_does_not_publish_an_incomplete_directory(tmp_path, monkeypatch):
+    source = _source(tmp_path)
+    runtime = tmp_path / "runtime"
+
+    def copy(*args):
+        staged = Path(next(arg.removesuffix(":/runtime:rw") for arg in args if arg.endswith(":/runtime:rw")))
+        (staged / "api_url").write_text("partial fixture copy")
+        raise ValueError("Local DB role secret container check failed")
+
+    monkeypatch.setattr(local_db_role_secrets, "_ensure_helper_image", lambda **_kwargs: None)
+    monkeypatch.setattr(local_db_role_secrets, "_docker", copy)
+    with pytest.raises(ValueError, match="container check failed"):
+        prepare_runtime_copy(source, runtime)
+    assert not runtime.exists()
+    assert [path.name for path in tmp_path.iterdir()] == ["source"]
