@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -71,7 +72,7 @@ jobs:
           AGENTIC_COMPANY_TEST_DOCKER: '1'
           PYTHONPATH: apps/api
         run: |
-          python -m pip install pytest
+          python -m pip install 'pytest>=8,<10'
           python -m pytest -q scripts/tests/test_local_db_role_secrets.py
       - name: Report service state
         if: always()
