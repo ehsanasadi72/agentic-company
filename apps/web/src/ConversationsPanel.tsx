@@ -815,7 +815,6 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     </aside><div ref={threadPanel} className={`conversation-content ${!assistantDesk && (!selected || (taskAssistant && startNew)) ? 'conversation-content-empty' : ''}`}>
     {selected && !(taskAssistant && startNew) ? <>
       <header className="conversation-thread-header"><div><span className="conversation-private-badge">{assistantDesk ? 'Workspace Assistant' : selected.agent_id ? 'Private conversation' : 'Private notes'}</span><h2 ref={threadHeading} tabIndex={-1} dir="auto" lang={persianSpeechLanguage(selected.title)}>{selected.title}</h2>{!assistantDesk && selected.agent_id && <p>{agents.find(item => item.id === selected.agent_id)?.name ?? 'Agent profile unavailable'}</p>}</div>{!!selected.agent_id && <button type="button" disabled={turnLoading} onClick={() => void loadTurns(selected) } aria-label="Refresh responses" title="Refresh responses"><Icon name="refresh" size={16}/><span>Refresh responses</span></button>}</header>
-      <div className="conversation-transcript" key={`${workspaceId}:${selected.id}`}>
       {assistantDesk && <AssistantActivityPanel key={`${workspaceId}:${selected.id}`} workspaceId={workspaceId} conversationId={selected.id}
         refreshKey={`${activityRevision}:${turns[0]?.id ?? ''}:${turns[0]?.state ?? ''}`}
         onRefresh={() => void loadTurns(selected)} onJump={jumpToTurn}
@@ -825,6 +824,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
             saveDraft(selected.id,{target});
             window.requestAnimationFrame(() => composer.current?.focus());
         } : undefined} selectedRepairId={selectedRepair?.id} latestRepairId={latestMessage?.repair_mission_id}/>}
+      <div className="conversation-transcript" key={`${workspaceId}:${selected.id}`}>
       {selected.project_id && <p className="conversation-project"><a href={workspacePath(workspaceId, 'projects') + '/' + selected.project_id}>Project scope</a>
           {selected.checkout_revision_sha && <> · Checkout <code>{selected.checkout_revision_sha.slice(0,12)}</code></>}</p>}
       {!assistantDesk && !!selected.agent_id && <ReadinessDetails key={`readiness:${selected.id}`} workspaceId={workspaceId} conversationId={selected.id}/>}

@@ -1,11 +1,12 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import { api, type AssistantActivity } from './api';
 import { workspacePath } from './routes';
-import { missionStatus } from './missionStatus';
+import { missionStatus, repairProgressSummary } from './missionStatus';
 import { Icon } from './ui/Icon';
 import RepairProgressCard from './RepairProgressCard';
 import {useAccess} from './Access';
 import {useVisibleRead} from './useVisibleRead';
+import {UiDialog} from './ui/Primitives';
 import './AssistantActivityPanel.css';
 
 const eventTitles: Record<string, string> = {
@@ -43,6 +44,9 @@ export default function AssistantActivityPanel({workspaceId, conversationId, ref
   selectedRepairId?: string; latestRepairId?: string;
 }) {
   const [revision, setRevision] = useState(0);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const details = useRef<HTMLDialogElement>(null);
+  const afterClose = useRef<(() => void) | null>(null);
   const access = useAccess();
   const read = useCallback((signal: AbortSignal) => api.assistantActivity(workspaceId, conversationId, signal),
     [workspaceId, conversationId, access]);
@@ -52,17 +56,48 @@ export default function AssistantActivityPanel({workspaceId, conversationId, ref
   const primary = current.find(repair => repair.id === (selectedRepairId ?? latestRepairId)) ?? current[0];
   const others = current.filter(repair => repair.id !== primary?.id);
   const legacy = repairs.filter(repair => !repair.progress);
+  const workLabel = primary?.progress ? repairProgressSummary(primary.progress).headline
+    : legacy.length ? missionStatus(legacy[0]).label : undefined;
+  const activityLabel = activity ? requestStatus(activity.latest_request) : loading ? 'Loading…' : 'Unavailable';
+  const visibleLabel = [primary?.progress?.project?.name, workLabel ?? activityLabel].filter(Boolean).join(' · ');
+
+  function closeAndContinue(action: () => void) {
+    afterClose.current = action;
+    details.current?.close();
+  }
+
   function renderRepair(repair: AssistantActivity['repairs'][number]) {
     return repair.progress && <RepairProgressCard key={repair.id} workspaceId={workspaceId}
       missionId={repair.id} title={repair.title} progress={repair.progress} stale={error}
       selected={selectedRepairId === repair.id}
-      onFollowUp={onSelectRepair && !error ? () => onSelectRepair(repair.id, repair.title, repair.progress?.plan_sha256 ?? null, repair.progress?.project?.id ?? null) : undefined}
-      onChooseProject={() => {
+      onFollowUp={onSelectRepair && !error ? () => closeAndContinue(() => {
+        onSelectRepair(repair.id, repair.title, repair.progress?.plan_sha256 ?? null, repair.progress?.project?.id ?? null);
+      }) : undefined}
+      onChooseProject={() => closeAndContinue(() => {
         if (!onJump(repair.turn_id)) window.location.assign(workspacePath(workspaceId, 'missions', repair.id));
-      }}/>;
+      })}/>;
   }
 
-  return <>
+  return <div className="assistant-status-bar">
+    <button ref={trigger} type="button" className="assistant-status-trigger" aria-haspopup="dialog"
+      onClick={() => details.current?.showModal()}>
+      <Icon name="activity" size={16}/>
+      <strong>Activity and work status</strong>
+      <span className="truncate" dir="auto" title={visibleLabel}>{error && activity ? 'Last recorded · ' : ''}{visibleLabel}</span>
+      <Icon name="chevronRight" size={15}/>
+    </button>
+    <UiDialog ref={details} returnFocusRef={trigger} className="assistant-status-dialog"
+      aria-label="Activity and work status" shouldReturnFocus={() => !afterClose.current}
+      onClose={() => {
+        const action = afterClose.current;
+        afterClose.current = null;
+        action?.();
+      }}>
+    <header className="assistant-status-header">
+      <h3>Activity and work status</h3>
+      <button type="button" aria-label="Close work status" onClick={() => details.current?.close()}><Icon name="close"/></button>
+    </header>
+    <p className="assistant-status-model"><strong>Assistant response</strong> · {activityLabel}</p>
     {current.length > 0 && <section className="assistant-work-status" aria-label="Request work status">
       {primary && renderRepair(primary)}
       {others.length > 0 && <details>
@@ -71,10 +106,7 @@ export default function AssistantActivityPanel({workspaceId, conversationId, ref
       </details>}
     </section>}
     {error && !activity && <p className="assistant-work-status" role="status">Work status unavailable. Use Refresh activity to check again.</p>}
-<details className="assistant-activity">
-    <summary><Icon name="activity" size={16}/><strong>Activity</strong>
-      <span>{activity ? requestStatus(activity.latest_request) : loading ? 'Loading…' : 'Unavailable'}</span>
-    </summary>
+    <div className="assistant-activity">
     {error && <p role="status">Could not refresh recorded activity.</p>}
     {activity && <div className="assistant-activity-body">
       {legacy.length > 0 && <div className="assistant-activity-repairs" aria-label="Current repair status">
@@ -95,9 +127,9 @@ export default function AssistantActivityPanel({workspaceId, conversationId, ref
             <summary>{repair.blockers.length - 1} more {repair.blockers.length === 2 ? 'blocker' : 'blockers'}</summary>
             <ul>{repair.blockers.slice(1).map(blocker => <li key={blocker} dir="auto">{blocker}</li>)}</ul>
           </details>}
-          {!repair.project_name && <button type="button" onClick={() => {
+          {!repair.project_name && <button type="button" onClick={() => closeAndContinue(() => {
             if (!onJump(repair.turn_id)) window.location.assign(workspacePath(workspaceId, 'missions', repair.id));
-          }}>Open repair request</button>}
+          })}>Open repair request</button>}
         </article>)}
       </div>}
       <div className="assistant-activity-history">
@@ -117,7 +149,9 @@ export default function AssistantActivityPanel({workspaceId, conversationId, ref
       setRevision(value => value + 1);
       onRefresh();
     }}>Refresh activity</button></div>
-  </details></>;
+    </div>
+    </UiDialog>
+  </div>;
 }
 
 function shouldPollActivity(activity: AssistantActivity) {
