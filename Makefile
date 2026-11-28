@@ -22,7 +22,7 @@ help:
 	@echo 'Upgrade: make server-upgrade CONFIRM=UPGRADE_PRIVATE_SERVER'
 	@echo 'Dev:    make setup test check'
 	@echo 'Options: ENV_FILE=.local/server.env SERVICE=api BACKUP=/private/new-backup-directory'
-	@echo 'Read docs/DEPLOYMENT.md before server operations.'
+	@echo 'Read docs/DEPLOYMENT.md and docs/OPERATIONS.md before server operations.'
 
 setup:
 	$(PYTHON) -c 'import sys; assert sys.version_info >= (3, 12), "Python 3.12+ is required"'

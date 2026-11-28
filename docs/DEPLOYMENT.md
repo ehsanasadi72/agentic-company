@@ -34,7 +34,7 @@ Under **Edit model → Model compatibility**, a workspace admin can allow approv
 
 Start with `make server-init` on the destination host. Complete `.local/server.env` using `examples/server.env.example` as a field reference. Set the full reviewed source revision as `AGENTIC_COMPANY_RELEASE`. Configure an HTTPS browser origin and a distinct OIDC client with the `/api/auth/callback` redirect URI. Set `AGENTIC_COMPANY_OIDC_ADMIN_SUBJECTS` to the operator's stable `sub` claim according to the example. Write the client secret to its managed private file through the server secret command. Keep `.local/` outside the exported checkout and protect its permissions.
 
-Run `make server-doctor`, followed by `make server-install` on the target. It builds the tagged API and Web images, provisions database roles as configured, migrates the schema, starts the stack, and checks its endpoints. The server Web port binds to loopback so it can sit behind a trusted HTTPS proxy. The [Nginx template](../deploy/nginx/tls-site.conf.example) shows the origin and API forwarding configuration.
+Run `make server-doctor`, followed by `make server-install` on the target. It builds the tagged API and Web images, provisions database roles as configured, migrates the schema, starts the stack, and checks its endpoints. The server Web port binds to loopback so it can sit behind a trusted HTTPS proxy. The repository's `deploy/nginx/tls-site.conf.example` file shows the origin and API forwarding configuration.
 
 After sign-in, open **Settings → Access, audit and operations**. Grant workspace roles by OIDC subject. Test sign-in, sign-out, and revocation with a separate account before bringing in private data. The seeded Local demo uses ordinary Tasks and requires no OIDC or model calls.
 
@@ -45,3 +45,5 @@ Set `AGENTIC_COMPANY_APPROVED_MCP_URLS` in the instance environment to a JSON ar
 ## Data and upgrades
 
 Use `make server-report` for the exact deployed source revision, image identity, and schema. Before upgrades, make a protected backup with `make server-backup` and validate a restoration to a separate empty installation. See `make help` for `server-validate-backup`, `server-restore`, and `server-upgrade` and for the required confirmation flags. Backup media carries workspace data and must receive the same access controls as the live installation. Private keys and credentials have their own recovery procedure.
+
+[Operations and recovery](OPERATIONS.md)

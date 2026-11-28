@@ -1,0 +1,25 @@
+site_name: Agentic Company
+site_description: Self-hosted workspaces for running a company with AI agents
+site_url: !ENV [AGENTIC_COMPANY_DOCS_URL, https://ehsanasadi72.github.io/agentic-company/]
+repo_url: https://github.com/ehsanasadi72/agentic-company
+repo_name: Agentic Company on GitHub
+site_dir: dist/site
+strict: true
+exclude_docs: |
+  /fixtures/
+theme:
+  name: mkdocs
+  color_mode: auto
+  user_color_mode_toggle: true
+nav:
+  - Home: index.md
+  - Quickstart: DEPLOYMENT.md
+  - First workspace: WORKSPACE.md
+  - Operations: OPERATIONS.md
+  - Architecture: ARCHITECTURE.md
+  - Alpha scope: PUBLIC_READINESS.md
+  - Roadmap: ROADMAP.md
+  - Releases: RELEASING.md
+validation:
+  links:
+    anchors: warn

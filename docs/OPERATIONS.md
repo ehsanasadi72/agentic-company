@@ -1,0 +1,40 @@
+# Operations and recovery
+
+## Find a failed or stalled service
+
+Use `make local-status` or `make server-status` on the corresponding installation. Use `make server-logs SERVICE=api` for the server API, or set `SERVICE` to the affected worker. `make local-smoke` verifies the browser origin and its API path. `make server-smoke` checks the server HTTP and anonymous access boundaries.
+
+In a Workspace, open **Settings → Access, audit and operations**. Compare the queued count, oldest work, running work and unknown outcomes. In OIDC mode, review recent security audit events for relevant changes to access. Capture the exact installation revision with `make server-report`. Store the report privately.
+
+For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. An administrator can reconcile usage from evidence under **Unknown model runs**. Preserve the original outcome and record what was observed.
+
+## Back up and restore a server installation
+
+Create a backup to a new private directory on the deployment host.
+
+```sh
+make server-backup BACKUP=/path/to/new/private-backup
+make server-validate-backup BACKUP=/path/to/new/private-backup
+```
+
+The backup quiesces application writers while it captures PostgreSQL and workspace files. Preserve its manifest with both archives. Store server configuration, credentials, and encryption keys separately with appropriate access. Test recovery on an isolated installation using the backed-up source and images, a fresh Compose project and empty volumes.
+
+```sh
+make server-restore ENV_FILE=.local/recovery.env BACKUP=/path/to/new/private-backup CONFIRM=RESTORE_EMPTY
+```
+
+Restore leaves application services stopped and revokes saved browser sessions. Review the restored configuration and credentials, apply the matching DB role grants when enabled, then run the follow-up health and access checks before opening the destination. Verify a sample of Workspace data and stored artifacts.
+
+## Upgrade and roll back
+
+Schedule a maintenance window and keep a validated backup. Use a clean checkout of the reviewed revision with a matching `AGENTIC_COMPANY_RELEASE`.
+
+```sh
+make server-doctor
+make server-upgrade CONFIRM=UPGRADE_PRIVATE_SERVER
+make server-smoke
+```
+
+If upgrade fails, the tool leaves application writers stopped and reports the backup location. Recover into an empty Compose project with the prior matching source, images, and backup. Review the recovered state before changing the browser destination.
+
+For an incident, record the first observed time, version, affected scope and sanitized evidence. Use synthetic data in a public issue. The repository's **Security** tab describes how to submit a private report.
