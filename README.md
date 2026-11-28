@@ -12,15 +12,23 @@ This branch contains the first self-hosted alpha candidate. Its source is staged
 
 ## Try the candidate locally
 
-Requirements are Git, Docker Engine with Compose 2.24 or later, Python 3.12 or later, and Make.
+Start on Linux x86-64 with Git, Docker Engine with Compose 2.24 or later, Python 3.12 or later, and Make.
 
 ```bash
 make local-init
+make local-doctor
 make local-up
 make local-smoke
 python3 scripts/demo_workspace.py
 ```
 
-The sample command creates two synthetic business tasks without sending traffic to a model. See [deployment](docs/DEPLOYMENT.md) for the Local profile and [public readiness](docs/PUBLIC_READINESS.md) for scope and remaining work.
+Open the printed **Sample tasks** link. The fictional workshop project includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for your review. Run `make local-down` to stop the services and keep the data. [Deployment and troubleshooting](docs/DEPLOYMENT.md)
+
+## Alpha scope
+
+- **Available in Local.** Workspaces, Projects, tasks with owners and prerequisites, and versioned Knowledge. The sample runs without a model key.
+- **Requires configuration.** Assistant replies and agent consultations use an assigned model profile with capacity, pricing, and workspace budget.
+- **Experimental.** Network installations with OIDC and workspace administration, and discovery of approved MCP servers.
+- **Planned.** Invoking remote MCP tools from an agent run and installing third-party plugins. [Public readiness](docs/PUBLIC_READINESS.md)
 
 - [Alpha roadmap](docs/ROADMAP.md)

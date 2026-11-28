@@ -2,7 +2,7 @@
 
 ## Explore locally
 
-Use Docker Engine with Compose 2.24 or later, Python 3.12 or later, Git, and Make. The Local profile builds the images and binds the Web and API ports to `127.0.0.1`.
+Use Linux x86-64, Docker Engine with Compose 2.24 or later, Python 3.12 or later, Git, Make, and at least 4 GiB of free workspace disk. The Local profile builds images from source and binds Web and API to `127.0.0.1`. The first build fetches base images from the public ECR mirror of Docker Official Images and dependencies from the Python and npm registries.
 
 ```bash
 make local-init
@@ -13,9 +13,16 @@ make local-smoke
 python3 scripts/demo_workspace.py
 ```
 
-Open `http://localhost:5173`. The demo creates a synthetic team and two ordinary work items. Local mode is for a single trusted operator. For access over a network, use the OIDC server profile.
+Open the printed **Sample tasks** link. Read the fictional invitation in Knowledge, start the review task and report its outcome. The follow-up becomes available when the review is reported done. The demo also prints links to the Project and invitation. Local mode is for a single trusted operator. For access over a network, use the OIDC server profile.
 
 Local configuration is kept in `.local/local.env`. If the default ports are in use, set `AGENTIC_COMPANY_WEB_PORT` and `AGENTIC_COMPANY_API_PORT` there and pass the matching ports to the demo script. Start the first installation with a new Compose project and empty database and workspace volumes. `make local-down` keeps database volumes.
+
+### Troubleshoot the first start
+
+- If Make selects an older Python, pass `PYTHON=python3.12` to the Make commands or select a Python 3.12+ interpreter on your shell path.
+- If a registry pull fails, read the registry and image named in the build output. Verify that the Docker daemon can reach the public ECR registry. Package installation also needs access to the Python and npm registries.
+- If Web or API fails to start, run `make local-status` and `docker compose --env-file .local/local.env logs --tail=60 api web`. Use `make local-smoke` to check the API, Web page and Web-to-API path after correcting the error.
+- If a worker stops, find its service name in `make local-status` and inspect its logs with the same Compose command. The sample tasks use manual progress. A model-backed reply also needs a configured provider, Agent binding and workspace budget.
 
 ## Connect a model
 

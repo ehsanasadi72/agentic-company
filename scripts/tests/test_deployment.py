@@ -34,6 +34,35 @@ def test_local_restarting_services_do_not_depend_on_non_restarting_services():
                 f'{name} restarts without its dependency {dependency}')
     assert services['api']['depends_on']['db']['condition'] == 'service_healthy'
     assert services['web']['depends_on']['api']['condition'] == 'service_healthy'
+    assert '5173/api/health' in ' '.join(services['web']['healthcheck']['test'])
+
+
+def test_local_smoke_checks_browser_origin_as_well_as_direct_api(monkeypatch):
+    api = "http://127.0.0.1:18000"
+    web = "http://127.0.0.1:15173"
+    routes = {
+        api + "/api/health": b'{"status":"ok"}',
+        api + "/api/auth/session": b'{"mode":"local"}',
+        web + "/": b'<html><title>Agentic Company</title></html>',
+        web + "/api/health": b'{"status":"ok"}',
+    }
+
+    def open_url(url, *, timeout):
+        assert timeout == 10
+        if url not in routes:
+            raise deploy.HTTPError(url, 502, "Unreachable", {}, None)
+        result = io.BytesIO(routes[url])
+        result.status = 200
+        return result
+
+    monkeypatch.setattr(deploy, "build_opener", lambda *_: SimpleNamespace(open=open_url))
+    instance = SimpleNamespace(mode="local", values={
+        "AGENTIC_COMPANY_API_PORT": "18000", "AGENTIC_COMPANY_WEB_PORT": "15173",
+    })
+    deploy.Deployment.smoke(instance, quiet=True)
+    routes.pop(web + "/api/health")
+    with pytest.raises(AssertionError, match="Local Web API proxy failed"):
+        deploy.Deployment.smoke(instance, quiet=True)
 
 
 @pytest.fixture

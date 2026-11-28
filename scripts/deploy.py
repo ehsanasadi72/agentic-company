@@ -358,9 +358,9 @@ class Deployment:
             raise ValueError("Invalid local health-check port")
         base = "http://127.0.0.1:" + port
         local = build_opener(ProxyHandler({}))
-        def get(path):
+        def get(path, *, origin=base):
             try:
-                with local.open(base + path, timeout=10) as response:
+                with local.open(origin + path, timeout=10) as response:
                     return response.status, response.read(1024 * 1024)
             except HTTPError as exc:
                 return exc.code, b""
@@ -373,6 +373,13 @@ class Deployment:
             assert get("/api/workspaces")[0] == 401, "Workspace API must reject anonymous requests"
             assert get("/healthz")[0] == 200, "Web health failed"
             assert b"<html" in get("/")[1].lower(), "Static Web is unavailable"
+        else:
+            web_port = self.values.get("AGENTIC_COMPANY_WEB_PORT", "5173")
+            if not web_port.isdecimal() or not 1 <= int(web_port) <= 65535:
+                raise ValueError("Invalid local Web port")
+            web = "http://127.0.0.1:" + web_port
+            assert b"<html" in get("/", origin=web)[1].lower(), "Local Web page unavailable"
+            assert get("/api/health", origin=web)[0] == 200, "Local Web API proxy failed"
         if not quiet:
             print("Read-only HTTP smoke: PASS; live IdP/model and human acceptance remain separate")
 

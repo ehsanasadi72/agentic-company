@@ -2,7 +2,7 @@
 services:
   db:
     restart: unless-stopped
-    image: postgres:17-alpine
+    image: ${AGENTIC_COMPANY_POSTGRES_IMAGE:-public.ecr.aws/docker/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73}
     environment:
       POSTGRES_USER: agentic_company
       POSTGRES_PASSWORD: agentic_company_dev_only
@@ -253,6 +253,11 @@ services:
       VITE_API_PROXY_TARGET: http://api:8000
     ports:
       - "127.0.0.1:${AGENTIC_COMPANY_WEB_PORT:-5173}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/health').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
     depends_on:
       api:
         condition: service_healthy
