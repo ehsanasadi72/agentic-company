@@ -4,9 +4,11 @@
 
 Use `make local-status` or `make server-status` on the corresponding installation. Use `make server-logs SERVICE=api` for the server API, or set `SERVICE` to the affected worker. `make local-smoke` verifies the browser origin and its API path. `make server-smoke` checks the server HTTP and anonymous access boundaries.
 
-In a Workspace, open **Settings → Access, audit and operations**. Compare the queued count, oldest work, running work and unknown outcomes. In OIDC mode, review recent security audit events for relevant changes to access. Capture the exact installation revision with `make server-report`. Store the report privately.
+In a Workspace, open **Settings → Access, audit and operations**. Compare the queued count, oldest work, running work, unknown outcomes and observation time. Capture the exact installation revision with `make server-report`. Store the report privately.
 
-For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. An administrator can reconcile usage from evidence under **Unknown model runs**. Preserve the original outcome and record what was observed.
+For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. A workspace administrator can follow **Review unresolved model requests** and reconcile usage against the provider receipt. Preserve the original outcome and record what was observed.
+
+In OIDC mode, **Workspace members** identifies your effective role and describes the role selected in the form. After updating a member, check the new role and corresponding audit entry. **Security audit** searches up to 200 recent events and shows the actor, affected member, action, time and request ID.
 
 ## Back up and restore a server installation
 

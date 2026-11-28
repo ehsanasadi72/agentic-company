@@ -144,7 +144,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     {route.tab === 'settings' && <>
       <p className="settings-intro">Configure providers and optional workspace resources. Changes here affect only this workspace.</p>
       <div className="workspace-settings-stack">
-        <WorkspaceAdministration key={workspace.id} workspaceId={workspace.id}/>
+        <WorkspaceAdministration key={workspace.id} workspaceId={workspace.id} identityId={identityId}/>
         {!workspace.archived_at && <McpServers key={workspace.id} workspaceId={workspace.id}/>}
         <SetupGuide workspaceId={workspace.id}/>
         <ModelConnections key={workspace.id} workspaceId={workspace.id}/>
