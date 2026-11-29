@@ -8,7 +8,7 @@ In a Workspace, open **Settings → Access, audit and operations**. Compare the 
 
 For an unknown model outcome, open **Run details** and check the provider-side record before dispatching again. A workspace administrator can follow **Review unresolved model requests** and reconcile usage against the provider receipt. Preserve the original outcome and record what was observed. [Model connection guide](MODEL_CONNECTIONS.md#request-and-inspect-one-reply)
 
-In OIDC mode, **Workspace members** identifies your effective role and describes the role selected in the form. After updating a member, check the new role and corresponding audit entry. **Security audit** searches up to 200 recent events and shows the actor, affected member, action, time and request ID.
+In OIDC mode, **Workspace members** identifies your effective role and describes the role selected in the form. After updating a member, check the new role and corresponding audit entry. In **Security audit**, select **Filter by action** to query the recorded history for this workspace, or use **Load older events** to continue from the displayed page. **Search loaded events** searches fetched events by details such as actor, affected member and request ID.
 
 ## Back up and restore a server installation
 

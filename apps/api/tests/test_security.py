@@ -6,7 +6,7 @@ import json
 import logging
 import time
 from contextlib import contextmanager
-from uuid import uuid4
+from uuid import UUID, uuid4
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -309,6 +309,50 @@ def test_audit_has_identity_and_no_tokens_or_payload(secured):
         assert any(row.action == "authorized_mutation" and row.principal_id for row in rows)
         serialized = json.dumps([{k: v for k, v in row.__dict__.items() if k != "_sa_instance_state"} for row in rows])
     assert raw not in serialized and "test-only-secret" not in serialized and "Private workspace" not in serialized
+
+
+def test_audit_history_filters_past_legacy_limit_and_scopes_cursors(secured):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    second = workspace(client, token)
+    grant(client, token, first, "viewer", "viewer")
+    headers = {"Authorization": "Bearer " + token()}
+    ordered_ids = [str(UUID(int=index)) for index in range(1, 206)]
+    foreign_id = str(uuid4())
+
+    def event(event_id, workspace_id, created_at, action="access_denied"):
+        return SecurityAuditRow(id=event_id, request_id=str(uuid4()), workspace_id=workspace_id,
+                                action=action, route="/api/workspaces/{workspace_id}/members",
+                                method="GET", status_code=403, created_at=created_at)
+
+    with app.state.security.factory() as session:
+        session.add_all(event(event_id, first, 2000 if index < 200 else 1000)
+                        for index, event_id in enumerate(ordered_ids))
+        session.add(event(foreign_id, second, 2000))
+        session.commit()
+
+    legacy = client.get(f"/api/workspaces/{first}/security-audit", headers=headers).json()
+    assert isinstance(legacy, list)
+    assert len(legacy) == 200
+    assert ordered_ids[-1] not in {item["id"] for item in legacy}
+
+    path = f"/api/workspaces/{first}/security-audit/events"
+    params = {"limit": 100, "action": "access_denied"}
+    collected = []
+    for _ in range(3):
+        response = client.get(path, headers=headers, params=params)
+        assert response.status_code == 200, response.text
+        page = response.json()
+        assert all(item["action"] == "access_denied" for item in page["items"])
+        collected.extend(item["id"] for item in page["items"])
+        if page["next_cursor"]:
+            params["after"] = page["next_cursor"]
+    assert page["next_cursor"] is None
+    assert collected == ordered_ids
+    for invalid in ({"after": foreign_id}, {"after": "invalid"}, {"limit": 101},
+                    {"after": ordered_ids[0], "action": "membership_grant"}):
+        assert client.get(path, headers=headers, params=invalid).status_code == 422
+    assert client.get(path, headers={"Authorization": "Bearer " + token("viewer")}).status_code == 403
 
 
 def test_mutation_is_blocked_when_audit_is_unavailable(secured, monkeypatch):

@@ -15,4 +15,6 @@
 .workspace-member-list li,.workspace-member-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
 .workspace-administration small { display:block; color:var(--ux-muted); }
 .workspace-audit-list { max-height:28rem; overflow-y:auto; }
-@media(max-width:650px){.workspace-member-form{grid-template-columns:1fr;}}
+.workspace-audit-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.workspace-audit-list + button { margin-top:12px; }
+@media(max-width:650px){.workspace-member-form,.workspace-audit-filters{grid-template-columns:1fr;}}

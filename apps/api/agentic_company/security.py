@@ -6,14 +6,14 @@ import hashlib
 import json
 import secrets
 import time
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select, update
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
@@ -65,6 +65,15 @@ def allowed(role: str | None, method: str, route: str) -> bool:
     """Authorize only the registered method/path's explicitly assigned role set."""
     policy = WORKSPACE_ROUTE_POLICY.get(workspace_route_key(method, route))
     return policy is not None and role in ROLES[policy]
+
+
+def serialize_audit_event(row: SecurityAuditRow) -> dict:
+    return {
+        "id": row.id, "request_id": row.request_id, "principal_id": row.principal_id,
+        "target_principal_id": row.target_principal_id, "target_role": row.target_role,
+        "bindings": json.loads(row.bindings_json), "action": row.action, "route": row.route,
+        "method": row.method, "status_code": row.status_code, "created_at": row.created_at,
+    }
 
 
 class Security:
@@ -401,11 +410,35 @@ class Security:
         @app.get("/api/workspaces/{workspace_id}/security-audit")
         def audit_events(workspace_id: str):
             with self.factory() as session:
-                return [{"id": r.id, "request_id": r.request_id, "principal_id": r.principal_id,
-                         "target_principal_id": r.target_principal_id, "target_role": r.target_role,
-                         "bindings": json.loads(r.bindings_json),
-                         "action": r.action, "route": r.route, "method": r.method,
-                         "status_code": r.status_code, "created_at": r.created_at}
-                        for r in session.scalars(select(SecurityAuditRow).where(
-                            SecurityAuditRow.workspace_id == workspace_id)
-                            .order_by(SecurityAuditRow.created_at.desc(), SecurityAuditRow.id).limit(200))]
+                rows = session.scalars(select(SecurityAuditRow).where(
+                    SecurityAuditRow.workspace_id == workspace_id)
+                    .order_by(SecurityAuditRow.created_at.desc(), SecurityAuditRow.id).limit(200))
+                return [serialize_audit_event(row) for row in rows]
+
+        @app.get("/api/workspaces/{workspace_id}/security-audit/events")
+        def paginated_audit_events(
+            workspace_id: str,
+            limit: Annotated[int, Query(ge=1, le=100)] = 50,
+            after: UUID | None = None,
+            action: Annotated[str | None, Query(max_length=32, pattern=r"^[a-z][a-z0-9_]*$")] = None,
+        ):
+            if not self.enabled:
+                raise HTTPException(409, "Security audit history requires OIDC mode")
+            scoped = select(SecurityAuditRow).where(SecurityAuditRow.workspace_id == workspace_id)
+            if action is not None:
+                scoped = scoped.where(SecurityAuditRow.action == action)
+            with self.factory() as session:
+                if after is not None:
+                    anchor = session.scalar(scoped.where(SecurityAuditRow.id == str(after)))
+                    if anchor is None:
+                        raise HTTPException(422, "Invalid audit cursor for this workspace and filter")
+                    scoped = scoped.where(or_(SecurityAuditRow.created_at < anchor.created_at, and_(
+                        SecurityAuditRow.created_at == anchor.created_at, SecurityAuditRow.id > anchor.id,
+                    )))
+                rows = session.scalars(scoped.order_by(
+                    SecurityAuditRow.created_at.desc(), SecurityAuditRow.id,
+                ).limit(limit + 1)).all()
+                return {
+                    "items": [serialize_audit_event(row) for row in rows[:limit]],
+                    "next_cursor": rows[limit - 1].id if len(rows) > limit else None,
+                }

@@ -157,6 +157,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("PUT", "/api/workspaces/{}/projects/{}/process-improvements/{}/evaluation"): "admin",
     ("DELETE", "/api/workspaces/{}/projects/{}/process-improvements/{}/evaluation"): "admin",
     ("GET", "/api/workspaces/{}/security-audit"): "admin",
+    ("GET", "/api/workspaces/{}/security-audit/events"): "admin",
     ("GET", "/api/workspaces/{}/setup"): "read",
     ("GET", "/api/workspaces/{}/skills"): "read",
     ("GET", "/api/workspaces/{}/skills/{}/active"): "read",

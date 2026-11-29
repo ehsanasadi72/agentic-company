@@ -9,6 +9,13 @@ const roles: {value:MemberRole; label:string; access:string}[] = [
   {value:'reviewer',label:'Reviewer',access:'Read work and record review decisions.'},
   {value:'admin',label:'Admin',access:'Manage workspace access and configuration, edit work and review.'},
 ];
+const auditActions = [
+  ['membership_grant', 'Member access saved'],
+  ['membership_revoke', 'Member access removed'],
+  ['access_denied', 'Access denied'],
+  ['credential_profile_denied', 'Credential access denied'],
+  ['authorized_mutation', 'Authorized change requested'],
+];
 
 export default function WorkspaceAdministration({workspaceId,identityId}:{workspaceId:string;identityId:string}) {
   const access = useAccess();
@@ -23,6 +30,10 @@ export default function WorkspaceAdministration({workspaceId,identityId}:{worksp
 function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:string;identityId:string;oidc:boolean;currentRole:string}) {
   const [members,setMembers] = useState<WorkspaceMember[]|null>(null);
   const [audit,setAudit] = useState<WorkspaceAudit[]|null>(null);
+  const [auditAction,setAuditAction] = useState('');
+  const [auditCursor,setAuditCursor] = useState<string|null>(null);
+  const [auditLoading,setAuditLoading] = useState(false);
+  const [auditError,setAuditError] = useState('');
   const [operations,setOperations] = useState<OperationsSnapshot|null>(null);
   const [errors,setErrors] = useState<string[]>([]);
   const [loading,setLoading] = useState(true);
@@ -33,36 +44,60 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
   const [removing,setRemoving] = useState('');
   const [query,setQuery] = useState('');
   const generation = useRef(0);
+  const auditGeneration = useRef(0);
   const subjectField = useRef<HTMLInputElement>(null);
 
   async function refresh(){
     const token=++generation.current;
     setLoading(true);
     setErrors([]);
-    const [memberResult,auditResult,operationsResult] = await Promise.allSettled([
+    const [memberResult,operationsResult] = await Promise.allSettled([
       oidc?api.workspaceMembers(workspaceId):Promise.resolve([]),
-      oidc?api.workspaceAudit(workspaceId):Promise.resolve([]),
       api.operationsSnapshot(workspaceId),
     ]);
     if(token!==generation.current)return;
     setMembers(memberResult.status==='fulfilled'?memberResult.value:null);
-    setAudit(auditResult.status==='fulfilled'?auditResult.value:null);
     setOperations(operationsResult.status==='fulfilled'?operationsResult.value:null);
     setErrors([
       ...(memberResult.status==='rejected'?['Member access could not be loaded.']:[]),
-      ...(auditResult.status==='rejected'?['Audit events could not be loaded.']:[]),
       ...(operationsResult.status==='rejected'?['Operations could not be loaded.']:[]),
     ]);
     setLoading(false);
   }
 
-  useEffect(()=>{void refresh();return()=>{generation.current+=1;};},[workspaceId]);
+  async function loadAudit(action: string, after?: string) {
+    const token = ++auditGeneration.current;
+    setAuditLoading(true);
+    setAuditError('');
+    if (!after) {
+      setAudit(null);
+      setAuditCursor(null);
+    }
+    try {
+      const page = await api.workspaceAuditPage(workspaceId, action, after);
+      if (token !== auditGeneration.current) return;
+      setAudit(events => after ? [...(events ?? []), ...page.items] : page.items);
+      setAuditCursor(page.next_cursor);
+    } catch {
+      if (token === auditGeneration.current) setAuditError(
+        after ? 'Older audit events could not be loaded. Refresh the history or try again.' : 'Audit history could not be loaded.',
+      );
+    } finally {
+      if (token === auditGeneration.current) setAuditLoading(false);
+    }
+  }
+
+  async function refreshAll() {
+    await Promise.all([refresh(), oidc ? loadAudit(auditAction) : undefined]);
+  }
+
+  useEffect(()=>{void refreshAll();return()=>{generation.current+=1; auditGeneration.current+=1;};},[workspaceId,oidc]);
 
   async function update(change:()=>Promise<unknown>,success:string){
     if(saving)return;
     setSaving(true);setErrors([]);setMessage('');
     try{
-      await change();setSubject('');setRemoving('');setMessage(success);await refresh();
+      await change();setSubject('');setRemoving('');setMessage(success);await refreshAll();
     }catch(error){setErrors([error instanceof Error?error.message:'Access could not be changed.']);}
     finally{setSaving(false);}
   }
@@ -73,7 +108,7 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
     event.principal_id&&memberSubjects.get(event.principal_id),event.target_principal_id&&memberSubjects.get(event.target_principal_id),
   ].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
   return <div className="workspace-administration">
-    <div className="workspace-admin-toolbar"><button type="button" disabled={loading||saving} onClick={()=>void refresh()}>Refresh</button></div>
+    <div className="workspace-admin-toolbar"><button type="button" disabled={loading||saving||auditLoading} onClick={()=>void refreshAll()}>Refresh</button></div>
     {loading&&<p role="status">Loading workspace administration…</p>}
     {message&&<p role="status">{message}</p>}
     {errors.length>0&&<p role="alert">{errors.join(' ')}</p>}
@@ -117,9 +152,22 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
         </li>)}</ul>}
       </section>
       <section aria-labelledby="workspace-audit-heading"><h3 id="workspace-audit-heading">Security audit</h3>
-        <p className="quiet">Search the 200 most recent events recorded for this workspace.</p>
-        <label>Filter latest audit events <input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
+        <div className="workspace-audit-filters">
+          <label>Filter by action <select value={auditAction} onChange={event=>{
+            const action = event.target.value;
+            setAuditAction(action);
+            void loadAudit(action);
+          }}>
+            <option value="">All actions</option>
+            {auditActions.map(([value, label])=><option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label>Search loaded events <input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
+        </div>
+        {auditLoading&&<p role="status">Loading audit events…</p>}
+        {auditError&&<p role="alert">{auditError}{!auditCursor&&<> <button type="button" onClick={()=>void loadAudit(auditAction)}>Retry audit history</button></>}</p>}
         {audit&&<p>{matches.length} of {audit.length} loaded events</p>}
+        {audit?.length===0&&<p>No audit events for this action filter.</p>}
+        {!!audit?.length&&matches.length===0&&<p>No loaded events match your search.</p>}
         {!!matches.length&&<ul className="workspace-audit-list">{matches.map(event=><li key={event.id}>
           <strong>{event.action.replaceAll('_',' ')} · {event.status_code || 'Requested'}</strong>
           <small><time dateTime={new Date(event.created_at*1000).toISOString()}>{new Date(event.created_at*1000).toLocaleString()}</time> · {event.method} {event.route}</small>
@@ -127,6 +175,7 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
           {event.target_principal_id&&<small>Target <bdi>{memberSubjects.get(event.target_principal_id)??event.target_principal_id}</bdi>
             {event.target_role&&<> · {roles.find(option=>option.value===event.target_role)?.label??event.target_role}</>}</small>}
         </li>)}</ul>}
+        {auditCursor&&<button type="button" disabled={auditLoading} onClick={()=>void loadAudit(auditAction,auditCursor)}>Load older events</button>}
       </section>
     </>:<p className="quiet">Workspace member roles and the security audit are available in OIDC mode.</p>}
   </div>;

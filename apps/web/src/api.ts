@@ -815,7 +815,14 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/members`,{method:'PUT',body:JSON.stringify({subject,role})}),
   removeWorkspaceMember: (wid:string,id:string) => request<void>(
     `/workspaces/${encodeURIComponent(wid)}/members/${encodeURIComponent(id)}`,{method:'DELETE'}),
-  workspaceAudit: (wid:string) => request<WorkspaceAudit[]>(`/workspaces/${encodeURIComponent(wid)}/security-audit`),
+  workspaceAuditPage: (wid: string, action: string, after?: string) => {
+    const query = new URLSearchParams();
+    if (action) query.set('action', action);
+    if (after) query.set('after', after);
+    return request<{items: WorkspaceAudit[]; next_cursor: string | null}>(
+      `/workspaces/${encodeURIComponent(wid)}/security-audit/events?${query}`,
+    );
+  },
   mcpServers: (wid:string) => request<McpServer[]>(`/workspaces/${encodeURIComponent(wid)}/mcp-servers`),
   addMcpServer: (wid:string,name:string,endpoint:string) => request<McpServer>(
     `/workspaces/${encodeURIComponent(wid)}/mcp-servers`,{method:'POST',body:JSON.stringify({name,endpoint})}),

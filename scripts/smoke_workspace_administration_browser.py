@@ -1,7 +1,7 @@
 """Verify the administration controls against synthetic membership and audit records."""
 
 import argparse
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,21 +17,37 @@ def check(base_url, chrome):
     admin = {"principal_id": SELF, "subject": "sample-admin", "role": "admin"}
     audit = []
     mutations = []
+    older_attempts = []
+    older = {"id": "evt-older", "principal_id": SELF, "target_principal_id": None,
+             "target_role": None, "request_id": "sample-denied", "action": "access_denied",
+             "status_code": 403, "method": "GET", "route": root + "/members", "created_at": 1795824000}
 
     def route_api(route):
         request = route.request
-        path = urlsplit(request.url).path
+        url = urlsplit(request.url)
+        path = url.path
         if request.method == "PUT" and path == root + "/members":
             data = request.post_data_json
             assert data == {"subject": "sample-editor", "role": "viewer"}
             mutations.append(data)
             member["role"] = data["role"]
             audit.append({"id": "evt-1", "principal_id": SELF, "target_principal_id": TARGET,
-                          "target_role": "viewer", "request_id": "sample-change", "action": "set_workspace_member",
+                          "target_role": "viewer", "request_id": "sample-change", "action": "membership_grant",
                           "status_code": 200, "method": "PUT", "route": path, "created_at": 1795910400})
             return route.fulfill(json={"principal_id": TARGET, "role": "viewer"})
         if request.method != "GET":
             return route.fulfill(status=405)
+        if path == root + "/security-audit/events":
+            query = parse_qs(url.query)
+            if query.get("action") == ["access_denied"]:
+                assert "after" not in query
+                return route.fulfill(json={"items": [older], "next_cursor": None})
+            if query.get("after") == ["evt-1"]:
+                older_attempts.append(1)
+                if len(older_attempts) == 1:
+                    return route.fulfill(status=503)
+                return route.fulfill(json={"items": [older], "next_cursor": None})
+            return route.fulfill(json={"items": audit, "next_cursor": "evt-1" if audit else None})
         values = {
             "/api/auth/session": {"authenticated": True, "mode": "oidc", "identity_id": SELF},
             "/api/blueprints": [],
@@ -44,7 +60,6 @@ def check(base_url, chrome):
             root + "/model-connections": [],
             root + "/model-runs/unknown": {"items": [], "next_cursor": None},
             root + "/members": [admin, member],
-            root + "/security-audit": audit,
             root + "/operations": {"observed_at": "2026-11-22T00:00:00Z", "active": {"unknown": 1},
                                              "recent": {}, "oldest_queued_at": None, "failures": []},
         }
@@ -73,10 +88,22 @@ def check(base_url, chrome):
         expect(events.get_by_text("Target sample-editor", exact=False)).to_be_visible()
         events.get_by_role("searchbox").fill("sample-editor")
         expect(events.get_by_text("1 of 1 loaded events")).to_be_visible()
+        events.get_by_role("searchbox").fill("")
+        events.get_by_role("button", name="Load older events").click()
+        expect(events.get_by_role("alert")).to_contain_text("Older audit events could not be loaded")
+        expect(events.get_by_text("sample-change", exact=True)).to_be_visible()
+        events.get_by_role("button", name="Load older events").click()
+        expect(events.get_by_text("sample-denied", exact=True)).to_be_visible()
+        expect(events.get_by_text("2 of 2 loaded events")).to_be_visible()
+        events.get_by_label("Filter by action").select_option("access_denied")
+        expect(events.get_by_text("1 of 1 loaded events")).to_be_visible()
+        expect(events.get_by_text("sample-change", exact=True)).to_have_count(0)
+        expect(events.get_by_role("button", name="Load older events")).to_have_count(0)
         page.get_by_role("link", name="Review unresolved model requests").click()
         expect(page.get_by_role("heading", name="Unknown model requests")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert len(mutations) == 1
+        assert len(older_attempts) == 2
         browser.close()
 
 
