@@ -10,6 +10,8 @@ For an unknown model outcome, open **Run details** and check the provider-side r
 
 In OIDC mode, **Workspace members** identifies your effective role and describes the role selected in the form. After updating a member, check the new role and corresponding audit entry. In **Security audit**, select **Filter by action** to query the recorded history for this workspace, or use **Load older events** to continue from the displayed page. **Search loaded events** searches fetched events by details such as actor, affected member and request ID.
 
+**Export audit JSON** includes up to the 500 most recent events for the selected action. The file records the workspace, applied action, export request ID and whether older matching records were omitted. The action filter applies to the export. Search text applies to the on-screen results. Each export is recorded in the workspace audit history. Keep exports private.
+
 ## Back up and restore a server installation
 
 Create a backup to a new private directory on the deployment host.

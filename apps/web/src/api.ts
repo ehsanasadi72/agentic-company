@@ -823,6 +823,18 @@ export const api = {
       `/workspaces/${encodeURIComponent(wid)}/security-audit/events?${query}`,
     );
   },
+  exportWorkspaceAudit: async (wid: string, action: string | null) => {
+    const context = readContextVersion();
+    const path = `/workspaces/${encodeURIComponent(wid)}/security-audit/export`;
+    const result = await request<{
+      workspace_id: string; request_id: string; exported_at: number; action: string | null;
+      limit: number; truncated: boolean; items: WorkspaceAudit[];
+    }>(path, {method: 'POST', body: JSON.stringify({action})});
+    if (context !== readContextVersion() || !permitsRequest('POST', '/api' + path)) {
+      throw new ApiError(403, 'Access changed before the audit file could be downloaded.');
+    }
+    return result;
+  },
   mcpServers: (wid:string) => request<McpServer[]>(`/workspaces/${encodeURIComponent(wid)}/mcp-servers`),
   addMcpServer: (wid:string,name:string,endpoint:string) => request<McpServer>(
     `/workspaces/${encodeURIComponent(wid)}/mcp-servers`,{method:'POST',body:JSON.stringify({name,endpoint})}),

@@ -28,6 +28,8 @@ SESSION_COOKIE = "__Host-agentic_company_session"
 FLOW_COOKIE = "__Host-agentic_company_login"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback"}
+AUDIT_ACTION_PATTERN = r"^[a-z][a-z0-9_]*$"
+AUDIT_EXPORT_LIMIT = 500
 
 
 def digest(value: str) -> str:
@@ -61,6 +63,10 @@ class MemberGrant(BaseModel):
     role: Literal["viewer", "editor", "reviewer", "admin"]
 
 
+class AuditExport(BaseModel):
+    action: str | None = Field(default=None, max_length=32, pattern=AUDIT_ACTION_PATTERN)
+
+
 def allowed(role: str | None, method: str, route: str) -> bool:
     """Authorize only the registered method/path's explicitly assigned role set."""
     policy = WORKSPACE_ROUTE_POLICY.get(workspace_route_key(method, route))
@@ -74,6 +80,13 @@ def serialize_audit_event(row: SecurityAuditRow) -> dict:
         "bindings": json.loads(row.bindings_json), "action": row.action, "route": row.route,
         "method": row.method, "status_code": row.status_code, "created_at": row.created_at,
     }
+
+
+def workspace_audit_query(workspace_id: str, action: str | None = None):
+    query = select(SecurityAuditRow).where(SecurityAuditRow.workspace_id == workspace_id)
+    if action is not None:
+        query = query.where(SecurityAuditRow.action == action)
+    return query.order_by(SecurityAuditRow.created_at.desc(), SecurityAuditRow.id)
 
 
 class Security:
@@ -410,9 +423,7 @@ class Security:
         @app.get("/api/workspaces/{workspace_id}/security-audit")
         def audit_events(workspace_id: str):
             with self.factory() as session:
-                rows = session.scalars(select(SecurityAuditRow).where(
-                    SecurityAuditRow.workspace_id == workspace_id)
-                    .order_by(SecurityAuditRow.created_at.desc(), SecurityAuditRow.id).limit(200))
+                rows = session.scalars(workspace_audit_query(workspace_id).limit(200))
                 return [serialize_audit_event(row) for row in rows]
 
         @app.get("/api/workspaces/{workspace_id}/security-audit/events")
@@ -420,13 +431,11 @@ class Security:
             workspace_id: str,
             limit: Annotated[int, Query(ge=1, le=100)] = 50,
             after: UUID | None = None,
-            action: Annotated[str | None, Query(max_length=32, pattern=r"^[a-z][a-z0-9_]*$")] = None,
+            action: Annotated[str | None, Query(max_length=32, pattern=AUDIT_ACTION_PATTERN)] = None,
         ):
             if not self.enabled:
                 raise HTTPException(409, "Security audit history requires OIDC mode")
-            scoped = select(SecurityAuditRow).where(SecurityAuditRow.workspace_id == workspace_id)
-            if action is not None:
-                scoped = scoped.where(SecurityAuditRow.action == action)
+            scoped = workspace_audit_query(workspace_id, action)
             with self.factory() as session:
                 if after is not None:
                     anchor = session.scalar(scoped.where(SecurityAuditRow.id == str(after)))
@@ -435,10 +444,29 @@ class Security:
                     scoped = scoped.where(or_(SecurityAuditRow.created_at < anchor.created_at, and_(
                         SecurityAuditRow.created_at == anchor.created_at, SecurityAuditRow.id > anchor.id,
                     )))
-                rows = session.scalars(scoped.order_by(
-                    SecurityAuditRow.created_at.desc(), SecurityAuditRow.id,
-                ).limit(limit + 1)).all()
+                rows = session.scalars(scoped.limit(limit + 1)).all()
                 return {
                     "items": [serialize_audit_event(row) for row in rows[:limit]],
                     "next_cursor": rows[limit - 1].id if len(rows) > limit else None,
                 }
+
+        @app.post("/api/workspaces/{workspace_id}/security-audit/export")
+        def export_audit_events(workspace_id: str, payload: AuditExport, request: Request):
+            if not self.enabled:
+                raise HTTPException(409, "Security audit export requires OIDC mode")
+            with self.factory() as session:
+                if session.get(WorkspaceRow, workspace_id) is None:
+                    raise HTTPException(404, "Workspace not found")
+                rows = session.scalars(workspace_audit_query(workspace_id, payload.action)
+                                       .limit(AUDIT_EXPORT_LIMIT + 1)).all()
+                items = [serialize_audit_event(row) for row in rows[:AUDIT_EXPORT_LIMIT]]
+            self.audit(request, "audit_export", 200)
+            return {
+                "workspace_id": workspace_id,
+                "request_id": request.state.request_id,
+                "exported_at": int(time.time()),
+                "action": payload.action,
+                "limit": AUDIT_EXPORT_LIMIT,
+                "truncated": len(rows) > AUDIT_EXPORT_LIMIT,
+                "items": items,
+            }

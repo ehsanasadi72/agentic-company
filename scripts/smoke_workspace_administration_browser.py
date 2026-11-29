@@ -1,6 +1,7 @@
 """Verify the administration controls against synthetic membership and audit records."""
 
 import argparse
+import json
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -18,6 +19,10 @@ def check(base_url, chrome):
     audit = []
     mutations = []
     older_attempts = []
+    delayed_exports = []
+    export_response = {"workspace_id": WORKSPACE, "action": "access_denied", "request_id": "sample-download",
+                       "truncated": False, "limit": 500, "exported_at": 1795910400}
+    defer_export = False
     older = {"id": "evt-older", "principal_id": SELF, "target_principal_id": None,
              "target_role": None, "request_id": "sample-denied", "action": "access_denied",
              "status_code": 403, "method": "GET", "route": root + "/members", "created_at": 1795824000}
@@ -35,6 +40,12 @@ def check(base_url, chrome):
                           "target_role": "viewer", "request_id": "sample-change", "action": "membership_grant",
                           "status_code": 200, "method": "PUT", "route": path, "created_at": 1795910400})
             return route.fulfill(json={"principal_id": TARGET, "role": "viewer"})
+        if request.method == "POST" and path == root + "/security-audit/export":
+            assert request.post_data_json == {"action": "access_denied"}
+            if defer_export:
+                delayed_exports.append(route)
+                return
+            return route.fulfill(json={**export_response, "items": [older]})
         if request.method != "GET":
             return route.fulfill(status=405)
         if path == root + "/security-audit/events":
@@ -54,7 +65,8 @@ def check(base_url, chrome):
             "/api/workspaces": [{"id": WORKSPACE, "name": "Workshop", "blueprint_id": "blank",
                                  "description": "", "created_at": "2026-11-22T00:00:00Z"}],
             root + "/capabilities": {"mode": "oidc", "role": "admin", "manage": True, "edit": True, "review": True,
-                                      "operations": [{"method": "PUT", "route": root + "/members"}]},
+                                      "operations": [{"method": "PUT", "route": root + "/members"},
+                                                     {"method": "POST", "route": root + "/security-audit/export"}]},
             root + "/missions": [],
             root + "/setup": {"enabled_agents": 0, "workers": [], "ready_checkouts": 0, "ready_worktrees": 0},
             root + "/model-connections": [],
@@ -69,7 +81,7 @@ def check(base_url, chrome):
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=chrome)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page = browser.new_page(viewport={"width": 390, "height": 844}, accept_downloads=True)
         page.set_default_timeout(10000)
         page.route("**/api/**", route_api)
         page.goto(f"{base_url.rstrip('/')}/workspaces/{WORKSPACE}/settings")
@@ -99,8 +111,25 @@ def check(base_url, chrome):
         expect(events.get_by_text("1 of 1 loaded events")).to_be_visible()
         expect(events.get_by_text("sample-change", exact=True)).to_have_count(0)
         expect(events.get_by_role("button", name="Load older events")).to_have_count(0)
+        with page.expect_download() as downloaded:
+            events.get_by_role("button", name="Export audit JSON").click()
+        assert downloaded.value.suggested_filename == "workspace-security-audit.json"
+        assert json.loads(downloaded.value.path().read_text())["items"] == [older]
+        expect(events.get_by_text("Downloaded 1 event.")).to_be_visible()
         page.get_by_role("link", name="Review unresolved model requests").click()
         expect(page.get_by_role("heading", name="Unknown model requests")).to_be_visible()
+        defer_export = True
+        downloads = []
+        page.on("download", lambda download: downloads.append(download))
+        events.get_by_role("button", name="Export audit JSON").click()
+        expect(events.get_by_role("button", name="Preparing export…")).to_be_disabled()
+        page.get_by_text("Access, audit and operations", exact=True).click()
+        expect(events).to_have_count(0)
+        assert len(delayed_exports) == 1
+        delayed_exports[0].fulfill(json={**export_response, "items": [older]})
+        page.get_by_text("Access, audit and operations", exact=True).click()
+        expect(events.get_by_text("1 of 1 loaded events")).to_be_visible()
+        assert not downloads
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert len(mutations) == 1
         assert len(older_attempts) == 2

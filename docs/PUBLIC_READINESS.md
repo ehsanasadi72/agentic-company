@@ -6,7 +6,7 @@ The initial alpha evaluates installing the software, setting up a fresh workspac
 
 **Current:** OIDC sessions, workspace roles, UI to list, grant, change and revoke roles by subject, and paginated security audit events in Settings. The role API and the browser use the same authorization registry.
 
-**Next:** invite lifecycle, identity directory, session inventory and targeted revocation, scoped administrative audit export, and an explicit decision on local accounts alongside OIDC. Verify viewer, editor, reviewer, administrator, revoked user and cross-workspace denial in the UI with two isolated workspaces. n8n's project and role boundaries are a useful benchmark for how to present membership and scoped access. [n8n role and access docs](https://docs.n8n.io/user-management/rbac/)
+**Next:** invite lifecycle, identity directory, session inventory and targeted revocation, and an explicit decision on local accounts alongside OIDC. Verify viewer, editor, reviewer, administrator, revoked user and cross-workspace denial in the UI with two isolated workspaces. n8n's project and role boundaries are a useful benchmark for how to present membership and scoped access. [n8n role and access docs](https://docs.n8n.io/user-management/rbac/)
 
 ## MCP and extension management
 
@@ -16,9 +16,9 @@ The initial alpha evaluates installing the software, setting up a fresh workspac
 
 ## Metrics, logs and audit
 
-**Current:** workspace admins can see active model queue counts, age of the oldest item, recent state counts and diagnostic reasons. Model runs have cost and state records. In OIDC mode, workspace admins can filter and page through recorded security events by action.
+**Current:** workspace admins can see active model queue counts, age of the oldest item, recent state counts and diagnostic reasons. Model runs have cost and state records. In OIDC mode, workspace admins can filter and page through recorded security events by action, and download the latest 500 matching records in an audited export.
 
-**Next:** emit structured correlated logs and OpenTelemetry spans across API, queue, model and tool, with prompt and result bodies opt-in. Expose internal Prometheus metrics for request rate, error rate, latency, queue age, stalled leases and resource use. Keep tenant and Run IDs out of metric labels. Use explicit health objectives and test an alert and recovery. Add scoped audit export, a retention policy and a separate protected sink. Use n8n's internal scrape pattern for service metrics and Langfuse's per-call trace and cost evidence for agent runs. [n8n Prometheus setup](https://github.com/n8n-io/n8n-docs/blob/main/docs/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/enable-prometheus-metrics.md) · [Langfuse usage and cost tracking](https://langfuse.com/docs/observability/features/token-and-cost-tracking)
+**Next:** emit structured correlated logs and OpenTelemetry spans across API, queue, model and tool, with prompt and result bodies opt-in. Expose internal Prometheus metrics for request rate, error rate, latency, queue age, stalled leases and resource use. Keep tenant and Run IDs out of metric labels. Use explicit health objectives and test an alert and recovery. Define audit retention and a separate protected sink. Use n8n's internal scrape pattern for service metrics and Langfuse's per-call trace and cost evidence for agent runs. [n8n Prometheus setup](https://github.com/n8n-io/n8n-docs/blob/main/docs/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/enable-prometheus-metrics.md) · [Langfuse usage and cost tracking](https://langfuse.com/docs/observability/features/token-and-cost-tracking)
 
 ## Security and lifecycle
 
