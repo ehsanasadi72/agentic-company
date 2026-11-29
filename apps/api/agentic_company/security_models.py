@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from sqlalchemy import BigInteger, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from agentic_company.db import Base
@@ -50,6 +50,7 @@ class SecurityAuditRow(Base):
     method: Mapped[str] = mapped_column(String(8), nullable=False)
     status_code: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    __table_args__ = (Index("ix_security_audit_workspace_history", workspace_id, created_at.desc(), id),)
 
 
 class SecurityRateRow(Base):

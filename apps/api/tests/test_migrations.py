@@ -74,6 +74,32 @@ def test_model_compatibility_migration_preserves_legacy_profiles(tmp_path, monke
         engine.dispose()
 
 
+def test_audit_history_index_preserves_events_during_upgrade_and_downgrade(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'audit-history.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_ROOT / "alembic.ini"))
+    command.upgrade(config, "model_compatibility")
+    engine = create_engine(url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("""
+                INSERT INTO security_audit_events
+                    (id, request_id, bindings_json, action, route, method, status_code, created_at)
+                VALUES ('event', 'request', '{}', 'access_denied', '/api/workspaces', 'GET', 403, 1000)
+            """))
+        command.upgrade(config, "security_audit_history")
+        indexes = {index["name"]: index for index in inspect(engine).get_indexes("security_audit_events")}
+        assert indexes["ix_security_audit_workspace_history"]["column_names"] == ["workspace_id", "created_at", "id"]
+        command.downgrade(config, "model_compatibility")
+        assert "ix_security_audit_workspace_history" not in {
+            index["name"] for index in inspect(engine).get_indexes("security_audit_events")
+        }
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT id FROM security_audit_events")) == "event"
+    finally:
+        engine.dispose()
+
+
 def test_task_return_consultation_migration_refuses_data_loss(tmp_path, monkeypatch):
     database_url = f"sqlite:///{tmp_path / 'return-migration.db'}"
     monkeypatch.setenv("DATABASE_URL", database_url)

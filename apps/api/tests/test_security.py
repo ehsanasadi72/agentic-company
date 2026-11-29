@@ -6,7 +6,7 @@ import json
 import logging
 import time
 from contextlib import contextmanager
-from uuid import uuid4
+from uuid import UUID, uuid4
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -309,6 +309,98 @@ def test_audit_has_identity_and_no_tokens_or_payload(secured):
         assert any(row.action == "authorized_mutation" and row.principal_id for row in rows)
         serialized = json.dumps([{k: v for k, v in row.__dict__.items() if k != "_sa_instance_state"} for row in rows])
     assert raw not in serialized and "test-only-secret" not in serialized and "Private workspace" not in serialized
+
+
+def test_audit_history_filters_past_legacy_limit_and_scopes_cursors(secured):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    second = workspace(client, token)
+    grant(client, token, first, "viewer", "viewer")
+    headers = {"Authorization": "Bearer " + token()}
+    ordered_ids = [str(UUID(int=index)) for index in range(1, 206)]
+    foreign_id = str(uuid4())
+
+    def event(event_id, workspace_id, created_at, action="access_denied"):
+        return SecurityAuditRow(id=event_id, request_id=str(uuid4()), workspace_id=workspace_id,
+                                action=action, route="/api/workspaces/{workspace_id}/members",
+                                method="GET", status_code=403, created_at=created_at)
+
+    with app.state.security.factory() as session:
+        session.add_all(event(event_id, first, 2000 if index < 200 else 1000)
+                        for index, event_id in enumerate(ordered_ids))
+        session.add(event(foreign_id, second, 2000))
+        session.commit()
+
+    legacy = client.get(f"/api/workspaces/{first}/security-audit", headers=headers).json()
+    assert isinstance(legacy, list)
+    assert len(legacy) == 200
+    assert ordered_ids[-1] not in {item["id"] for item in legacy}
+
+    path = f"/api/workspaces/{first}/security-audit/events"
+    params = {"limit": 100, "action": "access_denied"}
+    collected = []
+    for _ in range(3):
+        response = client.get(path, headers=headers, params=params)
+        assert response.status_code == 200, response.text
+        page = response.json()
+        assert all(item["action"] == "access_denied" for item in page["items"])
+        collected.extend(item["id"] for item in page["items"])
+        if page["next_cursor"]:
+            params["after"] = page["next_cursor"]
+    assert page["next_cursor"] is None
+    assert collected == ordered_ids
+    for invalid in ({"after": foreign_id}, {"after": "invalid"}, {"limit": 101},
+                    {"after": ordered_ids[0], "action": "membership_grant"}):
+        assert client.get(path, headers=headers, params=invalid).status_code == 422
+    assert client.get(path, headers={"Authorization": "Bearer " + token("viewer")}).status_code == 403
+
+
+def test_audit_export_is_bounded_filtered_scoped_and_recorded(secured, monkeypatch):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    second = workspace(client, token)
+    admin = grant(client, token, first, "workspace-admin", "admin")
+    grant(client, token, first, "viewer", "viewer")
+    path = f"/api/workspaces/{first}/security-audit/export"
+    headers = {"Authorization": "Bearer " + token("workspace-admin")}
+
+    def row(workspace_id, action, timestamp):
+        return SecurityAuditRow(request_id=str(uuid4()), workspace_id=workspace_id, action=action,
+                                route="/api/workspaces/{workspace_id}/members", method="GET",
+                                status_code=403, created_at=timestamp)
+
+    with app.state.security.factory() as session:
+        session.add_all(row(first, "access_denied", index) for index in range(502))
+        session.add(row(first, "membership_revoke", 1000))
+        session.add(row(second, "access_denied", 2000))
+        session.commit()
+    response = client.post(path, headers=headers, json={"action": "access_denied"})
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    exported = response.json()
+    assert exported["workspace_id"] == first
+    assert exported["request_id"] == response.headers["x-request-id"]
+    assert exported["limit"] == 500 and exported["truncated"] is True
+    assert {item["action"] for item in exported["items"]} == {"access_denied"}
+    assert [item["created_at"] for item in exported["items"]] == list(range(501, 1, -1))
+    with app.state.security.factory() as session:
+        receipt = session.scalar(select(SecurityAuditRow).where(SecurityAuditRow.action == "audit_export"))
+        assert (receipt.workspace_id, receipt.principal_id, receipt.request_id) == (
+            first, admin, exported["request_id"],
+        )
+    assert client.post(path, headers={"Authorization": "Bearer " + token("viewer")}, json={}).status_code == 403
+    assert client.post(f"/api/workspaces/{second}/security-audit/export", headers=headers, json={}).status_code == 403
+
+    record = app.state.security.audit
+
+    def fail_export_audit(request, action, status_code, **kwargs):
+        if action == "audit_export":
+            raise HTTPException(503, "Security audit unavailable")
+        record(request, action, status_code, **kwargs)
+
+    monkeypatch.setattr(app.state.security, "audit", fail_export_audit)
+    blocked = client.post(path, headers=headers, json={})
+    assert blocked.status_code == 503 and "items" not in blocked.json()
 
 
 def test_mutation_is_blocked_when_audit_is_unavailable(secured, monkeypatch):
