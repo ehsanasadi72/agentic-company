@@ -187,9 +187,9 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
           {taskId && task.origin_kind === 'conversation_response' && <p className="manual-task-origin">
             {task.origin_conversation_id ? <a href={conversationPath(workspaceId, task.origin_conversation_id)}>Open the Agent conversation</a> : 'Created from a private Agent reply.'}
           </p>}
-          {taskId && <TaskTags key={task.id} workspaceId={workspaceId} taskId={task.id} onChanged={onChanged}/>}
-          <ManualTaskProgress key={task.id} workspaceId={workspaceId} task={task} onChanged={refreshAfterUpdate}/>
-          {taskId && <ManualTaskRelationshipsPanel key={task.id} workspaceId={workspaceId} task={task}
+          {taskId && <TaskTags workspaceId={workspaceId} taskId={task.id} onChanged={onChanged}/>}
+          <ManualTaskProgress workspaceId={workspaceId} task={task} onChanged={refreshAfterUpdate}/>
+          {taskId && <ManualTaskRelationshipsPanel workspaceId={workspaceId} task={task}
             navigate={navigate} onChanged={refreshAfterUpdate}/>}
         </div>
         {editing?.id === task.id && <ActionForm noValidate className="manual-task-form manual-task-edit" permission="edit" onSubmit={event => {event.preventDefault(); void saveEdit();}}>

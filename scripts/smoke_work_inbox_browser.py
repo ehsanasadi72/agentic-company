@@ -122,6 +122,11 @@ async def main():
             await page.get_by_role("button", name="Cancel", exact=True).click()
             await expect(page.get_by_role("heading", name="Fixture: Standalone task")).to_be_focused()
             await expect(page.get_by_role("heading", name="Expected result")).to_be_visible()
+            task_detail = page.get_by_role("region", name="Standalone tasks")
+            await expect(task_detail.get_by_role("region", name="Task tags")).to_have_count(1)
+            await expect(task_detail.get_by_role("button", name="Start manual work")).to_have_count(1)
+            await expect(task_detail.get_by_text("Manual activity", exact=True)).to_have_count(1)
+            await expect(task_detail.get_by_text("Relationships", exact=True)).to_have_count(1)
             await page.get_by_role("link", name="All tasks").click()
             await expect(standalone).to_be_visible()
             assert len(fixture_hits) == hits_before_detail, "Opening or closing detail reloaded the queue"
