@@ -24,6 +24,7 @@ POST_TEAM_TEMPLATE_COLUMNS = {
     "conversation_messages": {"attachments_json"},
     "memory_revisions": {"message_excerpts_json"},
     "mission_executions": {"control_version"},
+    "security_sessions": {"public_id", "created_at"},
     "security_workspace_members": {"worker_lock"},
     "mission_task_consultations": {"review_version"},
     "mission_task_events": {"review_feedback"},
