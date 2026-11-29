@@ -1,0 +1,23 @@
+# Optional private-host boot management. Install only after manual acceptance.
+[Unit]
+Description=Agentic Company private pilot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=agentic-company-operator
+Group=agentic-company-operator
+SupplementaryGroups=docker
+WorkingDirectory=/opt/agentic_company
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/usr/bin/make server-up
+ExecStop=/usr/bin/make server-stop
+TimeoutStartSec=600
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target

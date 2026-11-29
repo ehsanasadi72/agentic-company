@@ -1,0 +1,85 @@
+.skill-improvements {
+    margin-top: 24px;
+}
+
+.skill-improvements ul {
+    padding-inline-start: 20px;
+}
+
+.skill-improvements li + li {
+    margin-top: 8px;
+}
+
+.skill-improvement-detail {
+    min-width: 0;
+    padding: 16px;
+    margin-top: 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.skill-improvement-heading, .skill-improvement-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.skill-improvement-heading h3, .skill-improvement-heading p {
+    margin: 0 0 4px;
+}
+
+.skill-improvement-draft form {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.skill-improvement-draft label, .skill-improvement-actions label {
+    display: block;
+    max-width: 100%;
+}
+
+.skill-improvement-draft :is(select, textarea), .skill-improvement-actions select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.skill-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-block: 12px;
+}
+
+.skill-comparison > details {
+    grid-column: 1 / -1;
+}
+
+.skill-comparison > section {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.skill-comparison h4, .skill-comparison dd {
+    margin: 0;
+}
+
+.skill-comparison dt {
+    color: var(--muted);
+}
+
+.skill-improvement-detail pre {
+    overflow: auto;
+}
+
+@media (max-width: 650px) {
+    .skill-comparison {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

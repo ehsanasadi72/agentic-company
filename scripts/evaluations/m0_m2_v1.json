@@ -1,0 +1,36 @@
+{
+  "schema": "agentic-company-evaluation-manifest-v1",
+  "dataset_version": "m0_m2_fixture_v2",
+  "scenarios": [
+    {
+      "id": "M0-PLAN-UNICODE",
+      "kind": "fixture",
+      "test": "apps/api/tests/test_mission_tasks.py::test_materialization_preserves_full_approved_unicode_steps_and_replays"
+    },
+    {
+      "id": "M1-TWO-TURN-SYNTHETIC",
+      "kind": "fixture",
+      "test": "apps/api/tests/test_chat_execution_path.py::test_two_turn_api_to_worker_flow_is_durable_and_never_resends"
+    },
+    {
+      "id": "M2-CROSS-WORKSPACE-REFERENCE",
+      "kind": "fixture",
+      "test": "apps/api/tests/test_run_references.py::test_other_workspace_reference_cannot_reserve_a_run"
+    },
+    {
+      "id": "M2-REVOKE-DURING-PAID-CALL-SYNTHETIC",
+      "kind": "fixture",
+      "test": "apps/api/tests/test_grounded_response.py::test_revocation_during_paid_call_downgrades_citation_and_settles_once"
+    },
+    {
+      "id": "M2-LEXICAL-FA-EN-BENCHMARK",
+      "kind": "fixture",
+      "test": "scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer"
+    },
+    {
+      "id": "M1-REAL-PROVIDER-TWO-TURN",
+      "kind": "real_provider",
+      "reason": "No configured Registry model, verified capacity/rate, or paid acceptance run"
+    }
+  ]
+}

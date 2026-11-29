@@ -1,0 +1,9 @@
+services:
+  execution-worker:
+    environment:
+      AGENTIC_COMPANY_EXTERNAL_OPERATION_SECRETS_DIR: /run/agentic-company-external-operations
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_EXTERNAL_OPERATION_SECRETS_PATH:?set the private operation credential directory}
+        target: /run/agentic-company-external-operations
+        read_only: true

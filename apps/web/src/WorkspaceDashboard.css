@@ -1,0 +1,2 @@
+.workspace-dashboard{color:var(--ink)}
+.dashboard-warning{color:var(--ux-text);background:var(--ux-danger-surface);border:1px solid var(--ux-danger-border);border-radius:9px;padding:10px 13px;font-size:12px}

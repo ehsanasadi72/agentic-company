@@ -1,0 +1,23 @@
+# Optional overlay: mount an existing dedicated, owner-only provider master key.
+# API container runs as UID 10001; see docs/MODEL_CONNECTIONS.md before use.
+services:
+  api:
+    environment:
+      AGENTIC_COMPANY_PROVIDER_MASTER_KEY_FILE: /run/secrets/provider_master_key
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_PROVIDER_MASTER_KEY_PATH:?set the existing provider master key file path}
+        target: /run/secrets/provider_master_key
+        read_only: true
+        bind:
+          create_host_path: false
+  chat-model-worker:
+    environment:
+      AGENTIC_COMPANY_PROVIDER_MASTER_KEY_FILE: /run/secrets/provider_master_key
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_PROVIDER_MASTER_KEY_PATH:?set the existing provider master key file path}
+        target: /run/secrets/provider_master_key
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,129 @@
+# Opt-in server overlay after an operator provisions thirteen PostgreSQL roles.
+# The ordinary migration service keeps its owner credential from compose.server.yml.
+services:
+  migrate:
+    command: [sh, -ec, "alembic upgrade head && python -m agentic_company.checkpoint_schema provision && python -m agentic_company.db_role_provision"]
+    environment:
+      AGENTIC_COMPANY_ROLE_URL_ROOT: /run/secrets
+    secrets: !override
+      - database_url
+      - {source: database_url_api, target: api_url}
+      - {source: database_url_model, target: model_url}
+      - {source: database_url_executor, target: executor_url}
+      - {source: database_url_git, target: git_url}
+      - {source: database_url_qa, target: qa_url}
+      - {source: database_url_snapshot, target: snapshot_url}
+      - {source: database_url_dispatcher, target: dispatcher_url}
+      - {source: database_url_task_coordinator, target: task_coordinator_url}
+      - {source: database_url_task_delivery, target: task_delivery_url}
+      - {source: database_url_interactions, target: interactions_url}
+      - {source: database_url_planner, target: planner_url}
+      - {source: database_url_advisory, target: advisory_url}
+      - {source: database_url_patch_model, target: patch_model_url}
+    volumes:
+      - type: bind
+        source: ./scripts/db_role_grants.sql
+        target: /app/db_role_grants.sql
+        read_only: true
+        bind: {create_host_path: false}
+  api:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_api
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_api
+    secrets: !override [database_url_api, oidc_client_secret]
+  chat-model-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_model
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_model_worker
+    secrets: !override [database_url_model]
+  execution-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_executor
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_executor
+    secrets: !override [database_url_executor]
+  worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_git
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_git_worker
+    secrets: !override [database_url_git]
+  qa-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_qa
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_qa_worker
+    secrets: !override [database_url_qa]
+  patch-snapshot-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_snapshot
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_snapshot_worker
+    secrets: !override [database_url_snapshot]
+  task-dispatcher:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_dispatcher
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_dispatcher
+    secrets: !override [database_url_dispatcher]
+  task-coordinator:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_task_coordinator
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_task_coordinator
+    secrets: !override [database_url_task_coordinator]
+  task-delivery-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_task_delivery
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_task_delivery
+    secrets: !override [database_url_task_delivery]
+  task-interaction-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_interactions
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_interactions
+    secrets: !override [database_url_interactions]
+  planner-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_planner
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_planner_worker
+    secrets: !override [database_url_planner, planner_api_key]
+  advisory-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_advisory
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_advisory_worker
+    secrets: !override [database_url_advisory]
+  patch-model-worker:
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url_patch_model
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_patch_model_worker
+    secrets: !override [database_url_patch_model, patch_api_key]
+  secrets-init:
+    environment:
+      AGENTIC_COMPANY_ROLE_SECRET_ROOT: /bootstrap-role-secrets
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}
+        target: /bootstrap-role-secrets
+        bind: {create_host_path: false}
+
+secrets:
+  database_url_api:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/api_url
+  database_url_model:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/model_url
+  database_url_executor:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/executor_url
+  database_url_git:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/git_url
+  database_url_qa:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/qa_url
+  database_url_snapshot:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/snapshot_url
+  database_url_dispatcher:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/dispatcher_url
+  database_url_task_coordinator:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/task_coordinator_url
+  database_url_task_delivery:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/task_delivery_url
+  database_url_interactions:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/interactions_url
+  database_url_planner:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/planner_url
+  database_url_advisory:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/advisory_url
+  database_url_patch_model:
+    file: ${AGENTIC_COMPANY_DB_ROLE_SECRETS_DIR:?set a private role-secret directory}/patch_model_url

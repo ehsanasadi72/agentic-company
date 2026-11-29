@@ -1,0 +1,281 @@
+"""One-shot dispatch of an already authorized and reserved private chat run.
+
+This service does not create runs or establish token bounds. A committed claim
+is never replayed, including after a process crash or an ambiguous response.
+"""
+from dataclasses import dataclass, replace
+import json
+import time
+from typing import Callable
+
+from sqlalchemy.orm import sessionmaker
+
+from agentic_company.assistant_images import load_admitted_image_parts
+from agentic_company.chat_run_preparation import claim_linked_chat_dispatch
+from agentic_company.chat_transcript import ChatTranscriptError, reauthorize_and_build_chat_transcript
+from agentic_company.conversation_context import ConversationContextError
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.grounded_response import GroundedResponse, parse_grounded_response
+from agentic_company.model_run_calls import ModelCallError, run_call_limit, start_model_call
+from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
+from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_run, mark_model_outcome_unknown,
+                                 mark_model_pre_send_failure)
+from agentic_company.model_tool_step import execute_read_tool_step
+from agentic_company.chat_tool_grant import require_active_chat_grant
+from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model
+from agentic_company.oidc import SecuritySettings
+from agentic_company.provider_egress import ProviderEgressError, post_provider_json
+from agentic_company.provider_results import parse_read_tool_proposal, parse_text_result
+from agentic_company.run_references import checked_preview, selected_messages
+from agentic_company.runtime_prompt_skills import checked_run_prompt_skills
+from agentic_company.tool_invocation import completed_read_context_is_current
+from agentic_company.tool_registry import function_name, function_schema
+from agentic_company.project_scope import ProjectScopeError, validate_project_run, visible_project_scope
+
+
+@dataclass(frozen=True)
+class ChatDispatchOutcome:
+    state: str
+    run_id: str
+    reason: str = ""
+    http_status: int | None = None
+
+
+def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings,
+                               workspace_id: str, run_id: str, *,
+                               send: Callable[..., dict] = post_provider_json) -> ChatDispatchOutcome:
+    """Commit one claim before network I/O; never expose credential or content in output.
+
+    Explicit admission pins operator-attested limits and an administrator-declared
+    rate before this service is called. The claim is committed before network I/O.
+    """
+    try:
+        with factory.begin() as session:
+            claimed, _, _ = claim_linked_chat_dispatch(session, settings, workspace_id, run_id)
+            if not claimed:
+                return ChatDispatchOutcome("not_claimed", run_id)
+            run = session.get(ModelRunRow, run_id)
+            turn = session.query(ConversationTurnRow).filter_by(
+                workspace_id=workspace_id, run_id=run_id).one()
+            if (run.capacity_revision_id is None or run.input_token_bound is None or run.output_token_bound is None or
+                    run.input_token_bound < 1 or run.output_token_bound < 1):
+                raise ModelRunError("TOKEN_BOUND_INVALID")
+            input_bound, output_bound, turn_id = run.input_token_bound, run.output_token_bound, turn.id
+            call_limit = run_call_limit(run)
+            has_references = run.reference_claims_json is not None
+            tool_grant_id = run.tool_grant_id
+    except ProjectScopeError as error:
+        with factory.begin() as session:
+            cancelled = cancel_unstarted_model_run(session, workspace_id, run_id, project_scope_revoked=True)
+        return ChatDispatchOutcome("blocked" if cancelled else "not_claimed", run_id, error.code)
+    # Recheck access from a new transaction after the dispatch claim commits.
+    tool_key = None
+    image_input = False
+    try:
+        with factory.begin() as session:
+            run = session.get(ModelRunRow, run_id)
+            turn = session.get(ConversationTurnRow, turn_id)
+            conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
+            if (not run or run.workspace_id != workspace_id or run.state != "dispatching" or
+                    not turn or turn.workspace_id != workspace_id or turn.run_id != run_id or
+                    turn.state != "queued" or not conversation or
+                    conversation.workspace_id != workspace_id or conversation.agent_id != run.agent_id):
+                raise ModelRunError("CHAT_RUN_NOT_READY")
+            current = reauthorize_and_build_chat_transcript(session, settings,
+                conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
+            session.refresh(run)
+            if run.state != "dispatching" or current.sha256 != run.context_sha256:
+                raise ModelRunError("CHAT_CONTEXT_CHANGED")
+            actor, conversation_id, message_id = conversation.owner_principal_id, conversation.id, turn.message_id
+            grant = None
+            if tool_grant_id:
+                grant = require_active_chat_grant(session, workspace_id, run.agent_id, tool_grant_id)
+                tool_key = grant.tool_key
+            scope = validate_project_run(session, workspace_id, run_id, conversation_id, actor, grant=grant)
+            project_id = scope.project_id if scope else None
+            if has_references:
+                preview = checked_preview(session, workspace_id, conversation.owner_principal_id,
+                    run.reference_claims_json, run.reference_preview_sha256,
+                    agent_id=run.agent_id, project_id=project_id)
+                messages = selected_messages(current, preview, input_bound)
+                reference_owner = conversation.owner_principal_id
+            else:
+                messages = [{"role": item.role, "content": item.content} for item in current.items]
+            messages = checked_run_prompt_skills(session, run).messages(messages, input_bound // call_limit)
+            config = resolve_agent_model(session, workspace_id, run.agent_id)
+            if json.dumps(config.public_snapshot(), sort_keys=True,
+                          separators=(",", ":")) != run.config_snapshot_json:
+                raise ModelResolutionError("RUN_CONFIG_CHANGED")
+            if run.attachment_manifest_sha256:
+                images = load_admitted_image_parts(session, run, conversation, turn, config)
+                messages[-1] = {"role": "user", "content": [
+                    {"type": "text", "text": messages[-1]["content"]}, *images]}
+                image_input = True
+            start_model_call(session, workspace_id, run_id, 1)
+    except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
+            ProjectScopeError, ModelCallError) as error:
+        if getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
+                                             "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED"}:
+            reason = error.code
+        elif isinstance(error, ProjectScopeError):
+            reason = "PROJECT_SCOPE_INVALID"
+        else:
+            reason = ("REFERENCE_INVALID" if has_references and not isinstance(error, ModelResolutionError)
+                      else "PROVIDER_NOT_SENT")
+        with factory.begin() as session:
+            released = mark_model_pre_send_failure(session, workspace_id, run_id, blocked_reason=reason)
+        return ChatDispatchOutcome("blocked" if released else "unknown", run_id, reason)
+    per_call_input = input_bound // call_limit
+    per_call_output = output_bound // call_limit
+    payload = {"model": config.model_id,
+               "messages": messages,
+               "max_completion_tokens": per_call_output, "stream": False}
+    if config.reasoning_effort != "none":
+        payload["reasoning_effort"] = config.reasoning_effort
+    if tool_key:
+        payload["tools"] = [function_schema(tool_key)]
+        payload["tool_choice"] = "auto"
+        payload["parallel_tool_calls"] = False
+    sending_call = 1
+    response_received = False
+    deadline = time.monotonic() + config.timeout_seconds * 2 + 5
+    timeout = config.timeout_seconds
+    try:
+        usage = []
+        read_results = []
+        signatures = set()
+        call_ids = set()
+        while True:
+            input_options = {"image_input": True} if image_input else {}
+            response = send(config.base_url, config.api_key, payload, timeout_seconds=timeout, **input_options)
+            response_received = True
+            if (payload.get("tool_choice") != "auto" or not isinstance(response, dict) or
+                    not response.get("choices") or response["choices"][0].get("finish_reason") != "tool_calls"):
+                result = parse_text_result(response, config.model_id, response_model_id=config.response_model_id)
+                if result.input_tokens > per_call_input or result.output_tokens > per_call_output:
+                    raise ModelRunError("USAGE_EXCEEDS_BOUND")
+                usage.append((result.input_tokens, result.output_tokens))
+                break
+
+            proposal = parse_read_tool_proposal(response, config.model_id,
+                                                response_model_id=config.response_model_id, tool_key=tool_key)
+            with factory.begin() as session:
+                record_partial_model_usage(session, workspace_id, run_id,
+                    proposal.input_tokens, proposal.output_tokens, sequence=sending_call)
+            usage.append((proposal.input_tokens, proposal.output_tokens))
+            arguments = json.dumps(proposal.arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            signature = (proposal.tool_key, arguments)
+            if signature in signatures or proposal.call_id in call_ids:
+                raise ModelRunError("TOOL_CALL_REPEATED")
+            signatures.add(signature)
+            call_ids.add(proposal.call_id)
+            with factory.begin() as session:
+                tool_message = execute_read_tool_step(session, workspace_id, run_id, tool_grant_id, proposal)
+            read_results.append((proposal, tool_message))
+            assistant_call = {"role": "assistant", "content": None, "tool_calls": [{
+                "id": proposal.call_id, "type": "function", "function": {
+                    "name": function_name(proposal.tool_key), "arguments": arguments}}]}
+            messages = [*messages, assistant_call, tool_message]
+            if len(json.dumps(messages, ensure_ascii=False,
+                              separators=(",", ":")).encode("utf-8")) > per_call_input - 512:
+                raise ModelRunError("TOOL_CONTEXT_TOO_LARGE")
+
+            with factory.begin() as session:
+                run = session.get(ModelRunRow, run_id)
+                if not run or run.workspace_id != workspace_id or run.state != "dispatching":
+                    raise ModelRunError("TOOL_CONTINUATION_INVALID")
+                turn = session.get(ConversationTurnRow, turn_id)
+                conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
+                if not turn or not conversation or conversation.workspace_id != workspace_id:
+                    raise ModelRunError("TOOL_CONTINUATION_INVALID")
+                current = reauthorize_and_build_chat_transcript(session, settings,
+                    conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
+                session.refresh(run)
+                grant = require_active_chat_grant(session, workspace_id, run.agent_id,
+                                                 tool_grant_id, allow_exhausted=True)
+                if current.sha256 != run.context_sha256 or json.dumps(
+                        resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                        sort_keys=True, separators=(",", ":")) != run.config_snapshot_json:
+                    raise ModelRunError("TOOL_CONTINUATION_CHANGED")
+                checked_run_prompt_skills(session, run)
+                for prior_proposal, prior_message in read_results:
+                    if execute_read_tool_step(session, workspace_id, run_id, tool_grant_id,
+                                              prior_proposal) != prior_message:
+                        raise ModelRunError("TOOL_RESULT_CHANGED")
+                remaining = deadline - time.monotonic()
+                if remaining < 5:
+                    raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
+                next_call = sending_call + 1
+                next_tool = "auto" if next_call < call_limit and grant.used_calls < grant.max_calls else "none"
+                start_model_call(session, workspace_id, run_id, next_call)
+            payload = {**payload, "messages": messages, "tool_choice": next_tool}
+            sending_call, response_received = next_call, False
+            timeout = min(config.timeout_seconds, int(remaining))
+
+        usage_steps = tuple(usage) if tool_grant_id else None
+        result = replace(result, input_tokens=sum(step[0] for step in usage),
+                         output_tokens=sum(step[1] for step in usage))
+        if result.input_tokens > input_bound or result.output_tokens > output_bound:
+            raise ModelRunError("USAGE_EXCEEDS_BOUND")
+        grounding = parse_grounded_response(result.content, preview) if has_references else None
+        with factory.begin() as session:
+            withheld = None
+            if visible_project_scope(session, workspace_id, conversation_id):
+                try:
+                    validate_project_run(session, workspace_id, run_id, conversation_id, actor)
+                    reauthorize_and_build_chat_transcript(session, settings, actor, workspace_id, conversation_id, message_id)
+                except (ProjectScopeError, ConversationContextError, ChatTranscriptError, ModelRunError):
+                    withheld = "PROJECT_SCOPE_INVALID"
+            if grounding is not None:
+                run = session.get(ModelRunRow, run_id)
+                if not run or run.workspace_id != workspace_id:
+                    raise ModelRunError("REFERENCE_DISPATCH_INVALID")
+                try:
+                    checked_preview(session, workspace_id, reference_owner,
+                        run.reference_claims_json, run.reference_preview_sha256,
+                        agent_id=run.agent_id, project_id=project_id)
+                except ModelRunError:
+                    grounding = GroundedResponse("", "unverified", "[]")
+                    withheld = "REFERENCE_INVALID"
+            elif not withheld and tool_grant_id and usage_steps and len(usage_steps) > 1:
+                run = session.get(ModelRunRow, run_id)
+                try:
+                    require_active_chat_grant(session, workspace_id, run.agent_id, tool_grant_id,
+                                              allow_exhausted=True)
+                except ModelRunError:
+                    withheld = "TOOL_SOURCE_INVALID"
+                if not completed_read_context_is_current(session, workspace_id, run_id, tool_grant_id,
+                                                         json.dumps(usage_steps, separators=(",", ":")),
+                                                         project_id=project_id):
+                    withheld = "TOOL_SOURCE_INVALID"
+            finalize_conversation_run(session, workspace_id, run_id, turn_id,
+                                      None if withheld else grounding.text if grounding else result.content,
+                                      result.input_tokens, result.output_tokens,
+                                      grounding=grounding, withheld=withheld, usage_steps=usage_steps,
+                                      received_call=sending_call)
+        return ChatDispatchOutcome("completed", run_id)
+    except ProviderEgressError as error:
+        if not error.outcome_unknown and not response_received:
+            with factory.begin() as session:
+                if sending_call == 1:
+                    released = mark_model_pre_send_failure(session, workspace_id, run_id, proved_unsent_call=True)
+                else:
+                    released = stop_chat_dispatch(session, workspace_id, run_id,
+                        reason="TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
+                if released:
+                    return ChatDispatchOutcome("blocked", run_id, error.code, error.http_status)
+        with factory.begin() as session:
+            mark_model_outcome_unknown(session, workspace_id, run_id)
+        return ChatDispatchOutcome("unknown", run_id, error.code, error.http_status)
+    except Exception as error:
+        reason = getattr(error, "code", "DISPATCH_FAILED")
+        with factory.begin() as session:
+            stop_reason = "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED"
+            if stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason):
+                return ChatDispatchOutcome("blocked", run_id, stop_reason)
+            run = session.get(ModelRunRow, run_id)
+            if run and run.workspace_id == workspace_id and run.state in {"cancelled", "completed"}:
+                return ChatDispatchOutcome("blocked", run_id, getattr(error, "code", "DISPATCH_STOPPED"))
+            mark_model_outcome_unknown(session, workspace_id, run_id, reason=(
+                "USAGE_EXCEEDS_BOUND" if reason == "USAGE_EXCEEDS_BOUND" else "PROVIDER_OUTCOME_UNKNOWN"))
+        return ChatDispatchOutcome("unknown", run_id, reason)

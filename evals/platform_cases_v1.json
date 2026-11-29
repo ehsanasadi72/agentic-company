@@ -1,0 +1,17 @@
+{
+  "version": "platform-cases-v1",
+  "fixture_cases": [
+    {"id": "m0_plan_unicode", "test_node": "apps/api/tests/test_mission_tasks.py::test_materialization_preserves_full_approved_unicode_steps_and_replays"},
+    {"id": "m0_schema", "test_node": "apps/api/tests/test_migrations.py::test_initial_migration_matches_application_metadata"},
+    {"id": "m0_scope", "test_node": "apps/api/tests/test_security.py::test_workspace_rbac_filters_lists_and_both_path_parameter_styles"},
+    {"id": "m0_route_inventory", "test_node": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied"},
+    {"id": "m1_usage_unknown", "test_node": "apps/api/tests/test_model_run_results.py::test_missing_usage_never_releases_reservation_or_claims_success"},
+    {"id": "m2_knowledge_acl", "test_node": "apps/api/tests/test_knowledge_sources.py::test_workspace_visibility_private_owner_and_role"}
+  ],
+  "live_cases": [
+    {"id": "m1_real_provider_two_turn", "requires": "authorized provider response and measured usage"},
+    {"id": "m2_grounded_citation", "requires": "ingest, retrieval and live model evidence"},
+    {"id": "m3_external_effect_reconcile", "requires": "disposable external target and verified operation ledger"},
+    {"id": "m4_delegated_return", "requires": "versioned plan and bounded collaboration runtime"}
+  ]
+}

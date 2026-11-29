@@ -1,0 +1,9 @@
+.conversation-attachments { display: grid; gap: 6px; min-width: 0; }
+.conversation-attachments ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.conversation-attachments li { display: flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; padding: 5px 6px 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-muted); }
+.conversation-attachments li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.conversation-attachment-preview { width: 40px; height: 34px; flex: none; object-fit: cover; border-radius: 4px; }
+.conversation-attachments li button { display: grid; flex: none; place-items: center; min-width: 36px; padding: 3px; }
+.conversation-attachment-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.conversation-attachments small { color: var(--muted); font-size: 12px; }
+.conversation-attachments [role="alert"] { margin: 0; color: var(--ux-danger-text); font-size: 12px; }

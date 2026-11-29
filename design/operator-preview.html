@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Company operator preview</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f3f7f6;
+      --surface: #ffffff;
+      --ink: #172c29;
+      --muted: #50665f;
+      --border: #cbdad5;
+      --accent: #076553;
+      --accent-text: #ffffff;
+      --attention: #f3efe3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #111b19;
+        --surface: #1b2a27;
+        --ink: #eff7f4;
+        --muted: #b5c9c1;
+        --border: #3a5650;
+        --accent: #86e4ca;
+        --accent-text: #0c2821;
+        --attention: #392d1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .topbar {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+    .topbar label { display: flex; align-items: center; gap: 8px; }
+    select, button, textarea, input { font: inherit; }
+    select, textarea, input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    .layout { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); }
+    nav {
+      display: grid;
+      align-content: start;
+      gap: 4px;
+      padding: 20px 16px;
+      border-inline-end: 1px solid var(--border);
+    }
+    nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 8px;
+    }
+    nav a[aria-current="page"] { background: var(--surface); font-weight: 650; }
+    main { width: min(100%, 58rem); padding: 32px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-block: 16px;
+    }
+    .attention { background: var(--attention); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent-text);
+      background: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .back { display: inline-block; margin-bottom: 16px; }
+    .fields { display: grid; gap: 12px; }
+    .fields label { display: grid; gap: 4px; }
+    textarea { width: 100%; }
+    @media (max-width: 680px) {
+      .topbar, main { padding: 16px; }
+      .layout { display: block; }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 3px 10px;
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      nav a { padding-inline: 8px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>Agentic Company</strong> <span class="muted">Operator preview</span></div>
+    <label>Preview role
+      <select id="role">
+        <option value="editor">Editor</option>
+        <option value="reviewer">Reviewer</option>
+        <option value="viewer">Viewer</option>
+        <option value="admin">Workspace admin</option>
+      </select>
+    </label>
+  </header>
+  <div class="layout">
+    <nav aria-label="Workspace sections">
+      <a href="#directory">Workspaces</a>
+      <a href="#home">Home</a>
+      <a href="#assistant">Assistant</a>
+      <a href="#work">Work</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#settings">Settings</a>
+    </nav>
+    <main id="screen" tabindex="-1"></main>
+  </div>
+  <script type="module">
+    const screen = document.querySelector('#screen');
+    const role = document.querySelector('#role');
+    const session = { draft: '', fileName: '', submitted: false, reviewed: false };
+    const view = {
+      directory: () => `
+        <h1>Choose a workspace</h1>
+        <div class="card">
+          <h2>Explore the workshop</h2>
+          <p class="muted">Fictional work with an invitation draft and two connected tasks.</p>
+          <a class="button" href="#home">Explore sample</a>
+        </div>`,
+      home: () => `
+        <h1>Community workshop</h1>
+        <p class="muted">Sample workspace</p>
+        <div class="card">
+          <h2>Review the workshop invitation</h2>
+          <p>Read the agenda and record which event details need confirmation.</p>
+          <a class="button" href="#review-task">Open assigned task</a>
+        </div>
+        <a href="#work">See the work queue</a>`,
+      work: () => `
+        <h1>Work</h1>
+        <div class="card">
+          <h2><a href="#review-task">Review the workshop invitation</a></h2>
+          <p class="muted">Ready for review · Workshop coordinator</p>
+        </div>
+        <div class="card attention">
+          <h2><a href="#final-task">Prepare the final workshop invitation</a></h2>
+          <p>Waiting for one prerequisite · Workshop coordinator</p>
+        </div>`,
+      'final-task': () => `
+        <a class="back" href="#work">Back to Work</a>
+        <h1>Prepare the final workshop invitation</h1>
+        <p class="muted">Owner · Workshop coordinator</p>
+        <div class="card attention">
+          <h2>Waiting for review</h2>
+          <p>Open the prerequisite to see the draft and its review criteria.</p>
+          <a class="button" href="#review-task">Open prerequisite</a>
+        </div>`,
+      'review-task': () => `
+        <a class="back" href="#work">Back to Work</a>
+        <h1>Review the workshop invitation</h1>
+        <p class="muted">Owner · Workshop coordinator</p>
+        <div class="card">
+          <h2>Expected result</h2>
+          <p>Confirm the agenda and list missing date, time zone, and access details.</p>
+          <a class="button" href="#draft">Read draft</a>
+        </div>`,
+      draft: () => `
+        <a class="back" href="#review-task">Back to task</a>
+        <h1>Sample workshop invitation</h1>
+        <p class="muted">Knowledge · Revision 1</p>
+        <div class="card">
+          <h2>Workshop agenda</h2>
+          <p>Introductions for 15 minutes, a paired exercise for 30 minutes, then questions for 15 minutes.</p>
+          <p>Confirm the event date, time zone, and access instructions before sending.</p>
+        </div>`,
+      assistant: () => `
+        <h1>Assistant</h1>
+        <p class="muted">Project · Community workshop</p>
+        <form id="compose" class="card fields">
+          <label>Request <textarea id="request" rows="3" required></textarea></label>
+          <label>Attach a sample image <input id="attachment" type="file" accept="image/*"></label>
+          <div><button class="button" type="submit">Preview this request</button></div>
+        </form>
+        <section id="request-status" class="card attention" aria-live="polite" hidden>
+          <h2>Waiting for a model connection</h2>
+          <p id="attachment-name"></p>
+          <p>The request draft is still here.</p>
+          <a class="button" href="#settings">Open model settings</a>
+        </section>`,
+      decisions: () => `
+        <h1>Decisions</h1>
+        <div class="card">
+          <h2>Review the sample invitation</h2>
+          <p>Evidence · Invitation draft, revision 1</p>
+          <a class="button" href="#decision">Open review</a>
+        </div>`,
+      decision: () => `
+        <a class="back" href="#decisions">Back to Decisions</a>
+        <h1>Review invitation draft</h1>
+        <p class="muted">Evidence · Invitation draft, revision 1</p>
+        <div class="card">
+          <h2>Decision</h2>
+          <p>Check the specified revision before recording your outcome.</p>
+          <p><a href="#draft">Read the draft</a></p>
+          ${session.reviewed ? '<p role="status">Sample decision saved.</p>'
+            : ['reviewer', 'admin'].includes(role.value)
+              ? '<button class="button" id="review" type="button">Approve sample draft</button>'
+              : '<p>A reviewer can record a decision for this revision.</p>'}
+        </div>`,
+      settings: () => `
+        <a class="back" href="#assistant">Return to Assistant</a>
+        <h1>Model settings</h1>
+        <div class="card">
+          <h2>No model connected</h2>
+          <p>${role.value === 'admin'
+            ? 'A model requires a connection, model limits and rates, a Workspace budget, and an Agent binding.'
+            : 'A Workspace administrator can configure a model.'}</p>
+        </div>`,
+    };
+    const parent = { 'final-task': 'work', 'review-task': 'work', draft: 'work', decision: 'decisions' };
+
+    function render() {
+      const route = window.location.hash.slice(1);
+      const page = Object.hasOwn(view, route) ? route : 'directory';
+      screen.innerHTML = view[page]();
+      for (const link of document.querySelectorAll('nav a')) {
+        if (link.hash === '#' + (parent[page] ?? page)) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      if (page === 'assistant') {
+        const request = document.querySelector('#request');
+        const evidence = document.querySelector('#attachment-name');
+        const status = document.querySelector('#request-status');
+        function updateStatus() {
+          status.hidden = !session.submitted;
+          evidence.textContent = session.fileName ? 'Attachment · ' + session.fileName : 'Text request';
+        }
+        request.value = session.draft;
+        request.addEventListener('input', () => { session.draft = request.value; });
+        document.querySelector('#attachment').addEventListener('change', (event) => {
+          session.fileName = event.target.files[0]?.name ?? '';
+          updateStatus();
+        });
+        document.querySelector('#compose').addEventListener('submit', (event) => {
+          event.preventDefault();
+          session.submitted = true;
+          updateStatus();
+        });
+        updateStatus();
+      }
+      document.querySelector('#review')?.addEventListener('click', () => {
+        session.reviewed = true;
+        render();
+        screen.focus();
+      });
+    }
+    role.addEventListener('change', render);
+    window.addEventListener('hashchange', () => {
+      render();
+      screen.focus();
+    });
+    render();
+  </script>
+</body>
+</html>

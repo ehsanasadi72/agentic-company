@@ -1,0 +1,13 @@
+# Example only: review the downtime window and off-host retention before enabling.
+[Unit]
+Description=Daily private Agentic Company quiesced backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+RandomizedDelaySec=0
+# Do not unexpectedly take the app down immediately after a missed schedule.
+Persistent=false
+Unit=agentic-company-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,68 @@
+"""Bounded send fences and provider-reported usage shared by chat and advice."""
+from datetime import datetime, timezone
+
+from sqlalchemy import select
+
+from agentic_company.db import ModelRunCallRow, ModelRunRow
+from agentic_company.model_prices import MAX_TOKENS
+
+
+CALL_PROTOCOL = 1
+MAX_MODEL_CALLS = 4
+
+
+class ModelCallError(ValueError):
+    """The send or receipt does not match the committed Run."""
+
+
+def call_rows(session, run):
+    return list(session.scalars(select(ModelRunCallRow).where(
+        ModelRunCallRow.workspace_id == run.workspace_id, ModelRunCallRow.run_id == run.id
+    ).order_by(ModelRunCallRow.sequence)))
+
+
+def run_call_limit(run):
+    return run.model_call_limit if run.model_call_limit is not None else (2 if run.tool_grant_id else 1)
+
+
+def start_model_call(session, workspace_id, run_id, sequence):
+    """Commit this fence before the corresponding outbound request."""
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.workspace_id == workspace_id, ModelRunRow.id == run_id
+    ).with_for_update().execution_options(populate_existing=True))
+    if run is None or run.state != "dispatching" or run.dispatch_protocol != CALL_PROTOCOL:
+        raise ModelCallError("RUN_NOT_SENDABLE")
+    prior = call_rows(session, run)
+    if (not 1 <= sequence <= run_call_limit(run) <= MAX_MODEL_CALLS or sequence != len(prior) + 1 or
+            (prior and (not run.tool_grant_id or any(call.state != "recorded" for call in prior)))):
+        raise ModelCallError("CALL_NOT_SENDABLE")
+    session.add(ModelRunCallRow(run_id=run.id, sequence=sequence, workspace_id=workspace_id, state="started"))
+
+
+def finish_model_call(session, run, sequence, usage=None):
+    """Complete a fence under the parent Run lock. None means proven unsent."""
+    row = session.get(ModelRunCallRow, (run.id, sequence))
+    if (run.state != "dispatching" or run.dispatch_protocol != CALL_PROTOCOL or row is None or
+            row.workspace_id != run.workspace_id or row.state != "started"):
+        raise ModelCallError("CALL_RECEIPT_CONFLICT")
+    if usage is not None:
+        if any(type(value) is not int or not 0 <= value <= MAX_TOKENS for value in usage):
+            raise ModelCallError("CALL_USAGE_INVALID")
+        row.input_tokens, row.output_tokens = usage
+    row.state = "not_sent" if usage is None else "recorded"
+    row.finished_at = datetime.now(timezone.utc)
+
+
+def can_stop_model_run(run, calls):
+    return run.state == "queued" or (
+        run.state == "dispatching" and run.dispatch_protocol == CALL_PROTOCOL and
+        (not calls or (run.tool_grant_id is not None and all(call.state == "recorded" for call in calls))))
+
+
+def call_evidence(run, calls):
+    return [{
+        "sequence": call.sequence,
+        "state": "unknown" if call.state == "started" and run.state == "unknown" else call.state,
+        "started_at": call.started_at, "finished_at": call.finished_at,
+        "input_tokens": call.input_tokens, "output_tokens": call.output_tokens,
+    } for call in calls]

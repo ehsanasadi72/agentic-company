@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Agentic Company private runtime every five minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30s
+Unit=agentic-company-health.service
+
+[Install]
+WantedBy=timers.target
