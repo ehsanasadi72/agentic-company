@@ -6,7 +6,7 @@ Before tagging, run tests from a fresh checkout, scan the Git history and releas
 
 The **Publish release images** workflow is manually dispatched with the annotated tag. It checks ancestry on `main` and builds the API runtime and static Web server images. Images carry revision and version labels, build provenance and an SBOM attestation. The workflow publishes a version tag and a source revision tag. Copy the resulting registry digests into the release evidence and use digest references when verifying an installation.
 
-The **CI** workflow runs API, frontend and clean Local installation checks on temporary runners, including PRs from forks. The install job seeds a fictional workshop twice and checks the replay. Workflow permissions are read-only. Keep deployment credentials and production environments separate from contributor workflows.
+The **CI** workflow runs API, frontend and clean Local installation checks on temporary runners, including PRs from forks. The install job seeds the workshop and software preview projects, then repeats each seed and checks that the links stay the same. Workflow permissions are read-only. Keep deployment credentials and production environments separate from contributor workflows.
 
 ## Review a source bundle
 
