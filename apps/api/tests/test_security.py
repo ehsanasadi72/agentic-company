@@ -6,7 +6,7 @@ import json
 import logging
 import time
 from contextlib import contextmanager
-from uuid import uuid4
+from uuid import UUID, uuid4
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -21,7 +21,7 @@ from sqlalchemy import select
 from agentic_company.db import Base, RepositoryCheckoutRow, WorkspaceRow
 from agentic_company.main import create_app
 from agentic_company.oidc import OIDCProvider, SecuritySettings
-from agentic_company.security import FLOW_COOKIE, PUBLIC_PATHS, SESSION_COOKIE, allowed, digest
+from agentic_company.security import BROWSER_SESSION_PAGE_SIZE, FLOW_COOKIE, PUBLIC_PATHS, SESSION_COOKIE, allowed, digest
 from agentic_company.authorized_routes import KNOWN_WORKSPACE_ROUTES
 from agentic_company.security_models import LoginFlowRow, SecurityAuditRow, SessionRow
 from agentic_company.secrets import read_secret
@@ -263,6 +263,105 @@ def test_browser_login_pkce_csrf_logout_and_session_hash(secured):
     assert client.get("/api/auth/session").json()["authenticated"] is False
 
 
+def test_browser_session_inventory_and_targeted_revocation(secured):
+    client, app, token, state = secured
+    path = "/api/auth/sessions"
+
+    def login_browser(subject):
+        client.cookies.clear()
+        state["subject"] = subject
+        flow = login(client, state)
+        assert client.get("/api/auth/callback", params={"state": flow, "code": "trusted-code"}).status_code == 302
+        return client.cookies.get(SESSION_COOKIE)
+
+    def use_browser(cookie):
+        client.cookies.clear()
+        client.cookies.set(SESSION_COOKIE, cookie)
+
+    foreign_cookie = login_browser("other-user")
+    foreign_id = client.get(path).json()["current"]["id"]
+    other_cookie = login_browser("admin")
+    other_id = client.get(path).json()["current"]["id"]
+    current_cookie = login_browser("admin")
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    current = response.json()["current"]
+    assert set(current) == {"id", "created_at", "expires_at"}
+    assert current["created_at"] < current["expires_at"]
+    assert current["id"] != other_id
+    assert [item["id"] for item in response.json()["other_sessions"]] == [other_id]
+    for cookie in (foreign_cookie, other_cookie, current_cookie):
+        assert cookie not in response.text and digest(cookie) not in response.text
+
+    csrf = client.get("/api/auth/session").json()["csrf_token"]
+    headers = {"X-CSRF-Token": csrf, "Origin": app.state.security.settings.public_url}
+    assert client.delete(f"{path}/{other_id}").status_code == 403
+    assert client.delete(f"{path}/{other_id}", headers={**headers, "Origin": "https://other.example"}).status_code == 403
+    assert client.delete(f"{path}/{current['id']}", headers=headers).status_code == 409
+    foreign_revoke = client.delete(f"{path}/{foreign_id}", headers=headers)
+    absent_revoke = client.delete(f"{path}/{uuid4()}", headers=headers)
+    assert foreign_revoke.status_code == absent_revoke.status_code == 204
+    assert foreign_revoke.content == absent_revoke.content == b""
+    use_browser(foreign_cookie)
+    assert client.get(path).json()["current"]["id"] == foreign_id
+    use_browser(current_cookie)
+    revoked = client.delete(f"{path}/{other_id}", headers=headers)
+    assert revoked.status_code == 204
+    assert client.delete(f"{path}/{other_id}", headers=headers).status_code == 204
+    assert client.get(path).json()["other_sessions"] == []
+    with app.state.security.factory() as session:
+        events = session.scalars(select(SecurityAuditRow).where(
+            SecurityAuditRow.request_id == revoked.headers["x-request-id"],
+        )).all()
+        assert {event.action for event in events} == {"authorized_mutation", "mutation_response"}
+        assert all(json.loads(event.bindings_json) == {"session_id": other_id} for event in events)
+    use_browser(other_cookie)
+    assert client.get(path).status_code == 401
+    assert client.get("/api/workspaces").status_code == 401
+    client.cookies.clear()
+    bearer = {"Authorization": "Bearer " + token()}
+    assert client.get(path, headers=bearer).status_code == 403
+    assert client.delete(f"{path}/{current['id']}", headers=bearer).status_code == 403
+
+
+def test_browser_session_inventory_pages_active_same_issuer_sessions(secured):
+    client, app, _, state = secured
+    flow = login(client, state)
+    assert client.get("/api/auth/callback", params={"state": flow, "code": "trusted-code"}).status_code == 302
+    path = "/api/auth/sessions"
+    now = int(time.time())
+    ids = sorted(str(uuid4()) for _ in range(BROWSER_SESSION_PAGE_SIZE + 2))
+    settings = app.state.security.settings
+    with app.state.security.factory() as session:
+        for index, (issuer, expiry) in enumerate([
+            (settings.issuer, now + 600) for _ in ids
+        ] + [(settings.issuer, now - 1), ("https://retired.example", now + 600)]):
+            session.add(SessionRow(
+                token_hash=digest(f"fixture-{index}"), public_id=ids[index] if index < len(ids) else str(uuid4()),
+                issuer=issuer, subject=state["subject"], csrf_token="fixture", display_name="Fixture",
+                expires_at=expiry,
+            ))
+        session.commit()
+    first = client.get(path).json()
+    assert [item["id"] for item in first["other_sessions"]] == ids[:BROWSER_SESSION_PAGE_SIZE]
+    assert first["next_cursor"] == ids[BROWSER_SESSION_PAGE_SIZE - 1]
+    second = client.get(path, params={"after": first["next_cursor"]}).json()
+    assert [item["id"] for item in second["other_sessions"]] == ids[BROWSER_SESSION_PAGE_SIZE:]
+    assert all(item["created_at"] is None for item in second["other_sessions"])
+    assert second["current"] == first["current"] and second["next_cursor"] is None
+    assert client.get(path, params={"after": "invalid"}).status_code == 422
+
+
+def test_browser_session_management_is_unavailable_in_local_mode(tmp_path):
+    app = create_app(
+        f"sqlite:///{tmp_path / 'local-sessions.db'}", security_settings=SecuritySettings(mode="local"),
+    )
+    with TestClient(app) as client:
+        assert client.get("/api/auth/sessions").status_code == 404
+        assert client.delete(f"/api/auth/sessions/{uuid4()}").status_code == 404
+
+
 def test_callback_is_browser_bound_and_one_use(secured):
     client, app, _, state = secured
     state_id = login(client, state)
@@ -309,6 +408,98 @@ def test_audit_has_identity_and_no_tokens_or_payload(secured):
         assert any(row.action == "authorized_mutation" and row.principal_id for row in rows)
         serialized = json.dumps([{k: v for k, v in row.__dict__.items() if k != "_sa_instance_state"} for row in rows])
     assert raw not in serialized and "test-only-secret" not in serialized and "Private workspace" not in serialized
+
+
+def test_audit_history_filters_past_legacy_limit_and_scopes_cursors(secured):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    second = workspace(client, token)
+    grant(client, token, first, "viewer", "viewer")
+    headers = {"Authorization": "Bearer " + token()}
+    ordered_ids = [str(UUID(int=index)) for index in range(1, 206)]
+    foreign_id = str(uuid4())
+
+    def event(event_id, workspace_id, created_at, action="access_denied"):
+        return SecurityAuditRow(id=event_id, request_id=str(uuid4()), workspace_id=workspace_id,
+                                action=action, route="/api/workspaces/{workspace_id}/members",
+                                method="GET", status_code=403, created_at=created_at)
+
+    with app.state.security.factory() as session:
+        session.add_all(event(event_id, first, 2000 if index < 200 else 1000)
+                        for index, event_id in enumerate(ordered_ids))
+        session.add(event(foreign_id, second, 2000))
+        session.commit()
+
+    legacy = client.get(f"/api/workspaces/{first}/security-audit", headers=headers).json()
+    assert isinstance(legacy, list)
+    assert len(legacy) == 200
+    assert ordered_ids[-1] not in {item["id"] for item in legacy}
+
+    path = f"/api/workspaces/{first}/security-audit/events"
+    params = {"limit": 100, "action": "access_denied"}
+    collected = []
+    for _ in range(3):
+        response = client.get(path, headers=headers, params=params)
+        assert response.status_code == 200, response.text
+        page = response.json()
+        assert all(item["action"] == "access_denied" for item in page["items"])
+        collected.extend(item["id"] for item in page["items"])
+        if page["next_cursor"]:
+            params["after"] = page["next_cursor"]
+    assert page["next_cursor"] is None
+    assert collected == ordered_ids
+    for invalid in ({"after": foreign_id}, {"after": "invalid"}, {"limit": 101},
+                    {"after": ordered_ids[0], "action": "membership_grant"}):
+        assert client.get(path, headers=headers, params=invalid).status_code == 422
+    assert client.get(path, headers={"Authorization": "Bearer " + token("viewer")}).status_code == 403
+
+
+def test_audit_export_is_bounded_filtered_scoped_and_recorded(secured, monkeypatch):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    second = workspace(client, token)
+    admin = grant(client, token, first, "workspace-admin", "admin")
+    grant(client, token, first, "viewer", "viewer")
+    path = f"/api/workspaces/{first}/security-audit/export"
+    headers = {"Authorization": "Bearer " + token("workspace-admin")}
+
+    def row(workspace_id, action, timestamp):
+        return SecurityAuditRow(request_id=str(uuid4()), workspace_id=workspace_id, action=action,
+                                route="/api/workspaces/{workspace_id}/members", method="GET",
+                                status_code=403, created_at=timestamp)
+
+    with app.state.security.factory() as session:
+        session.add_all(row(first, "access_denied", index) for index in range(502))
+        session.add(row(first, "membership_revoke", 1000))
+        session.add(row(second, "access_denied", 2000))
+        session.commit()
+    response = client.post(path, headers=headers, json={"action": "access_denied"})
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    exported = response.json()
+    assert exported["workspace_id"] == first
+    assert exported["request_id"] == response.headers["x-request-id"]
+    assert exported["limit"] == 500 and exported["truncated"] is True
+    assert {item["action"] for item in exported["items"]} == {"access_denied"}
+    assert [item["created_at"] for item in exported["items"]] == list(range(501, 1, -1))
+    with app.state.security.factory() as session:
+        receipt = session.scalar(select(SecurityAuditRow).where(SecurityAuditRow.action == "audit_export"))
+        assert (receipt.workspace_id, receipt.principal_id, receipt.request_id) == (
+            first, admin, exported["request_id"],
+        )
+    assert client.post(path, headers={"Authorization": "Bearer " + token("viewer")}, json={}).status_code == 403
+    assert client.post(f"/api/workspaces/{second}/security-audit/export", headers=headers, json={}).status_code == 403
+
+    record = app.state.security.audit
+
+    def fail_export_audit(request, action, status_code, **kwargs):
+        if action == "audit_export":
+            raise HTTPException(503, "Security audit unavailable")
+        record(request, action, status_code, **kwargs)
+
+    monkeypatch.setattr(app.state.security, "audit", fail_export_audit)
+    blocked = client.post(path, headers=headers, json={})
+    assert blocked.status_code == 503 and "items" not in blocked.json()
 
 
 def test_mutation_is_blocked_when_audit_is_unavailable(secured, monkeypatch):

@@ -6,6 +6,7 @@ import { useRoute } from './useRoute';
 import { workspacePath } from './routes';
 import { workspaceAreas, workspaceSections, overviewSections } from './workspaceNavigation';
 import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
+import AccountMenu from './shell/AccountMenu';
 import { Icon, operatingModelIcon } from './ui/Icon';
 import BrandMark from './ui/BrandMark';
 import AppearanceMenu from './ui/AppearanceMenu';
@@ -175,12 +176,9 @@ export default function App() {
         {auth?.authenticated && <div className="app-header-controls">
           <AppearanceMenu/>
           <WorkspaceSwitcher key={auth.identity_id ?? 'local'} workspaces={activeWorkspaces} blueprints={blueprints} selected={selected} identityId={auth.identity_id ?? 'local'} onNavigate={navigate}/>
-          {auth.mode === 'oidc' && <details className="account-menu">
-            <summary title={auth.display_name}>Account</summary>
-            <button type="button" onClick={() => {
+          {auth.mode === 'oidc' && <AccountMenu key={auth.identity_id} displayName={auth.display_name} onSignOut={() => {
               void api.logout().then(() => { setCSRFToken(null); window.location.assign('/'); }).catch((cause: Error) => setError(cause.message));
-            }}>Sign out · {auth.display_name}</button>
-          </details>}
+          }}/>}
         </div>}
       </div>
     </header>

@@ -593,6 +593,10 @@ export type AuthSession = {
   mode: 'local' | 'oidc'; authenticated: boolean; platform_admin?: boolean;
   display_name?: string; identity_id?: string; csrf_token?: string | null; login_url?: string;
 };
+export type BrowserSession = { id: string; created_at: number | null; expires_at: number };
+export type BrowserSessionPage = {
+  current: BrowserSession; other_sessions: BrowserSession[]; next_cursor: string | null;
+};
 let csrfToken: string | null = null;
 let sessionPaused = false;
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -815,7 +819,26 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/members`,{method:'PUT',body:JSON.stringify({subject,role})}),
   removeWorkspaceMember: (wid:string,id:string) => request<void>(
     `/workspaces/${encodeURIComponent(wid)}/members/${encodeURIComponent(id)}`,{method:'DELETE'}),
-  workspaceAudit: (wid:string) => request<WorkspaceAudit[]>(`/workspaces/${encodeURIComponent(wid)}/security-audit`),
+  workspaceAuditPage: (wid: string, action: string, after?: string) => {
+    const query = new URLSearchParams();
+    if (action) query.set('action', action);
+    if (after) query.set('after', after);
+    return request<{items: WorkspaceAudit[]; next_cursor: string | null}>(
+      `/workspaces/${encodeURIComponent(wid)}/security-audit/events?${query}`,
+    );
+  },
+  exportWorkspaceAudit: async (wid: string, action: string | null) => {
+    const context = readContextVersion();
+    const path = `/workspaces/${encodeURIComponent(wid)}/security-audit/export`;
+    const result = await request<{
+      workspace_id: string; request_id: string; exported_at: number; action: string | null;
+      limit: number; truncated: boolean; items: WorkspaceAudit[];
+    }>(path, {method: 'POST', body: JSON.stringify({action})});
+    if (context !== readContextVersion() || !permitsRequest('POST', '/api' + path)) {
+      throw new ApiError(403, 'Access changed before the audit file could be downloaded.');
+    }
+    return result;
+  },
   mcpServers: (wid:string) => request<McpServer[]>(`/workspaces/${encodeURIComponent(wid)}/mcp-servers`),
   addMcpServer: (wid:string,name:string,endpoint:string) => request<McpServer>(
     `/workspaces/${encodeURIComponent(wid)}/mcp-servers`,{method:'POST',body:JSON.stringify({name,endpoint})}),
@@ -990,6 +1013,12 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan/revisions/readiness?agent_id=${encodeURIComponent(agentId)}`),
   revisePlan: (wid: string, mid: string, body: PlanRevisionRequest) => request<Mission>(`/workspaces/${wid}/missions/${mid}/plan/revisions`, {method:'POST', body:JSON.stringify(body)}),
   authSession: () => request<AuthSession>('/auth/session'),
+  browserSessions: (after: string | null = null) => request<BrowserSessionPage>(
+    '/auth/sessions' + (after ? '?after=' + encodeURIComponent(after) : ''),
+  ),
+  revokeBrowserSession: (sessionId: string) => request<void>(
+    '/auth/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' },
+  ),
   logout: () => { invalidateReadContext(); return request<void>('/auth/logout', { method: 'POST' }); },
   blueprints: () => request<Blueprint[]>('/blueprints'),
   skills: (wid: string) => request<SkillSummary[]>(

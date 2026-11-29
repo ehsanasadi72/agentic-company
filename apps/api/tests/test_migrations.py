@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import UUID
 
 from alembic import command
 from alembic.config import Config
@@ -11,6 +12,38 @@ from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow  # noqa: 
 from agentic_company.task_qa_registry import TaskQARecipeRow, TaskQAReceiptRow  # noqa: F401
 
 API_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_browser_session_migration_preserves_existing_session_data(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'browser-sessions.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_ROOT / "alembic.ini"))
+    command.upgrade(config, "security_audit_history")
+    engine = create_engine(url)
+    try:
+        legacy = ("a" * 64, "https://identity.example", "operator", "Operator", "fixture-csrf", 2_000_000_000)
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "INSERT INTO security_sessions (token_hash, issuer, subject, display_name, csrf_token, expires_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)", legacy,
+            )
+        command.upgrade(config, "browser_session_inventory")
+        command.upgrade(config, "browser_session_inventory")
+        with engine.connect() as connection:
+            row = connection.execute(text(
+                "SELECT token_hash, issuer, subject, display_name, csrf_token, expires_at, public_id, created_at "
+                "FROM security_sessions"
+            )).one()
+        assert tuple(row[:6]) == legacy
+        assert UUID(row.public_id).version == 4 and row.created_at is None
+        command.downgrade(config, "security_audit_history")
+        with engine.connect() as connection:
+            assert tuple(connection.execute(text(
+                "SELECT token_hash, issuer, subject, display_name, csrf_token, expires_at FROM security_sessions"
+            )).one()) == legacy
+    finally:
+        engine.dispose()
+
 
 def test_initial_migration_matches_application_metadata(tmp_path, monkeypatch) -> None:
     database_url = f"sqlite:///{tmp_path / 'agentic-company-migrations.db'}"
@@ -70,6 +103,32 @@ def test_model_compatibility_migration_preserves_legacy_profiles(tmp_path, monke
             connection.execute(text("UPDATE model_profiles SET response_model_id = 'example-reported'"))
         with pytest.raises(RuntimeError, match="Model compatibility settings exist"):
             command.downgrade(config, "mcp_server_catalog")
+    finally:
+        engine.dispose()
+
+
+def test_audit_history_index_preserves_events_during_upgrade_and_downgrade(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'audit-history.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_ROOT / "alembic.ini"))
+    command.upgrade(config, "model_compatibility")
+    engine = create_engine(url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("""
+                INSERT INTO security_audit_events
+                    (id, request_id, bindings_json, action, route, method, status_code, created_at)
+                VALUES ('event', 'request', '{}', 'access_denied', '/api/workspaces', 'GET', 403, 1000)
+            """))
+        command.upgrade(config, "security_audit_history")
+        indexes = {index["name"]: index for index in inspect(engine).get_indexes("security_audit_events")}
+        assert indexes["ix_security_audit_workspace_history"]["column_names"] == ["workspace_id", "created_at", "id"]
+        command.downgrade(config, "model_compatibility")
+        assert "ix_security_audit_workspace_history" not in {
+            index["name"] for index in inspect(engine).get_indexes("security_audit_events")
+        }
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT id FROM security_audit_events")) == "event"
     finally:
         engine.dispose()
 
