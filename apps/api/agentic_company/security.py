@@ -28,6 +28,8 @@ SESSION_COOKIE = "__Host-agentic_company_session"
 FLOW_COOKIE = "__Host-agentic_company_login"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback"}
+BROWSER_SESSION_PATHS = {"/api/auth/sessions", "/api/auth/sessions/{session_id}"}
+BROWSER_SESSION_PAGE_SIZE = 25
 AUDIT_ACTION_PATTERN = r"^[a-z][a-z0-9_]*$"
 AUDIT_EXPORT_LIMIT = 500
 
@@ -65,6 +67,18 @@ class MemberGrant(BaseModel):
 
 class AuditExport(BaseModel):
     action: str | None = Field(default=None, max_length=32, pattern=AUDIT_ACTION_PATTERN)
+
+
+class BrowserSession(BaseModel):
+    id: UUID
+    created_at: int | None
+    expires_at: int
+
+
+class BrowserSessionPage(BaseModel):
+    current: BrowserSession
+    other_sessions: list[BrowserSession]
+    next_cursor: UUID | None
 
 
 def allowed(role: str | None, method: str, route: str) -> bool:
@@ -220,6 +234,9 @@ class Security:
             elif route == "/api/workspaces":
                 if request.method not in SAFE_METHODS and not self.is_platform_admin(who):
                     raise HTTPException(403, "Platform administrator required")
+            elif route in BROWSER_SESSION_PATHS:
+                if who.session_hash is None:
+                    raise HTTPException(403, "Browser sign-in required")
             elif route not in {"/api/blueprints", "/api/auth/logout"}:
                 raise HTTPException(403, "No access policy for this resource")
             if request.method not in SAFE_METHODS:
@@ -243,6 +260,16 @@ class Security:
         if self.enabled and profile and not self.is_platform_admin(request.state.principal):
             self.audit(request, "credential_profile_denied", 403)
             raise HTTPException(403, "Private Git credential profiles require a platform administrator")
+
+    def active_browser_session_scope(self, request: Request):
+        if not self.enabled:
+            raise HTTPException(404, "Browser sessions are available in OIDC mode")
+        who = request.state.principal
+        return (
+            SessionRow.issuer == self.settings.issuer,
+            SessionRow.subject == who.subject,
+            SessionRow.expires_at > int(time.time()),
+        )
 
     def register(self, app: FastAPI) -> None:
         @app.middleware("http")
@@ -346,7 +373,7 @@ class Security:
                     session.execute(delete(SessionRow).where(SessionRow.token_hash == digest(previous)))
                 session.add(SessionRow(token_hash=digest(token), issuer=self.settings.issuer,
                                        subject=claims["sub"], display_name=name, csrf_token=csrf,
-                                       expires_at=expires))
+                                       created_at=now, expires_at=expires))
                 session.commit()
             request.state.principal = Principal(principal_id(self.settings.issuer, claims["sub"]), claims["sub"], name)
             self.audit(request, "login_succeeded", 302)
@@ -368,6 +395,41 @@ class Security:
             response = Response(status_code=204)
             response.delete_cookie(SESSION_COOKIE, secure=True, httponly=True, samesite="lax")
             return response
+
+        @app.get("/api/auth/sessions")
+        def browser_sessions(request: Request, after: UUID | None = None) -> BrowserSessionPage:
+            scope = self.active_browser_session_scope(request)
+            current_hash = request.state.principal.session_hash
+            records = select(
+                SessionRow.public_id.label("id"), SessionRow.created_at, SessionRow.expires_at,
+            ).where(*scope)
+            with self.factory() as session:
+                current = session.execute(records.where(SessionRow.token_hash == current_hash)).mappings().one_or_none()
+                if current is None:
+                    raise HTTPException(401, "Session expired")
+                others = records.where(SessionRow.token_hash != current_hash)
+                if after is not None:
+                    others = others.where(SessionRow.public_id > str(after))
+                rows = session.execute(
+                    others.order_by(SessionRow.public_id).limit(BROWSER_SESSION_PAGE_SIZE + 1),
+                ).mappings().all()
+            page = rows[:BROWSER_SESSION_PAGE_SIZE]
+            return BrowserSessionPage(
+                current=BrowserSession.model_validate(current),
+                other_sessions=[BrowserSession.model_validate(row) for row in page],
+                next_cursor=page[-1]["id"] if len(rows) > BROWSER_SESSION_PAGE_SIZE else None,
+            )
+
+        @app.delete("/api/auth/sessions/{session_id}", status_code=204)
+        def revoke_browser_session(session_id: UUID, request: Request) -> None:
+            scope = self.active_browser_session_scope(request)
+            current_hash = request.state.principal.session_hash
+            with self.factory() as session:
+                target = (*scope, SessionRow.public_id == str(session_id))
+                if session.scalar(select(SessionRow.public_id).where(*target, SessionRow.token_hash == current_hash)):
+                    raise HTTPException(409, "Sign out to revoke the current session")
+                session.execute(delete(SessionRow).where(*target, SessionRow.token_hash != current_hash))
+                session.commit()
 
         @app.get("/api/workspaces/{workspace_id}/capabilities")
         def capabilities(workspace_id: str, request: Request):

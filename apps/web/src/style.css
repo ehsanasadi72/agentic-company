@@ -45,12 +45,17 @@ a { color: var(--accent); }
 .app-header-controls :is(.workspace-switcher-button, .account-menu) svg { flex: none; }
 .account-menu { flex: none; position: relative; }
 .account-menu summary { cursor: pointer; font-size: 12px; }
-.account-menu button {
+.account-menu-actions {
   position: absolute;
   z-index: 1;
+  top: 100%;
   inset-inline-end: 0;
   width: max-content;
   max-width: min(250px, 80vw);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ux-surface);
   line-height: 1.45;
 }
 .app-workspace-body { min-width: 0; }

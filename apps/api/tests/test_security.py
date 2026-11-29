@@ -21,7 +21,7 @@ from sqlalchemy import select
 from agentic_company.db import Base, RepositoryCheckoutRow, WorkspaceRow
 from agentic_company.main import create_app
 from agentic_company.oidc import OIDCProvider, SecuritySettings
-from agentic_company.security import FLOW_COOKIE, PUBLIC_PATHS, SESSION_COOKIE, allowed, digest
+from agentic_company.security import BROWSER_SESSION_PAGE_SIZE, FLOW_COOKIE, PUBLIC_PATHS, SESSION_COOKIE, allowed, digest
 from agentic_company.authorized_routes import KNOWN_WORKSPACE_ROUTES
 from agentic_company.security_models import LoginFlowRow, SecurityAuditRow, SessionRow
 from agentic_company.secrets import read_secret
@@ -261,6 +261,105 @@ def test_browser_login_pkce_csrf_logout_and_session_hash(secured):
     client.cookies.set(SESSION_COOKIE, raw)
     assert client.get("/api/workspaces").status_code == 401
     assert client.get("/api/auth/session").json()["authenticated"] is False
+
+
+def test_browser_session_inventory_and_targeted_revocation(secured):
+    client, app, token, state = secured
+    path = "/api/auth/sessions"
+
+    def login_browser(subject):
+        client.cookies.clear()
+        state["subject"] = subject
+        flow = login(client, state)
+        assert client.get("/api/auth/callback", params={"state": flow, "code": "trusted-code"}).status_code == 302
+        return client.cookies.get(SESSION_COOKIE)
+
+    def use_browser(cookie):
+        client.cookies.clear()
+        client.cookies.set(SESSION_COOKIE, cookie)
+
+    foreign_cookie = login_browser("other-user")
+    foreign_id = client.get(path).json()["current"]["id"]
+    other_cookie = login_browser("admin")
+    other_id = client.get(path).json()["current"]["id"]
+    current_cookie = login_browser("admin")
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    current = response.json()["current"]
+    assert set(current) == {"id", "created_at", "expires_at"}
+    assert current["created_at"] < current["expires_at"]
+    assert current["id"] != other_id
+    assert [item["id"] for item in response.json()["other_sessions"]] == [other_id]
+    for cookie in (foreign_cookie, other_cookie, current_cookie):
+        assert cookie not in response.text and digest(cookie) not in response.text
+
+    csrf = client.get("/api/auth/session").json()["csrf_token"]
+    headers = {"X-CSRF-Token": csrf, "Origin": app.state.security.settings.public_url}
+    assert client.delete(f"{path}/{other_id}").status_code == 403
+    assert client.delete(f"{path}/{other_id}", headers={**headers, "Origin": "https://other.example"}).status_code == 403
+    assert client.delete(f"{path}/{current['id']}", headers=headers).status_code == 409
+    foreign_revoke = client.delete(f"{path}/{foreign_id}", headers=headers)
+    absent_revoke = client.delete(f"{path}/{uuid4()}", headers=headers)
+    assert foreign_revoke.status_code == absent_revoke.status_code == 204
+    assert foreign_revoke.content == absent_revoke.content == b""
+    use_browser(foreign_cookie)
+    assert client.get(path).json()["current"]["id"] == foreign_id
+    use_browser(current_cookie)
+    revoked = client.delete(f"{path}/{other_id}", headers=headers)
+    assert revoked.status_code == 204
+    assert client.delete(f"{path}/{other_id}", headers=headers).status_code == 204
+    assert client.get(path).json()["other_sessions"] == []
+    with app.state.security.factory() as session:
+        events = session.scalars(select(SecurityAuditRow).where(
+            SecurityAuditRow.request_id == revoked.headers["x-request-id"],
+        )).all()
+        assert {event.action for event in events} == {"authorized_mutation", "mutation_response"}
+        assert all(json.loads(event.bindings_json) == {"session_id": other_id} for event in events)
+    use_browser(other_cookie)
+    assert client.get(path).status_code == 401
+    assert client.get("/api/workspaces").status_code == 401
+    client.cookies.clear()
+    bearer = {"Authorization": "Bearer " + token()}
+    assert client.get(path, headers=bearer).status_code == 403
+    assert client.delete(f"{path}/{current['id']}", headers=bearer).status_code == 403
+
+
+def test_browser_session_inventory_pages_active_same_issuer_sessions(secured):
+    client, app, _, state = secured
+    flow = login(client, state)
+    assert client.get("/api/auth/callback", params={"state": flow, "code": "trusted-code"}).status_code == 302
+    path = "/api/auth/sessions"
+    now = int(time.time())
+    ids = sorted(str(uuid4()) for _ in range(BROWSER_SESSION_PAGE_SIZE + 2))
+    settings = app.state.security.settings
+    with app.state.security.factory() as session:
+        for index, (issuer, expiry) in enumerate([
+            (settings.issuer, now + 600) for _ in ids
+        ] + [(settings.issuer, now - 1), ("https://retired.example", now + 600)]):
+            session.add(SessionRow(
+                token_hash=digest(f"fixture-{index}"), public_id=ids[index] if index < len(ids) else str(uuid4()),
+                issuer=issuer, subject=state["subject"], csrf_token="fixture", display_name="Fixture",
+                expires_at=expiry,
+            ))
+        session.commit()
+    first = client.get(path).json()
+    assert [item["id"] for item in first["other_sessions"]] == ids[:BROWSER_SESSION_PAGE_SIZE]
+    assert first["next_cursor"] == ids[BROWSER_SESSION_PAGE_SIZE - 1]
+    second = client.get(path, params={"after": first["next_cursor"]}).json()
+    assert [item["id"] for item in second["other_sessions"]] == ids[BROWSER_SESSION_PAGE_SIZE:]
+    assert all(item["created_at"] is None for item in second["other_sessions"])
+    assert second["current"] == first["current"] and second["next_cursor"] is None
+    assert client.get(path, params={"after": "invalid"}).status_code == 422
+
+
+def test_browser_session_management_is_unavailable_in_local_mode(tmp_path):
+    app = create_app(
+        f"sqlite:///{tmp_path / 'local-sessions.db'}", security_settings=SecuritySettings(mode="local"),
+    )
+    with TestClient(app) as client:
+        assert client.get("/api/auth/sessions").status_code == 404
+        assert client.delete(f"/api/auth/sessions/{uuid4()}").status_code == 404
 
 
 def test_callback_is_browser_bound_and_one_use(secured):

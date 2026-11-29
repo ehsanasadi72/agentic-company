@@ -4,9 +4,9 @@ The initial alpha evaluates installing the software, setting up a fresh workspac
 
 ## Identity and workspace administration
 
-**Current:** OIDC sessions, workspace roles, UI to list, grant, change and revoke roles by subject, and paginated security audit events in Settings. The role API and the browser use the same authorization registry.
+**Current:** OIDC sessions, self-service inventory and revocation for browser sessions, workspace roles, UI to list, grant, change and revoke roles by subject, and paginated security audit events in Settings. The role API and the browser use the same authorization registry.
 
-**Next:** invite lifecycle, identity directory, session inventory and targeted revocation, and an explicit decision on local accounts alongside OIDC. Verify viewer, editor, reviewer, administrator, revoked user and cross-workspace denial in the UI with two isolated workspaces. n8n's project and role boundaries are a useful benchmark for how to present membership and scoped access. [n8n role and access docs](https://docs.n8n.io/user-management/rbac/)
+**Next:** invite lifecycle, identity directory, a policy for administrator-led session revocation, and an explicit decision on local accounts alongside OIDC. Verify viewer, editor, reviewer, administrator, revoked user and cross-workspace denial in the UI with two isolated workspaces. n8n's project and role boundaries are a useful benchmark for how to present membership and scoped access. [n8n role and access docs](https://docs.n8n.io/user-management/rbac/)
 
 ## MCP and extension management
 

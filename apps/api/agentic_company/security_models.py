@@ -20,11 +20,17 @@ class LoginFlowRow(Base):
 class SessionRow(Base):
     __tablename__ = "security_sessions"
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(36), nullable=False, default=lambda: str(uuid4()))
     issuer: Mapped[str] = mapped_column(String(500), nullable=False)
     subject: Mapped[str] = mapped_column(String(255), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     csrf_token: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     expires_at: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    __table_args__ = (
+        Index("ix_security_sessions_public_id", public_id, unique=True),
+        Index("ix_security_sessions_owner", issuer, subject, public_id),
+    )
 
 
 class WorkspaceMemberRow(Base):

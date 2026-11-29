@@ -12,6 +12,8 @@ In OIDC mode, **Workspace members** identifies your effective role and describes
 
 **Export audit JSON** includes up to the 500 most recent events for the selected action. The file records the workspace, applied action, export request ID and whether older matching records were omitted. The action filter applies to the export. Search text applies to the on-screen results. Each export is recorded in the workspace audit history. Keep exports private.
 
+In OIDC mode, open **Account → Manage sessions** to see active browser sessions for your own account. Select **Revoke session** and confirm to sign out another browser on its next request. Use **Account → Sign out** for this browser. A start time can be unavailable for sessions created before this feature. Revocation ends an application session. If the identity provider still has an active sign-in, that browser may be able to sign in again through the provider.
+
 ## Back up and restore a server installation
 
 Create a backup to a new private directory on the deployment host.

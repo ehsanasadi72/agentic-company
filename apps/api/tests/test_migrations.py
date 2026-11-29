@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import UUID
 
 from alembic import command
 from alembic.config import Config
@@ -11,6 +12,38 @@ from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow  # noqa: 
 from agentic_company.task_qa_registry import TaskQARecipeRow, TaskQAReceiptRow  # noqa: F401
 
 API_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_browser_session_migration_preserves_existing_session_data(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'browser-sessions.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_ROOT / "alembic.ini"))
+    command.upgrade(config, "security_audit_history")
+    engine = create_engine(url)
+    try:
+        legacy = ("a" * 64, "https://identity.example", "operator", "Operator", "fixture-csrf", 2_000_000_000)
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "INSERT INTO security_sessions (token_hash, issuer, subject, display_name, csrf_token, expires_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)", legacy,
+            )
+        command.upgrade(config, "browser_session_inventory")
+        command.upgrade(config, "browser_session_inventory")
+        with engine.connect() as connection:
+            row = connection.execute(text(
+                "SELECT token_hash, issuer, subject, display_name, csrf_token, expires_at, public_id, created_at "
+                "FROM security_sessions"
+            )).one()
+        assert tuple(row[:6]) == legacy
+        assert UUID(row.public_id).version == 4 and row.created_at is None
+        command.downgrade(config, "security_audit_history")
+        with engine.connect() as connection:
+            assert tuple(connection.execute(text(
+                "SELECT token_hash, issuer, subject, display_name, csrf_token, expires_at FROM security_sessions"
+            )).one()) == legacy
+    finally:
+        engine.dispose()
+
 
 def test_initial_migration_matches_application_metadata(tmp_path, monkeypatch) -> None:
     database_url = f"sqlite:///{tmp_path / 'agentic-company-migrations.db'}"

@@ -593,6 +593,10 @@ export type AuthSession = {
   mode: 'local' | 'oidc'; authenticated: boolean; platform_admin?: boolean;
   display_name?: string; identity_id?: string; csrf_token?: string | null; login_url?: string;
 };
+export type BrowserSession = { id: string; created_at: number | null; expires_at: number };
+export type BrowserSessionPage = {
+  current: BrowserSession; other_sessions: BrowserSession[]; next_cursor: string | null;
+};
 let csrfToken: string | null = null;
 let sessionPaused = false;
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -1009,6 +1013,12 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan/revisions/readiness?agent_id=${encodeURIComponent(agentId)}`),
   revisePlan: (wid: string, mid: string, body: PlanRevisionRequest) => request<Mission>(`/workspaces/${wid}/missions/${mid}/plan/revisions`, {method:'POST', body:JSON.stringify(body)}),
   authSession: () => request<AuthSession>('/auth/session'),
+  browserSessions: (after: string | null = null) => request<BrowserSessionPage>(
+    '/auth/sessions' + (after ? '?after=' + encodeURIComponent(after) : ''),
+  ),
+  revokeBrowserSession: (sessionId: string) => request<void>(
+    '/auth/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' },
+  ),
   logout: () => { invalidateReadContext(); return request<void>('/auth/logout', { method: 'POST' }); },
   blueprints: () => request<Blueprint[]>('/blueprints'),
   skills: (wid: string) => request<SkillSummary[]>(
