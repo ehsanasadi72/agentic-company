@@ -1,0 +1,18 @@
+# This quiesces application services. Enabling it authorizes a downtime window.
+[Unit]
+Description=Agentic Company quiesced private database and workspace backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=agentic-company-operator
+Group=agentic-company-operator
+SupplementaryGroups=docker
+WorkingDirectory=/opt/agentic_company
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/usr/bin/make server-backup
+# Killing a backup can leave application services stopped; choose the window
+# from measured data size and use the documented recovery procedure on failure.
+TimeoutStartSec=2h

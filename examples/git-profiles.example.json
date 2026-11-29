@@ -1,0 +1,16 @@
+{
+  "my-github": {
+    "kind": "https_token",
+    "host": "github.com",
+    "path_prefix": "YOUR_ORG",
+    "username": "x-access-token",
+    "token_file": "/run/secrets/agentic_company/my-github.token"
+  },
+  "my-gitlab-ssh": {
+    "kind": "ssh_key",
+    "host": "gitlab.example.org",
+    "path_prefix": "engineering",
+    "key_file": "/run/secrets/agentic_company/my-gitlab.key",
+    "known_hosts_file": "/run/secrets/agentic_company/my-gitlab.known_hosts"
+  }
+}

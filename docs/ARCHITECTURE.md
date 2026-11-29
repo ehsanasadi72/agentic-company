@@ -1,0 +1,11 @@
+# Architecture
+
+The browser talks to the FastAPI service over the same origin. PostgreSQL stores application state, provenance, authorization and queue records. Agents are workspace business identities. They have separately configured models, Skills and tool grants. Humans authenticate with OIDC in the server profile and receive workspace grants.
+
+- **Work and execution:** a Project can group Goals, Tasks and Missions. A Mission can generate a versioned task plan. Dependencies, ownership, model run state and external effects have their own records. A task's business status is distinct from the status of a model response.
+- **Worker boundaries:** model, Git, execution and QA processes run independently. Deployment supports separate database roles. Git workers have the repository credentials they need. Functional QA reads selected source and test files in an offline container and produces review evidence tied to the exact revision.
+- **Knowledge:** sources and Skill revisions retain provenance. Model reads check the effective Agent and Project scope. The app records the bytes or revision used and rechecks the relevant permissions on replay and export.
+- **External effects:** registry entries describe tool contracts and permissions. Read tools use bounded, approved destinations. Protected changes require approval bound to the requested target and artifact. Unknown outcomes remain available to inspect or reconcile without blindly repeating the effect.
+- **Operations:** OIDC membership changes and authorization events are auditable. Durable model diagnostics expose current queue counts, age of the oldest queue entry, and bounded reason counts. Provider usage and budget settlements remain separate from work outcomes.
+
+The [deployment guide](DEPLOYMENT.md) describes the Local and OIDC profiles. [Public readiness](PUBLIC_READINESS.md) tracks the intended extension and production paths.

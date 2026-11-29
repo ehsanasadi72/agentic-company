@@ -1,0 +1,45 @@
+.repair-progress-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--ux-radius-panel);
+  background: var(--paper);
+  padding: var(--ux-space-3);
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: var(--ux-space-2);
+  font-size: var(--ux-type-label);
+  line-height: var(--ux-leading-body);
+}
+.repair-progress-card header, .repair-progress-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+}
+.repair-progress-card h3 { margin: 4px 0 0; font-size: 15px; }
+.repair-progress-card p { margin: 0; }
+.repair-progress-facts { justify-content: flex-start; }
+.repair-progress-card small, .repair-progress-card header p { color: var(--muted); }
+.repair-progress-card summary { cursor: pointer; }
+.repair-progress-card ul { display: grid; gap: 6px; margin: 6px 0; padding-inline-start: 18px; }
+.repair-progress-card li span { margin-inline-start: 9px; color: var(--muted); }
+.assistant-work-status { display: grid; gap: 8px; margin: 14px 18px 0; }
+.repair-work-status { display: grid; gap: 10px; margin: 10px 0 16px; }
+@media (max-width: 850px) {
+  .assistant-work-status { margin-inline: 12px; }
+}
+
+.assistant-work-status > details > summary { padding: 5px 0; cursor: pointer; }
+.assistant-other-missions { display: grid; gap: 8px; margin-top: 8px; }
+
+.repair-progress-card header a, .repair-progress-card summary { min-height: 24px; }
+.repair-progress-card header a { display: inline-flex; align-items: center; }
+@media (max-width: 400px) {
+  .assistant-work-status { margin: 8px 6px 0; }
+  .assistant-work-status .repair-progress-card { gap: 5px; padding: 8px 10px; }
+  .assistant-work-status .repair-progress-card header { display: contents; }
+  .assistant-work-status .repair-progress-card header > div { grid-row: 1; }
+  .assistant-work-status .repair-progress-facts { grid-row: 2; gap: 2px 8px; }
+}

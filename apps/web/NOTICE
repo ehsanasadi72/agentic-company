@@ -1,0 +1,9 @@
+Agentic Company
+Copyright 2026 Agentic Company contributors
+
+The frontend distributes Inter and Vazirmatn under the SIL Open Font License.
+Their original license and copyright notices are included in
+apps/web/public/font-licenses/.
+
+Python packages, npm packages, and base images carry their own terms.
+Published OCI images include dependency inventory attestations.

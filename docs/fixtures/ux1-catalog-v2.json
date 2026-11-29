@@ -1,0 +1,160 @@
+{
+  "catalog_version": 2,
+  "synthetic_only": true,
+  "clock": "2026-11-17T12:00:00+00:00",
+  "workspace_id": "00000000-0000-4000-8000-000000009999",
+  "writes_allowed": false,
+  "scenarios": [
+    {
+      "id": "UX1F-01",
+      "state": "blank",
+      "provenance": "hand_authored_synthetic",
+      "route": "overview",
+      "http_errors": {},
+      "operating_model": "custom",
+      "fingerprint": "50551b7822b6dfd639b836dd72ea0e191ac22454b7e3d0d493207acc86065302"
+    },
+    {
+      "id": "UX1F-02",
+      "state": "configured-no-provider",
+      "provenance": "hand_authored_synthetic",
+      "route": "overview",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "eb76b08f117b8ad97743408bedd3605b5ef6d5e6c5127a1a4867c3c85cd42e71"
+    },
+    {
+      "id": "UX1F-03",
+      "state": "company-11-2",
+      "provenance": "hand_authored_synthetic",
+      "route": "team",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "3a43061c74cdc3c43fd6721c15f5812f4539524034a949f812a84a00dc1949be"
+    },
+    {
+      "id": "UX1F-04",
+      "state": "peer-team",
+      "provenance": "hand_authored_synthetic",
+      "route": "team",
+      "http_errors": {},
+      "operating_model": "team",
+      "fingerprint": "9f55110a631160bebb23c2a22e1983c1a7160ef13b757711fef588724ebff4ed"
+    },
+    {
+      "id": "UX1F-05",
+      "state": "standalone-task",
+      "provenance": "hand_authored_synthetic",
+      "route": "tasks",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "1b62c84d4fca3503c1fcdeaab008587a0b78ff91d3b5f60a74c858733a30a035"
+    },
+    {
+      "id": "UX1F-06",
+      "state": "mission-two-roots-child",
+      "provenance": "hand_authored_synthetic",
+      "route": "missions/00000000-0000-4000-8000-000000005103",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "692ac77ae4b64be8a3c12ed5bb74f440788f7350cde12a7a64435465ddf21043"
+    },
+    {
+      "id": "UX1F-07",
+      "state": "review-waiting",
+      "provenance": "hand_authored_synthetic",
+      "route": "missions/00000000-0000-4000-8000-000000005103/tasks/00000000-0000-4000-8000-000000005104",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "c3deb680b1aa4bb0c669ab74f3c977887b7c055f80e8e40ac81d5c9ba6cb75a2"
+    },
+    {
+      "id": "UX1F-08",
+      "state": "needs-changes",
+      "provenance": "hand_authored_synthetic",
+      "route": "missions/00000000-0000-4000-8000-000000005103/tasks/00000000-0000-4000-8000-000000005104",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "19d808e5bf93d5034a3991f2bb5b1fe7ee0ae1bd6a2b6434b395fe2059b523dd"
+    },
+    {
+      "id": "UX1F-09",
+      "state": "external-unknown",
+      "provenance": "hand_authored_synthetic",
+      "route": "missions/00000000-0000-4000-8000-000000005103/tasks/00000000-0000-4000-8000-000000005104",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "faf7630ca583e8d07c1a8e29439de460b011ff35e80bf8a931990e30a127c586"
+    },
+    {
+      "id": "UX1F-10",
+      "state": "partial-api",
+      "provenance": "hand_authored_synthetic",
+      "route": "overview",
+      "http_errors": {
+        "organization/agents": 403,
+        "reviews": 503
+      },
+      "operating_model": "company",
+      "fingerprint": "f67ba4d61d5d67ba31a8319d70e135eb8414ff750505226f82c7d48dc6bbe051"
+    },
+    {
+      "id": "UX1F-11",
+      "state": "viewer",
+      "provenance": "hand_authored_synthetic",
+      "route": "overview",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "d28abed6a711cc0b547394a34dba0bc5a039812e2a2b1caa2bd88b98ed9ba970"
+    },
+    {
+      "id": "UX1F-12",
+      "state": "session-expired",
+      "provenance": "hand_authored_synthetic",
+      "route": "overview",
+      "http_errors": {
+        "capabilities": 401
+      },
+      "operating_model": "company",
+      "fingerprint": "b2606841e04bca6b75f99aa4a9bf5cde1c37c54cbcb2e325f4e7124ecd0969e5"
+    },
+    {
+      "id": "UX1F-13",
+      "state": "long-labels",
+      "provenance": "hand_authored_synthetic",
+      "route": "knowledge",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "7108c7da649e651df5d7b1b5621556d324119a18d39701f1379a4cad7d031b80"
+    },
+    {
+      "id": "UX1F-14",
+      "state": "graph-80",
+      "provenance": "hand_authored_synthetic",
+      "route": "team",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "8906b987f235ad7dc8a28e2292da459a80c5402393da07d5ef1fdd864267c507"
+    },
+    {
+      "id": "UX1F-15",
+      "state": "roster-500",
+      "provenance": "hand_authored_synthetic",
+      "route": "team",
+      "http_errors": {},
+      "operating_model": "company",
+      "fingerprint": "4bbcfd66beedfa480496585a80cee5772066c2d98999cec6863c45731f723883"
+    },
+    {
+      "id": "UX1F-16",
+      "state": "source-revoked",
+      "provenance": "hand_authored_synthetic",
+      "route": "knowledge",
+      "http_errors": {
+        "knowledge/sources/00000000-0000-4000-8000-000000005109": 404
+      },
+      "operating_model": "company",
+      "fingerprint": "5dec45025ca9b2af06118919af8d6b3b6d583600318a8eb55dcae6659eb80f77"
+    }
+  ]
+}

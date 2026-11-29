@@ -1,0 +1,17 @@
+# Optional read-only staging credentials approved specifically for Agent Runs.
+x-agent-catalog: &agent-catalog
+  environment:
+    AGENTIC_COMPANY_WOO_AGENT_SECRETS_DIR: /run/secrets/woocommerce-agent
+  volumes:
+    - type: bind
+      source: ${AGENTIC_COMPANY_WOO_AGENT_SECRETS_PATH:?set a private Agent catalog credential directory}
+      target: /run/secrets/woocommerce-agent
+      read_only: true
+      bind:
+        create_host_path: false
+
+services:
+  api:
+    <<: *agent-catalog
+  chat-model-worker:
+    <<: *agent-catalog

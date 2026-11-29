@@ -1,0 +1,90 @@
+.missions-panel{margin-top:22px;padding:24px;border:1px solid light-dark(var(--ux-line),#343b50);border-radius:15px;background:var(--paper)}
+.mission-heading h2{font-size:21px;letter-spacing:-.5px;margin:6px 0}
+.mission-heading p:not(.eyebrow){font-size:12px;color:light-dark(var(--ux-muted),#9ba9be);line-height:1.6}
+.mission-form{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.mission-form label{font-size:12px;font-weight:700;color:light-dark(var(--ux-muted),#c8d0df)}
+.mission-form textarea{background:light-dark(var(--field),#111726);color:light-dark(var(--ux-text),#f8f8ff);border:1px solid light-dark(var(--ux-control),#43506c);border-radius:9px;padding:12px;resize:vertical;min-height:72px;font:inherit;font-size:13px}
+.mission-form textarea:focus{outline:1px solid var(--accent)}
+.mission-form button,.mission-actions button{align-self:flex-start;background:light-dark(var(--ux-action),#aeb3fb);color:light-dark(#fff,#15172d);padding:10px 15px;border:0;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.mission-form button:disabled,.mission-actions button:disabled{opacity:.5;cursor:not-allowed}
+.mission-list{display:grid;gap:12px;margin-top:19px;min-width:0}
+.mission-card{padding:17px;border:1px solid light-dark(var(--ux-line),#39425a);border-radius:11px;background:light-dark(var(--field),#141b29);min-width:0}
+.mission-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mission-card-top strong{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.mission-state{color:light-dark(var(--ux-muted),#c7d0f4);border:1px solid light-dark(var(--ux-control),#4d557b);border-radius:30px;padding:4px 10px;font-size:10px;text-transform:capitalize;white-space:nowrap}
+.mission-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+.mission-actions small{font-size:11px;color:light-dark(var(--ux-muted),#95a2b8)}
+.mission-proposal{font-size:12px;color:light-dark(var(--ux-muted),#c4cfe0);line-height:1.7;margin-top:12px;overflow-wrap:anywhere}
+.mission-proposal li{margin-bottom:5px}
+.mission-proposal strong{font-size:12px}
+.mission-proposal small{display:block;margin-top:14px;color:light-dark(var(--ux-muted),#939cb6);font-size:11px}
+.mission-empty{color:light-dark(var(--ux-muted),#8e9bb1);font-size:12px;margin-top:20px}
+.mission-error{color:light-dark(var(--ux-danger-text),#ffd1d1);background:light-dark(var(--ux-danger-surface),#51282f);border-radius:8px;padding:12px;font-size:12px;line-height:1.6}
+@media(max-width:650px){.missions-panel{padding:18px}.mission-card-top{flex-direction:column}}
+
+.mission-refresh{border:1px solid light-dark(var(--ux-control),#525f7c);background:light-dark(var(--ux-raised),#1b2640);color:light-dark(var(--ux-muted),#d1d9f8);padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.mission-refresh:hover{background:light-dark(var(--ux-raised),#293653)}
+
+.mission-approve,.mission-evidence button{border:1px solid light-dark(var(--ux-control),#8592ca);border-radius:9px;padding:9px 13px;background:light-dark(var(--ux-raised),#292f4e);color:light-dark(var(--ux-text),#dce2ff);font-size:12px;cursor:pointer}
+.mission-approve{display:block;margin-top:12px;background:light-dark(var(--ux-action),#adb3fa);color:light-dark(#fff,#141826);font-weight:700}
+.mission-plan-request{margin-top:16px}
+.mission-plan-request label{display:grid;gap:6px;max-width:24rem}
+.mission-plan-request select{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--ux-control);border-radius:8px;background:var(--ux-page);color:var(--ux-text);font:inherit}
+.mission-plan-request p{font-size:inherit;margin:10px 0}
+.mission-evidence{margin-top:14px;border:1px solid light-dark(var(--ux-control),#4e5975);padding:15px;border-radius:10px;background:light-dark(var(--ux-raised),#20283b)}
+.mission-evidence-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission-evidence p,.mission-evidence label{font-size:12px;color:light-dark(var(--ux-muted),#b6c4de);line-height:1.6}
+.mission-evidence code{font-size:11px}
+.mission-evidence textarea{width:100%;box-sizing:border-box;color:var(--ink);background:var(--field);border:1px solid light-dark(var(--ux-control),#576680);border-radius:7px;padding:10px;margin-top:8px}
+.mission-review-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.mission-evidence button:disabled{opacity:.5;cursor:not-allowed}
+.missions-panel{margin-top:0}
+.mission-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.mission-heading :is(h2,h3){font-size:19px;letter-spacing:-.4px;margin:0 0 5px;color:var(--ink)}
+.mission-heading p{font-size:13px!important;color:var(--muted)!important;margin:0}
+.mission-empty{min-height:290px;margin-top:20px;padding:28px;border:1px dashed var(--line-strong);border-radius:14px;background:var(--paper-muted);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--muted)}
+.mission-empty>span{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--accent-pale);color:var(--accent);font-size:25px}
+.mission-empty h3{font-size:19px;letter-spacing:-.4px;color:var(--ink);margin:15px 0 5px}
+.mission-empty p{max-width:470px;font-size:13px;line-height:1.6;margin:0}
+.mission-empty button{margin-top:20px;min-height:40px;padding:9px 16px;background:var(--accent-action);border:1px solid var(--accent-action);border-radius:8px;color:#fff;font-weight:700}
+@media(max-width:650px){.mission-heading{align-items:stretch}.mission-empty{min-height:250px;padding:23px}}
+.mission-evidence label{display:grid;gap:6px;margin:12px 0 5px;min-width:0}.mission-evidence select{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid var(--ux-control,#566580);border-radius:8px;background:var(--ux-page,#12182a);color:var(--ux-text,#e9f1ff);font:inherit}.mission-evidence code{overflow-wrap:anywhere;unicode-bidi:isolate}
+.agentic-company-ui .missions-panel{padding:0;border:0;background:transparent;box-shadow:none}
+@media(max-width:650px){.agentic-company-ui .missions-panel .mission-task-board{padding:8px 0;border:0;background:transparent}.agentic-company-ui .missions-panel .mission-task-content{margin-top:0}}
+.repair-readiness-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mission-detail-list { margin-block-start: 8px; }
+.mission-card-top h2 { margin: 0; font-size: clamp(17px, 2vw, 22px); line-height: 1.4; overflow-wrap: anywhere; }
+.mission-card .mission-current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block: 14px; }
+.mission-current h3 { margin: 0; font-size: 14px; }
+.mission-current-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mission-current-actions :is(a,button) { min-height: 40px; }
+.mission-current-actions a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--accent-action);
+  border-radius: 8px;
+  background: var(--accent-action);
+  color: #fff;
+  text-decoration: none;
+}
+.mission-current-actions a:hover { background: var(--accent-action-hover); }
+.mission-current-actions .mission-refresh { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+.mission-detail-list .mission-stages { gap: 5px 12px; margin-block: 16px; }
+.mission-detail-list .mission-stages li { border: 0; border-radius: 0; background: transparent; padding: 0 0 4px; }
+.mission-detail-list .mission-stages li[aria-current="step"] { border-block-end: 2px solid var(--accent); }
+@media (max-width: 650px) {
+  .agentic-company-ui .workspace-page-header.mission-detail-header { margin-block-end: 4px; }
+  .agentic-company-ui .workspace-back-link.mission-detail-back { margin-block-end: 2px; }
+}
+.mission-objective { margin-block: 12px; color: var(--muted); }
+.mission-objective p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mission-card [id][tabindex="-1"],.mission-card .technical-details[id] {
+  scroll-margin-block-start: calc(var(--app-masthead-height, 56px) + 54px);
+}
+[id^="task-review-"] { scroll-margin-block-start: calc(var(--app-masthead-height, 56px) + 52px); }
+.mission-next[aria-label="Repair readiness"] > details > summary {
+  min-height: 32px;
+  padding-block: 6px;
+  cursor: pointer;
+}

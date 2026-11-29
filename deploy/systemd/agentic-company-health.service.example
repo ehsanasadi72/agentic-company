@@ -1,0 +1,17 @@
+# Review paths/user and install only after target-host acceptance.
+[Unit]
+Description=Agentic Company private runtime health and transitions
+After=docker.service network-online.target
+# Connect an operator-owned alert handler with an OnFailure drop-in if desired.
+
+[Service]
+Type=oneshot
+User=agentic-company-operator
+Group=agentic-company-operator
+SupplementaryGroups=docker
+WorkingDirectory=/opt/agentic_company
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/usr/bin/make server-watch
+TimeoutStartSec=120
+Nice=10

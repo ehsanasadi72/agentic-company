@@ -1,0 +1,26 @@
+{
+  "portable": {
+    "format": "agentic_company.organization-template.v1",
+    "manifest": {
+      "id": "example.review-team",
+      "version": "1.0.0",
+      "core": "0.3.0-alpha.1",
+      "capability": "organization-template",
+      "scope": "workspace",
+      "effect": "save-template",
+      "required_role": "workspace-admin",
+      "execution": "declarative"
+    },
+    "definition": {
+      "name": "Document review",
+      "team_name": "Document review team",
+      "roles": [
+        {"key": "writer", "title": "Writer", "capabilities": ["writing"]},
+        {"key": "reviewer", "title": "Reviewer", "capabilities": ["quality_assurance"]}
+      ],
+      "edges": [
+        {"source": "reviewer", "target": "writer", "kind": "reviews_for"}
+      ]
+    }
+  }
+}

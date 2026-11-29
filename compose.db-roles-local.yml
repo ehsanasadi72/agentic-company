@@ -1,0 +1,143 @@
+# Opt-in Local development overlay. Private role files are prepared separately.
+x-role-env: &role-env
+  DATABASE_URL_FILE: /run/secrets/role_url
+
+services:
+  api:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_api
+    secrets: [{source: database_url_api, target: role_url}]
+  chat-model-worker:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_model_worker
+    secrets: [{source: database_url_model, target: role_url}]
+  execution-worker:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_executor
+    secrets: [{source: database_url_executor, target: role_url}]
+  worker:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_git_worker
+    secrets: [{source: database_url_git, target: role_url}]
+  qa-worker:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_qa_worker
+    secrets: [{source: database_url_qa, target: role_url}]
+  patch-snapshot-worker:
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_snapshot_worker
+    secrets: [{source: database_url_snapshot, target: role_url}]
+  task-dispatcher:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_dispatcher
+    secrets: [{source: database_url_dispatcher, target: role_url}]
+  task-coordinator:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_task_coordinator
+    secrets: [{source: database_url_task_coordinator, target: role_url}]
+  task-delivery-worker:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_task_delivery
+    secrets: [{source: database_url_task_delivery, target: role_url}]
+  task-interaction-worker:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_interactions
+    secrets: [{source: database_url_interactions, target: role_url}]
+  planner-worker:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_planner_worker
+    secrets: [{source: database_url_planner, target: role_url}]
+  advisory-worker:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_advisory_worker
+    secrets: [{source: database_url_advisory, target: role_url}]
+  patch-model-worker:
+    user: "10001:10001"
+    environment:
+      <<: *role-env
+      DATABASE_URL: !reset null
+      AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_patch_model_worker
+    secrets: [{source: database_url_patch_model, target: role_url}]
+
+  db-role-ops:
+    image: ${COMPOSE_PROJECT_NAME:?set the Local Compose project}-api:latest
+    profiles: [ops]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: [python, -m, agentic_company.db_role_provision]
+    environment:
+      DATABASE_URL: postgresql+psycopg://agentic_company:agentic_company_dev_only@db:5432/agentic_company
+      AGENTIC_COMPANY_ROLE_URL_ROOT: /run/role-secrets
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}
+        target: /run/role-secrets
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./scripts/db_role_grants.sql
+        target: /app/db_role_grants.sql
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      db: {condition: service_healthy}
+
+secrets:
+  database_url_api:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/api_url
+  database_url_model:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/model_url
+  database_url_executor:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/executor_url
+  database_url_git:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/git_url
+  database_url_qa:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/qa_url
+  database_url_snapshot:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/snapshot_url
+  database_url_dispatcher:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/dispatcher_url
+  database_url_task_coordinator:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/task_coordinator_url
+  database_url_task_delivery:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/task_delivery_url
+  database_url_interactions:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/interactions_url
+  database_url_planner:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/planner_url
+  database_url_advisory:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/advisory_url
+  database_url_patch_model:
+    file: ${AGENTIC_COMPANY_LOCAL_DB_ROLE_RUNTIME_DIR:?set the prepared private role directory}/patch_model_url

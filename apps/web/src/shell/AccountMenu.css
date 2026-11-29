@@ -1,0 +1,24 @@
+.account-sessions-dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  overflow: auto;
+}
+.account-sessions-dialog :is(header, footer, .account-session-row, .account-session-confirm) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.account-sessions-dialog :is(header, .account-session-row) { justify-content: space-between; }
+.account-sessions-dialog h2 { margin: 0; }
+.account-sessions-dialog h3 { margin: 16px 0 8px; font-size: 1rem; }
+.account-sessions-dialog footer { margin-top: 16px; }
+.account-session-list { list-style: none; padding: 0; margin: 0; }
+.account-session-row { padding: 10px 0; border-bottom: 1px solid var(--ux-line); }
+.account-session-times { display: grid; gap: 4px; color: var(--ux-muted); }
+.account-session-confirm > span { flex-basis: 100%; }
+@media (max-width: 480px) {
+  .account-sessions-dialog { padding: 14px; }
+  .account-sessions-dialog button { min-height: 44px; }
+}
