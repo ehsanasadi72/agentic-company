@@ -34,6 +34,7 @@ FROM base AS test
 USER root
 RUN pip install --no-cache-dir '.[dev]'
 COPY tests /opt/agentic_company/apps/api/tests
+COPY examples /opt/agentic_company/apps/api/examples
 COPY agentic_company /opt/agentic_company/apps/api/agentic_company
 COPY migrations /opt/agentic_company/apps/api/migrations
 COPY alembic.ini /opt/agentic_company/apps/api/alembic.ini

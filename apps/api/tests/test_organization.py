@@ -318,7 +318,7 @@ def portable_template(definition):
 
 
 def example_blueprint():
-    path = Path(__file__).resolve().parents[3] / "examples" / "review-team.blueprint.json"
+    path = Path(__file__).resolve().parents[1] / "examples" / "review-team.blueprint.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 

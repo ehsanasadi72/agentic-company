@@ -4,7 +4,7 @@ A Blueprint extension shares a team template between workspaces. A workspace adm
 
 ## Manifest
 
-The example at `examples/review-team.blueprint.json` contains the request body. The `portable.format` field selects the template schema, and `portable.definition` describes the team name, roles and relationships. The running API's OpenAPI document describes the request and response. Use its `info.version` to check compatibility.
+The example at `apps/api/examples/review-team.blueprint.json` contains the request body. The `portable.format` field selects the template schema, and `portable.definition` describes the team name, roles and relationships. The running API's OpenAPI document describes the request and response. Use its `info.version` to check compatibility.
 
 - `id` is a namespaced identifier for the package. `version` is its three-part release number. The template's definition name identifies the revision series inside the workspace.
 - `core` pins the exact API version supported by the package during Alpha.
@@ -19,7 +19,7 @@ Use the API with your current workspace administrator session. In network mode, 
 endpoint="http://127.0.0.1:5173/api/workspaces/${WORKSPACE_ID:?Set WORKSPACE_ID}/organization/templates"
 preview=$(curl --fail-with-body --silent --show-error \
   -H 'Content-Type: application/json' \
-  --data-binary @examples/review-team.blueprint.json "$endpoint")
+  --data-binary @apps/api/examples/review-team.blueprint.json "$endpoint")
 printf '%s\n' "$preview" | jq .
 ```
 
@@ -28,7 +28,7 @@ For a new template or revision, review the manifest, definition and changes befo
 ```sh
 plan_sha256=$(printf '%s\n' "$preview" | jq -er '.plan_sha256')
 jq --arg sha "$plan_sha256" '. + {expected_plan_sha256: $sha}' \
-  examples/review-team.blueprint.json |
+  apps/api/examples/review-team.blueprint.json |
   curl --fail-with-body --silent --show-error \
     -H 'Content-Type: application/json' --data-binary @- "$endpoint"
 ```
