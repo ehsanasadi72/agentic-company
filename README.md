@@ -24,6 +24,8 @@ python3 scripts/demo_workspace.py
 
 Open the printed **Sample tasks** link. The fictional workshop project includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for your review. Run `make local-down` to stop the services and keep the data. [Deployment and troubleshooting](docs/DEPLOYMENT.md)
 
+For a software example, seed a preview release project with `python3 scripts/demo_workspace.py --scenario software`. Its release notes task waits for recorded API health evidence. Both examples can share the same Local workspace. [Walk through the examples](docs/WORKSPACE.md)
+
 ## Alpha scope
 
 - **Available in Local.** Workspaces, Projects, tasks with owners and prerequisites, and versioned Knowledge. The sample runs without a model key.

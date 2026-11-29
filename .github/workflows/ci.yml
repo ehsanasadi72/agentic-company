@@ -65,8 +65,10 @@ jobs:
           make local-doctor
           make local-up
           make local-smoke
-          first="$(python scripts/demo_workspace.py)"
-          test "$first" = "$(python scripts/demo_workspace.py)"
+          workshop="$(python scripts/demo_workspace.py)"
+          software="$(python scripts/demo_workspace.py --scenario software)"
+          test "$workshop" = "$(python scripts/demo_workspace.py)"
+          test "$software" = "$(python scripts/demo_workspace.py --scenario software)"
       - name: Verify the private database role copy
         env:
           AGENTIC_COMPANY_TEST_DOCKER: '1'
