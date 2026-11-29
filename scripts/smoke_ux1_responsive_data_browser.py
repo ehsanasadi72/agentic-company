@@ -27,7 +27,7 @@ def visit(page, base_url, workspace_id, label, set_zoom=None):
         page.locator('.workspace-page-header h1, .workspace-header h1').wait_for()
         if section == 'conversations' and label.startswith('320x'):
             composer = page.get_by_role('textbox', name='Your message', exact=True)
-            composer.fill('پیش‌نویس موبایل SKU-123')
+            composer.fill('Mobile draft SKU-123')
             original = page.viewport_size
             page.set_viewport_size({'width': original['width'], 'height': 360})
             composer.scroll_into_view_if_needed()
@@ -36,7 +36,7 @@ def visit(page, base_url, workspace_id, label, set_zoom=None):
             save.scroll_into_view_if_needed()
             assert save.bounding_box()['y'] + save.bounding_box()['height'] <= page.locator('.ux-mobile-nav').bounding_box()['y'] + 1
             page.set_viewport_size(original)
-            assert composer.input_value() == 'پیش‌نویس موبایل SKU-123'
+            assert composer.input_value() == 'Mobile draft SKU-123'
         if section == 'knowledge':
             page.locator('.knowledge-layout aside button').first.click()
             page.locator('.knowledge-source-text.safe-markdown h1').wait_for()

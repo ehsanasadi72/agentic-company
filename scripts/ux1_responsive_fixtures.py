@@ -8,7 +8,7 @@ STAMP = '2026-01-01T00:00:00Z'
 AGENT, TEAM, MISSION, TASK, PROJECT, GOAL, THREAD, MESSAGE, SOURCE, EXECUTION = [
     f'00000000-0000-4000-8000-{number:012d}' for number in range(5101, 5111)]
 SPECIALIST = '00000000-0000-4000-8000-000000005111'
-LONG = 'بررسی محصول و هماهنگی تیم — SKU-VERY-LONG-UNBROKEN-REFERENCE-123456789012345678901234567890'
+LONG = 'Review the product and coordinate the team — SKU-VERY-LONG-UNBROKEN-REFERENCE-123456789012345678901234567890'
 URL = 'https://example.invalid/products/very-long-unbroken-reference-123456789012345678901234567890'
 
 
@@ -28,7 +28,7 @@ def records_for(workspace_id, *, include_supplemental=True):
     project = {'id': PROJECT, 'workspace_id': workspace_id, 'name': LONG, 'description': URL,
                'status': 'active', 'version': 1, 'created_at': STAMP, 'updated_at': STAMP}
     goal = {'id': GOAL, 'workspace_id': workspace_id, 'title': LONG, 'description': URL,
-            'metric_name': LONG, 'metric_unit': 'تومان', 'baseline_value': '1234567890.50', 'target_value': '2345678901.75',
+            'metric_name': LONG, 'metric_unit': 'USD', 'baseline_value': '1234567890.50', 'target_value': '2345678901.75',
             'direction': 'increase', 'horizon_on': '2027-01-01', 'status': 'active', 'version': 1,
             'owner_is_current_user': False, 'created_at': STAMP, 'updated_at': STAMP}
     agent = {'id': AGENT, 'workspace_id': workspace_id, 'name': LONG, 'role': LONG, 'enabled': True,
@@ -47,7 +47,7 @@ def records_for(workspace_id, *, include_supplemental=True):
               'visibility': 'private', 'response_available': True, 'created_at': STAMP}
     source = {'id': SOURCE, 'workspace_id': workspace_id, 'title': LONG, 'format': 'markdown',
               'visibility': 'workspace', 'status': 'active', 'version': 1, 'current_revision': 1,
-              'content_revision': 1, 'content': '# محصول\n\n' + URL + '\n\n```text\n' + 'SKU-' * 90 + '\n```',
+              'content_revision': 1, 'content': '# Product\n\n' + URL + '\n\n```text\n' + 'SKU-' * 90 + '\n```',
               'content_sha256': 'c' * 64, 'owner_is_current_user': False, 'created_at': STAMP}
     inbox = {'id': TASK, 'kind': 'mission', 'mission_id': MISSION, 'title': LONG, 'expected_result': URL,
              'state': 'review_ready', 'owner_agent_id': AGENT, 'owner_type': 'agent', 'owner_is_current_user': False,

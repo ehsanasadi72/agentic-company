@@ -8,8 +8,8 @@ from playwright.sync_api import sync_playwright
 
 def run(base_url: str, workspace_id: str, chrome: str):
     first = {"id": "00000000-0000-4000-8000-000000000801", "kind": "standalone",
-             "mission_id": None, "title": "بررسی مشخصات محصول بسیار طولانی برای فروشگاه نمونه و ثبت نتیجه",
-             "expected_result": "خروجی قابل بررسی با ارجاع به مشخصات واقعی محصول و بدون حدس یا تغییر قیمت",
+             "mission_id": None, "title": "Review the long sample product specification and record the result",
+             "expected_result": "Record a reviewable result with product evidence and leave pricing unchanged",
              "state": "pending", "owner_agent_id": None, "owner_type": "human",
              "owner_is_current_user": True, "priority": "normal", "due_on": None,
              "created_at": "2026-11-17T00:00:00Z"}

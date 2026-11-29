@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 A, B, MESSAGE, TURN, SOURCE, MEMORY = [f'00000000-0000-4000-8000-{number:012d}' for number in range(4101, 4107)]
-CONTENT = '🧵 قیمت SKU-42 برابر ۱۲۳ است.'
+CONTENT = '🧵 The price of SKU-42 is 123.'
 DIGEST = hashlib.sha256(CONTENT.encode()).hexdigest()
 
 

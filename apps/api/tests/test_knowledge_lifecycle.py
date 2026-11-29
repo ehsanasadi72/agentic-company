@@ -20,7 +20,7 @@ def lifecycle(tmp_path):
     with TestClient(create_app(url)) as client:
         wid = client.post('/api/workspaces', json={'name': 'Knowledge', 'blueprint_id': 'blank'}).json()['id']
         base = f'/api/workspaces/{wid}/knowledge/sources'
-        created = client.post(base, json=source(content='کالای نمونه SKU-42', visibility='workspace')).json()
+        created = client.post(base, json=source(content='Sample product SKU-42', visibility='workspace')).json()
         try:
             yield client, wid, base, created, factory
         finally:
@@ -34,7 +34,7 @@ def pinned(version=1, revision=1):
 def test_export_contains_only_current_revision_and_safe_metadata(lifecycle):
     client, _, base, doc, _ = lifecycle
     path = f"{base}/{doc['id']}"
-    content = 'Current فارسی 😀 SKU-99'
+    content = 'Current review 😀 SKU-99'
     assert client.post(path + '/revisions', json={'request_id': str(uuid4()),
         'expected_version': 1, 'content': content}).status_code == 201
     assert client.get(path + '/export', params=pinned()).status_code == 409

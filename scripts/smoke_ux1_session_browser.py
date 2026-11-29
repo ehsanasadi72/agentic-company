@@ -31,7 +31,7 @@ def run(base_url, workspace_id, chrome):
             page.route(f'**/api/workspaces/{workspace_id}/capabilities', access)
             page.goto(f'{base_url.rstrip("/")}/workspaces/{workspace_id}/tasks/new', wait_until='networkidle')
             draft = page.get_by_role('textbox', name='Task title', exact=True)
-            draft.fill('پیش‌نویس خصوصی SKU-123')
+            draft.fill('Private draft SKU-123')
             page.get_by_text('Local operator access', exact=True).click()
             expired[0] = True
             page.get_by_role('button', name='Refresh access', exact=True).click()
@@ -50,7 +50,7 @@ def run(base_url, workspace_id, chrome):
             other_account[0], expired[0] = False, False
             modal.get_by_role('button', name='I signed in — check session').click()
             modal.wait_for(state='hidden')
-            assert draft.input_value() == 'پیش‌نویس خصوصی SKU-123'
+            assert draft.input_value() == 'Private draft SKU-123'
             page.wait_for_function('document.activeElement.tagName === "H1"')
             assert not writes and not errors, (writes, errors)
             print(json.dumps({'expired_session': 'pass', 'different_identity_refused': True,

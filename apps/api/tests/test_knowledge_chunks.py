@@ -79,7 +79,7 @@ def test_migration_backfills_existing_source_and_keeps_original_revision(tmp_pat
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     command.upgrade(config, "managed_text_artifacts")
     wid, sid, rid = str(uuid4()), str(uuid4()), str(uuid4())
-    content = "نسخهٔ قبلی كالا SKU-42"
+    content = "Prior version Ｃafe SKU-42"
     engine = create_engine(url)
     with engine.begin() as connection:
         connection.execute(text("INSERT INTO workspaces (id,name,description,blueprint_id,created_at) VALUES (:wid,'Fixture','','blank',CURRENT_TIMESTAMP)"), {"wid": wid})
@@ -95,8 +95,8 @@ def test_migration_backfills_existing_source_and_keeps_original_revision(tmp_pat
     command.upgrade(config, "head")
     verify_schema(engine)
     with TestClient(create_app(url)) as client:
-        hit = client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "کالا"}).json()["items"][0]
-        assert hit["source_id"] == sid and hit["quote"] == "كالا"
+        hit = client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "Cafe"}).json()["items"][0]
+        assert hit["source_id"] == sid and hit["quote"] == "Ｃafe"
         assert client.get(f"/api/workspaces/{wid}/knowledge/sources/{sid}").json()["content"] == content
     engine.dispose()
 

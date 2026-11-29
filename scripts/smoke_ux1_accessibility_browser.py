@@ -152,12 +152,12 @@ def audit(args):
                 assert title.evaluate('(e)=>e===document.activeElement && e.validity.valueMissing'), \
                     'Required-field validation must identify and focus the invalid input without a write'
                 keyboard_to(page, title)
-                page.keyboard.insert_text('پیش‌نویس گفتگو')
+                page.keyboard.insert_text('Conversation draft')
                 activate(page, page.locator('.conversation-list button').first)
                 composer = page.get_by_role('textbox', name='Your message', exact=True)
                 keyboard_to(page, composer)
                 page.keyboard.type('SKU-42 ')
-                page.keyboard.insert_text('محصول آزمایشی')
+                page.keyboard.insert_text('Test product')
                 assert 'SKU-42' in composer.input_value()
                 assert composer.get_attribute('dir') == 'auto'
 
@@ -175,7 +175,7 @@ def audit(args):
                 assert decision.input_value() == 'accepted'
                 feedback = page.get_by_role('textbox', name='Review note', exact=True)
                 keyboard_to(page, feedback)
-                page.keyboard.insert_text('بررسی شواهد SKU-42؛ پیش‌نویس بدون ارسال')
+                page.keyboard.insert_text('Inspect evidence for SKU-42, unsent draft')
                 assert feedback.get_attribute('dir') == 'auto'
                 assert feedback.get_attribute('aria-describedby')
                 code = page.locator('code[dir="ltr"]')

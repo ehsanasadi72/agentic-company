@@ -170,7 +170,7 @@ def test_intake_routes_intent_and_persists_approved_effects(tmp_path, master_key
             assert task["owner_is_current_user"] and task["state"] == "pending"
             assert task["origin_turn_id"] == initial["turn"]["id"]
             task_status = client.post(path, json={"request_id": str(uuid4()), "conversation_id": cid,
-                                                   "content": "کارم الان کجاست؟"}).json()["turn"]
+                                                   "content": "Where is my task?"}).json()["turn"]
             assert task_status["run_id"] is None and "Check checkout" in task_status["response_text"]
             assert targets[0] in task_status["response_text"] and "pending" in task_status["response_text"]
             agents = client.get(base+"/organization/agents").json()
@@ -323,9 +323,9 @@ def test_automatic_repair_at_settlement(tmp_path, master_key, case, monkeypatch)
         if case in {"named", "ambiguous"}:
             change = client.put(base + "/projects/" + project["id"], json={
                 "expected_version":project["version"], "name":project["name"], "description":project["description"],
-                "status":"active", "aliases":["فروشگاه آلدر"]})
+                "status":"active", "aliases":["Alder Store"]})
             assert change.status_code == 200
-            text = "این بخش سایت مشکل داره توی فروشگاه آلدر"
+            text = "This section is broken on the Alder Store"
             if case == "ambiguous":
                 text = "Compare Other brand. " + text
         intake = client.post(base + "/assistant/requests", json={
@@ -424,7 +424,7 @@ def test_automatic_repair_at_settlement(tmp_path, master_key, case, monkeypatch)
             "request_id":str(uuid4()), "name":"Other site", "description":"Out of scope"}).json()
         assert client.post(endpoint + "/0", json={**payload, "repair_project_id":foreign_project["id"]}).status_code == 404
         aliases = {"expected_version":project["version"], "name":project["name"], "description":project["description"],
-                   "status":"active", "aliases":["فروشگاه آلدر"]}
+                   "status":"active", "aliases":["Alder Store"]}
         updated = client.put(base + "/projects/" + project["id"], json=aliases)
         assert updated.status_code == 200, updated.text
         assert updated.json()["aliases"] == aliases["aliases"]
@@ -437,7 +437,7 @@ def test_automatic_repair_at_settlement(tmp_path, master_key, case, monkeypatch)
         assert client.get(endpoint).json()["items"][0]["project_id"] is None
         # A matching alternate name is resolved in this same thread and does not request inference.
         followup = {"request_id":str(uuid4()), "conversation_id":cid,
-                    "content":"منظورم فروشگاه آلدر بود", "repair_mission_id":item["target_id"]}
+                    "content":"I meant Alder Store", "repair_mission_id":item["target_id"]}
         confirmed = client.post(path, json=followup)
         assert confirmed.status_code == 201, confirmed.text
         local_turn = confirmed.json()["turn"]

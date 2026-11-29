@@ -23,7 +23,7 @@ def run(web_url, chrome):
                     records = records_for(WORKSPACE)
                     key = f'knowledge/sources/{SOURCE}'
                     source = {**records[key], 'title': 'Inventory manual', 'version': 2, 'current_revision': 2,
-                              'content_revision': 2, 'content': 'Current فارسی 😀 SKU-88',
+                              'content_revision': 2, 'content': 'Current review 😀 SKU-88',
                               'owner_is_current_user': case != 'viewer'}
                     source['content_sha256'] = hashlib.sha256(source['content'].encode()).hexdigest()
                     other = {**source, 'id': OTHER, 'title': 'Other manual'}
@@ -115,11 +115,11 @@ def run(web_url, chrome):
                             expect(page.get_by_text('Source maintenance', exact=True)).to_have_count(0)
                         else:
                             draft = page.get_by_label('New revision')
-                            draft.fill('پیش‌نویس حفظ شود')
+                            draft.fill('Preserve the draft')
                             refresh = page.get_by_role('button', name='Refresh', exact=True)
                             with page.expect_response(lambda res: res.url.endswith('/revisions/2')):
                                 refresh.click()
-                            expect(draft).to_have_value('پیش‌نویس حفظ شود')
+                            expect(draft).to_have_value('Preserve the draft')
                             failed_detail = root + '/revisions/2'
                             page.route(failed_detail, lambda route: route.fulfill(status=503, json={}))
                             refresh.click()
@@ -127,15 +127,15 @@ def run(web_url, chrome):
                             expect(draft).to_have_count(0)
                             page.unroute(failed_detail)
                             refresh.click()
-                            expect(draft).to_have_value('پیش‌نویس حفظ شود')
+                            expect(draft).to_have_value('Preserve the draft')
                             page.get_by_text('Source maintenance', exact=True).click()
                             action = page.get_by_role('button', name='Rebuild search index', exact=True)
                             action.click()
                             expect(page.get_by_text('Search index rebuilt for revision 2. Your draft was kept.', exact=True)).to_be_visible()
-                            assert draft.input_value() == 'پیش‌نویس حفظ شود'
+                            assert draft.input_value() == 'Preserve the draft'
                             action.click()
                             expect(page.locator('.knowledge-error')).to_contain_text('The saved state changed.')
-                            assert draft.input_value() == 'پیش‌نویس حفظ شود' and len(rebuilds) == 2
+                            assert draft.input_value() == 'Preserve the draft' and len(rebuilds) == 2
                             page.get_by_role('button', name='Export JSON', exact=True).click()
                             expect(page.locator('.knowledge-error')).to_contain_text('The saved state changed.')
                             assert len(downloads) == 1

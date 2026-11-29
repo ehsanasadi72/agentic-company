@@ -211,14 +211,14 @@ def test_task_filters_are_scoped_paginated_and_literal(tmp_path):
         def create(title,**fields):
             data={'request_id':str(uuid4()),'title':title,'expected_result':'A useful verified result',**fields}
             response=client.post(base,json=data);assert response.status_code==201;return response.json()
-        first=create('Persian سلام 100% review',priority='high',due_on='2027-03-21',assign_to_self=True)
-        second=create('Persian سلام second',priority='high',due_on='2027-03-20',assign_to_self=True)
+        first=create('Catalog review 100% review',priority='high',due_on='2027-03-21',assign_to_self=True)
+        second=create('Catalog review second',priority='high',due_on='2027-03-20',assign_to_self=True)
         create('Normal task')
         assert client.post(f'/api/workspaces/{two}/manual-tasks',json={'request_id':str(uuid4()),
-            'title':'Persian سلام outsider','expected_result':'A verified other result','priority':'high'}).status_code==201
-        page=client.get(base,params={'priority':'high','owner':'mine','due_before':'2027-03-21','q':'سلام','limit':1}).json()
+            'title':'Catalog review outsider','expected_result':'A verified other result','priority':'high'}).status_code==201
+        page=client.get(base,params={'priority':'high','owner':'mine','due_before':'2027-03-21','q':'review','limit':1}).json()
         assert len(page['items'])==1 and page['next_cursor']
-        page2=client.get(base,params={'priority':'high','owner':'mine','due_before':'2027-03-21','q':'سلام',
+        page2=client.get(base,params={'priority':'high','owner':'mine','due_before':'2027-03-21','q':'review',
                                       'limit':1,'after':page['next_cursor']}).json()
         assert {page['items'][0]['id'],page2['items'][0]['id']}=={first['id'],second['id']}
         assert len(client.get(base,params={'q':'100%'}).json()['items'])==1

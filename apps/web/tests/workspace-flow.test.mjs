@@ -90,14 +90,14 @@ test('workspace assistant entry and private thread routes preserve their workspa
 });
 
 test('one valid task proposal is editable data and plain responses keep their original text', () => {
-  const result = {title:'بازبینی پرداخت',expected_result:'A reviewed checkout test is recorded'};
+  const result = {title:'Review checkout',expected_result:'A reviewed checkout test is recorded'};
   const block = data => '```task-draft\n' + JSON.stringify(data) + '\n```';
   assert.deepEqual(parseTaskDraft('Proposed task:\n' + block(result)), result);
   assert.equal(parseTaskDraft('Which site should I use?'), null);
   assert.equal(parseTaskDraft(block({...result, tool:'publish'})), null);
   assert.equal(parseTaskDraft(block({...result, title:'Any\u0000title'})), null);
   assert.equal(parseTaskDraft(block(result) + '\n' + block(result)), null);
-  assert.equal(visibleTaskRequest('کار من' + taskDraftInstructions), 'کار من');
+  assert.equal(visibleTaskRequest('My work' + taskDraftInstructions), 'My work');
   assert.equal(visibleTaskRequest('Original text'), 'Original text');
 });
 
@@ -373,8 +373,8 @@ test('knowledge search encodes the query and returns revision references',async(
   globalThis.fetch=async url=>{requested=String(url);return{ok:true,status:200,json:async()=>result};};
   try {
     const module=loadTypeScript('api.ts',{'./accessState':loadTypeScript('accessState.ts')});
-    assert.deepEqual(await module.api.searchKnowledge(wid,'کالا & SKU-42'),result);
-    assert.ok(requested.includes('q='+encodeURIComponent('کالا & SKU-42')));
+    assert.deepEqual(await module.api.searchKnowledge(wid,'Café & SKU-42'),result);
+    assert.ok(requested.includes('q='+encodeURIComponent('Café & SKU-42')));
   } finally {globalThis.fetch=oldFetch;}
 });
 test('plan revision sends the exact source hash and one idempotent request',async()=>{
@@ -593,8 +593,8 @@ test('memory search encodes a private query without sending a model request',asy
   globalThis.fetch=async url=>{calls++;requested=String(url);return{ok:true,status:200,json:async()=>({items:[]})};};
   try {
     const module=loadTypeScript('api.ts',{'./accessState':loadTypeScript('accessState.ts')});
-    assert.deepEqual(await module.api.searchMemory(wid,'کالا & SKU-42'),{items:[]});
-    assert.ok(requested.includes('/memory/search?q='+encodeURIComponent('کالا & SKU-42')));
+    assert.deepEqual(await module.api.searchMemory(wid,'Café & SKU-42'),{items:[]});
+    assert.ok(requested.includes('/memory/search?q='+encodeURIComponent('Café & SKU-42')));
     assert.equal(calls,1);
   }finally{globalThis.fetch=oldFetch;}
 });

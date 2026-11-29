@@ -11,7 +11,7 @@ from agentic_company.main import create_app
 from test_security import grant, secured, signing_key, workspace  # noqa: F401
 
 
-def source(title="Runbook", content="سلام دنیا", visibility="private"):
+def source(title="Runbook", content="Hello, world", visibility="private"):
     return {"request_id": str(uuid4()), "title": title, "content": content,
             "format": "markdown", "visibility": visibility}
 
@@ -28,18 +28,18 @@ def test_source_revision_idempotency_and_revoke(tmp_path):
         assert document["current_revision"] == 1 and document["version"] == 1
         assert client.post(base, json=payload).json()["id"] == sid
         assert client.post(base, json={**payload, "content": "changed"}).status_code == 409
-        assert client.get(f"{base}/{sid}").json()["content"] == "سلام دنیا"
+        assert client.get(f"{base}/{sid}").json()["content"] == "Hello, world"
         assert client.get(f"{base}/{sid}").json()["content_revision"] == 1
 
-        revision = {"request_id": str(uuid4()), "expected_version": 1, "content": "سلام نسخه دوم"}
+        revision = {"request_id": str(uuid4()), "expected_version": 1, "content": "Hello, second revision"}
         changed = client.post(f"{base}/{sid}/revisions", json=revision)
         assert changed.status_code == 201, changed.text
         assert changed.json()["content_revision"] == 2 and changed.json()["version"] == 2
         assert client.post(f"{base}/{sid}/revisions", json=revision).json()["content_revision"] == 2
         assert client.post(f"{base}/{sid}/revisions", json={**revision, "content": "other"}).status_code == 409
         assert client.post(f"{base}/{sid}/revisions", json={**revision, "request_id": str(uuid4())}).status_code == 409
-        assert client.get(f"{base}/{sid}/revisions/1").json()["content"] == "سلام دنیا"
-        assert client.get(f"{base}/{sid}").json()["content"] == "سلام نسخه دوم"
+        assert client.get(f"{base}/{sid}/revisions/1").json()["content"] == "Hello, world"
+        assert client.get(f"{base}/{sid}").json()["content"] == "Hello, second revision"
         assert client.delete(f"{base}/{sid}?expected_version=1").status_code == 409
         assert client.delete(f"{base}/{sid}?expected_version=2").status_code == 204
         assert client.delete(f"{base}/{sid}?expected_version=2").status_code == 204

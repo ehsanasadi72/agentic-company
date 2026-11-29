@@ -32,7 +32,7 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
             page.route(root + "/capabilities", lambda route: reply(route, {"mode": "local", "role": "operator", "edit": True, "review": True, "manage": True,
                 "operations": [{"method": "POST", "route": "/api/workspaces/{workspace_id}/missions/{mission_id}/tasks/{task_id}/review"}]}))
             page.route(root + "/work-inbox*", lambda route: (inbox_reads.append(route.request.url), reply(route, {"items": [{
-                "id": TASK, "kind": "mission", "mission_id": MISSION, "title": "Review catalog Task — بررسی موجودی SKU-EXTREMELY-LONG-UNBROKEN-12345678901234567890",
+                "id": TASK, "kind": "mission", "mission_id": MISSION, "title": "Review catalog Task — Stock review SKU-EXTREMELY-LONG-UNBROKEN-12345678901234567890",
                 "expected_result": "Catalog result must be reviewed", "state": "review_ready", "owner_agent_id": AGENT,
                 "owner_type": "agent", "owner_is_current_user": False, "priority": "normal", "due_on": None,
                 "created_at": "2026-01-01T00:00:00Z"}], "next_cursor": None})))
@@ -46,13 +46,13 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
                 {"id": "consultation-1", "mission_id": MISSION, "parent_id": None,
                  "from_agent_id": AGENT, "to_agent_id": "specialist-1", "kind": "consult",
                  "purpose": "Inspect catalog", "expected_result": "Grounded source advice",
-                 "state": "completed", "response": "شواهد ثبت‌شده برای SKU-123: موجودی نیازمند تطبیق است.", "hops": 1},
+                 "state": "completed", "response": "Recorded evidence for SKU-123: reconcile the stock count.", "hops": 1},
                 {"id": "unrelated-consultation", "mission_id": MISSION, "parent_id": None,
                  "from_agent_id": AGENT, "to_agent_id": "specialist-1", "kind": "consult",
                  "purpose": "Other work", "expected_result": "Other advice", "state": "completed",
                  "response": "Unrelated evidence must not be selected", "hops": 1}]))
             task = {"id": TASK, "workspace_id": workspace_id, "mission_id": MISSION, "plan_sha256": "a" * 64,
-                    "task_key": "catalog-1", "title": "Review catalog Task — بررسی موجودی SKU-EXTREMELY-LONG-UNBROKEN-12345678901234567890", "expected_result": "Catalog result must be reviewed https://example.invalid/products/long-unbroken-reference-12345678901234567890",
+                    "task_key": "catalog-1", "title": "Review catalog Task — Stock review SKU-EXTREMELY-LONG-UNBROKEN-12345678901234567890", "expected_result": "Catalog result must be reviewed https://example.invalid/products/long-unbroken-reference-12345678901234567890",
                     "required_capabilities": ["catalog"], "owner_agent_id": AGENT, "state": "reviewed" if scenario == 'reviewed' else "review_ready",
                     "readiness": "review_ready", "attempts": 1, "attempt_limit": 3,
                     "prerequisite_ids": [], "waiting_for_ids": [], "waiting_for_delegated_child_ids": [],
@@ -98,7 +98,7 @@ def run(base_url: str, workspace_id: str, chrome: str, width: int, scenario: str
             page.get_by_role("link", name="Review catalog Task").first.click()
             page.get_by_role("button", name="Evidence", exact=True).click()
             assert page.get_by_text("Pinned revision").count() == 1
-            assert page.get_by_text("شواهد ثبت‌شده برای SKU-123:", exact=False).count() == (0 if scenario == 'missing-evidence' else 1)
+            assert page.get_by_text("Recorded evidence for SKU-123:", exact=False).count() == (0 if scenario == 'missing-evidence' else 1)
             assert page.get_by_text("Unrelated evidence must not be selected").count() == 0
             if scenario == 'qa-mismatch':
                 page.get_by_text('Task QA status unavailable.', exact=False).wait_for()

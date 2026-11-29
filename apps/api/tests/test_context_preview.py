@@ -25,7 +25,7 @@ def test_preview_pins_exact_selected_sources_and_rechecks_changes(tmp_path):
     with TestClient(create_app(url)) as client:
         wid = client.post("/api/workspaces", json={"name": "Fixture", "blueprint_id": "blank"}).json()["id"]
         sid = client.post(f"/api/workspaces/{wid}/knowledge/sources",
-            json=source(content="SKU-42 کالا", visibility="workspace")).json()["id"]
+            json=source(content="SKU-42 Café", visibility="workspace")).json()["id"]
         hit = client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "SKU-42"}).json()["items"][0]
         note = memory(client, wid).json()
         route = f"/api/workspaces/{wid}/context-preview"

@@ -235,11 +235,11 @@ def test_task_title_migration_preserves_data_and_refuses_unsafe_downgrade(tmp_pa
     with engine.begin() as connection:
         assert connection.execute(text("SELECT title FROM mission_tasks WHERE id = 'old'")).scalar_one() == "old title"
         connection.execute(text("INSERT INTO mission_tasks (id, workspace_id, mission_id, plan_sha256, task_key, title, expected_result, state, attempts, version, created_at, updated_at) VALUES (:id, :wid, :mid, :sha, :task_key, :title, :result, :state, 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"),
-                           {"id": "new", "wid": "w", "mid": "m", "sha": "a" * 64, "task_key": "new", "title": "ی" * 400, "result": "result", "state": "pending"})
+                           {"id": "new", "wid": "w", "mid": "m", "sha": "a" * 64, "task_key": "new", "title": "Y" * 400, "result": "result", "state": "pending"})
     with pytest.raises(RuntimeError, match="longer than 160"):
         command.downgrade(config, "ux_evidence")
     with engine.begin() as connection:
-        assert connection.execute(text("SELECT title FROM mission_tasks WHERE id = 'new'")).scalar_one() == "ی" * 400
+        assert connection.execute(text("SELECT title FROM mission_tasks WHERE id = 'new'")).scalar_one() == "Y" * 400
         connection.execute(text("DELETE FROM mission_tasks WHERE id = 'new'"))
     command.downgrade(config, "ux_evidence")
     with engine.connect() as connection:
@@ -273,14 +273,14 @@ def test_manual_task_digest_migration_backfills_without_losing_original_data(tmp
         connection.execute(text("INSERT INTO workspaces (id,name,description,blueprint_id,created_at) "
             "VALUES ('w','Synthetic workspace','','blank',CURRENT_TIMESTAMP)"))
         connection.execute(text("INSERT INTO mission_tasks (id, workspace_id, mission_id, plan_sha256, request_key, task_key, title, expected_result, state, attempts, version, created_at, updated_at) VALUES ('one', 'w', NULL, NULL, 'request', 'manual-one', :title, :result, 'pending', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"),
-                           {"title": "بررسی کالا", "result": "نتیجه کاملاً مشخص"})
+                           {"title": "Review the item", "result": "A clear result"})
     command.upgrade(config, "manual_task_request_digest")
     with pytest.raises(RuntimeError, match="request identity"):
         command.downgrade(config, "manual_task_foundation")
     command.upgrade(config, "head")
     with engine.connect() as connection:
         row = connection.execute(text("SELECT title, expected_result, request_sha256 FROM mission_tasks WHERE id='one'")).one()
-        assert row[0] == "بررسی کالا" and row[1] == "نتیجه کاملاً مشخص"
+        assert row[0] == "Review the item" and row[1] == "A clear result"
         assert row[2] == request_digest(row[0], row[1], None)
     with pytest.raises(RuntimeError, match="application data exists"):
         command.downgrade(config, "manual_task_foundation")

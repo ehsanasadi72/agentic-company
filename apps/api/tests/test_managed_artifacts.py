@@ -18,7 +18,7 @@ CLIPBOARD_PNG = base64.b64decode(
 )
 
 
-def upload(client, wid, data=b"SKU-42 \xd8\xb3\xd9\x84\xd8\xa7\xd9\x85", *, key=None, name="items.txt", visibility="private", headers=None):
+def upload(client, wid, data="SKU-42 Café".encode(), *, key=None, name="items.txt", visibility="private", headers=None):
     return client.post(f"/api/workspaces/{wid}/artifacts", params={
         "request_id": key or str(uuid4()), "filename": name, "visibility": visibility,
         "confirm_workspace_visibility": visibility == "workspace"},
@@ -32,12 +32,12 @@ def test_upload_import_search_and_idempotency(tmp_path):
         created = upload(client, wid, key=key)
         assert created.status_code == 201, created.text
         artifact = created.json()
-        assert artifact["size_bytes"] == len("SKU-42 سلام".encode())
+        assert artifact["size_bytes"] == len("SKU-42 Café".encode())
         assert upload(client, wid, key=key).json()["id"] == artifact["id"]
         assert upload(client, wid, key=key, data=b"changed").status_code == 409
         base = f"/api/workspaces/{wid}/artifacts/{artifact['id']}"
         download = client.get(base + "/content")
-        assert download.status_code == 200 and download.content == "SKU-42 سلام".encode()
+        assert download.status_code == 200 and download.content == "SKU-42 Café".encode()
         assert download.headers["x-content-type-options"] == "nosniff"
         assert download.headers["content-disposition"].startswith("attachment;")
         import_key = str(uuid4())
@@ -49,7 +49,7 @@ def test_upload_import_search_and_idempotency(tmp_path):
         assert client.post(route, json=payload).json()["id"] == source["id"]
         assert client.post(route, json={**payload, "title": "Other"}).status_code == 409
         detail = client.get(f"/api/workspaces/{wid}/knowledge/sources/{source['id']}").json()
-        assert detail["artifact_id"] == artifact["id"] and detail["content"] == "SKU-42 سلام"
+        assert detail["artifact_id"] == artifact["id"] and detail["content"] == "SKU-42 Café"
         assert client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "sku-42"}).json()["items"][0]["source_id"] == source["id"]
 
 

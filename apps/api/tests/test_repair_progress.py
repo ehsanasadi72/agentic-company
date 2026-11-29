@@ -14,7 +14,7 @@ from test_security import grant, secured, signing_key, workspace  # noqa: F401
 
 
 def seed_repairs(client, *, workspace_name="UX2 demo", project_name="Alder Shop",
-                 prompt="مشکل نمایش سفارش در موبایل", title="اصلاح نمایش سفارش"):
+                 prompt="Order display problem on mobile", title="Fix order display"):
     workspace = client.post("/api/workspaces", json={"name": workspace_name, "blueprint_id": "blank"}).json()
     wid = workspace["id"]
     base = f"/api/workspaces/{wid}"
@@ -29,7 +29,7 @@ def seed_repairs(client, *, workspace_name="UX2 demo", project_name="Alder Shop"
     }).json()
     cid = first["conversation"]["id"]
     second = client.post(base + "/assistant/requests", json={
-        "content": "در فروشگاه آلدر" if project_name == "Alder Shop" else f"در {project_name}",
+        "content": "In Alder Store" if project_name == "Alder Shop" else f"In {project_name}",
         "conversation_id": cid, "request_id": str(uuid4()),
     }).json()
     factory = client.app.state.security.factory
@@ -147,17 +147,17 @@ def test_followup_uses_selected_saved_mission_and_stays_read_only(tmp_path):
     with TestClient(create_app(f"sqlite:///{tmp_path / 'followup.sqlite'}")) as client:
         wid, cid, earlier, scoped = seed_repairs(client)
         endpoint = f"/api/workspaces/{wid}/assistant/requests"
-        payload = {"request_id": str(uuid4()), "conversation_id": cid, "content": "وضعیت؟"}
+        payload = {"request_id": str(uuid4()), "conversation_id": cid, "content": "Status?"}
         reply = client.post(endpoint, json=payload).json()["turn"]
         assert "Which mission" in reply["response_text"] and reply["run_id"] is None
         named = client.post(endpoint, json={**payload, "request_id": str(uuid4()), "content": "Alder Shop"}).json()
         assert named["repair_reference"]["id"] == scoped and named["repair_reference"]["project_id"]
         assert named["turn"]["run_id"] is None and "Alder Shop" in named["turn"]["response_text"]
         natural = client.post(endpoint, json={**payload, "request_id": str(uuid4()), "repair_mission_id": scoped,
-            "content": "دیروز اینو دادم؛ الان کی باید کاری کنه؟"}).json()["turn"]
+            "content": "Who should act now?"}).json()["turn"]
         assert natural["run_id"] is None and "Alder Shop" in natural["response_text"]
         status_for_project = client.post(endpoint, json={**payload, "request_id": str(uuid4()),
-            "content": "وضعیت پروژه Alder Shop چیه؟"}).json()
+            "content": "Status of Alder Shop?"}).json()
         assert status_for_project["repair_reference"]["id"] == scoped and status_for_project["turn"]["run_id"] is None
         scoped_status = {**payload, "request_id": str(uuid4()), "repair_mission_id": scoped}
         reply = client.post(endpoint, json=scoped_status).json()["turn"]
@@ -170,7 +170,7 @@ def test_followup_uses_selected_saved_mission_and_stays_read_only(tmp_path):
         assert client.post(endpoint, json={**scoped_status, "repair_mission_id": str(uuid4()),
                                            "request_id": str(uuid4())}).status_code == 404
 
-        clarification = client.post(endpoint, json={**payload, "request_id": str(uuid4()), "content": "منظورم فروشگاه آلدر بود"})
+        clarification = client.post(endpoint, json={**payload, "request_id": str(uuid4()), "content": "I meant Alder Store"})
         assert clarification.status_code == 201
         assert counts(client.app.state.security.factory) == (2, 3, 0)
 

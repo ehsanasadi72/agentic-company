@@ -16,14 +16,14 @@ def test_citation_verifies_exact_current_quote_and_rejects_stale_or_false(tmp_pa
         base = f"/api/workspaces/{wid}/knowledge/sources"
         search = f"/api/workspaces/{wid}/knowledge/search"
         route = f"/api/workspaces/{wid}/knowledge/citations/verify"
-        sid = client.post(base, json=source(content="كالا SKU-42 is available", visibility="workspace")).json()["id"]
-        claim = client.get(search, params={"q": "کالا"}).json()["items"][0]
+        sid = client.post(base, json=source(content="Ｃafe SKU-42 is available", visibility="workspace")).json()["id"]
+        claim = client.get(search, params={"q": "Cafe"}).json()["items"][0]
         assert client.post(route, json=claim).status_code == 422  # snippet/title are not part of a claim
         body = {key:claim[key] for key in ("source_id","revision","content_sha256","start","end","quote")}
         verified = client.post(route, json=body)
         assert verified.status_code == 200 and verified.json()["verified"] is True
-        assert verified.json()["quote"] == "كالا" and verified.json()["source_id"] == sid
-        assert client.post(route, json={**body,"quote":"کالا"}).status_code == 409
+        assert verified.json()["quote"] == "Ｃafe" and verified.json()["source_id"] == sid
+        assert client.post(route, json={**body,"quote":"Cafe"}).status_code == 409
         assert client.post(route, json={**body,"content_sha256":"0"*64}).status_code == 409
         assert client.post(route, json={**body,"end":100}).status_code == 409
         assert client.post(route, json={**body,"start":body["end"]}).status_code == 422

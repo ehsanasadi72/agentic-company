@@ -112,7 +112,7 @@ def test_staging_exact_sku_variations_hash_audit_and_no_secret(setup, monkeypatc
     stage = create_environment(client, create_site(client, root))
     credentials(root, stage, monkeypatch, tmp_path)
     calls = []
-    sample = {"id":7, "name":"A fragrance", "type":"variable", "sku":"نسخه-A",
+    sample = {"id":7, "name":"A fragrance", "type":"variable", "sku":"Edition-A",
               "status":"publish", "variations":list(range(31, 52)), "unexpected":"private-value"}
 
     def transport(host, path, method, body, headers, timeout, response_limit, media):
@@ -123,7 +123,7 @@ def test_staging_exact_sku_variations_hash_audit_and_no_secret(setup, monkeypatc
         query = parse_qs(parts.query)
         calls.append((parts.path, query))
         if parts.path == "/wp-json/wc/v3/products":
-            assert query["sku"] == ["نسخه-A"]
+            assert query["sku"] == ["Edition-A"]
             data = [sample]
         else:
             assert parts.path == "/wp-json/wc/v3/products/7/variations"
@@ -132,7 +132,7 @@ def test_staging_exact_sku_variations_hash_audit_and_no_secret(setup, monkeypatc
         return json.dumps(data).encode(), "application/json"
 
     monkeypatch.setattr(woo_catalog, "_request_https", transport)
-    response = client.post(stage + "/catalog", json={"sku":"نسخه-A", "expected_environment_version":1})
+    response = client.post(stage + "/catalog", json={"sku":"Edition-A", "expected_environment_version":1})
     assert response.status_code == 200, response.text
     assert len(calls) == 3
     result = response.json()
@@ -144,7 +144,7 @@ def test_staging_exact_sku_variations_hash_audit_and_no_secret(setup, monkeypatc
     with app.state.security.factory() as session:
         audit = session.scalars(select(SecurityAuditRow).order_by(SecurityAuditRow.id)).all()
         assert {row.action for row in audit} == {"woocommerce_catalog_requested", "woocommerce_catalog_completed"}
-        assert all("نسخه" not in row.bindings_json for row in audit)
+        assert all("Edition" not in row.bindings_json for row in audit)
 
 
 @pytest.mark.parametrize("error,status", [

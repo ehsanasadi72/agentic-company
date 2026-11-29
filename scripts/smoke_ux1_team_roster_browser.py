@@ -20,7 +20,7 @@ def run(base_url, workspace_id, chrome):
                 page.on('request', lambda request: writes.append(request.url)
                         if request.method not in ('GET', 'HEAD', 'OPTIONS') else None)
                 profiles = [{'id': f'fixture-profile-{i:03}', 'workspace_id': workspace_id,
-                             'name': f'Fixture Agent {i:03}', 'role': 'پژوهشگر SKU-123', 'enabled': i % 2 == 0,
+                             'name': f'Fixture Agent {i:03}', 'role': 'Researcher SKU-123', 'enabled': i % 2 == 0,
                              'capabilities': ['research'], 'skills': [], 'model_profile': None, 'version': 1}
                             for i in range(500)]
                 root = f'**/api/workspaces/{workspace_id}/organization/'

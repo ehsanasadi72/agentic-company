@@ -21,11 +21,11 @@ def test_private_conversation_messages_are_durable_and_idempotent(tmp_path):
         assert client.post(base, json={**initial, 'title': 'Different discussion'}).status_code == 409
         assert client.post(base, json={'request_id': str(uuid4()), 'title': 'Unavailable agent', 'agent_id': str(uuid4())}).status_code == 409
         messages = base + '/' + cid + '/messages'
-        data = {'request_id': str(uuid4()), 'content': 'یک پیام واقعی'}
+        data = {'request_id': str(uuid4()), 'content': 'A real message'}
         first = client.post(messages, json=data)
         assert first.status_code == 201 and first.json()['sequence'] == 1 and first.json()['role'] == 'user'
         assert client.post(messages, json=data).json()['id'] == first.json()['id']
-        assert client.post(messages, json={**data, 'content': 'متن دیگر'}).status_code == 409
+        assert client.post(messages, json={**data, 'content': 'Different text'}).status_code == 409
         assert client.post(messages, json={'request_id': str(uuid4()), 'content': 'Second message'}).json()['sequence'] == 2
         page = client.get(messages, params={'limit': 1}).json()
         assert page['next_cursor'] == 1 and page['items'][0]['content'] == data['content']

@@ -14,10 +14,9 @@ const actionBlocks = /(?:^|\n)```assistant-action[ \t]*\r?\n[\s\S]*?\r?\n```(?=[
 const jsonBlocks = /(?:^|\n)```json[ \t]*\r?\n([\s\S]*?)\r?\n```(?=[ \t]*(?:\r?\n|$))/g;
 const workConfirmations = new Set([
     'approve', 'approve the plan', 'approve and prepare', 'prepare the work', 'start this repair',
-    'تایید', 'تأیید', 'تایید کن', 'تأیید کن', 'شروع کن', 'آماده کن',
 ]);
 export function isRepairWorkConfirmation(text:string) {
-    const normalized = text.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/[.!]+$/,'').trim();
+    const normalized = text.normalize('NFKC').toLowerCase().replace(/[.!]+$/,'').trim();
     return workConfirmations.has(normalized.replace(/\s+/g,' '));
 }
 

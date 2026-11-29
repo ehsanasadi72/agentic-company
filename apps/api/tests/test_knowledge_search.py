@@ -15,9 +15,9 @@ def test_synthetic_search_fixture_citations_follow_current_revision(tmp_path):
         wid = client.post('/api/workspaces', json={'name': 'Synthetic', 'blueprint_id': 'blank'}).json()['id']
         base = f'/api/workspaces/{wid}/knowledge/sources'
         search = f'/api/workspaces/{wid}/knowledge/search'
-        original = 'كالای نمونه SKU-42 برای مي‌روم'
+        original = 'Ｃafe sample SKU-42 with next‌step'
         doc = client.post(base, json=source('Synthetic catalog', original, 'workspace')).json()
-        for query, expected in [('کالای', 'كالای'), ('sku-42', 'SKU-42'), ('می روم', 'مي‌روم')]:
+        for query, expected in [('Cafe', 'Ｃafe'), ('sku-42', 'SKU-42'), ('next step', 'next‌step')]:
             hits = client.get(search, params={'q': query}).json()['items']
             assert len(hits) == 1
             hit = hits[0]
@@ -25,7 +25,7 @@ def test_synthetic_search_fixture_citations_follow_current_revision(tmp_path):
             revision = client.get(f"{base}/{hit['source_id']}/revisions/{hit['revision']}").json()
             assert revision['content_sha256'] == hit['content_sha256']
         changed = client.post(f"{base}/{doc['id']}/revisions", json={'request_id': str(uuid4()),
-            'expected_version': 1, 'content': 'نسخه تازه SKU-99'})
+            'expected_version': 1, 'content': 'Updated edition SKU-99'})
         assert changed.status_code == 201
         assert client.get(search, params={'q': 'SKU-42'}).json()['items'] == []
         assert client.get(search, params={'q': 'SKU-99'}).json()['items'][0]['revision'] == 2
@@ -33,27 +33,27 @@ def test_synthetic_search_fixture_citations_follow_current_revision(tmp_path):
         assert client.get(search, params={'q': 'SKU-99'}).json()['items'] == []
 
 
-def test_exact_search_normalizes_persian_and_tracks_revision_and_revoke(tmp_path):
+def test_exact_search_normalizes_unicode_and_tracks_revision_and_revoke(tmp_path):
     with TestClient(create_app(f"sqlite:///{tmp_path / 'search.db'}")) as client:
         wid = client.post("/api/workspaces", json={"name": "Fixture", "blueprint_id": "blank"}).json()["id"]
         base = f"/api/workspaces/{wid}/knowledge/sources"
         search = f"/api/workspaces/{wid}/knowledge/search"
-        created = client.post(base, json=source("Catalog", "مدل كالا SKU-12 و مي‌روم", "workspace")).json()
-        assert client.get(search, params={"q": "کالا"}).json()["items"][0]["quote"] == "كالا"
-        hits = client.get(search, params={"q": "می روم"}).json()["items"]
+        created = client.post(base, json=source("Catalog", "Model Ｃafe SKU-12 with next‌step", "workspace")).json()
+        assert client.get(search, params={"q": "Cafe"}).json()["items"][0]["quote"] == "Ｃafe"
+        hits = client.get(search, params={"q": "next step"}).json()["items"]
         assert len(hits) == 1
         hit = hits[0]
-        assert hit["quote"] == "مي‌روم"
+        assert hit["quote"] == "next‌step"
         assert hit["snippet"][hit["start"]:hit["end"]] == hit["quote"]
         assert hit["source_id"] == created["id"] and hit["revision"] == 1
         assert client.get(search, params={"q": "sku-12"}).json()["items"][0]["quote"] == "SKU-12"
         updated = client.post(f"{base}/{created['id']}/revisions", json={"request_id": str(uuid4()),
-            "expected_version": 1, "content": "کالای تازه"})
+            "expected_version": 1, "content": "Updated product"})
         assert updated.status_code == 201
         assert client.get(search, params={"q": "sku-12"}).json()["items"] == []
-        assert client.get(search, params={"q": "تازه"}).json()["items"][0]["revision"] == 2
+        assert client.get(search, params={"q": "updated"}).json()["items"][0]["revision"] == 2
         assert client.delete(f"{base}/{created['id']}", params={"expected_version": 2}).status_code == 204
-        assert client.get(search, params={"q": "تازه"}).json()["items"] == []
+        assert client.get(search, params={"q": "updated"}).json()["items"] == []
         assert client.get(search, params={"q": " "}).status_code == 422
 
 
@@ -116,23 +116,23 @@ def test_search_scope_applies_before_reading_private_content(secured):
         params={"q": "shared-word"}).json()["items"] == []
 
 
-def test_bilingual_fallback_uses_visible_original_text_for_citations(secured):
+def test_synonym_fallback_uses_visible_original_text_for_citations(secured):
     client, _, token, _ = secured
     wid = workspace(client, token)
     grant(client, token, wid, "catalog-reader", "viewer")
     manager = {"Authorization": "Bearer " + token()}
     reader = {"Authorization": "Bearer " + token("catalog-reader")}
     base = f"/api/workspaces/{wid}/knowledge"
-    original = "هدف مشخص برای هر فضای کاری ثبت می‌شود."
+    original = "Record a clear objective for each work space."
     shared = client.post(base + "/sources", headers=manager,
         json=source("Team handbook", original, "workspace")).json()
     client.post(base + "/sources", headers=manager,
-        json=source("Private handbook", "هدف داخلی فضای کاری تعیین شده است.", "private"))
+        json=source("Private handbook", "An internal objective was set for the work space.", "private"))
     hits = client.get(base + "/search", headers=reader, params={"q": "workspace goals"}).json()["items"]
     assert [item["source_id"] for item in hits] == [shared["id"]]
     hit = hits[0]
     assert hit["quote"] == original[hit["start"]:hit["end"]]
-    assert "هدف" in hit["quote"] and "فضای کاری" in hit["quote"]
+    assert "objective" in hit["quote"] and "work space" in hit["quote"]
     assert client.get(base + "/search", headers=reader,
         params={"q": "workspace goals SKU-27"}).json()["items"] == []
 
@@ -189,20 +189,20 @@ def test_fallback_prefers_named_topic_over_generic_body_terms(tmp_path):
             hits[0]["start"]:hits[0]["end"]]
 
 
-def test_fallback_ignores_persian_question_grammar_without_guessing(tmp_path):
-    with TestClient(create_app(f"sqlite:///{tmp_path / 'persian-question.db'}")) as client:
+def test_fallback_ignores_question_words_without_guessing(tmp_path):
+    with TestClient(create_app(f"sqlite:///{tmp_path / 'question-words.db'}")) as client:
         wid = client.post("/api/workspaces", json={
             "name": "Operations", "blueprint_id": "blank"}).json()["id"]
         base = f"/api/workspaces/{wid}/knowledge/sources"
         search = f"/api/workspaces/{wid}/knowledge/search"
-        content = "تأیید مدیر برای تغییر محصول در پنل ثبت می‌شود و نتیجه در تاریخچه باقی می‌ماند."
-        relevant = client.post(base, json=source("محصول", content, "workspace")).json()
-        client.post(base, json=source("مدیر", "تأیید مدیر برای مرخصی ثبت می‌شود.", "workspace"))
+        content = "The panel records manager approval for a product change and retains the result."
+        relevant = client.post(base, json=source("Product", content, "workspace")).json()
+        client.post(base, json=source("Manager", "The panel records manager approval for staff leave.", "workspace"))
         hits = client.get(search, params={
-            "q": "چگونه تأیید مدیر برای تغییر محصول انجام می‌شود"}).json()["items"]
+            "q": "How does manager approval for a product change"}).json()["items"]
         assert [hit["source_id"] for hit in hits] == [relevant["id"]]
         assert hits[0]["quote"] == content[hits[0]["start"]:hits[0]["end"]]
-        assert client.get(search, params={"q": "چگونه می‌شود"}).json()["items"] == []
+        assert client.get(search, params={"q": "How does this"}).json()["items"] == []
 
 
 def test_fallback_does_not_guess_changed_sku_or_version(tmp_path):
@@ -285,10 +285,10 @@ def test_fallback_cites_two_terms_across_adjacent_lines(tmp_path):
         assert hits[0]["quote"] == text[hits[0]["start"]:hits[0]["end"]]
 
 
-def test_bilingual_queries_read_known_persian_plural_forms(tmp_path):
-    with TestClient(create_app(f"sqlite:///{tmp_path / 'bilingual-plural.db'}")) as client:
+def test_synonym_queries_match_plural_forms(tmp_path):
+    with TestClient(create_app(f"sqlite:///{tmp_path / 'synonym-plurals.db'}")) as client:
         wid = client.post("/api/workspaces", json={"name": "Project handbook", "blueprint_id": "blank"}).json()["id"]
-        body = "تیمها برای پروژههای تازه بودجه جدا تعیین می‌کنند و آن را بازبینی می‌کنند."
+        body = "Groups define a separate spending limit for new initiatives and review it."
         search = f"/api/workspaces/{wid}/knowledge/search"
         item = client.post(f"/api/workspaces/{wid}/knowledge/sources",
                            json=source("Team handbook", body, "workspace")).json()

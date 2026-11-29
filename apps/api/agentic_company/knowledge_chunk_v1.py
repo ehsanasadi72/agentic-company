@@ -14,7 +14,7 @@ def normalize_with_offsets(value: str) -> tuple[str, list[int]]:
             normalized = " "
         else:
             normalized = unicodedata.normalize("NFKC", character).casefold()
-            normalized = normalized.replace("ي", "ی").replace("ى", "ی").replace("ك", "ک")
+            normalized = normalized.translate({0x064A: 0x06CC, 0x0649: 0x06CC, 0x0643: 0x06A9})
         for current in normalized:
             result.append(current)
             offsets.append(index)

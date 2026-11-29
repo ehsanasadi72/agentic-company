@@ -5,14 +5,14 @@ from agentic_company.provider_results import ProviderResultError, parse_read_too
 
 def response():
     return {"model": "cx/example", "choices": [{"finish_reason": "stop",
-        "message": {"role": "assistant", "content": "پاسخ"}}],
+        "message": {"role": "assistant", "content": "Response"}}],
         "usage": {"prompt_tokens": 5, "completion_tokens": 3, "total_tokens": 8}}
 
 
 def test_complete_text_and_usage_are_preserved_without_logging_content():
     result = parse_text_result(response(), "cx/example")
-    assert (result.content, result.input_tokens, result.output_tokens) == ("پاسخ", 5, 3)
-    assert "پاسخ" not in repr(result)
+    assert (result.content, result.input_tokens, result.output_tokens) == ("Response", 5, 3)
+    assert "Response" not in repr(result)
 
 
 def test_configured_alias_retains_reported_identity():

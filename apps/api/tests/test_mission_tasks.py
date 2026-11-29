@@ -92,7 +92,7 @@ def test_plan_materialization_is_confirmed_and_idempotent(tmp_path):
 
 
 def test_materialization_preserves_full_approved_unicode_steps_and_replays(tmp_path):
-    steps = ["الف" * 53 + "ب", "ژ" * 160, " ژ" + "ک" * 159, "ی" * 400]
+    steps = ["A" * 53 + "B", "\uff3a" * 160, " Z" + "\uff2b" * 159, "Y" * 400]
     client, engine, factory, wid, mid, url, org = setup(tmp_path, steps=steps)
     try:
         approve(client, url)

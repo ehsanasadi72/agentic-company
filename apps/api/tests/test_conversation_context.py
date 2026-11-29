@@ -15,15 +15,15 @@ def test_context_is_private_cutoff_bounded_and_not_logged(tmp_path):
         base=f'/api/workspaces/{wid}/conversations'
         conversation=client.post(base,json={'request_id':str(uuid4()),'title':'Private','agent_id':None}).json()
         conv=conversation['id'];messages=f'{base}/{conv}/messages'
-        first=client.post(messages,json={'request_id':str(uuid4()),'content':'متن خصوصی اول'}).json()
+        first=client.post(messages,json={'request_id':str(uuid4()),'content':'First private message'}).json()
         second=client.post(messages,json={'request_id':str(uuid4()),'content':'Private second message'}).json()
         engine,factory=make_session_factory(url)
         with factory() as session:
             snapshot=build_conversation_context(session,wid,conv,'local-operator',second['id'])
             assert snapshot.message_count==2 and snapshot.through_sequence==2
             assert [item.sequence for item in snapshot.messages]==[1,2]
-            assert snapshot.messages[0].content=='متن خصوصی اول'
-            assert 'Private second message' not in repr(snapshot) and 'متن خصوصی اول' not in repr(snapshot)
+            assert snapshot.messages[0].content=='First private message'
+            assert 'Private second message' not in repr(snapshot) and 'First private message' not in repr(snapshot)
             assert not snapshot.snapshot()['token_bound_verified'] and not snapshot.snapshot()['assistant_history_available']
             with pytest.raises(ConversationContextError,match='CONVERSATION_NOT_FOUND'):
                 build_conversation_context(session,other,conv,'local-operator',second['id'])

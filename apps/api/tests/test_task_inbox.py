@@ -106,16 +106,16 @@ def test_inbox_paginates_both_task_kinds_and_rejects_cross_workspace_cursor(tmp_
             assert client.get(plain_tags).json() == {"tags": []}
             assert client.put(plain_tags, json={"label": " SEO "}).json() == {"tags": ["SEO"]}
             assert client.put(plain_tags, json={"label": "seo"}).json() == {"tags": ["SEO"]}
-            assert client.put(mission_tags, json={"label": "بهینه‌سازی"}).json() == {"tags": ["بهینه‌سازی"]}
-            assert client.put(mission_tags, json={"label": "seo"}).json() == {"tags": ["SEO", "بهینه‌سازی"]}
+            assert client.put(mission_tags, json={"label": "Stock review"}).json() == {"tags": ["Stock review"]}
+            assert client.put(mission_tags, json={"label": "seo"}).json() == {"tags": ["SEO", "Stock review"]}
             assert client.put(mission_tags, json={"label": "../bad"}).status_code == 422
             assert client.put(f"{route}/{rows[2].id}/tags", json={"label": "SEO"}).status_code == 404
             assert client.get(f"/api/workspaces/{other}/work-tags").json() == {"items": []}
-            assert client.get(f"/api/workspaces/{first}/work-tags").json() == {"items": ["SEO", "بهینه‌سازی"]}
+            assert client.get(f"/api/workspaces/{first}/work-tags").json() == {"items": ["SEO", "Stock review"]}
 
             items = client.get(route, params={"tag": "sEo", "project_id": project_id}).json()["items"]
             assert [item["id"] for item in items] == [rows[1].id, rows[0].id]
-            assert items[0]["state"] == "review_ready" and items[0]["tags"] == ["SEO", "بهینه‌سازی"]
+            assert items[0]["state"] == "review_ready" and items[0]["tags"] == ["SEO", "Stock review"]
             assert client.get(route, params={"tag": "SEO", "project_id": project_id, "q": "signed handoff"}).json()["items"][0]["id"] == rows[0].id
             assert client.get(route, params={"q": "%"}).json()["items"] == []
             assert client.get(f"/api/workspaces/{other}/work-inbox", params={"project_id": project_id}).json()["items"] == []

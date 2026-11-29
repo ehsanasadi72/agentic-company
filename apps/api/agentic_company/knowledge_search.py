@@ -18,40 +18,20 @@ MAX_FALLBACK_TERM_SPAN = 600
 MAX_FALLBACK_QUOTE_CHARS = 700
 SNIPPET_CONTEXT_CHARS = 80
 _STOPWORDS = {"the", "and", "for", "with", "from", "into", "about", "this", "that",
-              "برای", "این", "اون", "های", "است", "یک", "در", "به", "از",
-              "چطور", "چگونه", "آیا", "چیست", "چه", "را", "با", "می", "شود", "شوند"}
+              "how", "what", "which", "where", "when", "does", "can", "is", "are"}
 
-# Use common product terms with stable meanings in both languages. The search
-# still requires real matching terms in the original, currently visible text.
-_LANGUAGE_FORMS = {
-    "agent": ("agent", "ایجنت", "عامل"),
-    "approval": ("approval", "تأیید", "تایید"),
-    "archive": ("archive", "آرشیو", "بایگانی"),
-    "budget": ("budget", "بودجه"),
-    "catalog": ("catalog", "catalogue", "کاتالوگ"),
-    "company": ("company", "شرکت", "کمپانی"),
-    "conversation": ("conversation", "گفتگو", "گفت وگو", "گفت و گو"),
-    "document": ("document", "سند"),
-    "goal": ("goal", "هدف"),
-    "inventory": ("inventory", "موجودی"),
-    "knowledge": ("knowledge", "دانش"),
-    "memory": ("memory", "حافظه"),
-    "mission": ("mission", "مأموریت", "ماموریت"),
-    "plan": ("plan", "طرح"),
-    "plugin": ("plugin", "افزونه", "پلاگین"),
-    "price": ("price", "قیمت"),
-    "project": ("project", "پروژه"),
-    "repository": ("repository", "مخزن"),
-    "scenario": ("scenario", "سناریو"),
-    "skill": ("skill", "مهارت", "اسکیل"),
-    "task": ("task", "تسک"),
-    "team": ("team", "تیم"),
-    "template": ("template", "الگو"),
-    "woocommerce": ("woocommerce", "ووکامرس"),
-    "wordpress": ("wordpress", "وردپرس"),
-    "workspace": ("workspace", "ورکاسپیس", "ورک اسپیس", "فضای کاری"),
+# Match a bounded English vocabulary against the original visible text.
+_QUERY_FORMS = {
+    "approval": ("approval", "signoff"),
+    "budget": ("budget", "spending limit"),
+    "catalog": ("catalog", "catalogue"),
+    "goal": ("goal", "objective"),
+    "project": ("project", "initiative"),
+    "task": ("task", "work item"),
+    "team": ("team", "group"),
+    "workspace": ("workspace", "work space"),
 }
-_CONCEPTS = {word: concept for concept, forms in _LANGUAGE_FORMS.items() for word in forms}
+_CONCEPTS = {word: concept for concept, forms in _QUERY_FORMS.items() for word in forms}
 _WORD_PATTERN = re.compile(r"\w+")
 _PHRASE_PATTERN = re.compile("(?<!\\w)(?:" + "|".join(
     " +".join(re.escape(word) for word in form.split())
@@ -67,19 +47,14 @@ def _stem(word: str) -> str:
     return word
 
 
-def _bilingual_form(word: str) -> str:
+def _concept_form(word: str) -> str:
     word = " ".join(word.split())
-    if word in _CONCEPTS:
-        return word
-    for suffix in ("هایی", "های", "ها"):
-        if word.endswith(suffix) and word[:-len(suffix)] in _CONCEPTS:
-            return word[:-len(suffix)]
-    return _stem(word)
+    return word if word in _CONCEPTS else _stem(word)
 
 
-def _words(normalized: str, *, bilingual: bool = False) -> list[tuple[str, int, int]]:
-    pattern = _PHRASE_PATTERN if bilingual else _WORD_PATTERN
-    normalize = _bilingual_form if bilingual else _stem
+def _words(normalized: str, *, conceptual: bool = False) -> list[tuple[str, int, int]]:
+    pattern = _PHRASE_PATTERN if conceptual else _WORD_PATTERN
+    normalize = _concept_form if conceptual else _stem
     return [(normalize(match.group()),
              match.start(), match.end()) for match in pattern.finditer(normalized)]
 
@@ -143,7 +118,7 @@ def _protected_span(positions: list[tuple[str, int, int]], identifier: str,
 
 
 def _fallback_hits(session: Session, scope: tuple, normalized_query: str,
-                   limit: int, *, bilingual: bool = False) -> list[KnowledgeHit]:
+                   limit: int, *, conceptual: bool = False) -> list[KnowledgeHit]:
     tokens = re.findall(r"\w+(?:-\w+)*", normalized_query)
     numeric_identifiers = [token for token in tokens if any(char.isdigit() for char in token)]
     protected = tuple(dict.fromkeys(numeric_identifiers or
@@ -153,27 +128,27 @@ def _fallback_hits(session: Session, scope: tuple, normalized_query: str,
     if len(protected) > 1:
         return []
     identifier = protected[0] if protected else None
-    if bilingual and identifier:
+    if conceptual and identifier:
         return []
     identifier_parts = {word for word, _, _ in _words(identifier)} if identifier else set()
-    raw_terms = tuple(dict.fromkeys(word for word, _, _ in _words(normalized_query, bilingual=bilingual)
+    raw_terms = tuple(dict.fromkeys(word for word, _, _ in _words(normalized_query, conceptual=conceptual)
                                 if len(word) >= 3 and word not in _STOPWORDS and
                                 word not in identifier_parts))[:8]
-    concepts = _CONCEPTS if bilingual else {}
+    concepts = _CONCEPTS if conceptual else {}
     terms = tuple(dict.fromkeys(concepts.get(word, word) for word in raw_terms))
     if len(terms) < (1 if identifier else 2):
         return []
-    if bilingual and sum(term in _LANGUAGE_FORMS for term in terms) < 2:
+    if conceptual and sum(term in _QUERY_FORMS for term in terms) < 2:
         return []
     candidate_scope = list(scope)
     if identifier:
         candidate_scope.append(KnowledgeChunkRow.normalized_content.contains(identifier, autoescape=True))
     forms = [or_(*(and_(*(KnowledgeChunkRow.normalized_content.contains(part, autoescape=True)
                          for part in alias.split()))
-                  for alias in (_LANGUAGE_FORMS.get(term, (term,)) if bilingual else (term,))))
+                  for alias in (_QUERY_FORMS.get(term, (term,)) if conceptual else (term,))))
              for term in terms]
     candidate_scope.append(or_(*(and_(left, right) for left, right in combinations(forms, 2)))
-                           if bilingual else or_(*forms))
+                           if conceptual else or_(*forms))
     rows = session.execute(select(KnowledgeSourceRow, KnowledgeRevisionRow, KnowledgeChunkRow)
         .join(KnowledgeRevisionRow,
               (KnowledgeRevisionRow.source_id == KnowledgeSourceRow.id) &
@@ -209,14 +184,14 @@ def _fallback_hits(session: Session, scope: tuple, normalized_query: str,
             continue
         term_set = set(terms)
         word_positions = [(concepts.get(word, word), start, end)
-                          for word, start, end in _words(normalized, bilingual=bilingual)]
+                          for word, start, end in _words(normalized, conceptual=conceptual)]
         matched = term_set & {word for word, _, _ in word_positions}
         title, _ = normalize_with_offsets(source.title)
-        title_words = {concepts.get(word, word) for word, _, _ in _words(title, bilingual=bilingual)}
+        title_words = {concepts.get(word, word) for word, _, _ in _words(title, conceptual=conceptual)}
         title_terms = term_set & title_words
         coverage = len(matched | title_terms)
         minimum = 1 if identifier else 2
-        if (bilingual and len(matched) < max(2, (3 * len(terms) + 3) // 4)) or coverage < minimum or (not title_terms and
+        if (conceptual and len(matched) < max(2, (3 * len(terms) + 3) // 4)) or coverage < minimum or (not title_terms and
                                   coverage < max(minimum, (3 * len(terms) + 3) // 4)):
             continue
         positions = [(word, start, end) for word, start, end in word_positions if word in matched]
@@ -239,9 +214,9 @@ def _fallback_hits(session: Session, scope: tuple, normalized_query: str,
         end = chunk.start_char + min(len(content[chunk.start_char:chunk.end_char]), offsets[last - 1] + 41)
         end = min(end, start + MAX_FALLBACK_QUOTE_CHARS)
         quote = content[start:end]
-        quote_words = {word for word, _, _ in _words(normalize_with_offsets(quote)[0], bilingual=bilingual)}
+        quote_words = {word for word, _, _ in _words(normalize_with_offsets(quote)[0], conceptual=conceptual)}
         quote_terms = {concepts.get(word, word) for word in quote_words}
-        if bilingual and not any(word in concepts and concepts[word] in term_set
+        if conceptual and not any(word in concepts and concepts[word] in term_set
                                  for word in quote_words - set(raw_terms)):
             continue
         overlap = len(matched & quote_terms)
@@ -377,4 +352,4 @@ def search_visible_knowledge(session: Session, workspace_id: str, principal_id: 
     if hits:
         return hits
     lexical = _fallback_hits(session, scope, normalized_query, limit)
-    return lexical or _fallback_hits(session, scope, normalized_query, limit, bilingual=True)
+    return lexical or _fallback_hits(session, scope, normalized_query, limit, conceptual=True)

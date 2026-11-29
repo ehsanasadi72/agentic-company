@@ -27,20 +27,19 @@ def check_approved_repair_project(session, workspace_id, mission_id):
 
 
 def project_name_key(value: str) -> str:
-    normalized = normalize("NFKC", value).casefold().translate(str.maketrans("يك\u200c", "یک "))
+    normalized = normalize("NFKC", value).casefold().translate({0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 32})
     return " ".join(normalized.split())
 
 
 PROJECT_LOCATION = (
-    r"(?<!\w)(?:(?:توی|تو|در|روی|داخل) (?:سایت |پروژه |پروزه )?|"
-    r"(?:on|in|for) (?:the )?(?:site |project )?|(?:site|project|سایت|پروژه|پروزه)\s*[:：]\s*)"
+    r"(?<!\w)(?:(?:on|in|for) (?:the )?(?:site |project )?|(?:site|project)\s*[:：]\s*)"
 )
 
 
 def named_repair_project(session, workspace_id, request_text):
     """Accept one configured Project named in an explicit location clause."""
-    text = project_name_key(request_text).rstrip(" .،؛")
-    if not text or text.endswith(("?", "؟")):
+    text = project_name_key(request_text).rstrip(" .,;")
+    if not text or text.endswith(("?", "\u061f")):
         return None
     matches = []
     explicit = set()

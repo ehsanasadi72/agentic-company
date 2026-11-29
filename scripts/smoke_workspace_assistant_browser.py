@@ -16,7 +16,7 @@ PROFILE = "99999999-9999-4999-8999-999999999999"
 FOLLOWUP = "11111111-1111-4111-8111-111111111111"
 FOLLOWUP_TURN = "22222222-2222-4222-8222-222222222222"
 STAMP = "2026-11-22T00:00:00Z"
-PROMPT = "برای چک‌اوت یک تسک بساز و نظر متخصص را بگیر."
+PROMPT = "Create a checkout task and consult a specialist."
 PNG = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7bUAAAAASUVORK5CYII=")
 
 
@@ -201,7 +201,7 @@ def run(base_url, chrome):
             expect(page.get_by_role("link",name="Open saved task")).to_be_visible()
             expect(page.get_by_text("Check the final total.")).to_be_visible()
             assert not page.get_by_role("button",name="Create task",exact=True).count()
-            composer.fill("پیگیری کار")
+            composer.fill("Follow up on the work")
             if width == 390:
                 page.set_viewport_size({"width":390,"height":440})
                 send = page.get_by_role("button",name="Send",exact=True)
@@ -210,7 +210,7 @@ def run(base_url, chrome):
                     const r = e.getBoundingClientRect();
                     return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
                 }""")
-                composer.fill("پیگیری کار\nORDER-SAMPLE-SKU-1")
+                composer.fill("Follow up on the work\nORDER-SAMPLE-SKU-1")
                 page.locator('.assistant-composer input[type=file]').set_input_files({
                     "name":"order.png","mimeType":"image/png","buffer":PNG})
                 expect(page.get_by_role("button",name="Remove order.png")).to_be_visible()
@@ -224,14 +224,14 @@ def run(base_url, chrome):
                 }""")
                 page.get_by_role("button",name="Remove order.png").click()
                 page.set_viewport_size({"width":390,"height":900})
-                composer.fill("پیگیری کار")
+                composer.fill("Follow up on the work")
             page.locator('.assistant-composer input[type=file]').set_input_files({
                 "name":"evidence.txt","mimeType":"text/plain","buffer":b"fixture evidence"})
             expect(page.locator(".assistant-composer")).to_contain_text("evidence.txt")
             page.get_by_role("link", name="Open saved task").click()
             expect(page).to_have_url(f"{overview}/tasks/{TASK}")
             page.go_back()
-            expect(composer).to_have_value("پیگیری کار")
+            expect(composer).to_have_value("Follow up on the work")
             expect(page.locator(".assistant-composer")).to_contain_text("evidence.txt")
             assert len(writes) == 6 and not errors and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             print(f"{width}px: Overview entry, editable draft roundtrip, explicit intake, reviewed actions and receipts PASS")

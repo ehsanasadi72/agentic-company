@@ -15,11 +15,11 @@ def test_memory_search_current_revision_expiry_and_forget(tmp_path):
         wid = client.post("/api/workspaces", json={"name":"Fixture","blueprint_id":"blank"}).json()["id"]
         base = f"/api/workspaces/{wid}/memory"
         route = base + "/search"
-        first = client.post(base, json=memory("كالای SKU-42", visibility="workspace")).json()
+        first = client.post(base, json=memory("Ｃafe SKU-42", visibility="workspace")).json()
         expired = client.post(base, json={**memory("SKU-42 expired"),
             "expires_at":"2020-01-01T00:00:00Z"}).json()
-        hits = client.get(route, params={"q":"کالای"}).json()["items"]
-        assert len(hits)==1 and hits[0]["record_id"]==first["id"] and hits[0]["quote"]=="كالای"
+        hits = client.get(route, params={"q":"Cafe"}).json()["items"]
+        assert len(hits)==1 and hits[0]["record_id"]==first["id"] and hits[0]["quote"]=="Ｃafe"
         assert hits[0]["content_sha256"]==first["content_sha256"]
         assert [hit["record_id"] for hit in client.get(route, params={"q":"SKU-42"}).json()["items"]]==[first["id"]]
         assert expired["id"] not in [hit["record_id"] for hit in hits]
@@ -60,17 +60,17 @@ def test_exact_memory_phrase_ignores_embedded_and_longer_identifiers(tmp_path):
         workspace = client.post("/api/workspaces", json={"name": "Fixture", "blueprint_id": "blank"})
         assert workspace.status_code == 201
         base = f"/api/workspaces/{workspace.json()['id']}/memory"
-        for text in ("XSKU-42 قیمت", "SKU-420 قیمت", "SKU-42-A قیمت"):
+        for text in ("XSKU-42 price", "SKU-420 price", "SKU-42-A price"):
             assert client.post(base, json=memory(text)).status_code == 201
-        raw = "XSKU-42 قیمت. قیمت دقیق SKU-42 قيمت"
+        raw = "XSKU-42 price. Exact price SKU-42 PRICE"
         valid = client.post(base, json=memory(raw))
         assert valid.status_code == 201
-        response = client.get(base + "/search", params={"q": "sku-42 قیمت"})
+        response = client.get(base + "/search", params={"q": "sku-42 price"})
         assert response.status_code == 200
         hits = response.json()["items"]
         assert [hit["record_id"] for hit in hits] == [valid.json()["id"]]
         hit = hits[0]
-        assert raw[hit["start"]:hit["end"]] == hit["quote"] == "SKU-42 قيمت"
+        assert raw[hit["start"]:hit["end"]] == hit["quote"] == "SKU-42 PRICE"
 
 
 def test_memory_search_refuses_partial_corpus(tmp_path,monkeypatch):

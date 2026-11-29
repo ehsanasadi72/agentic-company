@@ -14,20 +14,15 @@ WORK_QUESTION = "Which saved work item do you mean?"
 STATUS = re.compile(
     r"(?:status|(?:repair|task|mission|work|project) status|(?:what(?:'s| is) (?:the )?status|"
     r"how is (?:it|my (?:work|task|request)) going|where (?:is|are) (?:my task|we))(?: now)?|"
-    r"(?:status of|what is the status of) [\w -]{1,100}|"
-    r"(?:گزارش )?وضعیت(?: (?:تعمیر|تسک|مأموریت|ماموریت|پروژه|کار|کارم|درخواست))?(?: (?:چیه|چطوره|چی شد))?|"
-    r"وضعیت (?:پروژه|تسک|کار) [\w -]{1,70} (?:چیه|چطوره|چی شد)|"
-    r"(?:کارم|کار|درخواستم|تسک|درخواست من) (?:الان )?(?:کجاست|به کجا رسید[ه]?)|"
-    r"(?:دیروز اینو دادم[؛،,]? )?(?:الان )?کی باید (?:کاری کنه|اقدام کنه)|"
-    r"(?:به )?کجا رسید[ه]?|چه خبر از (?:تسک|درخواست|کارم))"
+    r"(?:status of|what is the status of) [\w -]{1,100}|who should act(?: now)?)"
 )
 NAMED_STATUS = re.compile(
-    r"(?:status of|what is the status of) (.+)|وضعیت (?:پروژه|تسک|کار) (.+) (?:چیه|چطوره|چی شد)"
+    r"(?:status of|what is the status of) (.+)"
 )
 
 
 def is_status(text):
-    return bool(STATUS.fullmatch(project_name_key(text).rstrip(" .!?؟")))
+    return bool(STATUS.fullmatch(project_name_key(text).rstrip(" .!?")))
 
 
 def work_choices(session, conversation):
@@ -82,18 +77,17 @@ def choice_question(choices):
 
 
 def match_choice(text, choices):
-    answer = project_name_key(text).rstrip(" .!?؟")
-    for prefix in ("منظورم ", "پروژه ", "mission ", "project "):
+    answer = project_name_key(text).rstrip(" .!?")
+    for prefix in ("i mean ", "i meant ", "mission ", "project "):
         answer = answer.removeprefix(prefix)
-    answer = answer.removesuffix(" بود")
     return [item for item in choices if any(project_name_key(name) == answer for name in item[3])]
 
 
 def named_status_choices(text, choices):
     """None denotes a general question, while an explicit unmatched subject remains empty."""
-    question = project_name_key(text).rstrip(" .!?؟")
+    question = project_name_key(text).rstrip(" .!?")
     if named := NAMED_STATUS.fullmatch(question):
-        return match_choice(named[1] or named[2], choices)
+        return match_choice(named[1], choices)
     return [item for item in choices if any(
         re.search(r"(?<!\w)" + re.escape(project_name_key(name)) + r"(?!\w)", question)
         for name in item[3] if name)] or None
