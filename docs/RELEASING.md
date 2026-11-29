@@ -10,22 +10,18 @@ The **CI** workflow runs API, frontend and clean Local installation checks on te
 
 ## Review a source bundle
 
-Run from a clean checkout of the candidate. Archive committed files with the Git revision and record the checksum alongside the bundle. The following commands create a local review bundle.
+The **Documentation** workflow attaches a review bundle to the pull request's Actions run for seven days. It archives the exact source commit and builds the static docs from that archive. The bundle includes the two archives, their SHA-256 checksums and a manifest with the revision and the API and Web versions.
+
+To reproduce the bundle locally, run from a clean Linux checkout with Python 3.12 or later, Git, GNU tar and gzip. Use a virtual environment for the docs dependencies.
 
 ```sh
-set -eu
-revision="$(git rev-parse --verify HEAD)"
-mkdir -p dist
-review_dir="$(mktemp -d dist/release-review.XXXXXX)"
-archive="agentic-company-${revision}.tar.gz"
-git archive --format=tar --prefix="agentic-company-${revision}/" \
-  --output="$review_dir/${archive%.gz}" "$revision"
-gzip -n "$review_dir/${archive%.gz}"
-(cd "$review_dir" && sha256sum "$archive" > "$archive.sha256")
+python -m pip install -r requirements-docs.txt
+python scripts/review_bundle.py
+(cd dist/review && sha256sum -c SHA256SUMS)
 ```
 
-Check the checksum in a fresh directory and review the archive contents. Record the API and Web version, database migration head, exact CI runs, and tested environments in the release evidence. For image distribution, retain the digests and confirm that the registry attachments correspond to those digests. Include installation and recovery evidence from the same candidate. Human review and live acceptance are recorded separately.
+Use `--output` with a new directory to reproduce a bundle alongside an earlier one. Compare `release.json` with the pull request head and check the checksums before extracting. Add the database migration head, exact CI runs, and installation and recovery evidence to the release record. For image distribution, retain the digests and confirm that the registry attachments correspond to those digests.
 
 ## Documentation site
 
-Run `python -m pip install -r requirements-docs.txt` and `python -m mkdocs build --strict` from a virtual environment. Open the built site at `dist/site/index.html` through a local HTTP server. The repository's **Documentation** workflow validates pull requests that change site inputs. To publish reviewed docs, configure the repository's Pages source to **GitHub Actions** and dispatch **Documentation** on `main`. The deployment job publishes the artifact produced by that run.
+Run `python -m pip install -r requirements-docs.txt` and `python -m mkdocs build --strict` from a virtual environment. Open the built site at `dist/site/index.html` through a local HTTP server. To publish reviewed docs, configure the repository's Pages source to **GitHub Actions** and dispatch **Documentation** on `main`. The deployment job publishes the artifact produced by that run.
