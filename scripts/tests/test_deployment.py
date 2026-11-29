@@ -381,15 +381,21 @@ def test_local_up_builds_every_service_from_exact_source_before_start(configured
     ]
 
 
-def test_local_build_revision_marks_dirty_source_unreleased(tmp_path, monkeypatch):
-    def git(args, *, cwd, text):
-        assert cwd == tmp_path and text is True
-        return " M apps/api/Dockerfile\n" if args[1] == "status" else "a" * 40
-    monkeypatch.setattr(deploy.subprocess, "check_output", git)
+def test_local_build_revision_distinguishes_archives_and_git_checkouts(tmp_path):
     assert deploy.local_build_revision(tmp_path) == "unreleased"
-    monkeypatch.setattr(deploy.subprocess, "check_output",
-                        lambda args, *, cwd, text: "" if args[1] == "status" else "a" * 40)
-    assert deploy.local_build_revision(tmp_path) == "a" * 40
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    source = tmp_path / "source.txt"
+    source.write_text("original\n")
+    subprocess.run(["git", "add", "source.txt"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.name=Sample Author", "-c", "user.email=sample@example.invalid",
+                    "-c", "commit.gpgsign=false", "commit", "-qm", "Add sample source"], cwd=tmp_path, check=True)
+    assert deploy.local_build_revision(tmp_path) == deploy.source_revision(tmp_path)
+    source.write_text("changed\n")
+    assert deploy.local_build_revision(tmp_path) == "unreleased"
+    archive = tmp_path / "extracted"
+    archive.mkdir()
+    (archive / "source.txt").write_text("archive\n")
+    assert deploy.local_build_revision(archive) == "unreleased"
 
 
 def test_server_topology_has_only_private_web_and_scoped_secret_mounts():

@@ -44,6 +44,21 @@ def test_observation_failure_is_unknown(monkeypatch):
     assert "private details" not in json.dumps(result)
 
 
+def test_extracted_source_does_not_report_parent_git_revision(monkeypatch):
+    monkeypatch.setattr(diagnostic, "local_git_checkout", lambda _root: False)
+
+    def command(args):
+        assert args[0] != "git"
+        raise OSError("No test services")
+
+    monkeypatch.setattr(diagnostic, "command", command)
+    monkeypatch.setattr(diagnostic.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"{}"))
+    result = diagnostic.report()
+    assert result["source_revision"] is None
+    assert result["source_dirty"] is None
+    assert result["runtime_matches_source"] == "unknown"
+
+
 def test_worker_and_web_revisions_must_match_alongside_api(monkeypatch):
     sha = "a" * 40
     inventory = {"db":{"image_id":"db","revision":None,"status":"running"}}

@@ -6,13 +6,13 @@ import re
 import subprocess
 import urllib.request
 
-from deploy import Deployment
+from deploy import Deployment, local_git_checkout
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def command(args):
-    return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    return subprocess.check_output(args, cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
 
 
 def service_names():
@@ -44,8 +44,9 @@ def report():
               "agent_enabled_field": "unknown", "runtime_matches_source": "unknown",
               "services": {}, "database_matches_api": "unknown"}
     try:
-        result["source_revision"] = command(["git", "rev-parse", "HEAD"])
-        result["source_dirty"] = bool(command(["git", "status", "--porcelain"]))
+        if local_git_checkout(ROOT):
+            result["source_revision"] = command(["git", "rev-parse", "HEAD"])
+            result["source_dirty"] = bool(command(["git", "status", "--porcelain"]))
     except (OSError, subprocess.SubprocessError):
         pass
     project = "agentic-company-local"

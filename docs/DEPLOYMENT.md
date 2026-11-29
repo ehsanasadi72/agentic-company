@@ -15,6 +15,8 @@ python3 scripts/demo_workspace.py
 
 Open the printed **Sample tasks** link. Read the fictional invitation in Knowledge, start the review task and report its outcome. The follow-up becomes available when the review is reported done. The demo also prints links to the Project and invitation. Local mode is for a single trusted operator. For access over a network, use the OIDC server profile.
 
+You can also run these commands from an extracted review source archive after verifying its SHA-256 checksum. Record its revision from the bundle's `release.json`. Local images built from extracted source carry the `unreleased` revision label because the folder has no Git checkout to verify. [Review bundles](RELEASING.md#review-a-source-bundle)
+
 Local configuration is kept in `.local/local.env`. If the default ports are in use, set `AGENTIC_COMPANY_WEB_PORT` and `AGENTIC_COMPANY_API_PORT` there and pass the matching ports to the demo script. Start the first installation with a new Compose project and empty database and workspace volumes. `make local-down` keeps database volumes.
 
 ### Troubleshoot the first start

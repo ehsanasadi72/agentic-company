@@ -130,8 +130,19 @@ def source_revision(root=ROOT) -> str:
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
 
 
+def local_git_checkout(root: Path) -> bool:
+    try:
+        top = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=root, text=True,
+                                      stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return Path(top).resolve() == root.resolve()
+
+
 def local_build_revision(root=ROOT) -> str:
     """Only stamp an exact SHA when the Local checkout matches that commit."""
+    if not local_git_checkout(root):
+        return "unreleased"
     dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
     return "unreleased" if dirty.strip() else source_revision(root)
 
