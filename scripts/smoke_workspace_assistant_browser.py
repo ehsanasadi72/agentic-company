@@ -168,7 +168,8 @@ def run(base_url, chrome):
             page.get_by_role("button",name="Send",exact=True).click()
             expect(page).to_have_url(url + f"/{CHAT}")
             expect(page.get_by_text(PROMPT,exact=True).last).to_be_visible()
-            expect(page.get_by_role("heading", name=PROMPT, exact=True)).to_have_attribute("lang", "fa")
+            title = page.get_by_role("heading", name=PROMPT, exact=True)
+            expect(title).to_have_css("direction", "ltr")
             expect(page.get_by_role("button", name="Send", exact=True)).to_have_count(1)
             assert writes == ["/assistant/requests"]
             page.go_back()

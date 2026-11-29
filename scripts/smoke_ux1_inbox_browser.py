@@ -1,4 +1,4 @@
-"""Browser-only Workspace Task inbox fixture with paging, filters and long RTL text."""
+"""Browser-only Workspace Task inbox fixture with paging, filters and long text."""
 
 import argparse
 import json
@@ -64,7 +64,7 @@ def run(base_url: str, workspace_id: str, chrome: str):
             page.get_by_text(first["expected_result"]).wait_for()
             assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
             assert not writes and not errors, (writes, errors)
-            print(json.dumps({"paged_rows": 2, "list_and_board": "pass", "owner_filter": "pass", "rtl": "pass",
+            print(json.dumps({"paged_rows": 2, "list_and_board": "pass", "owner_filter": "pass",
                               "writes": 0, "pageerrors": 0, "overflow": False}))
         finally:
             browser.close()
