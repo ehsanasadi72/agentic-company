@@ -71,7 +71,7 @@ def check(page, case):
     elif name == 'viewer':
         assert page.locator('.ux-dashboard-create').count() == 0
         assert page.get_by_role('button', name='Open Chat', exact=True).is_disabled()
-    elif name in ('persian-long-labels', 'source-revoked'):
+    elif name in ('long-labels', 'source-revoked'):
         page.locator('.knowledge-layout aside button').first.click()
         if name == 'source-revoked':
             page.get_by_role('alert').filter(has_text='Refresh the list').wait_for()

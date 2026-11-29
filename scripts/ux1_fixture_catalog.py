@@ -1,4 +1,4 @@
-"""UX1 fixture catalog v1. Entirely synthetic, never imported by the product.
+"""UX1 fixture catalog v2. Entirely synthetic, never imported by the product.
 
 No account export, real credentials, Provider response or successful execution is
 represented here. All reads are intercepted and all writes fail in the harness.
@@ -13,13 +13,13 @@ import json
 from ux1_responsive_fixtures import AGENT, TEAM, MISSION, TASK, SOURCE, records_for
 
 
-VERSION = 1
+VERSION = 2
 CLOCK = datetime(2026, 11, 17, 12, tzinfo=timezone.utc)
 STATES = (
     'blank', 'configured-no-provider', 'company-11-2', 'peer-team',
     'standalone-task', 'mission-two-roots-child', 'review-waiting', 'needs-changes',
     'external-unknown', 'partial-api', 'viewer', 'session-expired',
-    'persian-long-labels', 'graph-80', 'roster-500', 'source-revoked',
+    'long-labels', 'graph-80', 'roster-500', 'source-revoked',
 )
 
 
@@ -127,7 +127,7 @@ def scenario(workspace_id, name):
         data['capabilities'] = {'mode': 'oidc', 'role': 'viewer', 'edit': False, 'review': False, 'manage': False, 'operations': []}
     if name == 'session-expired':
         errors = {'capabilities': 401}
-    if name == 'persian-long-labels':
+    if name == 'long-labels':
         route = 'knowledge'
     if name == 'source-revoked':
         route = 'knowledge'

@@ -16,7 +16,7 @@ WORKSPACE = '00000000-0000-4000-8000-000000009999'
 
 def test_all_sixteen_states_are_repeatable_and_independent():
     assert len(STATES) == len(set(STATES)) == 16
-    assert VERSION == 1 and CLOCK.isoformat() == '2026-11-17T12:00:00+00:00'
+    assert VERSION == 2 and CLOCK.isoformat() == '2026-11-17T12:00:00+00:00'
     for name in STATES:
         case, other = scenario(WORKSPACE, name), scenario(WORKSPACE, name)
         assert case.fingerprint() == other.fingerprint()
@@ -69,7 +69,7 @@ def test_errors_and_permissions_cannot_become_successful_empty_data():
 
 
 def test_versioned_manifest_matches_the_authored_catalog():
-    manifest = json.loads((Path(__file__).resolve().parents[2] / 'docs/fixtures/ux1-catalog-v1.json').read_text())
+    manifest = json.loads((Path(__file__).resolve().parents[2] / 'docs/fixtures/ux1-catalog-v2.json').read_text())
     assert manifest['catalog_version'] == VERSION and manifest['synthetic_only'] is True
     assert manifest['clock'] == CLOCK.isoformat() and manifest['workspace_id'] == WORKSPACE
     assert [item['state'] for item in manifest['scenarios']] == list(STATES)
