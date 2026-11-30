@@ -121,10 +121,21 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
         { label: 'Plan a project', icon: 'project', prompt: 'Help me plan the work for ' },
         { label: 'Review a result', icon: 'review', prompt: 'Help me review the result of ' },
     ] as const;
+    const focusFirst = ['review', 'mission', 'unavailable'].includes(focus.kind);
+    const focusCard = showFocus && (
+        <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
+            <Icon name={focus.kind === 'review' ? 'review' : 'activity'} size={18}/>
+            <div><h2>{focus.title}</h2><p dir="auto">{focus.description}</p></div>
+            <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>
+                {focus.action}<Icon name="chevronRight" size={15}/>
+            </a>
+        </section>
+    );
     return <section className="workspace-dashboard ux-dashboard" aria-label="Workspace overview">
       {heading}
       <div className="overview-home-grid">
         <div className="overview-console">
+          {focusFirst && focusCard}
           {canStartWork && <section className="overview-command" aria-label="Start work">
             <form className="ux-dashboard-composer" onPaste={event => {
                 const files = pastedFiles(event.clipboardData);
@@ -168,15 +179,7 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
               </div>
             </form>
           </section>}
-          {showFocus && <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
-            <Icon name={focus.kind === 'review' ? 'review' : 'activity'} size={18}/>
-            {(missionLoading || loading) && focus.kind === 'start' ? <UiSectionState state="loading"/> : <>
-              <div><h2>{focus.title}</h2><p dir="auto">{focus.description}</p></div>
-              <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>
-                {focus.action}<Icon name="chevronRight" size={15}/>
-              </a>
-            </>}
-          </section>}
+          {!focusFirst && focusCard}
           {!!focusProjects.length && <section className="overview-projects" aria-labelledby="overview-projects-title">
             <div className="ux-dashboard-section-head">
               <h2 id="overview-projects-title">Work in focus</h2>
