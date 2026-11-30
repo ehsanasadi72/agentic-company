@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "slice": "REC-06",
+  "base_commit": "0979e820eb7c64723a76a2dd3a3608054b3e7c1b",
+  "branch": "feat/native-platform-foundation",
+  "status": "implemented_browser_pending",
+  "source_files": {
+    "apps/web/src/ConversationReadiness.tsx": "98031c3ef6abae1ac58700f96a3e3e143e8cd56d64a9c880129577b13fdfa83e",
+    "apps/web/src/AssistantFlow.tsx": "f668f694ddea5690ba7bad8ae594aa0810a90fb0bd54aea5036f22f04621e529",
+    "apps/web/src/readinessSnapshot.ts": "b316552ff4982d1c34509b727b55c9941f77f636af88e4a768dcdf200df126e5",
+    "apps/web/tests/readiness-snapshot.test.mjs": "d5a82fe90f12bc69db8f35262f4205eb0d23a7b15bc7a0cd99d57a8ca808ae94"
+  },
+  "checks": [
+    {
+      "name": "readiness guard regressions",
+      "evidence_class": "unit-fixture",
+      "status": "PASS",
+      "command": "node --test tests/readiness-snapshot.test.mjs",
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "full frontend tests",
+      "evidence_class": "unit-fixture",
+      "status": "PASS",
+      "command": "npm test",
+      "executed": 136,
+      "passed": 136,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "production frontend build",
+      "evidence_class": "source-check",
+      "status": "PASS",
+      "command": "npm run build",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "unchanged Assistant intake API fixtures",
+      "evidence_class": "unit-fixture",
+      "source_commit": "0979e820eb7c64723a76a2dd3a3608054b3e7c1b",
+      "status": "PASS",
+      "command": "PYTHONPATH=apps/api /workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest -q apps/api/tests/test_assistant_intake.py",
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "independent source review",
+      "evidence_class": "source-check",
+      "status": "PASS",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "request/access fencing, unchanged exact start payload, synchronous duplicate-start guard and non-admin redaction"
+    },
+    {
+      "name": "local browser interaction and visual acceptance",
+      "evidence_class": "browser-fixture",
+      "status": "BLOCKED",
+      "executed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "reason": "No runnable local Chromium; normal download blocked. Helper tests are not browser acceptance."
+    }
+  ],
+  "limitations": [
+    "No cross-tab model-configuration event was added. Existing exact server revisions remain authoritative.",
+    "No completion of API-01 or UX-09 is implied.",
+    "Live providers, OIDC, restore and representative-user acceptance were not run for this slice."
+  ]
+}

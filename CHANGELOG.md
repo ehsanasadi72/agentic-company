@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Retire outdated Assistant setup and model quotes on refresh, access changes and failed starts while preserving exact confirmation payloads and saved request identity.
 - Record the exact native-foundation execution baseline, branch ancestry and environment-specific evidence without treating skipped or unrun acceptance as complete.
 - Map native action, admission, worker and recovery ownership; identify the retained direct planner/patch model paths separately from enforced registry-backed reservations.
 - Restore the reference Home hierarchy with a compact request entry, accessible review strip, actual linked work and scoped team/resource context.

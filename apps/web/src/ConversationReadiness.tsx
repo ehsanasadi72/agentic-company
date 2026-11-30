@@ -1,19 +1,53 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAccess } from './Access';
 import { api, type ConversationReadiness } from './api';
+import { readContextVersion } from './pendingReads';
+import { createReadinessGuard, type ReadinessScope, type ReadinessSnapshot } from './readinessSnapshot';
 import { workspacePath } from './routes';
 import {formatModelAmount} from './budgetAmounts';
 
 export default function ConversationReadiness({workspaceId, conversationId}: {workspaceId:string; conversationId:string}) {
-  const [data,setData]=useState<ConversationReadiness | null>(null);
-  const [error,setError]=useState('');
-  const sequence=useRef(0);
-  async function load() {
-    const ticket=++sequence.current;
-    try {const result=await api.conversationReadiness(workspaceId,conversationId);if(ticket===sequence.current){setData(result);setError('');}}
-    catch(cause){if(ticket===sequence.current)setError(cause instanceof Error?cause.message:'Unable to check setup');}
-  }
-  useEffect(()=>{void load();return()=>{sequence.current++;};},[workspaceId,conversationId]);
+  const access = useAccess();
+  const [snapshot,setSnapshot]=useState<ReadinessSnapshot<ConversationReadiness> | null>(null);
+  const guard = useRef(createReadinessGuard()).current;
+  const context = readContextVersion();
+  const scope = useRef<ReadinessScope>({workspaceId, conversationId, access, context});
+  scope.current = {workspaceId, conversationId, access, context};
+  guard.observe(scope.current);
+  const currentScope = useCallback(() => ({...scope.current, context: readContextVersion()}), []);
+  const load = useCallback(async () => {
+    const requestScope = currentScope();
+    guard.invalidate();
+    setSnapshot(null);
+    if (!requestScope.access) return;
+    const request = guard.begin(requestScope);
+    try {
+      const data = await api.conversationReadiness(requestScope.workspaceId, requestScope.conversationId);
+      if (guard.current(request, currentScope())) setSnapshot({request, data, error: ''});
+    } catch (cause) {
+      if (guard.current(request, currentScope())) setSnapshot({request, data: null,
+        error: cause instanceof Error ? cause.message : 'Unable to check setup'});
+    }
+  }, [guard, currentScope]);
+  useEffect(() => {
+    void load();
+    return () => guard.invalidate();
+  }, [workspaceId, conversationId, access, context, guard, load]);
+  useEffect(() => {
+    const invalidate = () => { guard.invalidate(); setSnapshot(null); };
+    window.addEventListener('agentic_company:permissions-refresh', invalidate);
+    window.addEventListener('agentic_company:session-expired', invalidate);
+    return () => {
+      guard.invalidate();
+      window.removeEventListener('agentic_company:permissions-refresh', invalidate);
+      window.removeEventListener('agentic_company:session-expired', invalidate);
+    };
+  }, [guard]);
+  const current = guard.current(snapshot?.request, currentScope()) ? snapshot : null;
+  const data = current?.data ?? null;
+  const error = current?.error ?? '';
   const reservation = data?.max_reservation_microcredits ?? data?.max_reservation_microusd;
+  if (!access) return <p role="status">Setup is unavailable while workspace access is being checked.</p>;
   return <div>
     {error && <p role="alert">{error}</p>}
     {!data ? <p role="status">{error ? 'Setup is unavailable.' : 'Checking setup…'}</p> : !data.details_available ?
@@ -29,6 +63,6 @@ export default function ConversationReadiness({workspaceId, conversationId}: {wo
       </ul>
       <a href={workspacePath(workspaceId,'settings')}>Open model settings</a>
     </>}
-    <button type="button" onClick={()=>void load()}>Refresh setup</button>
+    <button type="button" disabled={!current} onClick={()=>void load()}>Refresh setup</button>
   </div>;
 }

@@ -4,6 +4,8 @@ import { api, type AssistantAction, type ConversationReadiness, type Conversatio
 import { formatModelAmount } from './budgetAmounts';
 import { conversationTurnStatus } from './conversationTurnStatus';
 import { modelBlockers } from './modelReadiness';
+import { readContextVersion } from './pendingReads';
+import { createReadinessGuard, type ReadinessScope, type ReadinessSnapshot } from './readinessSnapshot';
 import { agentPath, conversationPath, manualTaskPath, workspacePath } from './routes';
 import { Icon } from './ui/Icon';
 import SuggestedKnowledge from './SuggestedKnowledge';
@@ -48,32 +50,60 @@ export function AssistantQuote({workspaceId, turn, onStarted, onNewConversation,
     allowRepair?: boolean; label?: string; outputTokens?: number;
 }) {
     const access = useAccess();
-    const [quote,setQuote] = useState<ConversationReadiness|null>(null);
+    const [snapshot,setSnapshot] = useState<ReadinessSnapshot<ConversationReadiness>|null>(null);
     const [check,setCheck] = useState(0);
-    const [error,setError] = useState('');
     const [busy,setBusy] = useState(false);
     const [followup,setFollowup] = useState<'repair'|'task'|'none'>('repair');
     const [includeSuggested,setIncludeSuggested] = useState(true);
     const inFlight = useRef(false);
+    const guard = useRef(createReadinessGuard()).current;
+    const context = readContextVersion();
+    const scope = useRef<ReadinessScope>({workspaceId, conversationId: turn.conversation_id,
+        turnId: turn.id, outputTokens, access, context});
+    scope.current = {workspaceId, conversationId: turn.conversation_id, turnId: turn.id, outputTokens, access, context};
+    guard.observe(scope.current);
+    function currentScope() { return {...scope.current, context: readContextVersion()}; }
+    function recheck() {
+        guard.invalidate();
+        setSnapshot(null);
+        setCheck(old => old + 1);
+    }
     useEffect(()=>{
+        setSnapshot(null);
         if (!access?.edit) return;
-        let current = true;
-        setQuote(null);
+        const request = guard.begin(currentScope());
         void api.conversationReadiness(workspaceId,turn.conversation_id,undefined,turn.id,outputTokens).then(value=>{
-            if (current) setQuote(value);
-        }).catch(cause=>{if (current) setError(cause.message);});
-        return ()=>{current=false;};
-    },[workspaceId,turn.id,turn.conversation_id,check,access?.edit,outputTokens]);
+            if (guard.current(request, currentScope())) setSnapshot({request, data: value, error: ''});
+        }).catch(cause=>{
+            if (guard.current(request, currentScope())) setSnapshot({request, data: null,
+                error: cause instanceof Error ? cause.message : 'Could not check the model and budget.'});
+        });
+        return () => guard.invalidate();
+    },[workspaceId,turn.id,turn.conversation_id,check,access,context,outputTokens,guard]);
+    useEffect(() => {
+        const invalidate = () => { guard.invalidate(); setSnapshot(null); };
+        window.addEventListener('agentic_company:permissions-refresh', invalidate);
+        window.addEventListener('agentic_company:session-expired', invalidate);
+        return () => {
+            guard.invalidate();
+            window.removeEventListener('agentic_company:permissions-refresh', invalidate);
+            window.removeEventListener('agentic_company:session-expired', invalidate);
+        };
+    }, [guard]);
 
+    const current = guard.current(snapshot?.request, currentScope()) ? snapshot : null;
+    const quote = current?.data ?? null;
+    const error = current?.error ?? '';
     const amount = quote?.max_reservation_microcredits ?? quote?.max_reservation_microusd;
     const suggestions = allowRepair && followup!=='none' ? [] : quote?.suggested_knowledge ?? [];
     const canConfirm = quote?.ready && quote.context_sha256 && quote.capacity_revision != null &&
         quote.price_revision != null && amount != null && quote.history_state !== 'unavailable' && !quote.attachment_blocker;
     async function confirm(startRepair = false) {
-        if (!canConfirm || !quote || amount == null || inFlight.current) return;
+        if (!access?.edit || !canConfirm || !quote || amount == null || inFlight.current
+            || (startRepair && !access.review) || !current || !guard.current(current.request, currentScope())) return;
+        const request = current.request;
         inFlight.current=true;
         setBusy(true);
-        setError('');
         try {
             const updated=await api.startConversationTurn(workspaceId,turn.conversation_id,turn.id,{
                 expected_capacity_revision:quote.capacity_revision!,
@@ -90,16 +120,21 @@ export function AssistantQuote({workspaceId, turn, onStarted, onNewConversation,
                 ...(quote.reservation_currency==='codex_credit' ? {confirm_max_reservation_microcredits:amount}
                     : {confirm_max_reservation_microusd:amount}),
             });
-            onStarted(updated);
+            if (guard.current(request, currentScope())) {
+                guard.invalidate();
+                setSnapshot(null);
+                onStarted(updated);
+            }
         } catch (cause) {
-            setQuote(null);
-            setError(cause instanceof Error ? cause.message : 'Could not queue the request.');
+            if (guard.current(request, currentScope())) setSnapshot({request: guard.begin(currentScope()), data: null,
+                error: cause instanceof Error ? cause.message : 'Could not queue the request.'});
         } finally {
             inFlight.current=false;
             setBusy(false);
         }
     }
-    if (!access?.edit) return <p className="quiet">An editor can approve this model request.</p>;
+    if (!access) return <p role="status">Model request setup is unavailable while workspace access is being checked.</p>;
+    if (!access.edit) return <p className="quiet">An editor can approve this model request.</p>;
     return <section className="assistant-quote" aria-label="Model request">
       {canConfirm && amount != null ? <>
         <div><strong>{label ?? (specialist ? 'Specialist response' : 'Assistant response')}</strong>
@@ -126,7 +161,7 @@ export function AssistantQuote({workspaceId, turn, onStarted, onNewConversation,
       </> : !error && quote?.history_blocker === 'PRIOR_TURN_UNRESOLVED' ? <>
         <p role="status">Your message is saved. An earlier request is still pending or has an unknown result, so this reply is on hold.</p>
         {onNewConversation && <ActionButton type="button" onClick={onNewConversation}>Start a new conversation</ActionButton>}
-        <button type="button" onClick={()=>setCheck(old=>old+1)}>Check again</button>
+        <button type="button" onClick={recheck}>Check again</button>
       </> : error || quote ? <>
         <p role={error ? 'alert' : 'status'}>{error || (quote?.attachment_blocker === 'ATTACHMENT_MODEL_UNVERIFIED' ?
           'Image analysis has not been verified for the selected model.' : quote?.attachment_blocker === 'ATTACHMENT_INPUT_TOO_LARGE' ?
@@ -134,7 +169,7 @@ export function AssistantQuote({workspaceId, turn, onStarted, onNewConversation,
           'This model request accepts PNG, JPEG and WebP attachments.' : quote?.attachment_blocker ?
           'A saved attachment is unavailable for analysis.' : quote?.history_state === 'unavailable' ?
           'The saved conversation context is unavailable.' : modelBlockers[quote?.setup_blocker ?? ''] ?? 'Check the agent model, limits and workspace budget.')}</p>
-        <button type="button" onClick={()=>{setError('');setCheck(old=>old+1);}}>Check setup again</button>
+        <button type="button" onClick={recheck}>Check setup again</button>
         {!error && quote?.setup_blocker && <a href={workspacePath(workspaceId,'settings') +
           (quote.setup_blocker.startsWith('BUDGET_') ? '#model-budget' : '#model-settings')}>Open model settings</a>}
       </> : <p role="status">Checking the model and budget…</p>}

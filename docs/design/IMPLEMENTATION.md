@@ -122,3 +122,15 @@ The implementation mirror contains the complete frontend source and lockfile plu
 The new `scripts/smoke_workspace_recovery_browser.py` is supplied for the test-only Local run. Its scenario was not executed here. The previous prototype screenshots remain design references; no new production screenshot is claimed by this batch.
 
 Machine-readable results and changed frontend SHA-256 hashes: [recovery-checks.json](recovery-checks.json). The containing commit identifies the submitted source; no self-referential result SHA is fabricated inside the file.
+
+## Assistant readiness follow-up (REC-06)
+
+Implementation continues on `feat/native-platform-foundation`, based on recovery `0979e820eb7c64723a76a2dd3a3608054b3e7c1b`; the intervening foundation commits contain source/contract documentation. This maintenance slice uses the existing conversation readiness and start endpoints. It does not complete API-01 or UX-09.
+
+Conversation setup and Assistant quotes now retire a preceding positive result before refresh or retry. Results are bound to the exact workspace, conversation, saved turn, output limit, resolved access object and read-context version. An unresolved or refreshed access context hides retained details immediately; late responses cannot repopulate them. Start checks freshness at click time and has a synchronous in-flight guard. Failed starts retire their positive quote while preserving the saved request identity. Revision, context, image, reference, consent and reservation fields in the existing confirmation payload are unchanged.
+
+Independent review found no blocking defect and checked the unchanged start payload and non-admin redaction against the pinned recovery source. The nine new regressions test the shared guard helper; they are not component/browser acceptance. The full frontend suite has 136 passes, no failures or skips, and the TypeScript/Vite production build passes. A separate local API fixture run of `test_assistant_intake.py` has 13 passes, no failures or skips, against the unchanged API source; it is not live-provider acceptance.
+
+The app does not currently emit a model-configuration change event. Changes observed through navigation/remount, the selected output limit, explicit refresh or access/session events are covered. Unobserved changes in another tab or on the server remain subject to the existing exact server revision checks at confirmation. The legacy direct-conversation `StartTurnControl` is outside this focused patch.
+
+Local browser execution remains blocked by the previously recorded Chromium prerequisite. Production browser fixtures and human visual review remain separate pending evidence. See [the source-hash check record](assistant-readiness-checks.json).
