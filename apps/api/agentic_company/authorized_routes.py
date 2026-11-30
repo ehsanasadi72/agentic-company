@@ -19,6 +19,7 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/action-readiness"): "read",
     ("GET", "/api/workspaces/{}/projects/{}/execution"): "edit",
     ("GET", "/api/workspaces/{}/projects/{}/execution/executors"): "admin",
     ("PUT", "/api/workspaces/{}/projects/{}/execution/executors/{}"): "admin",

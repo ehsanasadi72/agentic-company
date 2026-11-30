@@ -39,6 +39,7 @@ from agentic_company.model_unknown_close import register_unknown_close_routes
 from agentic_company.workspace_overview import register_workspace_overview_routes
 from agentic_company.workspace_assistant import register_workspace_assistant_routes
 from agentic_company.assistant_intake import register_assistant_intake_routes
+from agentic_company.action_readiness import register_action_readiness_routes
 from agentic_company.plan_revision_api import register_plan_revision_routes
 from agentic_company.projects import register_project_routes
 from agentic_company.project_execution_api import register_project_execution_routes
@@ -322,6 +323,7 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_workspace_overview_routes(app, factory)
     register_workspace_assistant_routes(app, factory)
     register_assistant_intake_routes(app, factory)
+    register_action_readiness_routes(app, factory)
     from agentic_company.task_inbox import register_task_inbox_routes
     register_task_inbox_routes(app, factory)
     register_skill_routes(app, factory)

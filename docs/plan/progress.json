@@ -751,13 +751,1350 @@
       "notes": "FND-02 complete: root and independent source review, catalog plus 17 plan-tool tests, strict docs and submitted-file public-text/whitespace checks. Nine remote blobs match local sources. DEL-02 explicitly owns the document-backed direct-content authorization hook and revoked-source regression. C3/C4/C5 are frozen additive targets; runtime acceptance is not inferred from contract review."
     },
     "FND-03": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "cd9b20eb4a1c23ddca588086541030b226887143",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root/native_ops_plan; evidence schema, existing plan validator/tests, VALIDATION and HANDOFF, synthetic fixtures and declared shared contract locks reserved. Base aa2519535c529a5788005f3715dee9cb3d8e63f8; QA-01 complete. Root owns backlog/progress and integration; add structured evidence without a parallel task registry."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "fnd-03-plan-cd9b20e",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "cd9b20eb4a1c23ddca588086541030b226887143",
+          "source_tree": "b0eaba19c88defd0a3fd6645ac0e5c7deab9c9a3",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd9b20eb4a1c23ddca588086541030b226887143",
+            "paths": [
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0",
+                "tested_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b",
+                "tested_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b"
+              },
+              {
+                "path": "docs/plan/evidence-schema.json",
+                "source_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9",
+                "tested_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-valid-v1.json",
+                "source_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978",
+                "tested_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-invalid-v1.json",
+                "source_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e",
+                "tested_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "25ba4f7f47f3fa6aaf87eb83d8c79c2ef0d17943f947dcada2bdc3e3218471be",
+                "tested_sha256": "25ba4f7f47f3fa6aaf87eb83d8c79c2ef0d17943f947dcada2bdc3e3218471be"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "d9dafaa51a135e1551c013cb3cecf0d82fd8a3ce416a24de8693698a95e0c633",
+                "tested_sha256": "d9dafaa51a135e1551c013cb3cecf0d82fd8a3ce416a24de8693698a95e0c633"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-evidence-v1",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "catalog-100-tasks-7-phases"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "catalog-100-tasks-7-phases",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json"
+              ]
+            }
+          ],
+          "executed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -q; python3 scripts/implementation_plan.py validate --source-index /workspace/scratch/cfbeb782b252/foundation-source-paths.json",
+          "reason": "Executed against the hydrated source mirror; submitted blobs were hash-verified against the implementation commit. The same 35 executed validator cases cover plan and api-unit; they are not 70 separate tests. Metadata validation does not itself prove execution or human acceptance."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-03-api-unit-cd9b20e",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "cd9b20eb4a1c23ddca588086541030b226887143",
+          "source_tree": "b0eaba19c88defd0a3fd6645ac0e5c7deab9c9a3",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd9b20eb4a1c23ddca588086541030b226887143",
+            "paths": [
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0",
+                "tested_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b",
+                "tested_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b"
+              },
+              {
+                "path": "docs/plan/evidence-schema.json",
+                "source_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9",
+                "tested_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-valid-v1.json",
+                "source_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978",
+                "tested_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-invalid-v1.json",
+                "source_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e",
+                "tested_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-evidence-v1",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json"
+              ]
+            }
+          ],
+          "executed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -q",
+          "reason": "Executed against the hydrated source mirror; submitted blobs were hash-verified against the implementation commit. The same 35 executed validator cases cover plan and api-unit; they are not 70 separate tests. Metadata validation does not itself prove execution or human acceptance."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-03-docs-cd9b20e",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "cd9b20eb4a1c23ddca588086541030b226887143",
+          "source_tree": "b0eaba19c88defd0a3fd6645ac0e5c7deab9c9a3",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd9b20eb4a1c23ddca588086541030b226887143",
+            "paths": [
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0",
+                "tested_sha256": "a559c5104573ef78b229214582da7fc51de1fb1207a66361fb05da4ad250e5c0"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b",
+                "tested_sha256": "34cf9f60de17b7db8e098e159fc17d7124316b2c88126c82f8cd8f443b18725b"
+              },
+              {
+                "path": "docs/plan/evidence-schema.json",
+                "source_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9",
+                "tested_sha256": "87e1b0c7301a91a758b6946382f8314b328eb22f35451ec003216f0a5d111fa9"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-valid-v1.json",
+                "source_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978",
+                "tested_sha256": "53b65333fe977bff4be2c03a3c84d4ff7f711b9384ff248247677ae2edf2f978"
+              },
+              {
+                "path": "docs/fixtures/plan-evidence-invalid-v1.json",
+                "source_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e",
+                "tested_sha256": "e3be5feba9866f8f2f9aa302c977b754caf9ed7ba095ae153e779e67fb49307e"
+              },
+              {
+                "path": "docs/plan/VALIDATION.md",
+                "source_sha256": "1aa6e3087c4f2d003d05df0d9879075f2e4dbc42d2cf0a04e68976a74b1265be",
+                "tested_sha256": "1aa6e3087c4f2d003d05df0d9879075f2e4dbc42d2cf0a04e68976a74b1265be"
+              },
+              {
+                "path": "docs/plan/HANDOFF.md",
+                "source_sha256": "233a5272e66b86eceb2de45504204e92a834a0e52c89171f5cb9098f180eae2f",
+                "tested_sha256": "233a5272e66b86eceb2de45504204e92a834a0e52c89171f5cb9098f180eae2f"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "25ba4f7f47f3fa6aaf87eb83d8c79c2ef0d17943f947dcada2bdc3e3218471be",
+                "tested_sha256": "25ba4f7f47f3fa6aaf87eb83d8c79c2ef0d17943f947dcada2bdc3e3218471be"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "d9dafaa51a135e1551c013cb3cecf0d82fd8a3ce416a24de8693698a95e0c633",
+                "tested_sha256": "d9dafaa51a135e1551c013cb3cecf0d82fd8a3ce416a24de8693698a95e0c633"
+              },
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "ad719cc8c935346067fa2e286a4076662e3ad8a05075ce20dcfed0eb1017ad5f",
+                "tested_sha256": "ad719cc8c935346067fa2e286a4076662e3ad8a05075ce20dcfed0eb1017ad5f"
+              },
+              {
+                "path": "docs/plan/TASKS.md",
+                "source_sha256": "8c7c29595e23a8b17f3ef505deebb209ca84ac3a2c5d5ae761664578ac060d1e",
+                "tested_sha256": "8c7c29595e23a8b17f3ef505deebb209ca84ac3a2c5d5ae761664578ac060d1e"
+              },
+              {
+                "path": "docs/plan/tasks-P0.md",
+                "source_sha256": "0d54b9cc3b606b5199ad1d67a8082d5c9f87a3d864d8ebd148e6d91672292de0",
+                "tested_sha256": "0d54b9cc3b606b5199ad1d67a8082d5c9f87a3d864d8ebd148e6d91672292de0"
+              },
+              {
+                "path": "docs/plan/tasks-P1.md",
+                "source_sha256": "35eacaa08d790233d45a06773aeee45fe0f58d0c71c48fc1afcb4ce50dcdf74f",
+                "tested_sha256": "35eacaa08d790233d45a06773aeee45fe0f58d0c71c48fc1afcb4ce50dcdf74f"
+              },
+              {
+                "path": "docs/plan/tasks-P2.md",
+                "source_sha256": "f884e928ceb86e36662a69c760a3eb3c7925f2a65d6a48b5d0584e216ffabf81",
+                "tested_sha256": "f884e928ceb86e36662a69c760a3eb3c7925f2a65d6a48b5d0584e216ffabf81"
+              },
+              {
+                "path": "docs/plan/tasks-P3.md",
+                "source_sha256": "546827b3698af7ad8e602644bb870055724164115d1a833c184f357b11826680",
+                "tested_sha256": "546827b3698af7ad8e602644bb870055724164115d1a833c184f357b11826680"
+              },
+              {
+                "path": "docs/plan/tasks-P4.md",
+                "source_sha256": "39c21d74437d552e954582ed668898b37d63c674e98be26fe368cb08326d6d61",
+                "tested_sha256": "39c21d74437d552e954582ed668898b37d63c674e98be26fe368cb08326d6d61"
+              },
+              {
+                "path": "docs/plan/tasks-P5.md",
+                "source_sha256": "117d1ffb849de026cc22096ff0905a8826405a870dea720a98157013f2896bbd",
+                "tested_sha256": "117d1ffb849de026cc22096ff0905a8826405a870dea720a98157013f2896bbd"
+              },
+              {
+                "path": "docs/plan/tasks-P6.md",
+                "source_sha256": "7b5e0486fd9b0f74b7e013c87803d4f456fcf02bbfa796fc7177803fe6cacbb3",
+                "tested_sha256": "7b5e0486fd9b0f74b7e013c87803d4f456fcf02bbfa796fc7177803fe6cacbb3"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e",
+                "tested_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-evidence-v1",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "mkdocs-strict",
+            "submitted-files-english",
+            "submitted-files-whitespace"
+          ],
+          "checks": [
+            {
+              "id": "mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/HANDOFF.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "CHANGELOG.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "docs/plan/tasks-P3.md",
+                "docs/plan/tasks-P4.md",
+                "docs/plan/tasks-P5.md",
+                "docs/plan/tasks-P6.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files-english",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/HANDOFF.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "CHANGELOG.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "docs/plan/tasks-P3.md",
+                "docs/plan/tasks-P4.md",
+                "docs/plan/tasks-P5.md",
+                "docs/plan/tasks-P6.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files-whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py",
+                "docs/plan/evidence-schema.json",
+                "docs/fixtures/plan-evidence-valid-v1.json",
+                "docs/fixtures/plan-evidence-invalid-v1.json",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/HANDOFF.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "CHANGELOG.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "docs/plan/tasks-P3.md",
+                "docs/plan/tasks-P4.md",
+                "docs/plan/tasks-P5.md",
+                "docs/plan/tasks-P6.md",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict; submitted-file Unicode-language and trailing-whitespace checks",
+          "reason": "Executed against the hydrated source mirror; submitted blobs were hash-verified against the implementation commit. The same 35 executed validator cases cover plan and api-unit; they are not 70 separate tests. Metadata validation does not itself prove execution or human acceptance."
+        }
+      ],
+      "notes": "Versioned evidence schema integrated into existing implementation_plan validator. Historical receipts retain observed counts and exact historical source bindings; partial-mirror tested commit/tree stay null. Source, fixtures, browser, real service, live model and human review remain distinct. 35 validator tests, catalog validation, strict docs and submitted-file checks passed; root reviewed the diff. No service/provider/release-acceptance claim."
     },
     "FND-04": {
       "status": "done",

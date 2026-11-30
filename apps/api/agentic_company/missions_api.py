@@ -94,6 +94,18 @@ def assistant_origins(session: Session, workspace_id: str, owner: str, mission_i
     return origins
 
 
+def require_new_attempt(session: Session, mission: MissionRow, *, legacy: bool = False):
+    if mission.proposal_json or mission.state not in {"draft", "failed", "blocked", "interrupted"}:
+        raise HTTPException(409, "Mission cannot be queued for planning")
+    if mission.attempts >= MAX_PLAN_ATTEMPTS:
+        raise HTTPException(409, "Planning attempt budget exhausted")
+    outcome = latest_plan_outcome(session, mission)
+    if outcome in {"pending", "unknown", "invalid"}:
+        raise HTTPException(409, "Previous plan model outcome requires reconciliation")
+    if outcome and legacy:
+        raise HTTPException(409, "Refresh and confirm a new plan model estimate")
+
+
 def register_mission_routes(app: FastAPI, factory: sessionmaker, database_url: str):
     """HTTP endpoints operate only on canonical business state and the durable queue."""
 
@@ -156,17 +168,6 @@ def register_mission_routes(app: FastAPI, factory: sessionmaker, database_url: s
             require_new_attempt(session, mission)
             quote, _ = quote_plan(session, mission, principal(request), agent_id)
             return quote
-
-    def require_new_attempt(session: Session, mission: MissionRow, *, legacy: bool = False):
-        if mission.proposal_json or mission.state not in {"draft", "failed", "blocked", "interrupted"}:
-            raise HTTPException(409, "Mission cannot be queued for planning")
-        if mission.attempts >= MAX_PLAN_ATTEMPTS:
-            raise HTTPException(409, "Planning attempt budget exhausted")
-        outcome = latest_plan_outcome(session, mission)
-        if outcome in {"pending", "unknown", "invalid"}:
-            raise HTTPException(409, "Previous plan model outcome requires reconciliation")
-        if outcome and legacy:
-            raise HTTPException(409, "Refresh and confirm a new plan model estimate")
 
     def queued_request(session: Session, mission: MissionRow, confirmation: PlanModelConfirmation) -> bool:
         return session.scalar(select(MissionPlanModelRunRow.attempt).where(
