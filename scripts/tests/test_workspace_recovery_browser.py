@@ -3,10 +3,13 @@ from contextlib import redirect_stdout
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
+from textwrap import dedent
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, Mock, patch
@@ -248,6 +251,27 @@ class CaptureReportTests(unittest.TestCase):
         result = self.read()
         self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 55))
         browser.close.assert_called_once()
+
+
+class WorkflowAvailabilityTests(unittest.TestCase):
+    def test_runner_temp_is_resolved_in_a_step_before_capture_and_matches_artifact_path(self):
+        workflow = (SCRIPTS.parent / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        # GitHub does not expose the runner context in jobs.<job_id>.env.
+        job_environment_blocks = re.findall(r'^    env:\n((?:^      .*\n)*)', workflow, re.MULTILINE)
+        self.assertTrue(job_environment_blocks)
+        for block in job_environment_blocks:
+            self.assertNotRegex(block, r'\$\{\{[^}]*\brunner\.')
+        job = workflow.split('\n  browser-fixture:', 1)[1].split('\n  quickstart:', 1)[0]
+        commands = re.findall(r'^        run: \|\n((?:^          .*\n)*)', job, re.MULTILINE)
+        initialization = next(command for command in commands if 'GITHUB_ENV' in command)
+        self.assertLess(job.index(initialization), job.index('--initialize-only'))
+        self.assertIn('path: ${{ runner.temp }}/workspace-recovery/', job)
+        with tempfile.TemporaryDirectory(prefix='fixture runner ') as temporary:
+            environment_file = Path(temporary) / 'github-env'
+            subprocess.run(['bash', '-eu', '-c', dedent(initialization)], check=True,
+                env={**os.environ, 'RUNNER_TEMP': temporary, 'GITHUB_ENV': str(environment_file)})
+            self.assertEqual(environment_file.read_text(encoding='utf-8'),
+                f'BROWSER_EVIDENCE_DIR={temporary}/workspace-recovery\n')
 
 
 if __name__ == '__main__':

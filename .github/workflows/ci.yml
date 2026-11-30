@@ -53,7 +53,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      BROWSER_EVIDENCE_DIR: ${{ runner.temp }}/workspace-recovery
       UX_SUBMITTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -67,6 +66,9 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
+      - name: Set browser evidence directory
+        run: |
+          printf 'BROWSER_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/workspace-recovery" >> "$GITHUB_ENV"
       - name: Record checkout provenance before dependencies
         run: python scripts/smoke_workspace_recovery_browser.py --initialize-only --output "$BROWSER_EVIDENCE_DIR"
       - name: Build the production frontend
