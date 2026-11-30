@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Make fixture evaluations use invocation-bound pytest outcome receipts, distinguish skipped and partial work, and run web behavior tests before the candidate production build.
+
+- Add a versioned, owner-private native model Run view with stable event/call references, scoped input hashes, existing budget evidence and role-aware cancellation controls.
+
 - Freeze additive native run, immutable document/review and action-readiness contracts against current services, with explicit route, source-visibility and migration ownership.
 
 - Retire outdated Assistant setup and model quotes on refresh, access changes and failed starts while preserving exact confirmation payloads and saved request identity.
@@ -11,7 +15,7 @@
 - Simplify Work with quick views, optional advanced filters, removable filter chips and clearer loading, continuation and access states while retaining server filtering and queue return context.
 - Surface current-plan task advice and recorded work reports in Mission detail, with exact task revision inspection and truthful report semantics.
 - Fix the workspace reference as the implementation authority and align the design token documentation with the existing migrated palette.
-- Add the native-platform architecture, contracts, 100-card dependency roadmap and validated task-selection tooling; future platform cards remain unstarted.
+- Add the native-platform architecture, contracts, 100-card dependency roadmap and validated task-selection tooling; task receipts distinguish implemented work from the remaining roadmap.
 
 ## 0.3.0-alpha.1
 

@@ -11,11 +11,12 @@ import subprocess
 import sys
 import time
 
+from pytest_evidence import aggregate_status, run_pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts/evaluations/m0_m2_v1.json"
 TEST_NODE = re.compile(r"^(?:apps/api|scripts)/tests/test_[A-Za-z0-9_]+\.py::test_[A-Za-z0-9_]+$")
 SCENARIO_ID = re.compile(r"^[A-Z0-9-]+$")
-SUMMARY = re.compile(r"(?:^|\n)(\d+) passed(?:, [^\n]+)? in [^\n]+", re.MULTILINE)
 
 
 def load_manifest(path: Path = MANIFEST) -> tuple[dict, str]:
@@ -66,19 +67,13 @@ def evaluate(manifest: dict, manifest_sha256: str, revision: str, *,
         if scenario["kind"] == "real_provider":
             results.append({**base, "status": "NOT_RUN", "reason": scenario["reason"]})
             continue
-        command = [python, "-m", "pytest", "-q", scenario["test"]]
         start = time.monotonic()
-        try:
-            completed = runner(command, cwd=root, capture_output=True, text=True,
-                               timeout=120, check=False)
-            summary = SUMMARY.search(completed.stdout)
-            passed = completed.returncode == 0 and summary is not None and int(summary.group(1)) == 1
-            result = {**base, "status": "PASS" if passed else "FAIL", "test": scenario["test"],
-                      "exit_code": completed.returncode, "passed_count": 1 if passed else 0,
-                      "output_sha256": hashlib.sha256((completed.stdout + completed.stderr).encode()).hexdigest()}
-        except subprocess.TimeoutExpired:
-            result = {**base, "status": "FAIL", "test": scenario["test"],
-                      "reason": "TIMEOUT", "passed_count": 0}
+        execution = run_pytest([scenario["test"]], root=root, python=python, runner=runner)
+        result = {**base, "status": execution["status"], "test": scenario["test"],
+                  "reason": execution["code"], "exit_code": execution["exit_code"],
+                  "passed_count": execution["counts"]["passed"], "execution": execution}
+        if "output_sha256" in execution:
+            result["output_sha256"] = execution["output_sha256"]
         result["duration_ms"] = int((time.monotonic() - start) * 1000)
         results.append(result)
     if knowledge_dataset is not None:
@@ -104,8 +99,7 @@ def evaluate(manifest: dict, manifest_sha256: str, revision: str, *,
                       "status": "FAIL", "reason": "CORPUS_EVALUATION_FAILED"}
         result["duration_ms"] = int((time.monotonic() - start) * 1000)
         results.append(result)
-    statuses = {item["status"] for item in results}
-    overall = "FAIL" if "FAIL" in statuses else "PARTIAL" if "NOT_RUN" in statuses else "PASS"
+    overall = aggregate_status(item["status"] for item in results)
     return {"schema": "agentic-company-evaluation-report-v1", "created_at": datetime.now(timezone.utc).isoformat(),
             "source_revision": revision, "source_dirty": False,
             "manifest_sha256": manifest_sha256, "dataset_version": manifest["dataset_version"],
@@ -143,6 +137,12 @@ def main() -> int:
     print(json.dumps({"artifact": str(path), "overall": report["overall"],
                       "fixture_pass": sum(item["evidence_type"] == "fixture" and
                                           item["status"] == "PASS" for item in report["scenarios"]),
+                      "fixture_skipped": sum(item["evidence_type"] == "fixture" and
+                                              item["status"] == "SKIPPED" for item in report["scenarios"]),
+                      "fixture_partial": sum(item["evidence_type"] == "fixture" and
+                                              item["status"] == "PARTIAL" for item in report["scenarios"]),
+                      "fixture_not_run": sum(item["evidence_type"] == "fixture" and
+                                              item["status"] == "NOT_RUN" for item in report["scenarios"]),
                       "local_corpus_fail": sum(item["evidence_type"] == "local_repository_corpus" and
                                                item["status"] == "FAIL" for item in report["scenarios"]),
                       "real_not_run": sum(item["evidence_type"] == "real_provider" and

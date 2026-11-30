@@ -61,6 +61,16 @@ Task event adapters reuse `MissionTaskEventRow.id` and `version`; execution adap
 
 **Storage:** RUN-01 has no new table/migration and does not rewrite existing event rows. Its source is current durable state. Scope/event compatibility tests are mandatory; live model execution is not required to prove this read mapping.
 
+### Implemented model inspection slice
+
+RUN-01 adds the version-1 envelope in `native_run_projection.py` to the existing owner-private inspection and event routes. `call_refs` preserves each actual provider call receipt and adds its stable `model_call:<run_id>:<sequence>` reference. The envelope does not change the older `model_calls` field. Both reads use `Cache-Control: no-store`.
+
+Input references contain validated hashes, scoped capacity/price IDs and metadata for existing same-workspace Skill revisions; no model configuration, prompt instructions or source excerpts are copied. A canonical Project run binding is included only while its conversation, membership and recorded executor version still match. Assistant background context is not promoted to a run binding. Controls consult the existing cancellation predicate and current route role; the actual cancellation endpoint still decides whether a stop is possible.
+
+The first slice keeps `output_refs` empty. DEL-01 owns typed delivery adapters, and later task/execution/QA adapters retain the identities above. Missing legacy history stays empty/incomplete. Unknown provider outcomes and reconciled reservations retain their actual state; no task completion, document revision or successful business result is inferred.
+
+Regression coverage in `test_native_run_projection.py` exercises actual admission/claim/unknown transitions, stable cursor paging, legacy responses, owner/workspace/Project revocation, role/send-fence controls, safe input/reason projection and read-only SQL. Existing inspection, event, Skill, Project and unknown-closure tests cover compatibility. Exact executed results are recorded in `progress.json`; fixture results do not establish a live provider run.
+
 ## C4: outputs and document revisions
 
 ### DEL-01: read existing outputs without inventing revision history

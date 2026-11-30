@@ -4,7 +4,7 @@
 
 A **source inspection** proves what code declares. A **unit/integration fixture** proves behavior under controlled inputs. A **browser fixture** proves UI interaction against the specified intercepted/seeded records. A **real service check** proves the named deployment/worker/database boundary. A **live model/IdP check** proves the selected provider/configuration and workflow. A **human visual/usability review** assesses the interface and comprehension. Keep them separate in reports.
 
-PASS requires the intended cases to execute. FAIL, PARTIAL, BLOCKED and NOT_RUN are distinct. Skips/xfails/deselection are reported with required-case identities; an all-skipped required test cannot pass. Before QA-01 lands, do not trust evaluator exit status alone. Both existing evaluation scripts can produce partial evidence with exit zero. Exact-source evaluators require a clean committed checkout.
+PASS requires the intended cases to execute. FAIL, PARTIAL, BLOCKED and NOT_RUN are distinct. Skips/xfails/deselection are reported with required-case identities; an all-skipped required test cannot pass. The QA-01 evaluators now consume a serial pytest receipt bound to one invocation, exact selectors and matching process/reported exit codes. Setup, call and teardown outcomes determine the result; missing, malformed or mismatched receipts cannot pass. `executed` counts selected tests that reached a call phase, while expected failures remain skipped evidence and collection skips are reported separately. An evaluator can exit zero after recording a truthful PARTIAL result, so consumers must inspect its structured verdict and required cases. Exact-source evaluators still require a clean committed checkout.
 
 ## Gate catalog
 

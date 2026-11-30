@@ -26,7 +26,12 @@ def test_manifest_rejects_arbitrary_commands_and_duplicate_ids(tmp_path):
         harness.load_manifest(path)
 
 
-def test_fixture_pass_cannot_turn_unrun_real_provider_into_full_pass():
+def test_fixture_pass_cannot_turn_unrun_real_provider_into_full_pass(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+    directory = tmp_path / "apps/api/tests"
+    directory.mkdir(parents=True)
+    (directory / "test_one.py").write_text("def test_one(): pass\n")
     manifest = {"dataset_version": "fixture_v1", "scenarios": [
         {"id": "FIXTURE", "kind": "fixture", "test": "apps/api/tests/test_one.py::test_one"},
         {"id": "REAL", "kind": "real_provider", "reason": "No paid acceptance"}]}
@@ -35,12 +40,22 @@ def test_fixture_pass_cannot_turn_unrun_real_provider_into_full_pass():
     def runner(command, **kwargs):
         calls.append(command)
         assert kwargs["timeout"] == 120 and kwargs["capture_output"]
-        return SimpleNamespace(returncode=0, stdout="1 passed in 0.01s\n", stderr="")
+        return subprocess.run(command, **kwargs)
 
-    report = harness.evaluate(manifest, "a" * 64, "b" * 40, runner=runner)
+    report = harness.evaluate(manifest, "a" * 64, "b" * 40, runner=runner, root=tmp_path)
     assert report["overall"] == "PARTIAL"
     assert [item["status"] for item in report["scenarios"]] == ["PASS", "NOT_RUN"]
     assert len(calls) == 1 and calls[0][-1] == manifest["scenarios"][0]["test"]
+    assert report["scenarios"][0]["execution"]["counts"]["passed"] == 1
+
+
+def test_terminal_pass_text_without_receipt_is_a_failure(tmp_path):
+    manifest = {"dataset_version": "fixture_v1", "scenarios": [
+        {"id": "FIXTURE", "kind": "fixture", "test": "apps/api/tests/test_one.py::test_one"}]}
+    report = harness.evaluate(manifest, "a" * 64, "b" * 40, root=tmp_path,
+        runner=lambda *a, **kw: SimpleNamespace(returncode=0, stdout="1 passed, 1 skipped in 0.01s\n", stderr=""))
+    assert report["overall"] == "FAIL"
+    assert report["scenarios"][0]["reason"] == "EVIDENCE_MISSING"
 
 
 def test_failure_or_timeout_is_not_reported_as_pass():

@@ -263,13 +263,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "RUN-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root; declared run-inspection/event projection and test file locks reserved. Base 8e10b0c0c44b47dafbbe0575ab20b72fce509b58; additive C3 only, existing private route and cancellation authority preserved. No runtime, global event broker or schema changes."
     },
     "RUN-02": {
       "status": "not_started",

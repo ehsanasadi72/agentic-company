@@ -20,18 +20,35 @@ def test_manifest_pins_approved_tests_and_dataset():
     assert config_sha != dataset_sha
 
 
-def test_evaluation_cannot_promote_live_cases_and_records_fixture_failure():
-    manifest, _, _ = evaluation.load_manifest()
+def test_evaluation_cannot_promote_live_cases_and_records_fixture_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluation, "ROOT", tmp_path)
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+    (tmp_path / "test_sample.py").write_text(
+        "def test_first(): pass\ndef test_second(): assert False\ndef test_third(): pass\n")
+    manifest = {"fixture_cases": [{"id": name, "test_node": "test_sample.py::test_" + name}
+                                   for name in ("first", "second", "third")],
+                "live_cases": [{"id": "provider", "requires": "Real provider evidence"}]}
     calls = []
     def run(args, **kwargs):
         calls.append((args, kwargs))
-        return subprocess.CompletedProcess(args, 1 if len(calls) == 2 else 0)
-    results = evaluation.evaluate(manifest, python="python-test", run=run)
-    assert len(calls) == 13
-    assert calls[0][0][:3] == ["python-test", "-m", "pytest"]
+        return subprocess.run(args, **kwargs)
+    results = evaluation.evaluate(manifest, run=run)
+    assert len(calls) == 3
+    assert calls[0][0][:3] == [sys.executable, "-m", "pytest"]
     assert all(call[1]["timeout"] == 120 and call[1]["capture_output"] for call in calls)
     assert [row["status"] for row in results[:3]] == ["PASS", "FAIL", "PASS"]
-    assert all(row["status"] == "NOT_RUN" and row["kind"] == "live" for row in results[13:])
+    assert results[0]["execution"]["counts"]["executed"] == 1
+    assert all(row["status"] == "NOT_RUN" and row["kind"] == "live" for row in results[3:])
+
+
+def test_platform_all_skipped_fixture_is_explicit(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluation, "ROOT", tmp_path)
+    (tmp_path / "test_sample.py").write_text("import pytest\n@pytest.mark.skip\ndef test_sample(): pass\n")
+    manifest = {"fixture_cases": [{"id": "sample", "test_node": "test_sample.py::test_sample"}], "live_cases": []}
+    result = evaluation.evaluate(manifest)[0]
+    assert result["status"] == "SKIPPED"
+    assert result["execution"]["counts"]["executed"] == 0
 
 
 def test_unapproved_node_and_duplicate_case_are_rejected(tmp_path):

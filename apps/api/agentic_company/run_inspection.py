@@ -18,6 +18,8 @@ from agentic_company.run_events import ModelRunStateEventRow
 from agentic_company.model_unknown_close import ModelUnknownCloseRow, closure_amount, closure_source
 from agentic_company.model_budgets import reservation_amounts
 from agentic_company.research_briefs import research_brief
+from agentic_company.native_run_projection import model_run_scope, model_run_view, model_state_events
+from agentic_company.security import allowed
 
 
 def _private_run(session, workspace_id: str, conversation_id: str, turn_id: str, owner: str):
@@ -97,10 +99,15 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
             return turn_view(turn)
 
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run')
-    def inspect_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+    def inspect_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request, response: Response):
         owner = principal(request)
         with factory() as session:
             turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            security = request.app.state.security
+            role = security.role(workspace_id, request.state.principal) if security.enabled else 'admin'
+            can_edit = allowed(role, 'POST',
+                '/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/cancel')
+            response.headers['Cache-Control'] = 'no-store'
             reservation = session.scalar(select(ModelBudgetReservationRow).where(
                 ModelBudgetReservationRow.workspace_id == workspace_id,
                 ModelBudgetReservationRow.run_id == run.id))
@@ -131,14 +138,18 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 },
                 'tool_calls': [_tool_receipt(call) for call in calls[:50]],
                 'tool_calls_truncated': len(calls) > 50,
+                'native': model_run_view(session, workspace_id, turn, run, owner, calls=model_calls,
+                    reservation=reservation, unknown_close=unknown_close, can_edit=can_edit),
             }
 
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/events')
     def list_run_events(workspace_id: str, conversation_id: str, turn_id: str,
-                        request: Request, after: int = Query(default=0, ge=0),
+                        request: Request, response: Response, after: int = Query(default=0, ge=0),
                         limit: int = Query(default=50, ge=1, le=100)):
         with factory() as session:
-            _, run = _private_run(session, workspace_id, conversation_id, turn_id, principal(request))
+            owner = principal(request)
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            response.headers['Cache-Control'] = 'no-store'
             first = session.scalar(select(ModelRunStateEventRow).where(
                 ModelRunStateEventRow.workspace_id == workspace_id,
                 ModelRunStateEventRow.run_id == run.id)
@@ -151,5 +162,7 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
             return {'items': [{'id': row.id, 'run_version': row.run_version,
                                'state': row.state, 'reason': row.reason,
                                'created_at': row.created_at} for row in rows[:limit]],
+                    'native_items': model_state_events(workspace_id, run.id,
+                        model_run_scope(session, workspace_id, turn, run, owner), rows[:limit]),
                     'next_cursor': rows[limit - 1].id if len(rows) > limit else None,
                     'history_complete': bool(first and first.run_version == 1 and first.state == 'queued')}

@@ -355,7 +355,7 @@ None.
 
 #### Proposed new paths
 
-None.
+- `scripts/tests/test_workspace_recovery_browser.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -366,6 +366,7 @@ None.
 - `browser-fixture-evidence`
 - `file:.github/workflows/ci.yml`
 - `file:scripts/smoke_workspace_recovery_browser.py`
+- `file:scripts/tests/test_workspace_recovery_browser.py`
 
 #### Implementation steps
 

@@ -1078,7 +1078,9 @@
         ".github/workflows/ci.yml",
         "scripts/smoke_workspace_recovery_browser.py"
       ],
-      "new_paths": [],
+      "new_paths": [
+        "scripts/tests/test_workspace_recovery_browser.py"
+      ],
       "lock_keys": [
         "design-evidence",
         "file:docs/design/IMPLEMENTATION.md",
@@ -1086,7 +1088,8 @@
         "ci",
         "browser-fixture-evidence",
         "file:.github/workflows/ci.yml",
-        "file:scripts/smoke_workspace_recovery_browser.py"
+        "file:scripts/smoke_workspace_recovery_browser.py",
+        "file:scripts/tests/test_workspace_recovery_browser.py"
       ],
       "steps": [
         "Select the existing synthetic workspace fixtures and record role, scope, application SHA and interception mode.",

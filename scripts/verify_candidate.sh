@@ -22,18 +22,20 @@ import sys
 assert sys.version_info >= (3, 12), "Python 3.12+ is required"
 PY
 
-echo "[1/3] Backend contracts"
+echo "[1/4] Backend contracts"
 (cd apps/api && PYTHONPATH=. python -m pytest -q tests)
-echo "[2/3] Sandbox contract tests (Docker subprocess is mocked)"
+echo "[2/4] Sandbox contract tests (Docker subprocess is mocked)"
 python -m pytest -q scripts/tests
-echo "[3/3] TypeScript/Vite build"
 if [[ ! -d apps/web/node_modules ]]; then
   echo "Missing frontend modules: run 'cd apps/web && npm ci' first." >&2
   exit 2
 fi
+echo "[3/4] Web behavior tests"
+(cd apps/web && npm test)
+echo "[4/4] TypeScript/Vite build"
 (cd apps/web && npm run build)
 if [[ "$MODE" == "--unit" ]]; then
-  echo "Unit/build PASS only; Docker, model provider and production remain untested."
+  echo "API, script and web test commands plus build completed. Review pytest skip totals; unexecuted checks are not PASS evidence. Docker, model provider and production remain untested."
   exit 0
 fi
 
@@ -53,22 +55,22 @@ cleanup() {
   rmdir "$TEST_SECRETS" 2>/dev/null || true
 }
 trap cleanup EXIT
-echo "[4/9] Isolated Compose configuration"
+echo "[5/10] Isolated Compose configuration"
 docker compose config --quiet
-echo "[5/9] Start disposable local services"
+echo "[6/10] Start disposable local services"
 docker compose up --build -d
-echo "[6/9] Workspace + PostgreSQL API restart"
+echo "[7/10] Workspace + PostgreSQL API restart"
 python scripts/smoke_stack.py create
 docker compose restart api
 python scripts/smoke_stack.py verify
-echo "[7/9] Public Git, patch no-key, independent static QA"
+echo "[8/10] Public Git, patch no-key, independent static QA"
 python scripts/smoke_worker_public.py
 python scripts/smoke_patch_pipeline.py
 python scripts/smoke_qa_static.py
-echo "[8/9] LangGraph checkpoint + planner/adviser no-key"
+echo "[9/10] LangGraph checkpoint + planner/adviser no-key"
 docker compose exec -T api python -m agentic_company.mission_smoke
 python scripts/smoke_mission_queue.py
 python scripts/smoke_collaboration.py
-echo "[9/9] Mission Task DAG coordination"
+echo "[10/10] Mission Task DAG coordination"
 python scripts/smoke_mission_tasks.py
 echo "Disposable local Compose smoke PASS. No real model-key, functional release or public production test was performed."

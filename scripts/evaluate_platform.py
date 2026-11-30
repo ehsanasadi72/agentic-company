@@ -11,6 +11,8 @@ import sys
 import time
 from datetime import datetime, timezone
 
+from pytest_evidence import aggregate_status, run_pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "evals/platform_cases_v2.json"
 ALLOWED_NODES = frozenset({
@@ -83,16 +85,10 @@ def evaluate(manifest: dict, *, python: str = sys.executable, run=subprocess.run
     results = []
     for case in manifest["fixture_cases"]:
         start = time.monotonic()
-        try:
-            completed = run([python, "-m", "pytest", case["test_node"], "-q"],
-                            cwd=ROOT, env={**os.environ, "PYTHONPATH": "apps/api"},
-                            capture_output=True, timeout=120, check=False)
-            status = "PASS" if completed.returncode == 0 else "FAIL"
-            code = "OK" if completed.returncode == 0 else "TEST_FAILED"
-        except subprocess.TimeoutExpired:
-            status, code = "FAIL", "TIMEOUT"
-        results.append({"id": case["id"], "kind": "fixture", "status": status,
-                        "test_node": case["test_node"], "code": code,
+        execution = run_pytest([case["test_node"]], root=ROOT, python=python, runner=run)
+        results.append({"id": case["id"], "kind": "fixture", "status": execution["status"],
+                        "test_node": case["test_node"], "code": execution["code"],
+                        "execution": execution,
                         "elapsed_ms": int((time.monotonic() - start) * 1000)})
     results.extend({"id": case["id"], "kind": "live", "status": "NOT_RUN",
                     "requires": case["requires"], "code": "LIVE_EVIDENCE_REQUIRED"}
@@ -126,13 +122,15 @@ def main() -> int:
               "source_sha": source_sha, "tree_sha": tree_sha,
               "config_version": manifest["version"], "config_sha256": config_sha,
               "dataset_sha256": dataset_sha, "results": results,
-              "overall": "FAIL" if any(row["status"] == "FAIL" for row in results) else
-                         "PARTIAL" if any(row["status"] == "NOT_RUN" for row in results) else "PASS"}
+              "overall": aggregate_status(row["status"] for row in results)}
     path = write_report(report, args.output_dir)
     print(json.dumps({"artifact": str(path), "overall": report["overall"],
                       "fixture_pass": sum(row["status"] == "PASS" for row in results),
                       "fixture_fail": sum(row["status"] == "FAIL" for row in results),
-                      "live_not_run": sum(row["status"] == "NOT_RUN" for row in results)}))
+                      "fixture_skipped": sum(row["kind"] == "fixture" and row["status"] == "SKIPPED" for row in results),
+                      "fixture_partial": sum(row["kind"] == "fixture" and row["status"] == "PARTIAL" for row in results),
+                      "fixture_not_run": sum(row["kind"] == "fixture" and row["status"] == "NOT_RUN" for row in results),
+                      "live_not_run": sum(row["kind"] == "live" and row["status"] == "NOT_RUN" for row in results)}))
     return 1 if report["overall"] == "FAIL" else 0
 
 
