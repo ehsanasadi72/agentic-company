@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Capture the production React recovery journey in an independent CI browser matrix with exact source/fixture provenance, request guards and retained failure evidence.
+
 - Make fixture evaluations use invocation-bound pytest outcome receipts, distinguish skipped and partial work, and run web behavior tests before the candidate production build.
 
 - Add a versioned, owner-private native model Run view with stable event/call references, scoped input hashes, existing budget evidence and role-aware cancellation controls.

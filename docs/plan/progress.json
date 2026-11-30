@@ -62,13 +62,13 @@
       "notes": "FND-02 complete: root and independent source review, catalog plus 17 plan-tool tests, strict docs and submitted-file public-text/whitespace checks. Nine remote blobs match local sources. DEL-02 explicitly owns the document-backed direct-content authorization hook and revoked-source regression. C3/C4/C5 are frozen additive targets; runtime acceptance is not inferred from contract review."
     },
     "FND-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_ops_plan; evidence schema, existing plan validator/tests, VALIDATION and HANDOFF, synthetic fixtures and declared shared contract locks reserved. Base aa2519535c529a5788005f3715dee9cb3d8e63f8; QA-01 complete. Root owns backlog/progress and integration; add structured evidence without a parallel task registry."
     },
     "FND-04": {
       "status": "done",
@@ -119,13 +119,34 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "QA-01": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root/native_ops_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Structured pytest evidence and complete candidate unit gate. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
+      "evidence": [
+        {
+          "gate": "api-unit",
+          "status": "PASS",
+          "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
+          "command": "/workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest -q scripts/tests/test_pytest_evidence.py scripts/tests/test_evaluate_platform.py scripts/tests/test_eval_harness.py scripts/tests/test_verify_candidate.py",
+          "artifact": "scripts/tests/test_pytest_evidence.py",
+          "executed": 44,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "docs",
+          "status": "PASS",
+          "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict",
+          "artifact": "docs/plan/VALIDATION.md",
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": "QA-01 code and review complete. Root independently reran 44 actual tests (0 failed/skipped); agent also exercised two actual API node selectors through the collector. Strict docs plus submitted-file public-language/whitespace checks passed. All 18 integration blobs matched the remote source tree. Exact-source full evaluator entry points remain unrun in this partial non-Git mirror; serial fixture evidence is not live-provider/Docker acceptance."
     },
     "API-01": {
       "status": "in_progress",
@@ -161,7 +182,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Owner /root/native_ux_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Disposable CI browser capture, strict synthetic request guards and actual evidence. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
+      "notes": "Owner /root/native_ux_plan; CI/browser plumbing implemented and independently reviewed. Nineteen pure harness tests pass; 56 named browser checks across four viewports/two themes remain pending the first CI run. Full UX-01 also requires its persisted manual-task and configured-conversation cases. Root owns artifact retrieval, visual review and completion evidence; no browser or live-service pass inferred from unit tests."
     },
     "UX-02": {
       "status": "not_started",
@@ -263,13 +284,44 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "RUN-01": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root; declared run-inspection/event projection and test file locks reserved. Base 8e10b0c0c44b47dafbbe0575ab20b72fce509b58; additive C3 only, existing private route and cancellation authority preserved. No runtime, global event broker or schema changes."
+      "evidence": [
+        {
+          "gate": "api-unit",
+          "status": "PASS",
+          "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
+          "command": "PYTHONPATH=apps/api /workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest -q apps/api/tests/test_native_run_projection.py apps/api/tests/test_run_inspection.py apps/api/tests/test_run_events.py apps/api/tests/test_model_unknown_close.py apps/api/tests/test_runtime_prompt_skills.py apps/api/tests/test_project_execution.py",
+          "artifact": "apps/api/tests/test_native_run_projection.py",
+          "executed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "api-scope",
+          "status": "PASS",
+          "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
+          "command": "PYTHONPATH=apps/api /workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest -q apps/api/tests/test_native_run_projection.py apps/api/tests/test_run_inspection.py apps/api/tests/test_run_events.py apps/api/tests/test_model_unknown_close.py apps/api/tests/test_runtime_prompt_skills.py apps/api/tests/test_project_execution.py",
+          "artifact": "apps/api/tests/test_native_run_projection.py",
+          "executed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "docs",
+          "status": "PASS",
+          "commit": "aa2519535c529a5788005f3715dee9cb3d8e63f8",
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict",
+          "artifact": "docs/plan/CONTRACT_MAP.md",
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed."
     },
     "RUN-02": {
       "status": "not_started",

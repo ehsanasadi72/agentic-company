@@ -5,13 +5,17 @@ evidence, not an API, provider, permission-enforcement or release acceptance tes
 All unexpected API routes and every attempted mutation fail the run.
 """
 import argparse
+import hashlib
+import importlib.metadata
 import json
+import os
+import platform
+import re
+import subprocess
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from playwright.sync_api import expect, sync_playwright
-
-from ux1_responsive_fixtures import AGENT, MISSION, PROJECT, SPECIALIST, TASK, install, records_for
+from ux1_responsive_fixtures import MISSION, PROJECT, TASK, install, records_for
 
 WORKSPACE = '12345678-1234-4123-8123-123456789abc'
 SECOND_PROJECT = '00000000-0000-4000-8000-000000005120'
@@ -20,6 +24,180 @@ SECOND_MISSION = '00000000-0000-4000-8000-000000005122'
 SECOND_TASK = '00000000-0000-4000-8000-000000005123'
 REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
+VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
+APPEARANCES = ('dark', 'light')
+CHECKS = ('home', 'handoff', 'work-filter', 'work', 'mission-results', 'mission', 'access-failure')
+FIXTURE_ID = 'workspace-recovery-v2'
+REPOSITORY = Path(__file__).resolve().parents[1]
+NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
+    'Model-provider execution', 'Real OIDC', 'Docker/restore', 'Real browser zoom',
+    'Human visual comparison', 'User acceptance']
+
+
+def preview_origin(value):
+    parsed = urlparse(value)
+    if (parsed.scheme not in ('http', 'https') or parsed.hostname not in ('127.0.0.1', 'localhost', '::1')
+            or parsed.username is not None or parsed.password is not None or parsed.path not in ('', '/')
+            or parsed.params or parsed.query or parsed.fragment):
+        raise ValueError('Use a loopback HTTP preview origin without credentials, path, query or fragment.')
+    return parsed.scheme, parsed.hostname, parsed.port or (443 if parsed.scheme == 'https' else 80)
+
+
+def request_kind(method, url, base_url, records):
+    """Allow only this scenario's exact origin, read routes and query values."""
+    expected_origin = preview_origin(base_url)
+    parsed = urlparse(url)
+    origin = (parsed.scheme, parsed.hostname, parsed.port or (443 if parsed.scheme == 'https' else 80))
+    if method != 'GET':
+        raise ValueError('Mutations and non-GET requests are outside this read-only fixture.')
+    if origin != expected_origin or parsed.username is not None or parsed.password is not None:
+        raise ValueError('Request origin is outside the loopback preview.')
+    if parsed.params or parsed.fragment:
+        raise ValueError('Unexpected URL parameters or fragment.')
+    query = parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True)
+    if any(len(values) != 1 for values in query.values()):
+        raise ValueError('Repeated query parameters are outside this fixture.')
+    path = parsed.path
+    if path in ('/api/auth/session', '/api/workspaces', '/api/blueprints'):
+        if query:
+            raise ValueError('Unexpected query on a global fixture read.')
+        return 'api'
+    prefix = f'/api/workspaces/{WORKSPACE}/'
+    if path.startswith('/api'):
+        if not path.startswith(prefix) or path[len(prefix):] not in records:
+            raise ValueError('API route is outside the configured workspace fixture.')
+        key = path[len(prefix):]
+        allowed = {
+            'projects': ({'include_archived': ['false']},),
+            'reviews': ({'offset': ['0']},),
+            'conversations': ({'assistant': ['true']},),
+            'work-inbox': ({}, {'owner': ['mine']}),
+        }.get(key, ({},))
+        if query not in allowed:
+            raise ValueError('API query is outside the configured scenario.')
+        return 'work-inbox' if key == 'work-inbox' else 'api'
+    navigation = {'/', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
+        f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
+    asset = re.fullmatch(r'/assets/[A-Za-z0-9_.-]+\.(?:js|css|woff2|svg|png|webp|ico)', path)
+    if query or not (path in navigation or asset or path in ('/agentic-company.svg', '/favicon.ico')):
+        raise ValueError('Request is not a configured page or production asset.')
+    return 'static'
+
+
+def reject_route(route, unexpected, reason):
+    unexpected.append({'method': route.request.method, 'url': route.request.url, 'reason': reason})
+    route.abort('blockedbyclient')
+
+
+def guard_route(route, base_url, records, unexpected):
+    try:
+        kind = request_kind(route.request.method, route.request.url, base_url, records)
+    except ValueError as cause:
+        reject_route(route, unexpected, str(cause))
+        return
+    if kind == 'work-inbox':
+        values = records['work-inbox']['items']
+        if parse_qs(urlparse(route.request.url).query).get('owner') == ['mine']:
+            values = [item for item in values if item['owner_is_current_user']]
+        route.fulfill(json={'items': values, 'next_cursor': None})
+    elif kind == 'api':
+        route.fallback()  # The existing strict API fixture answers the allowed read.
+    else:
+        route.continue_()
+
+
+def source_provenance(root=REPOSITORY, environment=None):
+    environment = os.environ if environment is None else environment
+
+    def git(*arguments):
+        return subprocess.check_output(['git', '-C', str(root), *arguments], text=True,
+            stderr=subprocess.PIPE, timeout=10).strip()
+
+    tested = git('rev-parse', 'HEAD')
+    tree = git('rev-parse', 'HEAD^{tree}')
+    submitted = environment.get('UX_SUBMITTED_SHA') or tested
+    expected = environment.get('GITHUB_SHA') or tested
+    if not all(re.fullmatch('[0-9a-f]{40}', value) for value in (tested, tree, submitted, expected)):
+        raise ValueError('Source provenance requires full commit and tree SHAs.')
+    if tested != expected:
+        raise ValueError('The checkout does not match the expected tested SHA.')
+    # Read the commit object: a shallow checkout's pretty-format parent list can be empty.
+    headers = git('cat-file', '-p', 'HEAD').split('\n\n', 1)[0]
+    parents = [line.split(' ', 1)[1] for line in headers.splitlines() if line.startswith('parent ')]
+    if submitted != tested and (len(parents) < 2 or submitted not in parents):
+        raise ValueError('The submitted SHA is neither the checkout nor a parent of the tested merge.')
+    dirty = git('status', '--porcelain', '--untracked-files=no')
+    if dirty:
+        raise ValueError('Tracked source files changed after checkout; the commit cannot identify this capture.')
+    return {'submitted_sha': submitted, 'tested_sha': tested, 'tested_tree_sha': tree,
+        'event_sha': expected, 'parents': parents, 'tracked_source_clean': True,
+        'repository': environment.get('GITHUB_REPOSITORY'), 'event': environment.get('GITHUB_EVENT_NAME'),
+        'run_id': environment.get('GITHUB_RUN_ID'), 'run_attempt': environment.get('GITHUB_RUN_ATTEMPT')}
+
+
+class CaptureReport:
+    """Persist completed evidence even when setup, a browser assertion or CI fails."""
+    def __init__(self, output, base_url):
+        self.output = Path(output)
+        self.output.mkdir(parents=True, exist_ok=True)
+        self.active = None
+        self.value = {'status': 'NOT_RUN', 'evidence_kind': 'synthetic browser fixture',
+            'fixture_id': FIXTURE_ID, 'workspace_id': WORKSPACE,
+            'role': 'synthetic local operator; edit/review enabled; manage disabled; no mutation operations',
+            'interception': 'Exact loopback origin; configured GET API fixtures; external requests and writes rejected',
+            'base_url': base_url, 'source': None, 'runtime': {'python': platform.python_version(), 'os': platform.platform()},
+            'checks': [{'id': f'{width}x{height}/{appearance}/{check}', 'status': 'NOT_RUN'}
+                for width, height in VIEWPORTS for appearance in APPEARANCES for check in CHECKS],
+            'screenshots': [], 'not_run': NOT_RUN.copy(), 'not_run_reason': 'Browser capture has not started.'}
+        self.write()
+
+    def write(self):
+        counts = {state: sum(item['status'] == state for item in self.value['checks'])
+            for state in ('PASS', 'FAIL', 'NOT_RUN', 'RUNNING')}
+        self.value.update(passed=counts['PASS'], failed=counts['FAIL'],
+            executed=counts['PASS'] + counts['FAIL'], skipped=counts['NOT_RUN'], running=counts['RUNNING'])
+        temporary = self.output / 'report.json.tmp'
+        temporary.write_text(json.dumps(self.value, indent=2) + '\n', encoding='utf-8')
+        temporary.replace(self.output / 'report.json')
+
+    def begin(self, width, height, appearance, check):
+        identifier = f'{width}x{height}/{appearance}/{check}'
+        self.active = next(item for item in self.value['checks'] if item['id'] == identifier)
+        if self.active['status'] != 'NOT_RUN':
+            raise ValueError('A capture check cannot be silently repeated.')
+        self.active['status'] = 'RUNNING'
+        self.write()
+
+    def passed(self):
+        if self.active is None or self.active['status'] != 'RUNNING':
+            raise ValueError('No running check to complete.')
+        self.active['status'] = 'PASS'
+        self.active = None
+        self.write()
+
+    def fail(self, cause):
+        if self.active is not None:
+            self.active.update(status='FAIL', error=str(cause))
+        self.value['status'] = 'FAIL' if self.value['status'] == 'RUNNING' else 'NOT_RUN'
+        self.value['error'] = {'type': type(cause).__name__, 'message': str(cause)}
+        if self.active is None and self.value['status'] == 'FAIL':
+            self.value['infrastructure_error'] = True
+        self.write()
+
+    def complete(self):
+        if any(item['status'] != 'PASS' for item in self.value['checks']) or self.value.get('error'):
+            raise ValueError('An incomplete or failed capture cannot be marked PASS.')
+        self.value['status'] = 'PASS'
+        self.value.pop('not_run_reason', None)
+        self.write()
+
+    def screenshot(self, page, width, height, appearance, state):
+        filename = f'{state}-{appearance}-{width}x{height}.png'
+        page.screenshot(path=str(self.output / filename), full_page=False, animations='disabled')
+        self.value['screenshots'].append({'file': filename, 'route': urlparse(page.url).path,
+            'viewport': {'width': width, 'height': height}, 'appearance': appearance, 'state': state,
+            'sha256': hashlib.sha256((self.output / filename).read_bytes()).hexdigest()})
+        self.write()
 
 
 def recovery_records():
@@ -76,47 +254,79 @@ def recovery_records():
 
 
 def run(args):
-    output = Path(args.output)
-    output.mkdir(parents=True, exist_ok=True)
-    checks, captures = [], []
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=args.chrome, headless=True)
-        try:
-            for width in (1440, 390, 320):
-                for appearance in ('dark', 'light'):
-                    page = browser.new_page(viewport={'width': width, 'height': 900}, color_scheme=appearance)
-                    page.set_default_timeout(10000)
-                    records, failures, requests, http_errors = recovery_records(), [], [], {}
-                    unexpected = install(page, WORKSPACE, records=records, http_errors=http_errors, workspace_name='Sample studio', operating_model='team')
-                    page.on('pageerror', lambda error: failures.append(str(error)))
-                    page.on('request', lambda request: requests.append(request.url) if '/api/' in request.url else None)
+    report = CaptureReport(args.output, args.base_url)
+    page = None
+    width, height, appearance = 0, 0, 'not-started'
+    unexpected, failures = [], []
+    try:
+        report.value['source'] = source_provenance()
+        report.value['fixture_sha256'] = hashlib.sha256(json.dumps(recovery_records(), sort_keys=True).encode()).hexdigest()
+        report.value['runtime']['node'] = subprocess.check_output(['node', '--version'], text=True, timeout=10).strip()
+        report.write()
+        if args.initialize_only:
+            return report.value
+        # Initial provenance does not require the browser package to be installed.
+        from playwright.sync_api import expect, sync_playwright
 
-                    def filtered(route):
-                        if route.request.method != 'GET':
-                            unexpected.append(route.request.method + ' ' + route.request.url)
-                            route.fulfill(status=405, json={'detail': 'Synthetic read-only fixture'})
-                            return
-                        query = parse_qs(urlparse(route.request.url).query)
-                        values = records['work-inbox']['items']
-                        if query.get('owner') == ['mine']:
-                            values = [item for item in values if item['owner_is_current_user']]
-                        if query.get('q'):
-                            values = [item for item in values if query['q'][0].casefold() in item['title'].casefold()]
-                        route.fulfill(json={'items': values, 'next_cursor': None})
+        report.value['runtime']['playwright'] = importlib.metadata.version('playwright')
+        with sync_playwright() as p:
+            options = {'headless': True}
+            if args.chrome:
+                options['executable_path'] = args.chrome
+            browser = p.chromium.launch(**options)
+            try:
+                report.value['status'] = 'RUNNING'
+                report.value.pop('not_run_reason', None)
+                report.value['runtime']['browser'] = browser.version
+                report.value['runtime']['browser_executable'] = args.chrome or p.chromium.executable_path
+                report.write()
+                for width, height in VIEWPORTS:
+                    for appearance in APPEARANCES:
+                        report.begin(width, height, appearance, 'home')
+                        context = browser.new_context(viewport={'width': width, 'height': height},
+                            color_scheme=appearance, service_workers='block')
+                        page = context.new_page()
+                        page.set_default_timeout(10000)
+                        records, failures, requests, http_errors = recovery_records(), [], [], {}
+                        unexpected = install(page, WORKSPACE, records=records, http_errors=http_errors,
+                            workspace_name='Sample studio', operating_model='team')
+                        # Popups and worker traffic without the main page's fixture routes stay blocked.
+                        context.route('**/*', lambda route: reject_route(route, unexpected,
+                            'Request does not belong to the configured fixture page.'))
+                        page.on('pageerror', lambda error: failures.append(str(error)))
+                        page.on('request', lambda request: requests.append(request.url) if '/api/' in request.url else None)
+                        # Registered last so every request is checked before the API responder.
+                        page.route('**/*', lambda route: guard_route(route, args.base_url, records, unexpected))
 
-                    page.route('**/work-inbox?*', filtered)
-                    for label, section in [('home', 'overview'), ('work', 'tasks'), ('mission', f'missions/{MISSION}')]:
-                        page.goto(f'{args.base_url.rstrip("/")}/workspaces/{WORKSPACE}/{section}', wait_until='networkidle')
-                        if label == 'home':
+                        def reject_socket(socket):
+                            unexpected.append({'method': 'WEBSOCKET', 'url': socket.url})
+                            socket.close(code=1008, reason='WebSockets are outside this read-only fixture.')
+
+                        context.route_web_socket('**/*', reject_socket)
+
+                        def capture(state):
+                            page.evaluate('async () => { await document.fonts.ready; window.scrollTo(0, 0); }')
+                            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (
+                                width, height, appearance, state, 'page overflow')
+                            assert not unexpected and not failures, (state, unexpected, failures)
+                            report.screenshot(page, width, height, appearance, state)
+
+                        try:
+                            base = args.base_url.rstrip('/') + f'/workspaces/{WORKSPACE}/'
+                            page.goto(base + 'overview', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Let’s move work forward.')).to_be_visible()
                             expect(page.locator('.overview-project-card')).to_have_count(2)
                             expect(page.locator('.overview-focus')).to_contain_text('2 decisions')
                             assert page.locator('.overview-context').get_attribute('open') is None
-                            # A normal route transition preserves both the request and optional context.
+                            capture('home')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'handoff')
                             page.get_by_role('textbox', name='Ask the Assistant').fill('Prepare the release brief from the saved checks.')
                             page.locator('.overview-context > summary').click()
                             page.get_by_label('Project context', exact=True).select_option(PROJECT)
-                            page.locator('input[type=file]').set_input_files({'name': 'preview-notes.txt', 'mimeType': 'text/plain', 'buffer': b'Synthetic preview checks.'})
+                            page.locator('input[type=file]').set_input_files({'name': 'preview-notes.txt',
+                                'mimeType': 'text/plain', 'buffer': b'Synthetic preview checks.'})
                             page.get_by_role('button', name='Open Assistant', exact=True).click()
                             expect(page.get_by_role('textbox', name='Message the Assistant')).to_have_value('Prepare the release brief from the saved checks.')
                             expect(page.get_by_label('Project context', exact=True)).to_have_value(PROJECT)
@@ -125,17 +335,27 @@ def run(args):
                             expect(page.get_by_role('textbox', name='Ask the Assistant')).to_have_value('Prepare the release brief from the saved checks.')
                             expect(page.locator('.overview-context-selection')).to_contain_text('Preview service release')
                             expect(page.locator('.overview-context-selection')).to_contain_text('1 attachment')
-                            checks.append(f'{width}/{appearance}: Home request/context/file navigation retained')
-                        elif label == 'work':
+                            capture('home-return')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'work-filter')
+                            page.goto(base + 'tasks', wait_until='networkidle')
                             expect(page.get_by_role('button', name='Filters', exact=False)).to_be_visible()
-                            # The toolbar must send server filters, not filter only a loaded subset.
-                            page.get_by_role('button', name='My tasks', exact=True).click()
+                            mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine'
+                            with page.expect_request(lambda request: request.method == 'GET' and request.url == mine_url):
+                                page.get_by_role('button', name='My tasks', exact=True).click()
+                            expect(page.locator('.work-inbox-row')).to_have_count(1)
                             expect(page.locator('.work-inbox')).to_contain_text('Write the preview release notes')
-                            page.wait_for_timeout(150)
-                            assert any('owner=mine' in url for url in requests), requests
                             page.get_by_role('button', name='All tasks', exact=True).click()
-                            checks.append(f'{width}/{appearance}: Work server ownership filter')
-                        else:
+                            expect(page.locator('.work-inbox-row')).to_have_count(3)
+                            assert not unexpected and not failures, (unexpected, failures)
+                            report.passed()
+                            report.begin(width, height, appearance, 'work')
+                            capture('work')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'mission-results')
+                            page.goto(base + f'missions/{MISSION}', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Results from this mission')).to_be_visible()
                             expect(page.locator('.mission-result-preview')).to_contain_text('Preview release · source review')
                             expect(page.locator('.mission-result-preview')).to_contain_text('Task version 3')
@@ -147,36 +367,56 @@ def run(args):
                             expect(page.locator('.mission-result-preview')).to_contain_text('Reported at task version 2')
                             expect(page.get_by_role('link', name='Download report')).to_have_count(0)
                             page.get_by_role('button', name='Recorded advice', exact=False).click()
-                            checks.append(f'{width}/{appearance}: Scoped recorded advice/report and exact revision link')
-                        page.evaluate('window.scrollTo(0, 0)')
-                        page.wait_for_timeout(100)
-                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (width, appearance, label, 'page overflow')
-                        filename = f'{label}-{appearance}-{width}.png'
-                        page.screenshot(path=str(output / filename), full_page=False)
-                        captures.append(filename)
-                        assert not unexpected and not failures, (label, unexpected, failures)
-                        checks.append(f'{width}/{appearance}: {label} renders without errors or page overflow')
-                    # Lost access must remove the private result immediately, not display an empty success.
-                    http_errors['capabilities'] = 403
-                    page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                    expect(page.locator('.mission-result-preview')).to_have_count(0)
-                    checks.append(f'{width}/{appearance}: access refresh clears result preview')
-                    page.close()
-        finally:
-            browser.close()
-    report = {'status': 'PASS', 'evidence_kind': 'synthetic browser fixture', 'executed': len(checks), 'failed': 0,
-        'skipped': 0, 'checks': checks, 'screenshots': captures,
-        'not_run': ['Live API mutations', 'Model-provider execution', 'Real OIDC', 'Docker/restore', 'User acceptance']}
-    (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps(report, indent=2))
+                            expect(page.locator('.mission-result-preview')).to_contain_text('Preview release · source review')
+                            assert not unexpected and not failures, (unexpected, failures)
+                            report.passed()
+                            report.begin(width, height, appearance, 'mission')
+                            capture('mission')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'access-failure')
+                            http_errors['capabilities'] = 403
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.locator('.mission-result-preview')).to_have_count(0)
+                            expect(page.get_by_role('button', name='Retry access', exact=True)).to_be_visible()
+                            capture('mission-access-unavailable')
+                        except Exception:
+                            # Preserve the failing page before closing its isolated context.
+                            try:
+                                report.screenshot(page, width, height, appearance, 'failure')
+                            except Exception as diagnostic:
+                                report.value['diagnostic_capture_error'] = str(diagnostic)
+                            raise
+                        finally:
+                            context.close()
+                            page = None
+                            assert not unexpected and not failures, ('after context close', unexpected, failures)
+                        report.value.setdefault('observed_api_reads', []).append({'viewport': f'{width}x{height}',
+                            'appearance': appearance, 'urls': sorted(set(requests))})
+                        report.passed()
+            finally:
+                browser.close()
+        report.complete()
+        return report.value
+    except Exception as cause:
+        report.value['unexpected_requests'] = unexpected
+        report.value['page_errors'] = failures
+        report.fail(cause)
+        raise
+    finally:
+        print(json.dumps({key: report.value[key] for key in ('status', 'executed', 'passed', 'failed', 'skipped')}))
+        print(str(report.output / 'report.json'))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:5173')
-    parser.add_argument('--chrome', default='/usr/bin/google-chrome')
+    parser.add_argument('--chrome', help='Optional installed executable; otherwise use Playwright Chromium.')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--initialize-only', action='store_true', help='Record source and NOT_RUN evidence before installing dependencies.')
     args = parser.parse_args()
-    if urlparse(args.base_url).hostname not in ('127.0.0.1', 'localhost', '::1'):
-        parser.error('Use a loopback-only preview; this check must not target a deployed installation.')
+    try:
+        preview_origin(args.base_url)
+    except ValueError as error:
+        parser.error(str(error))
     run(args)

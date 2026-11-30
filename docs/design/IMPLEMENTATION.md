@@ -134,3 +134,25 @@ Independent review found no blocking defect and checked the unchanged start payl
 The app does not currently emit a model-configuration change event. Changes observed through navigation/remount, the selected output limit, explicit refresh or access/session events are covered. Unobserved changes in another tab or on the server remain subject to the existing exact server revision checks at confirmation. The legacy direct-conversation `StartTurnControl` is outside this focused patch.
 
 Local browser execution remains blocked by the previously recorded Chromium prerequisite. Production browser fixtures and human visual review remain separate pending evidence. See [the source-hash check record](assistant-readiness-checks.json).
+
+## Production browser capture in CI (UX-01 subset)
+
+The foundation branch adds an independent `Production React browser fixture` job to the existing CI workflow. It builds the committed React frontend with Node 24 and the existing npm lockfile, installs Python Playwright 1.62.0 and Chromium through the standard Playwright installer on a disposable Ubuntu 24.04 runner, and serves the build only on loopback. The job does not require the Docker installation job, an API service, model credentials or a deployment.
+
+`scripts/smoke_workspace_recovery_browser.py` now uses Playwright's installed Chromium unless an explicit local `--chrome` path is supplied. Before dependency installation, `--initialize-only` writes a NOT_RUN report with actual checkout provenance. The harness distinguishes the submitted head from the tested PR merge, records the tested tree and requires unchanged tracked source. A submitted SHA must be the tested commit or an actual parent of the tested merge; shallow-checkout parent headers are read from the commit object.
+
+The synthetic scenario retains the accepted Home, Work and Mission data. It captures both themes at 1366×768, 1440×900, 390×900 and 320×900. Initial Home and Home after request/context/file navigation have separate captures. Work verifies the exact server ownership-filter request. Mission verifies current-plan advice, the recorded report version and the existing task-version link. A capabilities 403 removes the result preview and produces a separate failure-state screenshot. This is a synthetic access-response check, not proof of server authorization.
+
+The request guard admits only the exact preview origin, configured workspace/API paths, expected query values and GET requests. It delegates allowed reads to the existing fixtures, rejects writes and external requests, blocks WebSockets and disables service workers. Unexpected requests or page errors fail the scenario, including after the access-failure check. Each context is isolated. No screenshot snapshots are compared, updated or committed automatically.
+
+The harness writes completed checks and capture hashes as it proceeds. An assertion failure retains a diagnostic screenshot when available, writes a FAIL report and rethrows. A prerequisite failure leaves a NOT_RUN report. The CI artifact upload runs after success or failure and retains the dedicated evidence directory for 14 days. Artifact names contain the tested event SHA and run attempt; `report.json` records the actual submitted/tested/tree SHAs, fixture identity, role, runtime, named case outcomes and each screenshot's route, viewport, theme and hash. Counts describe named browser checks, not individual assertions; infrastructure errors are identified separately.
+
+| Evidence | Result before the first CI capture | Boundary |
+| --- | --- | --- |
+| Harness guard/provenance/report regressions | 19 passed, no failures or skips | Standard-library unit tests; no browser is launched |
+| Python syntax and workflow structure | Passed locally | Includes pinned actions, read-only workflow permission, independent job and bounded artifact retention |
+| Production browser execution | Pending CI | No browser capture is claimed from the local environment |
+| Human comparison with the accepted design | NOT_RUN | Requires opening the actual CI screenshots |
+| Persisted manual creation, configured native conversation and real services | NOT_RUN | This fixture does not complete the full UX-01 journey acceptance |
+
+Retrieve the named artifact from the corresponding GitHub Actions run, verify its report against the run's submitted head and tested checkout, then inspect the images against the accepted reference. A browser fixture pass does not complete UX-01 by itself: persisted keyless manual-task creation, configured native conversation, real API behavior, real browser zoom and representative-user acceptance remain separate checks. The artifact is evidence for review, not a replacement for the accepted design or a silent new baseline.
