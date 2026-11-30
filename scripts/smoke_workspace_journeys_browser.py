@@ -522,7 +522,9 @@ def browser_scenario(browser, expect, report, api, origin, width, height, theme)
         expect(page).to_have_url(origin + f'/workspaces/{guard.workspace_id}/tasks/new')
         page.get_by_label('Task title', exact=True).fill(TASK_TITLE)
         page.get_by_label('Expected result', exact=True).fill(TASK_RESULT)
-        page.get_by_label('Owner', exact=True).select_option('self')
+        # These native selects live inside their labels. Playwright's label
+        # text includes the option text, so anchor the human label prefix.
+        page.locator('.manual-task-create').get_by_label(re.compile(r'^Owner\b')).select_option('self')
         page.get_by_role('button', name='Create task', exact=True).click()
         expect(page.get_by_role('heading', name=TASK_TITLE, exact=True)).to_be_visible()
         assert guard.task_id
@@ -560,7 +562,8 @@ def browser_scenario(browser, expect, report, api, origin, width, height, theme)
         saved = api.read(conversation)
         assert saved['agent_id'] == agent_id and saved['assistant_mode'] and saved['visibility'] == 'private'
         assert api.read(conversation + '/turns')['items'][0]['run_id'] is None and provider.calls == 0
-        page.get_by_label('After the Assistant replies').select_option('none')
+        page.get_by_role('region', name='Model request', exact=True).get_by_label(
+            re.compile(r'^After the Assistant replies')).select_option('none')
         capture('saved-request-with-quote')
         report.passed()
 
