@@ -57,63 +57,63 @@ rounded:
 
 # Agentic Company Design
 
-## Overview
+## Status and references
 
-The workspace helps people find the work that matters, see who owns it, and decide what to do next. Use a calm, compact interface with clear headings, restrained accents, and enough space to scan long queues comfortably.
+The frontmatter describes the current production tokens in [tokens.css](apps/web/src/ui/tokens.css). It is not a claim that the proposed redesign has been migrated into the React application.
 
-- **Home** gives a new operator a place to start and a returning operator a way back to current work. Make the most relevant next action prominent.
-- **Assistant** preserves the request, project context, and related work in the conversation. Make proposed work, run outcomes, and saved results identifiable at a glance.
-- **Work** connects tasks, projects, missions, and goals. List and Board present the same records. Preserve filters and selection when moving between a queue and its detail views.
-- **Inbox and Decisions** take the operator from the item that needs attention to its exact evidence and the action available to their role.
-- **Team, Knowledge, and Settings** make ownership, source provenance, and configuration scope clear at the point of use.
+Use [the redesign specification](docs/design/REDESIGN.md) for the proposed product, interaction and visual target. Inspect [the interactive reference](docs/design/prototype/index.html) for connected example screens. Its records and actions are synthetic and local. Track production migration and verification separately in [the implementation record](docs/design/IMPLEMENTATION.md).
 
-## Colors
+## Product direction
 
-Use the CSS custom properties in [tokens.css](apps/web/src/ui/tokens.css). The values above describe the current palette. Update this reference when an approved change alters those tokens.
+Design a professional workspace for directing a team, following durable work and reviewing useful outputs. Let Assistant help define and refine that work. Make the relationship between a request, accountable owner, plan, output, evidence and next decision visible.
 
-- Use page, surface, and raised for the shell, content, and grouped controls.
-- Use accent for links and selection, action for the primary button, and focus for keyboard indication. Dark mode deliberately uses different values for accent and action.
-- Pair semantic colors with a status label. Use subdued metadata for timestamps and secondary details, and keep blockers and required actions in readable text.
+For substantial changes, carry the same scenario through `agentic-ux-journey`, `agentic-ui-build` and `agentic-ui-review`. State the operator's job and observable outcome before selecting a layout. Evaluate visual quality and task completion separately.
 
-## Typography
+## Screen priorities
 
-Use the shared Inter and Vazirmatn font stack and existing type variables. Reserve monospace for revisions, commands, and technical identifiers. Use `dir="auto"` for user-authored titles and messages and isolate mixed-direction identifiers with `bdi` when their ordering matters.
+| Surface | Primary job | Information that should lead |
+| --- | --- | --- |
+| Home | Start useful work or resume it | Relevant next action, decisions and current work; contextual readiness |
+| Assistant | Define a request and inspect a proposal | Recipient/mode, request and sources, proposed work, next action |
+| Work | Find and act on a work item | Scannable title, owner, precise state and essential context |
+| Mission | Coordinate work and inspect its result | Outcome, current plan or deliverable, responsible roles and next decision |
+| Inbox | Make a scoped decision | Target, exact revision, evidence and effect of the available action |
+| Team | Understand and prepare specialists | Role, capabilities, action-specific readiness and related work |
+| Knowledge | Find and inspect supporting material | Source, revision, access scope and relevant content |
+| Settings | Configure what a task needs | Purpose-based groups and identifiable readiness gaps |
 
-## Layout
+## Stable contracts and flexible presentation
 
-Use the existing workspace shell and responsive navigation. Keep scope visible near the heading when an item belongs to a particular Workspace or Project. Give the current step one prominent action and place alternatives beside their context. Keep related information together on a narrow screen. Contain wide tables, boards, diffs, and dependency maps within their regions, with the page itself fitting the viewport.
+Preserve server authorization, identity and scope, direct links, browser history, artifact revisions, privacy boundaries and execution semantics. Keep manual work usable without model configuration when the operation does not require it. A Project or Goal must not become mandatory unless the underlying operation requires it.
 
-## Elevation & Depth
+Presentation is replaceable: navigation geometry, page composition, panels, form layout, typography and control emphasis may be substantially redesigned. Reuse an existing pattern when it supports the user job. Do not reproduce an awkward interaction solely because nearby screens already use it.
 
-Use surface changes and borders to group information. Reserve stronger elevation for dialogs and other overlays. Keep the reading order clear when secondary panes collapse.
+## Visual and interaction rules
 
-## Shapes
+- Use production semantic tokens and shared components. Introduce proposed palette or sizing changes through a deliberate token migration; update this guide when those values change.
+- Use a clear page background, primary work surface and restrained raised surface. Group related information with spacing and headings before adding more bordered containers.
+- Use a consistent action hierarchy. Give the current decision one prominent action; keep alternatives and cancel nearby with lower emphasis. A navigation selection, a link and an execution action have different visual roles.
+- Use a readable type scale and enough room for actual content. Give prose and forms a bounded reading width; let queues, boards and evidence comparisons use available space. Preserve a useful work area on laptop screens when secondary panes collapse.
+- Use the shared Inter and Vazirmatn stack. Reserve monospace for revisions, commands and technical identifiers. Apply `dir="auto"` to user-authored content and `bdi` to mixed-direction identifiers when needed.
+- Make state visible near the action that changes it. Prevent duplicate pending submissions, retain entered work after failure and restore focus and queue context after detail views.
+- Use motion to explain real transitions, with reduced-motion support. Show recorded activity with its scope; do not create decorative live agents, invented progress or unsupported completion estimates.
 
-Use the shared control and panel radii. Use the existing badge shape for compact status labels and the existing icon set for familiar actions.
+## State and content contracts
 
-## Motion & Micro-interaction
+Use concise English for interface copy and preserve the language of workspace content. Name the action's result, such as **Save completion report**, **Approve plan** or **Review draft**, according to the actual endpoint and decision.
 
-Use shared motion tokens for simple transitions and respect reduced-motion preferences. Preserve focus across dialogs and route changes. Indicate progress near the action that started it and keep pending writes from looking available for a second submission.
+Keep task progress, Agent Run state, review decisions, QA and external effects distinct. Use the precedence and mappings in [taskStatus.ts](apps/web/src/taskStatus.ts) and [workBoard.ts](apps/web/src/workBoard.ts); see the [state contract](docs/design/REDESIGN.md#state-and-evidence-contract) for presentation requirements. Reporting completion or reviewing advice must not look like independent QA acceptance or release authorization.
 
-## Voice & Content Strategy
+Give empty, no-results, loading, stale, forbidden, failed and unknown states different messages and appropriate available actions. Explain the missing prerequisite by name and link to its configuration when the operator has access. Keep unavailable planned capabilities distinguishable from usable tools.
 
-Use concise English for interface copy and preserve the language of workspace content. Prefer action labels that name the outcome, such as **Save completion report**. Use headings, descriptions, and badges where they change what the operator understands or can do.
+## Production implementation references
 
-- Give empty, loading, stale, forbidden, failed, and unknown states distinct messages. Pair each with the next safe action when one is available.
-- Describe a prerequisite or missing configuration by name and link to the relevant record when the operator can access it.
-- Keep task progress, Agent Run state, review decisions, and external effects distinct. A submission can be pending, a model reply can be ready, and the underlying work can still need evidence or review.
-- Expose the exact revision and supporting evidence for decisions where the product records them. Keep the active workspace and actor's permissions in view around sensitive actions.
+- [Primitives.tsx](apps/web/src/ui/Primitives.tsx): shared buttons, badges, panels, notices, forms, dialogs and drawers. Extend these rather than creating a second UI system.
+- [Access.tsx](apps/web/src/Access.tsx): permission-aware controls; retain server authorization.
+- [workspaceNavigation.ts](apps/web/src/workspaceNavigation.ts) and [routes.ts](apps/web/src/routes.ts): route and workspace semantics, even when presentation changes.
+- `/?ux1-sheet` and [ComponentSheet.tsx](apps/web/src/ui/ComponentSheet.tsx): component states. Use real journeys as well as the sheet.
 
-## Components
+## Verification
 
-- **Buttons, status badges, panels, form labels, state notices, dialogs and drawers.** Use `@apps/web/src/ui/Primitives.tsx` and refer to the existing variants before adding another one.
-- **Permission-aware actions and forms.** Use `@apps/web/src/Access.tsx` and preserve the server authorization check.
-- **Workspace shell and navigation.** Use `@apps/web/src/workspaceNavigation.ts` with `@apps/web/src/routes.ts` to keep URL behavior and workspace scoping consistent.
-- **Visual reference.** Open `/?ux1-sheet` locally to see representative components with synthetic data. The sheet lives in `@apps/web/src/ui/ComponentSheet.tsx`.
+Verify the normal entry path and its reachable exceptions with synthetic records. For a broad redesign, compare populated Home, Work and Mission screens at the same viewport and state. Check keyboard use, focus return, narrow layout, both themes and long content as relevant. Record which results come from static inspection, browser observation, service acceptance or actual user research. The reference prototype is design evidence, not proof that production behavior has changed.
 
-## Do's and Don'ts
-
-- Start a UI change with a user goal, the first affected route, and an observable result.
-- Test a changed journey with keyboard and narrow-screen navigation as relevant. Check both themes for color changes and mixed-direction content where users enter text.
-- Show what happened after a write and where the operator can recover, using the state confirmed by the application.
-- Preserve direct links, browser history, access checks, and evidence links when rearranging a flow.
