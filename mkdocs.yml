@@ -33,6 +33,7 @@ nav:
   - Native platform plan:
       - Start here: plan/README.md
       - Source baseline: plan/BASELINE.md
+      - Execution baseline: plan/BASELINE_DELTA.md
       - Decisions: plan/DECISIONS.md
       - Architecture: plan/ARCHITECTURE.md
       - Contracts: plan/CONTRACTS.md

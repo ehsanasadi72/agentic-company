@@ -2,13 +2,13 @@
   "schema_version": 1,
   "tasks": {
     "FND-01": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Integration owner: /root. Reserved execution-baseline and plan-catalog locks. Source base 0979e820eb7c64723a76a2dd3a3608054b3e7c1b; expected PR base feat/workspace-design-recovery. Reconcile source and observed evidence before dependent implementation."
     },
     "FND-02": {
       "status": "not_started",
