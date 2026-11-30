@@ -266,7 +266,9 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
             <UiPanel className="ux-dashboard-attention" aria-label="Needs your attention">
               <button type="button" onClick={refreshAll} disabled={loading || missionLoading} aria-label="Refresh overview"><Icon name="refresh" size={16}/></button>
               {needsYou.length ? <ul>{needsYou.map(item => <li key={item.path}>
-                <a href={item.path} onClick={open(item.path)}><strong dir="auto">{item.description}</strong><small>{item.action}</small></a>
+                <a href={item.path} onClick={open(item.path)}>
+                  <strong>{item.title}</strong><small dir="auto">{item.description}</small><small>{item.action}</small>
+                </a>
               </li>)}</ul> : <p>{loading || missionLoading ? 'Checking work…' : 'No additional items need your attention.'}</p>}
             </UiPanel>
           </details>

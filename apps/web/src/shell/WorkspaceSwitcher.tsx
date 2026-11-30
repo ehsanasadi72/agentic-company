@@ -21,7 +21,6 @@ export default function WorkspaceSwitcher({workspaces,blueprints,selected,identi
   },[selected?.id,selected?.archived_at,storageKey]);
   const filtered=workspaces.filter(w=>w.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const recent=recentIds.map(id=>workspaces.find(w=>w.id===id)).filter((item):item is Workspace=>!!item);
-  const currentLabel = selected ? [selected.name, workspaceType ? workspaceType + ' workspace' : ''].filter(Boolean).join(' ') : 'All workspaces';
   const open=()=>{navigating.current=false;setQuery('');dialog.current?.showModal();requestAnimationFrame(()=>input.current?.focus());};
   const close=()=>dialog.current?.close();
   const navigate=(path:string,event:MouseEvent<HTMLAnchorElement>)=>{
@@ -29,7 +28,8 @@ export default function WorkspaceSwitcher({workspaces,blueprints,selected,identi
     event.preventDefault();navigating.current=true;close();onNavigate(path);
   };
   return <>
-    <button ref={trigger} className="workspace-switcher-button" type="button" onClick={open} aria-haspopup="dialog" title={selected?.name??'All workspaces'} aria-label={`Switch workspace, current: ${currentLabel}`}>
+    <button ref={trigger} className="workspace-switcher-button" type="button" onClick={open} aria-haspopup="dialog" title={selected?.name??'All workspaces'}>
+      <span className="visually-hidden">Switch workspace, current: </span>
       {workspaceType && selected ? <>
         <span className="workspace-switcher-avatar" aria-hidden="true">{Array.from(selected.name.trim() || 'W')[0].toUpperCase()}</span>
         <span className="workspace-switcher-identity"><strong className="truncate" dir="auto">{selected.name}</strong><small>{workspaceType} workspace</small></span>
