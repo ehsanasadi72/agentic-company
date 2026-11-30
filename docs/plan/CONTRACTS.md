@@ -1,6 +1,6 @@
 # Shared implementation contracts
 
-These are **target contracts**, not a statement that the proposed APIs or tables already exist. FND-02 maps each target to existing models/routes, freezes the additive field/route decisions, and records compatibility tests before dependent implementation. Reuse existing authoritative APIs whenever they already express the operation. New paths in task cards are proposed filenames.
+These are **target contracts**, not a statement that the proposed APIs or tables already exist. The FND-02 [contract map](CONTRACT_MAP.md) freezes the initial additive route, field, scope, visibility and migration decisions against the FND-04 source inventory. It identifies owning cards and compatibility checks. Reuse existing authoritative APIs whenever they already express the operation. New paths in task cards are proposed filenames.
 
 ## C1 — Identity, scope and versions
 
@@ -27,6 +27,8 @@ Use `taskStatus.ts`, `workBoard.ts`, `missionStatus.ts` and existing server pred
 
 ## C3 — Native run and events
 
+Initial implementation: RUN-01 adds optional `native` and `native_items` members to the existing owner-private run inspection/event routes. It preserves current fields and integer cursors, starts with existing model run identity, and adds no global event bus or generic executor. Concrete field/source mappings and later-family identity rules are in [C3 of the contract map](CONTRACT_MAP.md#c3-first-run-projection).
+
 A shared inspection envelope identifies `schema_version`, `workspace_id`, optional scoped work IDs, `run_kind`, `run_id`, `run_version`, current authoritative state/reason, `observed_at`, supported controls, pinned input/configuration references, output references, and cost/reservation references. `run_kind` is an allowlisted family, not a user-supplied database/table selector. Unknown future versions fail safely.
 
 A step has a stable ID, parent run, attempt/generation, input hash, outcome and receipts. A retry creates or resumes the documented attempt boundary; it does not silently erase a failed attempt. Old worker results are fenced by claim token and generation. Model call identity and work-step identity remain distinct.
@@ -36,6 +38,8 @@ An inspectable event contains `event_id`, a server-ordered cursor, `occurred_at`
 Controls are a supported-operation set for each concrete run kind: request stop, cancel queued work, pause future dispatch, resume a verified boundary, inspect or reconcile. A projection cannot promise controls the owner service lacks. A new control mutation must include expected version and idempotency identity, check authority, and return the recorded intent plus the actual confirmed state. Resume rechecks source, grant, budget, owner and policy revisions. Unknown outcomes require reconciliation first.
 
 ## C4 — Deliverables and exact review
+
+Initial implementation is staged explicitly: DEL-01 projects typed legacy outputs with nullable persisted delivery/revision IDs; DEL-02 creates actual immutable Markdown document grouping/revisions using managed bytes; API-03 adds exact human document review. The collection, detail/review routes, proposed tables, one-decision-per-revision rule and visibility defaults are frozen in [C4 of the contract map](CONTRACT_MAP.md#c4-outputs-and-document-revisions).
 
 A delivery projection includes: stable delivery ID; workspace and optional project/mission/task; kind/media type/title; actual managed artifact or existing result reference; immutable revision; byte length and SHA-256; creator/run; authorized source/input revision references; creation time; review state scoped to that revision; preview/download availability; and supported decision links.
 
@@ -49,6 +53,8 @@ Proposed additive read surface, to freeze in FND-02: a workspace-scoped deliveri
 
 ## C5 — Action readiness
 
+The initial additive route is `GET /api/workspaces/{workspace_id}/action-readiness`, with explicit read policy, no-store response and no mutation/network/provider work. [C5 of the contract map](CONTRACT_MAP.md#c5-action-readiness-implementation-contract) freezes accepted scope combinations, redaction, deterministic status aggregation and the existing preflight to open. Background Assistant Project context is not an execution binding. Agent-only/Home checks remain unknown when the required saved scope is missing. Unsupported document review stays explicit until its owning cards land.
+
 The proposed `ActionReadinessView` is a server projection for one requested action and authorized scope. The initial action set is `save_task`, `assistant_reply`, `plan_mission`, `consult_specialist`, `execute_task`, and `review_delivery`; unsupported combinations are explicit.
 
 ```json
@@ -61,14 +67,14 @@ The proposed `ActionReadinessView` is a server projection for one requested acti
   "readiness": "blocked",
   "observed_at": "<UTC timestamp>",
   "stale_after": "<UTC timestamp>",
-  "checks": [{"code": "MODEL_BINDING_REQUIRED", "status": "blocked",
-    "label_key": "readiness.model_binding_required",
+  "checks": [{"code": "MODEL_SETUP_REQUIRED", "status": "blocked",
+    "label_key": "readiness.model_setup_required",
     "remediation": {"kind": "ask_admin"}}],
   "preflight_kind": "conversation"
 }
 ```
 
-Support, permission and prerequisites are independent. Check statuses are `passed`, `blocked`, `unknown` or `not_required`; readiness is `ready`, `blocked` or `unknown`. An allowed caller may receive redacted blockers without administrator connection/budget details. Registered internal route keys control navigation remedies; never emit arbitrary redirect URLs.
+Support, permission and prerequisites are independent. Authorization is `allowed`, `denied` or `unknown`; unknown is reserved for an unimplemented capability or unresolved required scope. Check statuses are `passed`, `blocked`, `unknown` or `not_required`; readiness is `ready`, `blocked` or `unknown`. An allowed caller may receive redacted blockers without administrator connection/budget details. Registered internal route keys control navigation remedies; never emit arbitrary redirect URLs.
 
 The projection does not reserve money or authorize execution. The existing conversation readiness and start APIs still bind capacity/price revisions, context hash, selected references, images and limits. Mission planning uses its own exact quote/preflight. New dispatch revalidates even if a summary was Ready milliseconds earlier. Cache by actor, action and complete scope; invalidate on access or relevant configuration changes and reject late results after workspace switch. A missing model never blocks manual work that does not require inference.
 
@@ -108,4 +114,4 @@ Check verdicts: `PASS` means the expected cases executed and passed; `FAIL` mean
 
 ## Contract checkpoint output
 
-FND-02 produces a short matrix of existing endpoint/model, proposed additive fields or endpoint, authorizer, mutation/version boundary, migration need, compatibility tests and owning task. Ambiguities are resolved once there. Cards depend on that checkpoint rather than independently designing competing APIs. No contract checkpoint may weaken C1–C9 or the accepted native-first decision without a recorded higher-level review.
+The [FND-02 contract map](CONTRACT_MAP.md) records existing endpoint/model, proposed additive fields or endpoint, authorizer, mutation/version boundary, migration need, compatibility checks and owning task. Cards follow that checkpoint rather than independently designing competing APIs. A new unsupported family or schema change must update its specific mapping and declared ownership before its consumer lands; it does not require repeatedly reopening unrelated settled contracts. No checkpoint may weaken C1–C9 or the accepted native-first decision without a recorded higher-level review.

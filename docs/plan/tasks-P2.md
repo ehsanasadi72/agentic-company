@@ -32,11 +32,17 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `apps/api/agentic_company/mission_tasks.py`
 - `apps/api/agentic_company/authorized_routes.py`
 - `apps/api/agentic_company/goal_review.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/migrations/versions`
 
 #### Existing write paths
 
 - `apps/api/agentic_company/main.py`
 - `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/migrations/versions`
 
 #### Proposed new paths
 
@@ -53,6 +59,9 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/agentic_company/main.py`
 - `file:apps/api/tests/test_document_reviews.py`
 - `output-reference-contract`
+- `file:apps/api/agentic_company/db.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/migrations/versions`
 
 #### Implementation steps
 
@@ -60,6 +69,7 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - Bind decision to delivery revision/hash, actor, request identity and expected current review/object version.
 - Recheck source/output visibility and reviewer authority inside the decision transaction; preserve immutable history.
 - Return exact current decision links to existing work views without changing QA/effect approvals.
+- Allocate one additive Alembic revision only after the task starts on the then-current integration head, under the exclusive db-schema lock. Preserve historical migrations; update restricted-role table grants and test empty install, populated upgrade and exact-revision visibility.
 
 #### Acceptance criteria
 
@@ -241,6 +251,8 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 
 - `apps/api/agentic_company/managed_artifacts.py`
 - `apps/api/agentic_company/task_work_reports.py`
+- `apps/api/agentic_company/main.py`
+- `apps/api/agentic_company/authorized_routes.py`
 
 #### Proposed new paths
 
@@ -256,12 +268,15 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/agentic_company/work_outputs.py`
 - `file:apps/api/tests/test_work_outputs.py`
 - `output-reference-contract`
+- `auth-route-registry`
+- `file:apps/api/agentic_company/main.py`
+- `file:apps/api/agentic_company/authorized_routes.py`
 
 #### Implementation steps
 
 - Inventory current artifact producers/storage before defining C4 output references.
 - Implement scoped read projection with output type, version/hash, producer, source inputs and review/verification state.
-- Reuse immutable storage and existing downloads; add new storage only through a documented schema decision.
+- Reuse immutable storage and existing downloads in this read-only projection. DEL-02 owns new document/revision storage; do not invent persisted revisions for legacy results.
 - Test old artifacts and unavailable producer/source links.
 
 #### Acceptance criteria
@@ -1574,11 +1589,22 @@ None.
 - `apps/api/agentic_company/model_run_results.py`
 - `apps/api/agentic_company/grounded_response.py`
 - `apps/api/agentic_company/task_work_reports.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/migrations/versions`
+- `apps/api/agentic_company/main.py`
+- `apps/api/agentic_company/authorized_routes.py`
 
 #### Existing write paths
 
 - `apps/api/agentic_company/model_run_results.py`
 - `apps/api/agentic_company/task_work_reports.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/migrations/versions`
+- `apps/api/agentic_company/main.py`
+- `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/managed_artifacts.py`
 
 #### Proposed new paths
 
@@ -1594,6 +1620,14 @@ None.
 - `file:apps/api/tests/test_document_outputs.py`
 - `model-accounting`
 - `output-reference-contract`
+- `db-schema`
+- `file:apps/api/agentic_company/db.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/migrations/versions`
+- `auth-route-registry`
+- `file:apps/api/agentic_company/main.py`
+- `file:apps/api/agentic_company/authorized_routes.py`
+- `file:apps/api/agentic_company/managed_artifacts.py`
 
 #### Implementation steps
 
@@ -1601,12 +1635,15 @@ None.
 - Bind draft to producing run, exact sources and Task if present; retain all source citations.
 - Make repeated completion idempotent; a revision creates a new immutable version.
 - Expose draft/review-needed status through existing output projection.
+- Allocate one additive Alembic revision only after the task starts on the then-current integration head, under the exclusive db-schema lock. Preserve historical migrations; update restricted-role table grants and test empty install, populated upgrade and exact-revision visibility.
+- Register delivery/revision reads explicitly and add a document-backed artifact authorization hook to the existing direct-content route. Recheck producing source and document scope on every read; preserve ordinary uploaded artifact semantics.
 
 #### Acceptance criteria
 
 - A scoped native research run stores a readable/downloadable draft with source and producer links.
 - Revision does not mutate an already reviewed version.
 - Production path uses real model output; deterministic fake is test injection only.
+- Revoked source or document scope denies the direct backing-artifact content route as well as delivery detail; unrelated uploaded artifacts retain existing access behavior.
 
 #### Failure cases
 
@@ -1615,11 +1652,13 @@ None.
 - Repeated completion with changed content.
 - Malicious HTML/script in Markdown preview.
 - Source revoked before finalization.
+- Direct artifact content bypasses revoked document or producing-source access.
 
 #### Required validation gates
 
 - api-unit
 - api-scope
+- postgres
 
 #### Out of scope
 

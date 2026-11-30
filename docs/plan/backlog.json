@@ -324,7 +324,7 @@
       ],
       "id": "FND-02",
       "title": "Freeze additive shared contracts against actual services",
-      "objective": "Convert C1–C9 target contracts into explicit additive implementation decisions that reuse current identities, authority and durable state.",
+      "objective": "Convert C1\u2013C9 target contracts into explicit additive implementation decisions that reuse current identities, authority and durable state.",
       "source_evidence": [
         "docs/plan/CONTRACTS.md explicitly marks target contracts",
         "AGENTS.md server authority and exact artifact approval invariants",
@@ -353,32 +353,38 @@
         "scripts/review_bundle.py",
         "scripts/verify_candidate.sh",
         "scripts/tests/test_evaluate_platform.py",
-        "scripts/tests/test_eval_harness.py"
+        "scripts/tests/test_eval_harness.py",
+        "scripts/implementation_plan.py",
+        "scripts/tests/test_implementation_plan.py"
       ],
       "write_paths": [
         "docs/plan/VALIDATION.md",
-        "docs/plan/HANDOFF.md"
+        "docs/plan/HANDOFF.md",
+        "scripts/implementation_plan.py",
+        "scripts/tests/test_implementation_plan.py"
       ],
       "new_paths": [
         "docs/plan/evidence-schema.json",
-        "scripts/plan_evidence.py",
-        "scripts/tests/test_plan_evidence.py"
+        "docs/fixtures/plan-evidence-valid-v1.json",
+        "docs/fixtures/plan-evidence-invalid-v1.json"
       ],
       "lock_keys": [
         "evidence-schema",
         "file:docs/plan/HANDOFF.md",
         "file:docs/plan/VALIDATION.md",
         "file:docs/plan/evidence-schema.json",
-        "file:scripts/plan_evidence.py",
-        "file:scripts/tests/test_plan_evidence.py",
-        "plan-catalog"
+        "plan-catalog",
+        "file:scripts/implementation_plan.py",
+        "file:scripts/tests/test_implementation_plan.py",
+        "file:docs/fixtures/plan-evidence-valid-v1.json",
+        "file:docs/fixtures/plan-evidence-invalid-v1.json"
       ],
       "steps": [
         "Reuse QA-01's executed/skipped-aware results and freeze a compact evidence record with commit/tree, gate, verdict, command/artifact, fixture role/viewport/provider and relevant counts.",
         "Validate required evidence before a task can be marked done; represent PARTIAL/BLOCKED/NOT_RUN independently.",
         "Keep source inspection, unit fixture, browser fixture, real service and human review evidence distinct.",
         "Provide synthetic valid/invalid manifests and link them to the coordinator's actual progress tooling rather than building a parallel task database.",
-        "Proposed path qualification for scripts/plan_evidence.py: proposed only if existing plan tooling lacks validation. Reuse an existing equivalent when present at the execution revision."
+        "Extend the existing implementation_plan.validate_evidence validator with evidence-class compatibility and exact selected-case/context checks; do not introduce a parallel validator or task registry."
       ],
       "acceptance": [
         "All-skipped or fixture-only evidence cannot satisfy an incompatible release gate.",
@@ -643,7 +649,7 @@
       ],
       "steps": [
         "Confirm FND-01/04 identify old baseline and feature delta separately with exact execution SHA.",
-        "Verify C1–C9 have concrete service mappings and the visual checklist uses the user's supplied target.",
+        "Verify C1\u2013C9 have concrete service mappings and the visual checklist uses the user's supplied target.",
         "Validate task DAG, schema/route preflights, evaluator skip behavior and evidence manifests; record gaps without implementing product work."
       ],
       "acceptance": [
@@ -713,7 +719,11 @@
         "scripts/tests/test_evaluate_platform.py",
         "scripts/tests/test_eval_harness.py"
       ],
-      "new_paths": [],
+      "new_paths": [
+        "scripts/pytest_evidence.py",
+        "scripts/tests/test_pytest_evidence.py",
+        "scripts/tests/test_verify_candidate.py"
+      ],
       "lock_keys": [
         "candidate-gates",
         "evaluation-reports",
@@ -721,7 +731,10 @@
         "file:scripts/evaluate_platform.py",
         "file:scripts/tests/test_eval_harness.py",
         "file:scripts/tests/test_evaluate_platform.py",
-        "file:scripts/verify_candidate.sh"
+        "file:scripts/verify_candidate.sh",
+        "file:scripts/pytest_evidence.py",
+        "file:scripts/tests/test_pytest_evidence.py",
+        "file:scripts/tests/test_verify_candidate.py"
       ],
       "steps": [
         "Use structured pytest outcomes with exact selected node identities and required executed-case counts.",
@@ -1039,7 +1052,7 @@
       "priority": "P0",
       "size": "S",
       "executor": "economy",
-      "objective": "Record a reproducible production-React baseline for the keyless manual journey and configured native conversation. No implementation is requested by this planning card.",
+      "objective": "Record a reproducible production-React baseline for the keyless manual journey and configured native conversation. Maintain the existing capture and CI plumbing needed to collect that evidence; do not change product behavior in this card.",
       "depends_on": [
         "FND-02"
       ],
@@ -1055,21 +1068,31 @@
         "scripts/ux1_fixture_catalog.py",
         "apps/web/tests/fixtures/ux1-starter.mjs",
         "docs/design/IMPLEMENTATION.md",
-        "docs/design/REDESIGN.md"
+        "docs/design/REDESIGN.md",
+        ".github/workflows/ci.yml",
+        "scripts/smoke_workspace_recovery_browser.py",
+        "scripts/ux1_responsive_fixtures.py"
       ],
       "write_paths": [
-        "docs/design/IMPLEMENTATION.md"
+        "docs/design/IMPLEMENTATION.md",
+        ".github/workflows/ci.yml",
+        "scripts/smoke_workspace_recovery_browser.py"
       ],
       "new_paths": [],
       "lock_keys": [
         "design-evidence",
         "file:docs/design/IMPLEMENTATION.md",
-        "ux-fixtures"
+        "ux-fixtures",
+        "ci",
+        "browser-fixture-evidence",
+        "file:.github/workflows/ci.yml",
+        "file:scripts/smoke_workspace_recovery_browser.py"
       ],
       "steps": [
         "Select the existing synthetic workspace fixtures and record role, scope, application SHA and interception mode.",
         "Capture Home, Work, Mission and one failure state at 1366x768 with the same data in both themes.",
-        "Record the exact normal entry path, observed result and all NOT_RUN service/provider cases."
+        "Record the exact normal entry path, observed result and all NOT_RUN service/provider cases.",
+        "Run the existing normal-route synthetic recovery scenario in a disposable CI browser when the implementation executor has no browser. Pin standard actions/browser tooling, reject unexpected API requests and writes, capture current source/tested SHA and both-theme laptop/narrow states, upload bounded screenshot/report artifacts, and record failure or missing checks explicitly. Do not fetch a browser back through artifacts or silently change product acceptance."
       ],
       "acceptance": [
         "Fixtures enter through real application routes.",
@@ -1783,11 +1806,17 @@
         "apps/api/agentic_company/managed_artifacts.py",
         "apps/api/agentic_company/mission_tasks.py",
         "apps/api/agentic_company/authorized_routes.py",
-        "apps/api/agentic_company/goal_review.py"
+        "apps/api/agentic_company/goal_review.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/migrations/versions"
       ],
       "write_paths": [
         "apps/api/agentic_company/main.py",
-        "apps/api/agentic_company/authorized_routes.py"
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/migrations/versions"
       ],
       "new_paths": [
         "apps/api/agentic_company/document_reviews.py",
@@ -1801,13 +1830,17 @@
         "file:apps/api/agentic_company/document_reviews.py",
         "file:apps/api/agentic_company/main.py",
         "file:apps/api/tests/test_document_reviews.py",
-        "output-reference-contract"
+        "output-reference-contract",
+        "file:apps/api/agentic_company/db.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/migrations/versions"
       ],
       "steps": [
         "Use DEL-01/02 actual output identities and freeze additive review storage under C4.",
         "Bind decision to delivery revision/hash, actor, request identity and expected current review/object version.",
         "Recheck source/output visibility and reviewer authority inside the decision transaction; preserve immutable history.",
-        "Return exact current decision links to existing work views without changing QA/effect approvals."
+        "Return exact current decision links to existing work views without changing QA/effect approvals.",
+        "Allocate one additive Alembic revision only after the task starts on the then-current integration head, under the exclusive db-schema lock. Preserve historical migrations; update restricted-role table grants and test empty install, populated upgrade and exact-revision visibility."
       ],
       "acceptance": [
         "Reviewing revision 2 never approves concurrently produced revision 3.",
@@ -1961,7 +1994,9 @@
       ],
       "write_paths": [
         "apps/api/agentic_company/managed_artifacts.py",
-        "apps/api/agentic_company/task_work_reports.py"
+        "apps/api/agentic_company/task_work_reports.py",
+        "apps/api/agentic_company/main.py",
+        "apps/api/agentic_company/authorized_routes.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/work_outputs.py",
@@ -1974,12 +2009,15 @@
         "file:apps/api/agentic_company/task_work_reports.py",
         "file:apps/api/agentic_company/work_outputs.py",
         "file:apps/api/tests/test_work_outputs.py",
-        "output-reference-contract"
+        "output-reference-contract",
+        "auth-route-registry",
+        "file:apps/api/agentic_company/main.py",
+        "file:apps/api/agentic_company/authorized_routes.py"
       ],
       "steps": [
         "Inventory current artifact producers/storage before defining C4 output references.",
         "Implement scoped read projection with output type, version/hash, producer, source inputs and review/verification state.",
-        "Reuse immutable storage and existing downloads; add new storage only through a documented schema decision.",
+        "Reuse immutable storage and existing downloads in this read-only projection. DEL-02 owns new document/revision storage; do not invent persisted revisions for legacy results.",
         "Test old artifacts and unavailable producer/source links."
       ],
       "acceptance": [
@@ -3103,11 +3141,22 @@
         "apps/api/agentic_company/managed_artifacts.py",
         "apps/api/agentic_company/model_run_results.py",
         "apps/api/agentic_company/grounded_response.py",
-        "apps/api/agentic_company/task_work_reports.py"
+        "apps/api/agentic_company/task_work_reports.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/migrations/versions",
+        "apps/api/agentic_company/main.py",
+        "apps/api/agentic_company/authorized_routes.py"
       ],
       "write_paths": [
         "apps/api/agentic_company/model_run_results.py",
-        "apps/api/agentic_company/task_work_reports.py"
+        "apps/api/agentic_company/task_work_reports.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/migrations/versions",
+        "apps/api/agentic_company/main.py",
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/managed_artifacts.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/document_outputs.py",
@@ -3120,29 +3169,42 @@
         "file:apps/api/agentic_company/task_work_reports.py",
         "file:apps/api/tests/test_document_outputs.py",
         "model-accounting",
-        "output-reference-contract"
+        "output-reference-contract",
+        "db-schema",
+        "file:apps/api/agentic_company/db.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/migrations/versions",
+        "auth-route-registry",
+        "file:apps/api/agentic_company/main.py",
+        "file:apps/api/agentic_company/authorized_routes.py",
+        "file:apps/api/agentic_company/managed_artifacts.py"
       ],
       "steps": [
         "Use DEL-01 output references and current storage for one bounded text/Markdown draft type.",
         "Bind draft to producing run, exact sources and Task if present; retain all source citations.",
         "Make repeated completion idempotent; a revision creates a new immutable version.",
-        "Expose draft/review-needed status through existing output projection."
+        "Expose draft/review-needed status through existing output projection.",
+        "Allocate one additive Alembic revision only after the task starts on the then-current integration head, under the exclusive db-schema lock. Preserve historical migrations; update restricted-role table grants and test empty install, populated upgrade and exact-revision visibility.",
+        "Register delivery/revision reads explicitly and add a document-backed artifact authorization hook to the existing direct-content route. Recheck producing source and document scope on every read; preserve ordinary uploaded artifact semantics."
       ],
       "acceptance": [
         "A scoped native research run stores a readable/downloadable draft with source and producer links.",
         "Revision does not mutate an already reviewed version.",
-        "Production path uses real model output; deterministic fake is test injection only."
+        "Production path uses real model output; deterministic fake is test injection only.",
+        "Revoked source or document scope denies the direct backing-artifact content route as well as delivery detail; unrelated uploaded artifacts retain existing access behavior."
       ],
       "failure_cases": [
         "Oversized or invalid text output.",
         "Provider unknown outcome.",
         "Repeated completion with changed content.",
         "Malicious HTML/script in Markdown preview.",
-        "Source revoked before finalization."
+        "Source revoked before finalization.",
+        "Direct artifact content bypasses revoked document or producing-source access."
       ],
       "gates": [
         "api-unit",
-        "api-scope"
+        "api-scope",
+        "postgres"
       ],
       "not_in_scope": [
         "No rich document editing.",

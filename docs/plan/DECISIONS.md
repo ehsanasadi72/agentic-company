@@ -14,6 +14,12 @@
 | D10 | Primary supported deployment remains Linux x86_64 self-hosted | Existing README and Compose target | A named platform gains its own installation/recovery/evidence matrix |
 | D11 | Do not claim all-green from skipped or fixture-only checks | Model, PostgreSQL, Docker, browser and real IdP checks have different evidence needs | Never; evidence categories remain explicit |
 | D12 | No calendar promise until a throughput sample exists | Model cost/speed and integration effort are unknown | Reforecast after initial accepted tasks with measured rework and review time |
+| D13 | First shared run view extends existing private inspection | Keep stable native run/event identities and current consumers; no new executor, queue or public operations feed | A later adapter has a concrete owner, scope policy and tests |
+| D14 | Legacy output references and persisted document revisions are distinct | Existing reports, patches, QA and real Markdown export remain usable without fabricated document history | A reviewed migration creates actual immutable revisions |
+| D15 | Produced document revisions default to private owner access | Project/work links do not share private content; delivery and direct artifact access must agree | Explicit admitted output visibility or an exact revision-bound sharing contract passes underlying byte/source authorization tests |
+| D16 | First document review is one exact final decision per current revision | Prevent concurrent revision changes or repeated decisions from transferring approval; rework creates a new revision | A scoped review-appeal workflow is requested and designed separately |
+| D17 | Readiness is a pure finite read with exact preflight afterward | No new grants/reservations, provider calls, universal execution readiness or hidden fallback | A new action/family is explicitly mapped and tested without weakening purity |
+| D18 | Preserve actual per-path budget truth while converging direct planners | Registry-backed reservations are real; retained environment planner/patch paths remain documented exceptions | OPS-01/native run changes close the named exceptions with actual ledger and recovery evidence |
 
 ## Initial product assumptions
 

@@ -322,7 +322,7 @@ None.
 | --- | --- | --- | --- |
 | P1 | P0 | S | economy |
 
-**Objective:** Record a reproducible production-React baseline for the keyless manual journey and configured native conversation. No implementation is requested by this planning card.
+**Objective:** Record a reproducible production-React baseline for the keyless manual journey and configured native conversation. Maintain the existing capture and CI plumbing needed to collect that evidence; do not change product behavior in this card.
 
 #### Dependencies
 
@@ -343,10 +343,15 @@ None.
 - `apps/web/tests/fixtures/ux1-starter.mjs`
 - `docs/design/IMPLEMENTATION.md`
 - `docs/design/REDESIGN.md`
+- `.github/workflows/ci.yml`
+- `scripts/smoke_workspace_recovery_browser.py`
+- `scripts/ux1_responsive_fixtures.py`
 
 #### Existing write paths
 
 - `docs/design/IMPLEMENTATION.md`
+- `.github/workflows/ci.yml`
+- `scripts/smoke_workspace_recovery_browser.py`
 
 #### Proposed new paths
 
@@ -357,12 +362,17 @@ None.
 - `design-evidence`
 - `file:docs/design/IMPLEMENTATION.md`
 - `ux-fixtures`
+- `ci`
+- `browser-fixture-evidence`
+- `file:.github/workflows/ci.yml`
+- `file:scripts/smoke_workspace_recovery_browser.py`
 
 #### Implementation steps
 
 - Select the existing synthetic workspace fixtures and record role, scope, application SHA and interception mode.
 - Capture Home, Work, Mission and one failure state at 1366x768 with the same data in both themes.
 - Record the exact normal entry path, observed result and all NOT_RUN service/provider cases.
+- Run the existing normal-route synthetic recovery scenario in a disposable CI browser when the implementation executor has no browser. Pin standard actions/browser tooling, reject unexpected API requests and writes, capture current source/tested SHA and both-theme laptop/narrow states, upload bounded screenshot/report artifacts, and record failure or missing checks explicitly. Do not fetch a browser back through artifacts or silently change product acceptance.
 
 #### Acceptance criteria
 

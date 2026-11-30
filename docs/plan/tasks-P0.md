@@ -233,17 +233,21 @@ None.
 - `scripts/verify_candidate.sh`
 - `scripts/tests/test_evaluate_platform.py`
 - `scripts/tests/test_eval_harness.py`
+- `scripts/implementation_plan.py`
+- `scripts/tests/test_implementation_plan.py`
 
 #### Existing write paths
 
 - `docs/plan/VALIDATION.md`
 - `docs/plan/HANDOFF.md`
+- `scripts/implementation_plan.py`
+- `scripts/tests/test_implementation_plan.py`
 
 #### Proposed new paths
 
 - `docs/plan/evidence-schema.json` (proposed)
-- `scripts/plan_evidence.py` (proposed)
-- `scripts/tests/test_plan_evidence.py` (proposed)
+- `docs/fixtures/plan-evidence-valid-v1.json` (proposed)
+- `docs/fixtures/plan-evidence-invalid-v1.json` (proposed)
 
 #### Exclusive lock keys
 
@@ -251,9 +255,11 @@ None.
 - `file:docs/plan/HANDOFF.md`
 - `file:docs/plan/VALIDATION.md`
 - `file:docs/plan/evidence-schema.json`
-- `file:scripts/plan_evidence.py`
-- `file:scripts/tests/test_plan_evidence.py`
 - `plan-catalog`
+- `file:scripts/implementation_plan.py`
+- `file:scripts/tests/test_implementation_plan.py`
+- `file:docs/fixtures/plan-evidence-valid-v1.json`
+- `file:docs/fixtures/plan-evidence-invalid-v1.json`
 
 #### Implementation steps
 
@@ -261,7 +267,7 @@ None.
 - Validate required evidence before a task can be marked done; represent PARTIAL/BLOCKED/NOT_RUN independently.
 - Keep source inspection, unit fixture, browser fixture, real service and human review evidence distinct.
 - Provide synthetic valid/invalid manifests and link them to the coordinator's actual progress tooling rather than building a parallel task database.
-- Proposed path qualification for scripts/plan_evidence.py: proposed only if existing plan tooling lacks validation. Reuse an existing equivalent when present at the execution revision.
+- Extend the existing implementation_plan.validate_evidence validator with evidence-class compatibility and exact selected-case/context checks; do not introduce a parallel validator or task registry.
 
 #### Acceptance criteria
 
@@ -654,7 +660,9 @@ None.
 
 #### Proposed new paths
 
-None.
+- `scripts/pytest_evidence.py` (proposed)
+- `scripts/tests/test_pytest_evidence.py` (proposed)
+- `scripts/tests/test_verify_candidate.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -665,6 +673,9 @@ None.
 - `file:scripts/tests/test_eval_harness.py`
 - `file:scripts/tests/test_evaluate_platform.py`
 - `file:scripts/verify_candidate.sh`
+- `file:scripts/pytest_evidence.py`
+- `file:scripts/tests/test_pytest_evidence.py`
+- `file:scripts/tests/test_verify_candidate.py`
 
 #### Implementation steps
 

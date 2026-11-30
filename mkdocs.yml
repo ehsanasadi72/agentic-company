@@ -38,6 +38,7 @@ nav:
       - Decisions: plan/DECISIONS.md
       - Architecture: plan/ARCHITECTURE.md
       - Contracts: plan/CONTRACTS.md
+      - Implementation contract map: plan/CONTRACT_MAP.md
       - User experience: plan/UX_SPEC.md
       - Roadmap: plan/ROADMAP.md
       - Task index: plan/TASKS.md
