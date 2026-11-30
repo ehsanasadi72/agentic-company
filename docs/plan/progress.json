@@ -2,13 +2,34 @@
   "schema_version": 1,
   "tasks": {
     "FND-01": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
-      "pr": null,
-      "commit": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
+      "commit": "b18633f6789d3da8e563d065702fba9cc86c226e",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Integration owner: /root. Reserved execution-baseline and plan-catalog locks. Source base 0979e820eb7c64723a76a2dd3a3608054b3e7c1b; expected PR base feat/workspace-design-recovery. Reconcile source and observed evidence before dependent implementation."
+      "evidence": [
+        {
+          "gate": "plan",
+          "status": "PASS",
+          "commit": "b18633f6789d3da8e563d065702fba9cc86c226e",
+          "command": "python3 scripts/implementation_plan.py validate --source-index /workspace/scratch/cfbeb782b252/foundation-source-paths.json; python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -v",
+          "artifact": "docs/plan/BASELINE_DELTA.md",
+          "executed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "docs",
+          "status": "PASS",
+          "commit": "b18633f6789d3da8e563d065702fba9cc86c226e",
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict",
+          "artifact": "docs/plan/BASELINE_DELTA.md",
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": "FND-01 complete: catalog validation, 17 focused tests and deterministic-view comparison (19 checks); strict docs plus submitted-file public-text and whitespace scans (3 checks). Six submitted blobs matched the remote commit. Independent reviewer corrected tested-merge provenance before commit; remote head and tested merge have identical trees. No browser/runtime/provider completion inferred. Source mirror and source-index limits are explicit in BASELINE_DELTA.md."
     },
     "FND-02": {
       "status": "not_started",
@@ -29,13 +50,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "FND-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_core_plan; action-path inventory files reserved. Base b18633f6789d3da8e563d065702fba9cc86c226e; FND-01 source and evidence complete. Root owns catalog/progress and integration-only documentation registration."
     },
     "FND-05": {
       "status": "not_started",
