@@ -1,19 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { ActionButton, ActionForm, useAccess } from './Access';
-import { api, ApiError, type AssistantSettings, type Conversation, type ConversationMessage, type ConversationReadiness as ConversationReadinessData, type ConversationTurn, type MessageAttachmentRef, type OrgAgent, type Project, type ProjectExecution, type RunInspection as RunInspectionData, type RunStateEvent, type SelectedReferences, type ToolGrant } from './api';
+import { api, ApiError, type AssistantSettings, type Conversation, type ConversationMessage, type ConversationReadiness as ConversationReadinessData, type ConversationTurn, type MessageAttachmentRef, type OrgAgent, type Project, type ProjectExecution, type ProjectContext, type RunInspection as RunInspectionData, type RunStateEvent, type SelectedReferences, type ToolGrant } from './api';
 import { formatModelAmount } from './budgetAmounts';
 import './ConversationsPanel.css';
 import ConversationReadiness from './ConversationReadiness';
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import { ConversationSummary } from './ConversationSummary';
 import { responseRequestStatus } from './conversationTurnStatus';
-import { manualTaskPath, workspacePath } from './routes';
+import { manualTaskPath, newManualTaskPath, projectPath, workspacePath } from './routes';
 import RunReferencePicker from './RunReferencePicker';
 import SuggestedKnowledge from './SuggestedKnowledge';
 import { readToolLabel } from './ToolGrantsPanel';
 import { Icon } from './ui/Icon';
 import { UiBadge } from './ui/Primitives';
 import RelatedTasksSearch from './RelatedTasksSearch';
+import AssistantProjectContext from './AssistantProjectContext';
 import AssistantContext, {type AssistantSection} from './AssistantContext';
 import './AssistantDesk.css';
 import { parseTaskDraft, taskDraftInstructions, visibleTaskRequest, type TaskDraft } from './taskDraft';
@@ -28,7 +29,7 @@ const ResponseEvidence = lazy(() => import('./ResponseEvidence'));
 function isAssistantThread(item:Conversation) {
     return item.assistant_mode === true;
 }
-export default function ConversationsPanel({ workspaceId, startNew, taskAssistant, assistantDesk, initialAgentId, initialConversationId, initialDraft, onNewAssistantDraftChange, newAssistantFiles, onNewAssistantFilesChange, onOpenConversation, onCreated, onOpenTaskAssistant }: {
+export default function ConversationsPanel({ workspaceId, startNew, taskAssistant, assistantDesk, initialAgentId, initialConversationId, initialDraft, onNewAssistantDraftChange, newAssistantProject, onNewAssistantProjectChange, newAssistantFiles, onNewAssistantFilesChange, onOpenConversation, onCreated, onOpenTaskAssistant }: {
     workspaceId: string;
     startNew?: boolean;
     taskAssistant?: boolean;
@@ -37,6 +38,8 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     initialConversationId?: string;
     initialDraft?: string;
     onNewAssistantDraftChange?: (content: string) => void;
+    newAssistantProject?: ProjectContext | null;
+    onNewAssistantProjectChange?: (project: ProjectContext | null) => void;
     newAssistantFiles?: typeof emptyAttachmentDraft;
     onNewAssistantFilesChange?: (next: typeof emptyAttachmentDraft) => void;
     onOpenConversation?: (id: string) => void;
@@ -45,6 +48,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
 }) {
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [agents, setAgents] = useState<OrgAgent[]>([]);
+    const [agentDirectoryLoaded, setAgentDirectoryLoaded] = useState(false);
     const [cursor, setCursor] = useState<string | null>(null);
     const [selected, setSelected] = useState<Conversation | null>(null);
     const [creating, setCreating] = useState(!!initialAgentId || !!startNew);
@@ -74,6 +78,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     const privateDrafts = assistantDesk ? assistantThreadDrafts(assistantDesk.identityId, workspaceId) : null;
     const newDraft = privateDrafts?.get('new');
     const newRetry = startNew && newDraft?.pending?.content === initialDraft?.trim() &&
+        newDraft?.pending?.context_project_id === newAssistantProject?.id &&
         (newDraft?.files ?? []).map(item => item.requestId).join(',') ===
         (newAssistantFiles?.attachments ?? []).map(item => item.requestId).join(',') ? newDraft?.pending : null;
     function saveDraft(id: string | undefined, patch: ThreadDraft) {
@@ -291,9 +296,12 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
             void loadTargetConversation(initialConversationId);
         else
             void loadConversations();
-        api.orgAgents(workspaceId).then(rows => { if (active)
-            setAgents(rows); }).catch(() => { if (active)
-            setAgents([]); });
+        api.orgAgents(workspaceId).then(rows => {
+            if (active) {
+                setAgents(rows);
+                setAgentDirectoryLoaded(true);
+            }
+        }).catch(() => { if (active) setAgents([]); });
         return () => { active = false; listGeneration.current++; messageGeneration.current++; turnGeneration.current++; };
     }, [workspaceId]);
     useEffect(() => {
@@ -470,6 +478,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     }
     const selectedRepair = !startNew && repairTarget?.conversationId === selected?.id ? repairTarget : null;
     const newAssistantDraft = !!assistantDesk && !!startNew;
+    const needsAssistantAgent = newAssistantDraft && !pendingMessage && agentDirectoryLoaded && !agents.some(item => item.enabled);
     const attachmentKey = newAssistantDraft ? 'assistant-draft' : selected?.id;
     const mayAttach = !!attachmentKey && canEdit && (newAssistantDraft || !selected?.project_id) && !assistantDesk?.archived;
     const sharedFiles = newAssistantDraft ? newAssistantFiles : undefined;
@@ -520,12 +529,13 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     }
 
     async function sendToAssistant() {
-        if (writeInFlight.current || assistantDesk?.archived || !content.trim()) return;
+        if (writeInFlight.current || assistantDesk?.archived || needsAssistantAgent || !content.trim()) return;
         const origin = window.location.pathname;
         const accessVersion = readContextVersion();
         const current = () => !!threadPanel.current && window.location.pathname === origin && accessVersion === readContextVersion();
         assistantPending.current ??= {request_id:crypto.randomUUID(), content:content.trim(),
             conversation_id:startNew ? undefined : selected?.id,
+            context_project_id:startNew ? newAssistantProject?.id : undefined,
             repair_mission_id: selectedRepair?.id,
             expected_repair_project_id: selectedRepair?.projectId && !activeAttachments.length &&
                 isRepairWorkConfirmation(content.trim()) ? selectedRepair.projectId : undefined,
@@ -577,7 +587,10 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
             }
             assistantPending.current=null;
             if (pending.conversation_id) setContent('');
-            else updateAssistantDraft('');
+            else {
+                updateAssistantDraft('');
+                onNewAssistantProjectChange?.(null);
+            }
             privateDrafts?.delete(draftKey);
             const ref = result.repair_reference;
             if (ref && selectedRef.current?.id === result.conversation.id) {
@@ -751,11 +764,15 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
         <textarea dir="auto" id="assistant-message" ref={composer} value={content} maxLength={messageLimit} required
           placeholder="What do you need help with?" disabled={pendingMessage || !!assistantDesk?.archived}
           onChange={event=>updateAssistantDraft(event.target.value)}/>
+        {newAssistantDraft && onNewAssistantProjectChange && canEdit &&
+          <AssistantProjectContext workspaceId={workspaceId} project={newAssistantProject ?? null}
+            onChange={onNewAssistantProjectChange} disabled={awaitingWrite}/>}
         {attachmentPicker}
         <div className="assistant-composer-bar">
-          <small>Private request. Review model cost and proposed changes here.</small>
-          <ActionButton className="assistant-send" type="submit" disabled={busy || !content.trim() || !!assistantDesk?.archived}>
-            {busy ? 'Preparing…' : pendingMessage ? 'Retry request' : 'Send'} <Icon name="chevronRight" size={15}/>
+          <small>{needsAssistantAgent ? <>Enable an agent in <a href={workspacePath(workspaceId, 'team')}>Team</a> to save this request.</>
+            : 'Review model setup and cost after saving.'}</small>
+          <ActionButton className="assistant-send" type="submit" disabled={busy || !content.trim() || needsAssistantAgent || !!assistantDesk?.archived}>
+            {busy ? 'Preparing…' : pendingMessage ? 'Retry request' : 'Save request'} <Icon name="chevronRight" size={15}/>
           </ActionButton>
         </div>
       </ActionForm>
@@ -842,6 +859,9 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               <span className="conversation-message-toggle"><Icon name="chevronDown" size={14}/> View full message</span>
             </summary><p dir="auto" lang={persianSpeechLanguage(message)}>{message}</p>
           </details> : <p dir="auto" lang={persianSpeechLanguage(message)}>{message}</p>}
+          {item.project_context && <p className="assistant-message-project">
+            Project context · <a href={projectPath(workspaceId, item.project_context.id)}><bdi>{item.project_context.name}</bdi></a>
+          </p>}
           {!!item.attachments?.length && <SavedConversationAttachments workspaceId={workspaceId} attachments={item.attachments}/>}</div>
           {turn ? <>{!(turn.state === 'completed' && turn.response_available) && !(assistantDesk && turn.state==='blocked' && !turn.run_id && !assistantDesk.archived) && <p role="status">{responseRequestStatus(turn)}</p>}
             {turn.state === 'completed' && !turn.response_available &&
@@ -891,9 +911,12 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
     </> : assistantDesk && startNew ? <div className="assistant-welcome">
       <div className="assistant-welcome-heading"><span className="assistant-emblem"><Icon name="agent" size={18}/></span>
         <div><h2>What would you like to get done?</h2>
-          <p>Describe the outcome. The Assistant can consult specialists and propose work for review.</p></div>
+          <p>Describe the outcome to get a plan or consult a specialist.</p></div>
       </div>
       {assistantDesk.archived ? <p>This workspace is archived. Open a saved conversation from History.</p> : assistantComposer}
+      {!assistantDesk.archived && canEdit && <p className="assistant-manual-task">
+        <a href={newManualTaskPath(workspaceId)}>Create a task manually</a> without a model connection.
+      </p>}
       {!assistantDesk.archived && <div className="assistant-starters" role="group" aria-label="Example requests">
         <ActionButton disabled={awaitingWrite} type="button" onClick={()=>appendContext('Create a task to ')}><Icon name="tasks" size={16}/> Draft a task</ActionButton>
         <ActionButton disabled={awaitingWrite} type="button" onClick={()=>appendContext('Which agents are available, and what work can they handle?')}><Icon name="agent" size={16}/> Review agents</ActionButton>

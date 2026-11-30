@@ -191,6 +191,7 @@
 
 .assistant-desk .assistant-welcome .assistant-composer {
   width: 100%;
+  max-width: 760px;
   margin-top: 4px;
 }
 .assistant-composer {
@@ -204,6 +205,10 @@
 }
 .assistant-composer textarea { min-height: 84px; max-height: 174px; }
 .assistant-desk .assistant-welcome textarea { min-height: 115px; }
+@media (max-width: 650px) {
+  .assistant-desk .assistant-welcome textarea { min-height: 82px; }
+  .assistant-desk .assistant-welcome .assistant-composer { padding: 12px; }
+}
 .assistant-composer-bar {
   display: flex;
   justify-content: space-between;
@@ -211,6 +216,7 @@
   gap: 12px;
 }
 .assistant-composer-bar small { color: var(--muted); font-size: 12px; }
+.assistant-composer-bar .assistant-send { flex: none; white-space: nowrap; }
 .assistant-request-status {
   display: flex;
   flex-wrap: wrap;

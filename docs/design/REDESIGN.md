@@ -137,7 +137,7 @@ Use realistic populated content when judging visual quality. Empty space should 
 
 ## State and evidence contract
 
-The following production mappings are grounded in [taskStatus.ts](../../apps/web/src/taskStatus.ts), [workBoard.ts](../../apps/web/src/workBoard.ts) and [architecture](../ARCHITECTURE.md). They describe presentation, not new state transitions. Keep existing precedence: plan readiness and owner/prerequisite conditions can override the basic row state; QA remains a separate field and may determine the attention queue.
+The following production mappings are grounded in `apps/web/src/taskStatus.ts`, `apps/web/src/workBoard.ts` and [architecture](../ARCHITECTURE.md). They describe presentation, not new state transitions. Keep existing precedence: plan readiness and owner/prerequisite conditions can override the basic row state; QA remains a separate field and may determine the attention queue.
 
 | Authoritative field or record | Display meaning | Tone and action implication |
 | --- | --- | --- |

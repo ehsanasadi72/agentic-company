@@ -4,12 +4,12 @@
 
 This pass establishes a stronger visual and interaction reference and upgrades the project-local design workflow. It contains:
 
-- An updated [DESIGN.md](../../DESIGN.md) that separates current production tokens from the proposed target.
+- An updated repository-root `DESIGN.md` that separates current production tokens from the proposed target.
 - A [specific redesign contract](REDESIGN.md) for screen priorities, journeys, visual treatment, state semantics and acceptance.
-- Updated journey, build and review skills, connected through [AGENTS.md](../../AGENTS.md).
+- Updated journey, build and review skills, connected through the repository-root `AGENTS.md`.
 - An [interactive reference](prototype/index.html) with synthetic records and local browser behavior.
 
-The production React screens, API contracts, database schema, worker behavior and authorization rules have not been migrated by this documentation/reference change. The design is a proposal for evaluation; it has not been represented as user-approved or verified against real agents.
+The reference change was limited to design documentation and synthetic interactions. Production migration evidence is recorded below as each slice is implemented.
 
 Source baseline reviewed: `3d65962a99948d625937e0b346e6c3de0ea47ba2` from `docs/ui-ux-guidance`. This keeps the pre-existing design work reviewable and avoids overwriting concurrent changes to the application.
 
@@ -81,4 +81,12 @@ Keyboard checks covered the interactions listed above. They do not constitute a 
 
 ### Production and user acceptance
 
-Not performed by this reference change. Production journey verification and representative-user evaluation belong to the corresponding migration phase.
+#### Start work slice
+
+Home shows an actionable next step above the request composer and recent work. The composer offers direct manual task creation and keeps the private request draft in tab memory during navigation. Home and Assistant share the draft text, attachments and optional Project context. Opening Assistant carries these values without uploading or saving them.
+
+Saving an Assistant request records its text, attachments and selected Project in the conversation. The API validates that the selected Project is active in the current Workspace. The recorded Project is request context. Approval, work links and execution permissions continue to use their existing operations. A priced model response is a later action.
+
+An empty Team directory gives a concrete setup link in Assistant. Manual task creation remains available from Home and Assistant. The first-work slice uses the current production shell and theme tokens. Further shell, Work, Mission, Inbox, Team, Knowledge and Settings migration is tracked above.
+
+Verification used the built React app, an isolated Local API and a fresh SQLite database with fictional projects. At 1440 and 390 CSS pixels, an operator moved text, a file and Project context into Assistant, saved them, reloaded the saved conversation and created a manual task with an owner. A separate browser check used the system clipboard to transfer a screenshot and verified the draft after returning to Home. The Assistant API tests exercised duplicate and changed-request handling, archived and out-of-Workspace Project rejection, and grounded provider input using a fixture. The live browser run saved real records without invoking a model. Representative-user acceptance remains open.

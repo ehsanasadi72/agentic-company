@@ -77,12 +77,18 @@ def run(base_url: str, workspace_id: str, chrome: str):
                     if width == 390 and state == "ready":
                         expect(page.get_by_role("group", name="Agent profiles")
                                .get_by_role("button", name="Fixture analyst", exact=False)).to_be_visible()
-                    primary = page.locator(".ux-dashboard-primary").inner_text()
-                    expected = {"fresh": "Set up an Agent", "unbound": "View work",
-                                "ready": "View work", "work": "Open mission",
-                                "review": "Review mission", "readonly": "Open Tasks",
-                                "partial": "Open mission"}[state]
-                    assert expected in primary, (state, width, primary)
+                    if state in ("fresh", "unbound", "ready"):
+                        primary = "Open Assistant"
+                        primary_action = page.get_by_role("button", name="Open Assistant", exact=True)
+                        expect(primary_action).to_be_visible()
+                        expect(page.get_by_role("link", name="Create a task manually")).to_be_visible()
+                        expect(page.get_by_role("region", name="Next action")).to_have_count(0)
+                    else:
+                        primary_action = page.locator(".ux-dashboard-primary")
+                        primary = primary_action.inner_text()
+                        expected = {"work": "Open mission", "review": "Review mission",
+                                    "readonly": "Open Tasks", "partial": "Open mission"}[state]
+                        assert expected in primary, (state, width, primary)
                     if state == "readonly":
                         assert page.locator(".ux-dashboard-create").count() == 0
                         assert page.get_by_label("Ask the Assistant").count() == 0
@@ -104,7 +110,7 @@ def run(base_url: str, workspace_id: str, chrome: str):
                             assert "Catalog fixture" in page.locator(".ux-map-inspector.has-selection").inner_text()
                             page.go_back(wait_until="networkidle")
                     if width == 390:
-                        primary_box = page.locator(".ux-dashboard-primary").bounding_box()
+                        primary_box = primary_action.bounding_box()
                         assert primary_box and primary_box["y"] + primary_box["height"] < height, (state, primary_box)
                     if state == "fresh":
                         assert "Your team starts here" in page.locator(".ux-overview-map").inner_text()

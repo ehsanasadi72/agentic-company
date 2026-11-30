@@ -4,7 +4,7 @@ import ProcessImprovements from './ProcessImprovements';
 import SetupGuide from './SetupGuide';
 import { ActionButton } from './Access';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
-import type { Blueprint, Workspace } from './api';
+import type { Blueprint, ProjectContext, Workspace } from './api';
 import type { Route, WorkspaceTab } from './routes';
 import { conversationPath, inboxAttentionPath, manualTaskPath, taskAssistantPath, workspaceAssistantPath, workspacePath } from './routes';
 import {useLinkedSection} from './useLinkedSection';
@@ -45,6 +45,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     const store = useMissions(workspace.id);
     const [objective, setObjective] = useState('');
     const [assistantDraft, setAssistantDraft] = useState('');
+    const [assistantProject, setAssistantProject] = useState<ProjectContext | null>(null);
     const [draftFiles, setDraftFiles] = useState(emptyAttachmentDraft);
     const [taskListVersion, setTaskListVersion] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
@@ -87,7 +88,8 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     {route.tab === 'overview' && <WorkspaceDashboard heading={<header className="workspace-header">
       <div><h1 ref={heading} tabIndex={-1}>{workspace.name}</h1>
         {workspace.description && <p>{workspace.description}</p>}</div>
-    </header>} workspaceId={workspace.id} blueprintId={workspace.blueprint_id} operatingModel={blueprint?.operating_model ?? 'custom'} identityId={identityId} missions={store.missions} missionLoading={store.loading} missionError={store.error} onRefreshMissions={store.refresh} navigate={navigate} archived={!!workspace.archived_at} assistantDraft={assistantDraft} onAssistantDraftChange={setAssistantDraft} draftFiles={draftFiles} onDraftFilesChange={setDraftFiles}/>}
+    </header>} workspaceId={workspace.id} blueprintId={workspace.blueprint_id} operatingModel={blueprint?.operating_model ?? 'custom'} identityId={identityId} missions={store.missions} missionLoading={store.loading} missionError={store.error} onRefreshMissions={store.refresh} navigate={navigate} archived={!!workspace.archived_at} assistantDraft={assistantDraft} onAssistantDraftChange={setAssistantDraft}
+      assistantProject={assistantProject} onAssistantProjectChange={setAssistantProject} draftFiles={draftFiles} onDraftFilesChange={setDraftFiles}/>}
     {route.tab === 'missions' && <>
       {fromReview && <a href={workspacePath(workspace.id,'reviews')} onClick={open(workspacePath(workspace.id,'reviews'))}
         className="workspace-back-link">← Decisions</a>}
@@ -106,7 +108,8 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
       startNew={route.newConversation} taskAssistant={route.taskAssistant || route.tab === 'assistant'} initialAgentId={route.newConversationAgentId}
       assistantDesk={route.tab === 'assistant' ? {workspaceName:workspace.name,identityId,archived:!!workspace.archived_at} : undefined}
       initialConversationId={route.conversationId} initialDraft={route.tab === 'assistant' ? assistantDraft : undefined}
-      onNewAssistantDraftChange={setAssistantDraft} newAssistantFiles={draftFiles} onNewAssistantFilesChange={setDraftFiles}
+      onNewAssistantDraftChange={setAssistantDraft} newAssistantProject={assistantProject} onNewAssistantProjectChange={setAssistantProject}
+      newAssistantFiles={draftFiles} onNewAssistantFilesChange={setDraftFiles}
       onOpenConversation={id => navigate(route.tab === 'assistant' ? workspaceAssistantPath(workspace.id, id) : conversationPath(workspace.id, id))}
       onCreated={id => navigate(route.tab === 'assistant' ? workspaceAssistantPath(workspace.id, id) : route.taskAssistant ? taskAssistantPath(workspace.id, id) : conversationPath(workspace.id, id))}
       onOpenTaskAssistant={() => navigate(workspaceAssistantPath(workspace.id))}/>}

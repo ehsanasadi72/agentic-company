@@ -1,4 +1,4 @@
-"""Check clipboard attachments locally without submitting a message."""
+"""Check clipboard attachments and the Home handoff without submitting a message."""
 
 import argparse
 
@@ -15,8 +15,17 @@ def check(base: str, workspace_id: str, chrome: str):
             writes = []
             page.route('**/api/**', lambda route: route.continue_() if route.request.method in {"GET", "HEAD", "OPTIONS"}
                        else (writes.append(route.request.method), route.abort()))
-            page.goto(f"{base.rstrip('/')}/workspaces/{workspace_id}/assistant", wait_until="networkidle")
-            composer = page.get_by_role("textbox", name="Message the Assistant")
+            home = f"{base.rstrip('/')}/workspaces/{workspace_id}/overview"
+            page.goto(home, wait_until="networkidle")
+            composer = page.get_by_role("textbox", name="Ask the Assistant")
+            project = page.get_by_role("combobox", name="Project context", exact=True)
+            expect(project).to_have_value("")
+            option = project.locator('option[value]:not([value=""])').first
+            if option.count():
+                project_id = option.get_attribute('value')
+                project.select_option(value=project_id)
+            else:
+                project_id = ""
             expect(composer).to_be_enabled()
             composer.focus()
             page.evaluate("navigator.clipboard.writeText('Check the pasted storefront screenshot.')")
@@ -46,10 +55,19 @@ def check(base: str, workspace_id: str, chrome: str):
             expect(composer).to_have_value('Check the pasted storefront screenshot.')
             drafts.get_by_role('button', name='Remove sample.csv').click()
             expect(drafts.get_by_text('sample.csv')).to_have_count(0)
-            page.wait_for_timeout(100)
+            page.get_by_role('button', name='Continue in Assistant').click()
+            expect(page.get_by_role("textbox", name="Message the Assistant")).to_have_value(
+                'Check the pasted storefront screenshot.')
+            expect(project).to_have_value(project_id)
+            expect(drafts.locator('img')).to_be_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.go_back()
+            expect(composer).to_have_value('Check the pasted storefront screenshot.')
+            expect(project).to_have_value(project_id)
+            expect(drafts.locator('img')).to_be_visible()
             assert not writes
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            print(f'{width}px: Ctrl+V text and screenshot, CSV paste, preview and removal PASS; zero writes')
+            print(f'{width}px: Ctrl+V, preview and removal, Home handoff and Back PASS; zero writes')
             context.close()
         browser.close()
 

@@ -8,7 +8,7 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
-from agentic_company.assistant_message_scope import CONTEXT_START, message_repair_ref
+from agentic_company.assistant_message_scope import CONTEXT_START, message_project_context, message_repair_ref
 from agentic_company.db import ConversationMessageRow, ConversationRow, ManagedArtifactRow, WorkspaceRow
 from agentic_company.mission_tasks import agent_or_409
 from agentic_company.project_scope import (ProjectScopeError, require_project_checkout, require_project_executor,
@@ -265,6 +265,8 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
                     item["content"] = row.content.partition(CONTEXT_START)[0]
                     if target := message_repair_ref(row):
                         item["repair_mission_id"] = target
+                    if project := message_project_context(row):
+                        item["project_context"] = project
             return {"items": messages,
                     "next_cursor": rows[limit - 1].sequence if len(rows) > limit else None}
 
@@ -273,7 +275,9 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
         owner = principal(request)
         attachments = ATTACHMENT_REFS.dump_json(payload.attachments).decode("utf-8") if payload.attachments else None
         with factory() as session:
-            require_conversation(session, workspace_id, conversation_id, owner)
+            conversation = require_conversation(session, workspace_id, conversation_id, owner)
+            if conversation.assistant_mode and CONTEXT_START.strip() in payload.content:
+                raise HTTPException(422, "Message contains a reserved Assistant marker")
             if attachments and visible_project_scope(session, workspace_id, conversation_id):
                 raise HTTPException(422, "Project conversations accept text and their selected checkout")
             def existing():

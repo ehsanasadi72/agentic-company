@@ -124,8 +124,9 @@ export type Conversation = {id: string; workspace_id: string; title: string; age
 export type MessageAttachmentRef = {artifact_id:string;sha256:string};
 export type MessageAttachment = {artifact_id:string;available:true;filename:string;media_type:string;size_bytes:number}|
   {artifact_id:string;available:false};
+export type ProjectContext = Pick<Project, 'id' | 'name'>;
 export type ConversationMessage = {id: string; conversation_id: string; sequence: number; role: 'user'; content: string; created_at: string;
-  attachments?:MessageAttachment[]; repair_mission_id?:string};
+  attachments?:MessageAttachment[]; repair_mission_id?:string; project_context?:ProjectContext};
 export type ConversationTurn = {id: string; conversation_id: string; message_id: string;
   state: 'blocked' | 'queued' | 'completed' | 'unknown'; blocked_reason: string;
   run_id: string | null; response_available: boolean; response_text: string | null;
@@ -862,7 +863,7 @@ export const api = {
   updateAssistantSettings: (wid:string, body:{agent_id:string|null;expected_version:number}) =>
     request<AssistantSettings>(`/workspaces/${encodeURIComponent(wid)}/assistant/settings`, {method:'PUT', body:JSON.stringify(body)}),
   submitAssistantRequest: (wid:string, body:{request_id:string; content:string; conversation_id?:string;
-    attachments?:MessageAttachmentRef[]; repair_mission_id?:string; expected_repair_plan_sha256?:string; expected_repair_project_id?:string}) =>
+    attachments?:MessageAttachmentRef[]; context_project_id?:string; repair_mission_id?:string; expected_repair_plan_sha256?:string; expected_repair_project_id?:string}) =>
     request<{conversation:Conversation; message:ConversationMessage; turn:ConversationTurn; repair_reference?:{id:string;title:string;project_id:string|null;plan_sha256:string|null}|null}>(
       `/workspaces/${encodeURIComponent(wid)}/assistant/requests`,{method:'POST',body:JSON.stringify(body)}),
   assistantActions: (wid:string,tid:string) => request<{items:AssistantAction[];repair_pending?:boolean;task_pending?:boolean}>(

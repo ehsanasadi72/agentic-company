@@ -141,7 +141,7 @@ def run(base_url, chrome):
             page.goto(overview, wait_until="networkidle")
             page.locator('.overview-other-starts > summary').click()
             quick_start = page.get_by_role("navigation", name="Other ways to start")
-            expect(quick_start.get_by_role("link", name="Create a task")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
+            expect(page.get_by_role("link", name="Create a task manually")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
             expect(quick_start.get_by_role("link", name="Plan a mission")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/missions/new")
             expect(quick_start.get_by_role("link", name="Chat with an agent")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/conversations/new")
             page.get_by_role("button", name="Open Assistant").click()
@@ -165,12 +165,12 @@ def run(base_url, chrome):
             page.get_by_role("button", name="Continue in Assistant").click()
             expect(composer).to_have_value(PROMPT)
             assert not writes
-            page.get_by_role("button",name="Send",exact=True).click()
+            page.get_by_role("button",name="Save request",exact=True).click()
             expect(page).to_have_url(url + f"/{CHAT}")
             expect(page.get_by_text(PROMPT,exact=True).last).to_be_visible()
             title = page.get_by_role("heading", name=PROMPT, exact=True)
             expect(title).to_have_css("direction", "ltr")
-            expect(page.get_by_role("button", name="Send", exact=True)).to_have_count(1)
+            expect(page.get_by_role("button", name="Save request", exact=True)).to_have_count(1)
             assert writes == ["/assistant/requests"]
             page.go_back()
             expect(page).to_have_url(url)
@@ -205,7 +205,7 @@ def run(base_url, chrome):
             composer.fill("Follow up on the work")
             if width == 390:
                 page.set_viewport_size({"width":390,"height":440})
-                send = page.get_by_role("button",name="Send",exact=True)
+                send = page.get_by_role("button",name="Save request",exact=True)
                 expect(send).to_be_in_viewport(ratio=1)
                 assert send.evaluate("""e => {
                     const r = e.getBoundingClientRect();
@@ -281,7 +281,7 @@ def run(base_url, chrome):
             page.locator('.assistant-composer input[type=file]').set_input_files({
                 "name":"evidence.png","mimeType":"image/png","buffer":b"fixture image"})
             page.route("**/artifacts*", lambda r: r.fulfill(json={"id":TASK,"sha256":"c"*64}))
-            page.get_by_role("button",name="Send",exact=True).click()
+            page.get_by_role("button",name="Save request",exact=True).click()
             retry = page.get_by_role("button",name="Retry request")
             expect(retry).to_be_visible()
             work_status.click()

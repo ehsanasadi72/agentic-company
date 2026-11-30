@@ -68,11 +68,12 @@
 .overview-focus > svg { align-self: start; margin-top: 5px; color: var(--focus-color); }
 .overview-focus .overview-next-label { margin: 0 0 1px; color: var(--focus-color); font-size: 11px; font-weight: 700; }
 .overview-focus h2 { overflow-wrap: anywhere; }
-.overview-focus-description { margin: 2px 0 0; color: var(--ux-muted); font-size: 12px; overflow-wrap: anywhere; }
-.overview-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.overview-focus-description { margin: 2px 0 0; color: var(--ux-muted); font-size: 13px; overflow-wrap: anywhere; }
+.overview-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ux-space-4, 16px); align-items: start; }
 .overview-command { display: flex; min-width: 0; }
 @media (min-width: 940px) {
   .overview-work[data-entry="available"] { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .overview-focus { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 }
 @media (min-width: 1080px) {
   .ux-dashboard { grid-template-columns: 62px minmax(0, 1fr); gap: 16px; }
@@ -134,7 +135,10 @@
   font-weight: 650;
 }
 .ux-dashboard-primary:hover { background: var(--ux-raised); }
-.ux-dashboard-create { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 940px) {
+  .ux-dashboard-primary { grid-column: 3; }
+}
+.ux-dashboard-create { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ux-dashboard-create a {
   display: flex;
   align-items: center;
@@ -160,19 +164,20 @@
   display: grid;
   flex: 1;
   min-width: 0;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: clamp(16px, 2vw, 24px);
   background: var(--ux-surface);
-  border: 1px solid color-mix(in srgb, var(--ux-accent) 42%, var(--ux-line));
+  border: 1px solid var(--ux-line);
   border-radius: var(--ux-radius-panel);
 }
-.ux-dashboard-composer label { display: flex; align-items: center; gap: 8px; color: var(--ux-text); font-size: 16px; font-weight: 700; }
-.ux-dashboard-composer label svg { flex: none; color: var(--ux-accent); }
-.ux-dashboard-composer textarea { width: 100%; min-width: 0; min-height: 68px; max-height: 170px; resize: vertical; padding: 9px 11px; border: 1px solid var(--ux-line); border-radius: var(--ux-radius-control); background: var(--ux-page); color: var(--ux-text); font-size: 14px; }
+.ux-dashboard-composer > label { display: flex; align-items: center; gap: 8px; color: var(--ux-text); font-size: clamp(17px, 1.7vw, 21px); font-weight: 700; }
+.ux-dashboard-composer > label svg { flex: none; color: var(--ux-accent); }
+.ux-dashboard-composer textarea { width: 100%; min-width: 0; min-height: 78px; max-height: 180px; resize: vertical; padding: 10px 12px; border: 1px solid var(--ux-control); border-radius: var(--ux-radius-control); background: var(--ux-page); color: var(--ux-text); font-size: 14px; }
+.ux-dashboard-composer .overview-draft-help { margin: -4px 0 0; color: var(--ux-muted); font-size: 13px; }
 .ux-dashboard-composer-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.ux-dashboard-composer-footer small { color: var(--ux-muted); font-size: 12px; }
-.ux-dashboard-composer-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 13px; margin-inline-start: auto; border: 0; border-radius: var(--ux-radius-control); background: var(--ux-action); color: #fff; font-size: 13px; font-weight: 650; }
-.ux-dashboard-composer-footer button:hover { background: var(--ux-action-hover); }
+.ux-dashboard-composer-footer a,
+.agentic-company-ui .ux-dashboard-composer-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
+.ux-dashboard-composer-footer a { color: var(--ux-accent); font-size: 13px; font-weight: 650; text-underline-offset: 3px; }
 .ux-dashboard-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ux-dashboard-section-head > a { min-height: 44px; display: inline-flex; align-items: center; gap: 3px; flex: none; font-size: 12px; text-decoration: none; }
 .ux-dashboard-section-head button { display: grid; place-items: center; flex: none; min-width: 40px; min-height: 40px; color: var(--ux-muted); background: transparent; border: 1px solid var(--ux-line); border-radius: var(--ux-radius-control); }

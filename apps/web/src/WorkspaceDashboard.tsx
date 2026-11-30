@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ReviewInbox, type WorkInboxItem } from './api';
+import { api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ProjectContext, type ReviewInbox, type WorkInboxItem } from './api';
 import {addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles} from './ConversationAttachments';
 import { useAccess } from './Access';
 import { manualTaskPath, newConversationPath, newManualTaskPath, taskPath, workspaceAssistantPath, workspacePath } from './routes';
@@ -8,7 +8,8 @@ import { workItemStatus, workOwnerLabel } from './workBoard';
 import OverviewMap from './OverviewMap';
 import OverviewSites from './OverviewSites';
 import { Icon, type IconName } from './ui/Icon';
-import { UiPanel, UiSectionState } from './ui/Primitives';
+import AssistantProjectContext from './AssistantProjectContext';
+import { UiButton, UiPanel, UiSectionState } from './ui/Primitives';
 import './WorkspaceDashboard.css';
 import './UX1Dashboard.css';
 type DashboardData = {
@@ -17,7 +18,7 @@ type DashboardData = {
     resources: OverviewResources | null;
     errors: string[];
 };
-export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, operatingModel, identityId, missions, missionLoading, missionError, onRefreshMissions, navigate, archived, assistantDraft, onAssistantDraftChange, draftFiles, onDraftFilesChange }: {
+export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, operatingModel, identityId, missions, missionLoading, missionError, onRefreshMissions, navigate, archived, assistantDraft, onAssistantDraftChange, assistantProject, onAssistantProjectChange, draftFiles, onDraftFilesChange }: {
     heading: ReactNode;
     workspaceId: string;
     blueprintId: string;
@@ -31,6 +32,8 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
     archived: boolean;
     assistantDraft: string;
     onAssistantDraftChange: (text: string) => void;
+    assistantProject: ProjectContext | null;
+    onAssistantProjectChange: (project: ProjectContext | null) => void;
     draftFiles: typeof emptyAttachmentDraft;
     onDraftFilesChange: (next: typeof emptyAttachmentDraft) => void;
 }) {
@@ -105,6 +108,7 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
     const refreshAll = () => { void Promise.all([refresh(), onRefreshMissions()]); };
     const resources = sourceLoading.resources ? null : data.resources;
     const focus = actions.focus;
+    const showFocus = !canStartWork || actions.needsYou.length > 0;
     const needsYou = actions.needsYou.filter(item => item.path !== focus.path);
     const visibleWork = !sourceLoading.tasks ? data.tasks?.slice(0, 5) : null;
     const metrics: {label: string; value: number | undefined; icon: IconName; tone: string}[] = [
@@ -117,6 +121,12 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
     return <section className="workspace-dashboard ux-dashboard" aria-label="Workspace overview">
     <div className="overview-console">
       {heading}
+      {showFocus && <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
+          <Icon name="activity" size={19}/>
+          {(missionLoading || loading) && focus.kind === 'start' ? <UiSectionState state="loading"/> :
+            <><div><p className="overview-next-label">Next action</p><h2>{focus.title}</h2><p className="overview-focus-description" dir="auto">{focus.description}</p></div>
+              <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>{focus.action}<Icon name="chevronRight"/></a></>}
+        </section>}
       <div className="overview-work" data-entry={canStartWork ? 'available' : undefined}>
         {canStartWork && <section className="overview-command" aria-label="Start work">
           <form className="ux-dashboard-composer" onPaste={event => {
@@ -132,25 +142,37 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
             <textarea id="ux-overview-draft" dir="auto" rows={2} maxLength={5000} value={assistantDraft}
               onChange={event => onAssistantDraftChange(event.target.value)}
               placeholder="Describe what you want to get done…" aria-describedby="ux-overview-draft-help"/>
+            <p id="ux-overview-draft-help" className="overview-draft-help">Bring your draft to Assistant and review it before saving.</p>
+            <AssistantProjectContext workspaceId={workspaceId} project={assistantProject} onChange={onAssistantProjectChange}/>
             <ConversationAttachments attachments={draftFiles.attachments} notice={draftFiles.notice} disabled={false}
               onSelect={files => onDraftFilesChange(addAttachmentFiles(draftFiles.attachments, files))}
               onRemove={id => onDraftFilesChange({attachments: draftFiles.attachments.filter(file => file.requestId !== id), notice: ''})}/>
             <div className="ux-dashboard-composer-footer">
-              <small id="ux-overview-draft-help">Review your request in Assistant before sending.</small>
-              <button type="submit">{assistantDraft.trim() || draftFiles.attachments.length ? 'Continue in Assistant' : 'Open Assistant'} <Icon name="chevronRight" size={16}/></button>
+              <UiButton variant="primary" type="submit">
+                {assistantDraft.trim() || draftFiles.attachments.length || assistantProject ? 'Continue in Assistant' : 'Open Assistant'}
+                <Icon name="chevronRight" size={16}/>
+              </UiButton>
+              <a href={newManualTaskPath(workspaceId)} onClick={open(newManualTaskPath(workspaceId))}>
+                <Icon name="tasks" size={16}/> Create a task manually
+              </a>
             </div>
           </form>
         </section>}
-        <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
-          <Icon name="activity" size={19}/>
-          {(missionLoading || loading) && focus.kind === 'start' ? <UiSectionState state="loading"/> :
-            <><div><p className="overview-next-label">Next action</p><h2>{focus.title}</h2><p className="overview-focus-description" dir="auto">{focus.description}</p></div>
-              <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>{focus.action}<Icon name="chevronRight"/></a></>}
-        </section>
+      <div id="workspace-activity" tabIndex={-1}>
+      <UiPanel aria-label="Current work"><div className="ux-dashboard-section-head"><h2>Recent work</h2><a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}>All tasks</a></div>
+      {sourceLoading.tasks ? <UiSectionState state="loading"/> : data.tasks === null ? <UiSectionState state={sourceFailure.tasks === 'forbidden' ? 'forbidden' : 'error'} onRetry={sourceFailure.tasks === 'forbidden' ? undefined : refresh}/> : visibleWork?.length ? <ul className="ux-dashboard-work-list">{visibleWork.map(task => {
+        const path = task.kind === 'mission' && task.mission_id ? taskPath(workspaceId, task.mission_id, task.id) : manualTaskPath(workspaceId, task.id);
+        const status = workItemStatus(task);
+        return <li key={task.id}><a href={path} onClick={open(path)}><Icon name="tasks"/><span>
+          <strong dir="auto">{task.title}</strong>
+          <small>{task.projects?.map(project => <bdi key={project.id}>{project.name} · </bdi>)}Owner · <bdi>{workOwnerLabel(task, team ?? [])}</bdi></small>
+          <small>{status.label}{status.qaLabel && ' · ' + status.qaLabel}</small>
+        </span><Icon name="chevronRight"/></a></li>;
+      })}</ul> : <p className="ux-dashboard-clear">No tasks in the loaded list. Start with a conversation or create a task.</p>}</UiPanel>
+      </div>
       </div>
       {canStartWork && <details className="overview-other-starts"><summary>Other ways to start</summary><nav className="ux-dashboard-create" aria-label="Other ways to start">
           {([
-            { icon: 'tasks', label: 'Create a task', description: 'Record one piece of work', path: newManualTaskPath(workspaceId) },
             { icon: 'mission', label: 'Plan a mission', description: 'Break a goal into related tasks', path: workspacePath(workspaceId, 'missions', 'new') },
             { icon: 'chat', label: 'Chat with an agent', description: 'Choose a specific agent', path: newConversationPath(workspaceId) },
           ] as const).map(item => <a key={item.path} href={item.path} onClick={open(item.path)}>
@@ -164,18 +186,6 @@ export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, 
       </div>)}
     </dl>
     {(data.errors.length > 0 || missionError) && <p className="dashboard-warning" role="alert">{Object.values(sourceFailure).includes('forbidden') ? 'Some sections are unavailable for your access.' : 'Some activity could not be loaded. Refresh the affected section before relying on its status.'}</p>}
-      <div id="workspace-activity" tabIndex={-1}>
-      <UiPanel aria-label="Current work"><div className="ux-dashboard-section-head"><h2>Recent work</h2><a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}>All tasks</a></div>
-      {sourceLoading.tasks ? <UiSectionState state="loading"/> : data.tasks === null ? <UiSectionState state={sourceFailure.tasks === 'forbidden' ? 'forbidden' : 'error'} onRetry={sourceFailure.tasks === 'forbidden' ? undefined : refresh}/> : visibleWork?.length ? <ul className="ux-dashboard-work-list">{visibleWork.map(task => {
-        const path = task.kind === 'mission' && task.mission_id ? taskPath(workspaceId, task.mission_id, task.id) : manualTaskPath(workspaceId, task.id);
-        const status = workItemStatus(task);
-        return <li key={task.id}><a href={path} onClick={open(path)}><Icon name="tasks"/><span>
-          <strong dir="auto">{task.title}</strong>
-          <small>{task.projects?.map(project => <bdi key={project.id}>{project.name} · </bdi>)}Owner · <bdi>{workOwnerLabel(task, team ?? [])}</bdi></small>
-          <small>{status.label}{status.qaLabel && ' · ' + status.qaLabel}</small>
-        </span><Icon name="chevronRight"/></a></li>;
-      })}</ul> : <p className="ux-dashboard-clear">No tasks in the loaded list. Start with a conversation or create a task.</p>}</UiPanel>
-      </div>
     {resources?.sites?.items.length ? <OverviewSites workspaceId={workspaceId} sites={resources.sites} open={open}/> : null}
       <div id="workspace-architecture" tabIndex={-1}>
     <OverviewMap workspaceId={workspaceId} blueprintId={blueprintId} operatingModel={operatingModel} identityId={identityId} navigate={navigate} missions={missionLoading ? [] : missions} tasks={sourceLoading.tasks ? null : data.tasks} missionLoading={missionLoading} missionError={!!missionError} taskLoading={sourceLoading.tasks} resources={sourceLoading.resources ? null : data.resources} resourceLoading={sourceLoading.resources} onAgentSummary={agents => setTeam(agents?.filter(agent => agent.workspace_id === workspaceId) ?? null)}/>

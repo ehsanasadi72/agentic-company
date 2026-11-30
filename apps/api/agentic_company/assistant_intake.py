@@ -13,7 +13,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from agentic_company.assistant_activity import assistant_activity
-from agentic_company.assistant_message_scope import CONTEXT_START, RESOLVED_MARKER, SCOPE_MARKER, message_repair_ref
+from agentic_company.assistant_message_scope import (CONTEXT_START, REQUEST_PROJECT_MARKER, RESOLVED_MARKER,
+    SCOPE_MARKER, message_project_context, message_repair_ref)
 from agentic_company.assistant_work_followup import (choice_question, is_status, match_choice, named_status_choices,
                                              previous_question, work_choices)
 from agentic_company.chat_admission import admission_for_agent
@@ -66,6 +67,7 @@ Proposals are reviewed in the app. Never say an action is performed because you 
 
 class IntakeMessage(MessageCreate):
     conversation_id: UUID | None = None
+    context_project_id: UUID | None = None
     content: str = Field(min_length=1, max_length=5000)
     repair_mission_id: UUID | None = None
     expected_repair_project_id: UUID | None = None
@@ -169,6 +171,8 @@ def intake_view(session, conversation, message, turn):
     visible = message_views(session, conversation.workspace_id, conversation.owner_principal_id, [message])[0]
     visible["content"] = message.content.split(CONTEXT_START, 1)[0]
     visible.setdefault("attachments", [])
+    if context_project := message_project_context(message):
+        visible["project_context"] = context_project
     response = {"conversation": conversation_view(conversation), "message": visible, "turn": turn_view(turn)}
     target_id = message_repair_ref(message)
     if target_id and open_repairs(session, conversation.workspace_id, conversation.id, states=None, target=target_id):
@@ -190,6 +194,8 @@ def intake(session, wid, actor, payload, request, *, retry=False):
     if payload.expected_repair_project_id:
         scope = scope or {"repair_mission_id": None, "plan_sha256": payload.expected_repair_plan_sha256}
         scope["project_id"] = str(payload.expected_repair_project_id)
+    if payload.context_project_id and (payload.conversation_id or scope):
+        raise HTTPException(422, "Project context can be selected for a new Assistant request")
     scope_line = SCOPE_MARKER + json.dumps(scope, sort_keys=True) if scope else ""
     if payload.expected_repair_project_id and not payload.expected_repair_plan_sha256:
         raise HTTPException(422, "A reviewed repair plan is required when confirming its Project")
@@ -205,7 +211,11 @@ def intake(session, wid, actor, payload, request, *, retry=False):
         if stored:
             visible, _, context = stored.content.partition(CONTEXT_START)
             saved_scope = context.partition("\n")[0] if context.startswith(SCOPE_MARKER) else ""
-            if visible != payload.content or stored.attachments_json != attachments or saved_scope != scope_line:
+            saved_project = message_project_context(stored)
+            saved_project_id = saved_project["id"] if saved_project else None
+            project_id = str(payload.context_project_id) if payload.context_project_id else None
+            if (visible != payload.content or stored.attachments_json != attachments
+                    or saved_scope != scope_line or saved_project_id != project_id):
                 raise HTTPException(409, "Request ID already used for a different Assistant message")
             turn = session.scalar(select(ConversationTurnRow).where(ConversationTurnRow.message_id == stored.id))
             return intake_view(session, conversation, stored, turn)
@@ -213,6 +223,9 @@ def intake(session, wid, actor, payload, request, *, retry=False):
         raise HTTPException(409, "Assistant request conflicted. Retry the same message.")
     if CONTEXT_START.strip() in payload.content:
         raise HTTPException(422, "Message contains a reserved Assistant marker")
+    context_project = repair_project(session, wid, payload.context_project_id)
+    if payload.context_project_id and not context_project:
+        raise HTTPException(404, "The selected project is unavailable. Choose another project or the entire workspace.")
     validate_private_attachments(session, wid, actor, payload.attachments)
     if payload.repair_mission_id and not open_repairs(session, wid, cid, states=None, target=payload.repair_mission_id):
         raise HTTPException(404, "Repair not found in this conversation")
@@ -248,6 +261,11 @@ def intake(session, wid, actor, payload, request, *, retry=False):
         entries.append(entry)
     context = (scope_line + "\n" if scope else "") + INSTRUCTIONS + "\nDirectory data (showing " + str(len(entries)) + " of " + str(len(directory)) + "):\n"
     context += json.dumps(entries, ensure_ascii=False)
+    if context_project:
+        selected_project = {"id": context_project.id, "name": context_project.name}
+        context = REQUEST_PROJECT_MARKER + json.dumps(selected_project, ensure_ascii=False) + "\n" + context
+        context += ("\nThe user selected the Request project above as context for this request. "
+                    "Use it as the default project reference. Use only the supplied data.")
     projects = session.execute(select(ProjectRow.id, ProjectRow.name).where(ProjectRow.workspace_id == wid,
         ProjectRow.status == "active").order_by(ProjectRow.name, ProjectRow.id).limit(20))
     if selected:
