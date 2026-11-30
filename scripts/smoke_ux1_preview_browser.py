@@ -46,12 +46,12 @@ def run(base_url: str, workspace_id: str, chrome: str) -> None:
                 if width == 390:
                     page.get_by_role("dialog", name="Selected Agent details").wait_for()
                     page.get_by_role("button", name="Close details").click()
-                    more = page.get_by_role("button", name="More workspace sections")
+                    more = page.get_by_role("button", name="Open workspace navigation")
                     more.click()
                     page.keyboard.press("Escape")
                     page.wait_for_timeout(100)
                     assert more.get_attribute("aria-expanded") == "false"
-                    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "More workspace sections"
+                    assert page.evaluate("document.activeElement.getAttribute('aria-label')") == "Open workspace navigation"
                 draft = "Fixture draft for UX1 preview; do not send."
                 page.get_by_role("textbox", name="What would you like to work on?").fill(draft)
                 page.get_by_role("button", name="Open Chat").click()

@@ -124,17 +124,6 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
         onChange={event => setTitle(event.target.value)}/>{titleError && <small id={fieldId + '-title-error'}>{titleError}</small>}</label>
       <label className="manual-task-main-field">Expected result <textarea id={fieldId + '-result'} aria-invalid={!!resultError}
         aria-describedby={resultError ? fieldId + '-result-error' : undefined} dir="auto" required minLength={10} maxLength={600} rows={4} value={result} disabled={attempted} placeholder="Describe what will count as done."
-        onFocus={event => {
-          if (window.innerWidth > 959) return;
-          const field = event.currentTarget;
-          window.requestAnimationFrame(() => {
-            const nav = document.querySelector('.ux-mobile-nav');
-            const bounds = nav?.getBoundingClientRect();
-            if (bounds?.height && document.activeElement === field &&
-                field.getBoundingClientRect().bottom > bounds.top)
-              field.scrollIntoView({block: 'center'});
-          });
-        }}
         onChange={event => setResult(event.target.value)}/>{resultError && <small id={fieldId + '-result-error'}>{resultError}</small>}</label>
       <label>Owner <select value={owner} disabled={attempted} onChange={event => setOwner(event.target.value)}>
         <option value="">Assign later</option><option value="self">Me</option>{agents.filter(agent => agent.enabled).map(agent => <option key={agent.id} value={agent.id}>{agent.name}</option>)}

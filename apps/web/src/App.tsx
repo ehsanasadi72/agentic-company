@@ -1,11 +1,13 @@
 import { AccessProvider } from './Access';
 import SessionRecovery from './SessionRecovery';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Workspace } from './api';
+import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Project, type Workspace } from './api';
 import { useRoute } from './useRoute';
-import { workspacePath } from './routes';
+import { projectPath, workspacePath } from './routes';
 import { workspaceAreas, workspaceSections, overviewSections } from './workspaceNavigation';
 import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
+import MobileWorkspaceNav from './shell/MobileWorkspaceNav';
+import './shell/WorkspaceShell.css';
 import AccountMenu from './shell/AccountMenu';
 import { Icon, operatingModelIcon } from './ui/Icon';
 import BrandMark from './ui/BrandMark';
@@ -14,12 +16,16 @@ import LocalSample from './ui/LocalSample';
 import ReleaseDetails from './ui/ReleaseDetails';
 import ChunkBoundary from './ui/ChunkBoundary';
 import './WorkspaceDirectory.css';
-import { invalidateReadContext } from './pendingReads';
+import { invalidateReadContext, readContextVersion } from './pendingReads';
 const modelNames: Record<OperatingModel, string> = { company: 'Company', team: 'Team', project: 'Project', mission: 'Mission', custom: 'Custom' };
 const WorkspaceView = lazy(() => import('./WorkspaceView'));
 export default function App() {
     const { route, navigate } = useRoute();
-    const [wideNavigation, setWideNavigation] = useState(false);
+    const [compactNavigation, setCompactNavigation] = useState(() => {
+        try { return localStorage.getItem('agentic-company:compact-navigation') === 'true'; }
+        catch { return false; }
+    });
+    const [projectLinks, setProjectLinks] = useState<{workspaceId: string; items: Project[]} | null>(null);
     const [auth, setAuth] = useState<AuthSession | null>(null);
     const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
@@ -101,16 +107,48 @@ export default function App() {
     }
     const selected = route.screen === 'workspace' ? workspaces.find(w => w.id === route.workspaceId) : undefined;
     const currentTab = route.screen === 'workspace' ? route.tab : undefined;
+    const selectedId = selected?.id;
+    useEffect(() => {
+        setProjectLinks(null);
+        if (!selectedId) return;
+        const workspaceId = selectedId;
+        let generation = 0;
+        function clear() { generation++; setProjectLinks(null); }
+        function refresh() {
+            const ticket = ++generation;
+            const context = readContextVersion();
+            setProjectLinks(null);
+            void api.projects(workspaceId).then(result => {
+                if (ticket === generation && context === readContextVersion()) {
+                    setProjectLinks({workspaceId, items: result.items.filter(
+                        project => project.workspace_id === workspaceId && project.status === 'active')});
+                }
+            }).catch(() => {});
+        }
+        refresh();
+        window.addEventListener('agentic_company:session-expired', clear);
+        window.addEventListener('agentic_company:permissions-refresh', refresh);
+        return () => {
+            generation++;
+            window.removeEventListener('agentic_company:session-expired', clear);
+            window.removeEventListener('agentic_company:permissions-refresh', refresh);
+        };
+    }, [selectedId, auth?.identity_id]);
+    const projectShortcuts = selectedId && projectLinks?.workspaceId === selectedId ? projectLinks.items.slice(0, 5) : [];
+    function toggleNavigation() {
+        const next = !compactNavigation;
+        setCompactNavigation(next);
+        try { localStorage.setItem('agentic-company:compact-navigation', String(next)); }
+        catch { /* The current page can still use the selected width. */ }
+    }
     const navigationTab = route.screen === 'workspace' && route.taskId ? 'tasks' : currentTab;
     const activeSection = workspaceSections.find(section => section.tab === navigationTab);
     const activeArea = workspaceAreas.find(area => area.area === activeSection?.area);
     const areaSections = workspaceSections.filter(section => section.area === activeArea?.area);
     const selectingOverview = !!selected && currentTab === 'overview';
-    const [overviewHash, setOverviewHash] = useState(() => window.location.hash.slice(1));
     useEffect(() => {
         function update() {
             const hash = window.location.hash.slice(1);
-            setOverviewHash(hash);
             if (!selectingOverview || !hash || !overviewSections.some(section => section.id === hash)) return;
             const target = document.getElementById(hash);
             if (!target) return;
@@ -159,50 +197,70 @@ export default function App() {
     <div className="brand">{brand}</div><h1>Sign in to Agentic Company</h1>
     <p>Use your organization account to access your workspaces.</p>
     <a className="primary-button" href="/api/auth/login">Continue to sign in</a></main>;
-    return <div className="app-shell">
+    const workspaceSwitcher = auth?.authenticated && <WorkspaceSwitcher key={auth.identity_id ?? 'local'}
+        workspaces={activeWorkspaces} blueprints={blueprints} selected={selected} identityId={auth.identity_id ?? 'local'}
+        onNavigate={navigate} workspaceType={selected ? modelNames[blueprints.find(item=>item.id===selected.blueprint_id)?.operating_model ?? 'custom'] : undefined}/>;
+    return <div className="app-shell" data-workspace={!!selected}>
+    <a className="skip-link" href="#main-content">Skip to content</a>
     <SessionRecovery identityId={auth?.identity_id} onResume={session => { setAuth(session); setCSRFToken(session.csrf_token ?? null); }}/>
-    <header className="app-header">
-      <div className="topbar app-masthead">
-        <a className="skip-link" href="#main-content">Skip to content</a>
-        {selected && <button type="button" className="app-rail-toggle" aria-controls="workspace-area-navigation"
-          aria-label={wideNavigation ? 'Compact workspace navigation' : 'Expand workspace navigation'} aria-expanded={wideNavigation}
-          title={wideNavigation ? 'Compact navigation' : 'Expand navigation'} onClick={() => setWideNavigation(value => !value)}>
-          <Icon name="panel" size={19}/>
-        </button>}
-        <div className="app-brand-group">
+    <div className="app-workspace-shell" data-workspace={!!selected} data-wide-navigation={!compactNavigation}>
+        {selected && <aside className="workspace-sidebar">
           <a className="brand" href="/" onClick={link('/')} aria-label="Agentic Company, all workspaces">{brand}</a>
-          {auth?.authenticated && <ReleaseDetails/>}
-        </div>
-        {auth?.authenticated && <div className="app-header-controls">
-          <AppearanceMenu/>
-          <WorkspaceSwitcher key={auth.identity_id ?? 'local'} workspaces={activeWorkspaces} blueprints={blueprints} selected={selected} identityId={auth.identity_id ?? 'local'} onNavigate={navigate}/>
-          {auth.mode === 'oidc' && <AccountMenu key={auth.identity_id} displayName={auth.display_name} onSignOut={() => {
-              void api.logout().then(() => { setCSRFToken(null); window.location.assign('/'); }).catch((cause: Error) => setError(cause.message));
-          }}/>}
-        </div>}
-      </div>
-    </header>
-    <div className="app-workspace-shell" data-workspace={!!selected} data-wide-navigation={wideNavigation}>
-        {selected && <nav className="app-area-nav" id="workspace-area-navigation" aria-label="Workspace areas">
-          {workspaceAreas.map(area => {
-              const path = workspacePath(selected.id, area.tab);
-              return <a key={area.area} data-area={area.area} href={path} onClick={link(path)}
-                aria-current={activeArea === area ? areaSections.length === 1 ? 'page' : 'true' : undefined}>
-                <Icon name={area.icon} size={18}/><span>{area.label}</span>
-              </a>;
-          })}
-        </nav>}
+          <div className="workspace-sidebar-switcher">{workspaceSwitcher}</div>
+          <nav className="app-area-nav" id="workspace-area-navigation" aria-label="Workspace areas">
+            {workspaceAreas.map(area => {
+                const path = workspacePath(selected.id, area.tab);
+                return <a key={area.area} data-area={area.area} href={path} onClick={link(path)} title={area.label}
+                  aria-current={activeArea === area ? areaSections.length === 1 ? 'page' : 'true' : undefined}>
+                  <Icon name={area.icon} size={18}/><span>{area.label}</span>
+                </a>;
+            })}
+          </nav>
+          {!!projectShortcuts.length && <nav className="workspace-project-shortcuts" aria-label="Project shortcuts">
+            <p>Projects</p>
+            {projectShortcuts.map(project => {
+                const path = projectPath(selected.id, project.id);
+                return <a key={project.id} href={path} onClick={link(path)} dir="auto"><span/>{project.name}</a>;
+            })}
+          </nav>}
+          <div className="workspace-sidebar-account">
+            <span className="workspace-user-avatar" aria-hidden="true">{Array.from(auth?.display_name?.trim() || 'You')[0].toUpperCase()}</span>
+            <div><strong dir="auto">{auth?.display_name || 'You'}</strong><small>{auth?.mode === 'local' ? 'Local access' : 'Workspace member'}</small></div>
+          </div>
+        </aside>}
       <div className="app-workspace-body">
+      <header className="app-header">
+        <div className="topbar app-masthead">
+          {selected && navigationTab && <MobileWorkspaceNav workspaceId={selected.id} active={navigationTab} navigate={navigate}/>}
+          {selected ? <div className="workspace-breadcrumb">
+            <a href={workspacePath(selected.id)} onClick={link(workspacePath(selected.id))} dir="auto">{selected.name}</a>
+            <Icon name="chevronRight" size={14}/>
+            <strong>{activeArea?.label}</strong>
+            {activeSection && activeSection.label !== activeArea?.label && !['tasks', 'reviews'].includes(activeSection.tab) &&
+              <><Icon name="chevronRight" size={14}/><span>{activeSection.label}</span></>}
+          </div> : <div className="app-brand-group">
+            <a className="brand" href="/" onClick={link('/')} aria-label="Agentic Company, all workspaces">{brand}</a>
+            {auth?.authenticated && <ReleaseDetails/>}
+          </div>}
+          {auth?.authenticated && <div className="app-header-controls">
+            {selected ? <ReleaseDetails/> : workspaceSwitcher}
+            <AppearanceMenu/>
+            {selected && <button type="button" className="app-rail-toggle" aria-controls="workspace-area-navigation"
+              aria-label={compactNavigation ? 'Expand workspace navigation' : 'Compact workspace navigation'}
+              aria-expanded={!compactNavigation} title={compactNavigation ? 'Expand navigation' : 'Compact navigation'} onClick={toggleNavigation}>
+              <Icon name="panel" size={19}/>
+            </button>}
+            {auth.mode === 'oidc' && <AccountMenu key={auth.identity_id} displayName={auth.display_name} onSignOut={() => {
+                void api.logout().then(() => { setCSRFToken(null); window.location.assign('/'); }).catch((cause: Error) => setError(cause.message));
+            }}/>}
+          </div>}
+        </div>
+      </header>
       {selected && activeArea && areaSections.length > 1 && <nav className="app-section-nav" data-area={activeArea.area} aria-label={`${activeArea.label} sections`}>
         {areaSections.map(section => {
             const path = workspacePath(selected.id, section.tab);
             return <a key={section.tab} href={path} onClick={link(path)} aria-current={navigationTab === section.tab ? 'page' : undefined}>{section.label}</a>;
         })}
-      </nav>}
-      {selected && currentTab === 'overview' && <nav className="app-section-nav" data-area="overview" aria-label="Overview sections">
-        {overviewSections.map(section => <a key={section.id} href={'#' + section.id}
-          aria-current={section.id === (overviewSections.some(item => item.id === overviewHash) ? overviewHash : 'main-content')
-            ? 'location' : undefined}>{section.label}</a>)}
       </nav>}
     <main className={`main-area${currentTab === 'assistant' ? ' workspace-assistant-area' : ''}${currentTab === 'overview' && selected ? ' workspace-overview-area' : ''}`} id="main-content" tabIndex={-1}>
       <div className="content">

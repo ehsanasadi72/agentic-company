@@ -1,28 +1,64 @@
-import {useRef,useState,type MouseEvent} from 'react';
-import {workspacePath} from '../routes';
-import type {WorkspaceTab} from '../routes';
-import {workspaceAreas,workspaceSections} from '../workspaceNavigation';
-import {Icon} from '../ui/Icon';
-import {UiDrawer} from '../ui/Primitives';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { workspacePath, type WorkspaceTab } from '../routes';
+import { workspaceAreas, workspaceSections } from '../workspaceNavigation';
+import { Icon } from '../ui/Icon';
+import { UiDrawer } from '../ui/Primitives';
 
-const main = workspaceAreas.filter(({tab}) => tab === 'overview' || tab === 'assistant' || tab === 'tasks' || tab === 'reviews');
-const more = workspaceSections.filter(section => !main.some(primary => primary.tab === section.tab));
-export default function MobileWorkspaceNav({workspaceId,active,navigate}:{workspaceId:string;active:WorkspaceTab;navigate:(path:string)=>void}){
-  const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);
-  const navigating=useRef(false);
-  const [isOpen,setIsOpen]=useState(false);
-  const activeSection = workspaceSections.find(section => section.tab === active);
-  const isMoreCurrent = main.every(section => section.area !== activeSection?.area);
-  const go=(tab:WorkspaceTab,event:MouseEvent<HTMLAnchorElement>)=>{
-    if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();navigating.current=true;dialog.current?.close();navigate(workspacePath(workspaceId,tab));
-  };
-  return <>
-    <nav className="ux-mobile-nav" aria-label="Workspace navigation">{main.map(({tab,icon,label,area})=><a key={tab} data-area={area} href={workspacePath(workspaceId,tab)} onClick={e=>go(tab,e)} aria-current={active===tab?'page':activeSection?.area===area?'true':undefined}><Icon name={icon}/><span>{label}</span></a>)}
-      <button ref={trigger} type="button" onClick={()=>{navigating.current=false;setIsOpen(true);dialog.current?.showModal()}} aria-label="More workspace sections" aria-haspopup="dialog" aria-expanded={isOpen} aria-current={isMoreCurrent?'true':undefined}><Icon name="menu"/><span>More</span></button></nav>
-    <UiDrawer ref={dialog} returnFocusRef={trigger} shouldReturnFocus={()=>!navigating.current} className="ux-mobile-nav-dialog" aria-label="More workspace sections" onClose={()=>{navigating.current=false;setIsOpen(false);}}>
-      <div className="ux-mobile-nav-dialog-head"><strong>Workspace sections</strong><button type="button" onClick={()=>dialog.current?.close()} aria-label="Close sections"><Icon name="close"/></button></div>
-      {more.map(({tab,label})=><a key={tab} href={workspacePath(workspaceId,tab)} onClick={e=>go(tab,e)} aria-current={active===tab?'page':undefined}>{label}</a>)}
-    </UiDrawer>
-  </>;
+export default function MobileWorkspaceNav({ workspaceId, active, navigate }: {
+    workspaceId: string;
+    active: WorkspaceTab;
+    navigate: (path: string) => void;
+}) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const trigger = useRef<HTMLButtonElement>(null);
+    const navigating = useRef(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const activeArea = workspaceSections.find(section => section.tab === active)?.area;
+    useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 960px)');
+        function closeOnDesktop(event: MediaQueryListEvent) {
+            if (event.matches) dialog.current?.close();
+        }
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, []);
+    function go(path: string, event: MouseEvent<HTMLAnchorElement>) {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigating.current = true;
+        dialog.current?.close();
+        navigate(path);
+    }
+    return <nav className="workspace-mobile-menu" aria-label="Workspace navigation">
+        <button ref={trigger} className="app-rail-toggle" type="button" aria-label="Open workspace navigation"
+            aria-haspopup="dialog" aria-expanded={isOpen} onClick={() => {
+                navigating.current = false;
+                dialog.current?.showModal();
+                setIsOpen(true);
+            }}><Icon name="menu" size={18}/></button>
+        <UiDrawer ref={dialog} returnFocusRef={trigger} shouldReturnFocus={() => !navigating.current}
+            className="workspace-mobile-dialog" aria-label="Workspace sections"
+            onClose={() => { navigating.current = false; setIsOpen(false); }}>
+            <header><strong>Workspace sections</strong>
+                <button type="button" onClick={() => dialog.current?.close()} aria-label="Close sections"><Icon name="close"/></button>
+            </header>
+            <div className="workspace-mobile-links">
+                {workspaceAreas.map(area => {
+                    const path = workspacePath(workspaceId, area.tab);
+                    return <a key={area.area} href={path} onClick={event => go(path, event)}
+                        aria-current={active === area.tab ? 'page' : activeArea === area.area ? 'true' : undefined}>
+                        <Icon name={area.icon}/><span>{area.label}</span>
+                    </a>;
+                })}
+            </div>
+            <div className="workspace-mobile-related" aria-label="Related sections">
+                {workspaceSections.filter(section => section.tab !== section.area).map(section => {
+                    const path = workspacePath(workspaceId, section.tab);
+                    return <a key={section.tab} href={path} onClick={event => go(path, event)}
+                        aria-current={active === section.tab ? 'page' : undefined}>{section.label}</a>;
+                })}
+            </div>
+            <a className="workspace-mobile-switch" href="/" onClick={event => go('/', event)}>All workspaces</a>
+        </UiDrawer>
+    </nav>;
 }

@@ -33,64 +33,71 @@ def main() -> None:
                 assert page.evaluate('document.activeElement.id') != 'workspace-name'
                 page.goto(web, wait_until='networkidle')
             workspaces.first.click()
-            if width == 390:
-                navigation = page.get_by_role('navigation', name='Workspace navigation')
-                assert navigation.evaluate('(node) => node.scrollWidth <= node.clientWidth'), 'Mobile tabs require horizontal scrolling'
-                more = navigation.get_by_role('button', name='More workspace sections')
-                more.click()
-                sections = page.get_by_role('dialog', name='More workspace sections')
-                for section in ('Agent Chat', 'Knowledge', 'Projects', 'Missions', 'Goals', 'Team', 'Settings'):
+            mobile = width == 390
+            trigger = page.get_by_role('button', name='Open workspace navigation')
+            sections = page.get_by_role('dialog', name='Workspace sections')
+            navigation = sections if mobile else page.get_by_role('navigation', name='Workspace areas')
+
+            def open_area(label):
+                if mobile:
+                    trigger.click()
+                navigation.get_by_role('link', name=label, exact=True).click()
+
+            if mobile:
+                trigger.click()
+                for section in ('Home', 'Assistant', 'Work', 'Inbox', 'Agent Chat', 'Knowledge',
+                                'Projects', 'Missions', 'Goals', 'Team', 'Settings'):
                     expect(sections.get_by_role('link', name=section, exact=True)).to_be_visible()
                 page.keyboard.press('Escape')
                 expect(sections).to_be_hidden()
-                expect(more).to_be_focused()
-                more.click()
-                sections.get_by_role('link', name='Team', exact=True).click()
-                page.wait_for_url('**/team')
-                expect(more).to_have_attribute('aria-current', 'true')
+                expect(trigger).to_be_focused()
             else:
-                navigation = page.get_by_role('navigation', name='Workspace areas')
                 for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
                     expect(navigation.get_by_role('link', name=area, exact=True)).to_be_visible()
                 expect(navigation.get_by_role('link', name='Home', exact=True)).to_have_attribute('aria-current', 'page')
-                compact_width = navigation.bounding_box()['width']
-                page.get_by_role('button', name='Expand workspace navigation').click()
-                expect(page.get_by_role('button', name='Compact workspace navigation')).to_have_attribute('aria-expanded', 'true')
-                assert navigation.bounding_box()['width'] > compact_width
+                expanded_width = page.locator('.workspace-sidebar').bounding_box()['width']
+                assert expanded_width == 218
                 page.get_by_role('button', name='Compact workspace navigation').click()
-                assert navigation.bounding_box()['width'] == compact_width
-                overview_sections = page.get_by_role('navigation', name='Overview sections')
-                activity = page.locator('.overview-activity')
-                assert not activity.evaluate('(element) => element.open')
-                for link, anchor in (('Architecture', '#workspace-architecture'), ('Recent work', '#workspace-activity')):
-                    overview_sections.get_by_role('link', name=link).click()
-                    assert urlparse(page.url).fragment == anchor[1:]
-                    expect(page.locator(anchor)).to_be_focused()
-                assert not activity.evaluate('(element) => element.open')
-                expect(page.get_by_role('region', name='Current work')).to_be_visible()
-                navigation.get_by_role('link', name='Team', exact=True).click()
-                page.wait_for_url('**/team')
+                compact_width = page.locator('.workspace-sidebar').bounding_box()['width']
+                assert compact_width < expanded_width
+                page.reload(wait_until='networkidle')
+                assert page.locator('.workspace-sidebar').bounding_box()['width'] == compact_width
+                page.get_by_role('button', name='Expand workspace navigation').click()
+                assert page.locator('.workspace-sidebar').bounding_box()['width'] == expanded_width
+
+            page.get_by_role('link', name='Architecture', exact=True).click()
+            assert urlparse(page.url).fragment == 'workspace-architecture'
+            expect(page.locator('#workspace-architecture')).to_be_focused()
+            expect(page.get_by_role('region', name='Current work')).to_be_visible()
+            open_area('Team')
+            page.wait_for_url('**/team')
 
             for tab, landing, section, related, destination in (
                     ('Work', 'tasks', 'Work sections', 'Projects', 'projects'),
                     ('Work', 'tasks', 'Work sections', 'Missions', 'missions'),
                     ('Work', 'tasks', 'Work sections', 'Goals', 'goals'),
                     ('Assistant', 'assistant', 'Assistant sections', 'Agent Chat', 'conversations')):
-                primary = navigation.get_by_role('link', name=tab, exact=True)
-                primary.click()
+                open_area(tab)
                 page.wait_for_url(f'**/{landing}')
                 secondary = page.get_by_role('navigation', name=section).get_by_role('link', name=related, exact=True)
                 secondary.click()
                 page.wait_for_url(f'**/{destination}')
-                expect(primary).to_have_attribute('aria-current', 'true')
+                if mobile:
+                    trigger.click()
+                expect(navigation.get_by_role('link', name=tab, exact=True)).to_have_attribute('aria-current', 'true')
+                if mobile:
+                    page.keyboard.press('Escape')
                 expect(secondary).to_have_attribute('aria-current', 'page')
 
-            inbox = navigation.get_by_role('link', name='Inbox', exact=True)
-            inbox.click()
+            open_area('Inbox')
             page.wait_for_url('**/reviews')
-            expect(inbox).to_have_attribute('aria-current', 'page')
+            if mobile:
+                trigger.click()
+            expect(navigation.get_by_role('link', name='Inbox', exact=True)).to_have_attribute('aria-current', 'page')
+            if mobile:
+                page.keyboard.press('Escape')
             expect(page.get_by_role('heading', name='Decisions', exact=True)).to_be_visible()
-            navigation.get_by_role('link', name='Home', exact=True).click()
+            open_area('Home')
             page.locator('.overview-other-starts > summary').click()
             shortcuts = page.get_by_role('navigation', name='Other ways to start')
             expect(page.get_by_role('region', name='Start work').get_by_role('button', name='Open Assistant')).to_be_visible()

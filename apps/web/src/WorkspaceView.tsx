@@ -15,7 +15,6 @@ import MissionsPanel from './MissionsPanel';
 import ManualTasks from './ManualTasks';
 import WorkspaceDashboard from './WorkspaceDashboard';
 import { workspaceSections } from './workspaceNavigation';
-import MobileWorkspaceNav from './shell/MobileWorkspaceNav';
 import { Icon } from './ui/Icon';
 import ChunkBoundary from './ui/ChunkBoundary';
 import {emptyAttachmentDraft} from './ConversationAttachments';
@@ -79,15 +78,15 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
         {route.tab === 'missions' && !workspace.archived_at && !isNew && !detail && !route.taskId && store.missions.length > 0 && <ActionButton permission="edit" className="primary-button" onClick={() => go('missions', 'new')}>Start a mission <span>{<Icon name="add"/>}</span></ActionButton>}
       </header>}
     {workspace.archived_at && <p role="status" className="quiet">Archived workspace. Existing work remains available for review.</p>}
-    <MobileWorkspaceNav workspaceId={workspace.id} active={route.taskId ? 'tasks' : route.tab} navigate={navigate}/>
     {route.tab !== 'overview' && store.error && <div className="error-banner" role="alert">{store.error}
       <button disabled={!!store.busy} onClick={() => { void store.refresh(); }}>Refresh missions</button></div>}
     {store.pollPaused && <p role="status" className="quiet">Automatic Mission checks are paused. {route.tab==='overview'?<button type="button" onClick={()=>{void store.refresh();}}>Refresh missions</button>:'Use Refresh missions to check again.'}</p>}
     <ChunkBoundary key={route.tab} message="This workspace section could not load. You can open another section or reload this page. Reloading may discard unsaved edits." actionLabel="Reload this page" onFallback={() => window.location.reload()}>
     <Suspense fallback={<p role="status">Loading workspace section…</p>}>
     {route.tab === 'overview' && <WorkspaceDashboard heading={<header className="workspace-header">
-      <div><h1 ref={heading} tabIndex={-1}>{workspace.name}</h1>
-        {workspace.description && <p>{workspace.description}</p>}</div>
+      <div><p className="workspace-home-kicker">Your workspace</p>
+        <h1 ref={heading} tabIndex={-1}>{workspace.name}</h1>
+        {workspace.description && <p dir="auto">{workspace.description}</p>}</div>
     </header>} workspaceId={workspace.id} blueprintId={workspace.blueprint_id} operatingModel={blueprint?.operating_model ?? 'custom'} identityId={identityId} missions={store.missions} missionLoading={store.loading} missionError={store.error} onRefreshMissions={store.refresh} navigate={navigate} archived={!!workspace.archived_at} assistantDraft={assistantDraft} onAssistantDraftChange={setAssistantDraft}
       assistantProject={assistantProject} onAssistantProjectChange={setAssistantProject} draftFiles={draftFiles} onDraftFilesChange={setDraftFiles}/>}
     {route.tab === 'missions' && <>

@@ -34,7 +34,7 @@ def visit(page, base_url, workspace_id, label, set_zoom=None):
             assert composer.evaluate('(node) => parseFloat(getComputedStyle(node).fontSize)') >= 16
             save = page.get_by_role('button', name='Save message', exact=True)
             save.scroll_into_view_if_needed()
-            assert save.bounding_box()['y'] + save.bounding_box()['height'] <= page.locator('.ux-mobile-nav').bounding_box()['y'] + 1
+            assert save.bounding_box()['y'] + save.bounding_box()['height'] <= page.evaluate('innerHeight') + 1
             page.set_viewport_size(original)
             assert composer.input_value() == 'Mobile draft SKU-123'
         if section == 'knowledge':
@@ -55,15 +55,6 @@ def visit(page, base_url, workspace_id, label, set_zoom=None):
             }).slice(0,5).map(e=>e.tagName+'.'+(typeof e.className==='string'?e.className:''))})''')
         if dimensions['document'] > dimensions['width'] + 1:
             failures.append((section, dimensions))
-        page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
-        covered = page.evaluate('''() => {const nav=document.querySelector('.ux-mobile-nav');
-            if(!nav||getComputedStyle(nav).display==='none')return [];
-            const top=nav.getBoundingClientRect().top;
-            return [...document.querySelectorAll('.content button,.content a,.content textarea,.content select')]
-                .filter(e=>{const r=e.getBoundingClientRect();return !e.closest('.ux-mobile-nav')&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>top+1;})
-                .map(e=>e.tagName+'.'+e.className); }''')
-        if covered:
-            failures.append((section, 'Controls hidden by mobile navigation', covered))
         assert not unexpected and not errors and not writes, (label, section, unexpected, errors, writes)
     assert not failures, (label, failures)
     return {'scenario': label, 'populated_views': len(sections()), 'writes': 0, 'pageerrors': 0, 'overflow': 0}

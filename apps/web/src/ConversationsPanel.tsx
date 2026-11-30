@@ -413,13 +413,11 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
         if (!assistantDesk || !selected || startNew || !panel) return;
         const viewport = window.visualViewport;
         const shell = panel.closest('.content');
-        const nav = shell?.querySelector('.ux-mobile-nav');
         const form = panel.querySelector('.assistant-composer');
         function fit() {
             if (!panel) return;
             const keyboardBottom = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0);
-            const bottom = nav?.getBoundingClientRect();
-            const usableBottom = bottom?.height ? Math.min(keyboardBottom, bottom.top) : keyboardBottom;
+            const usableBottom = keyboardBottom;
             const room = usableBottom - (panel.getBoundingClientRect().top + window.scrollY) - 8;
             panel.style.setProperty('--assistant-thread-room', Math.max(290, Math.floor(room)) + 'px');
             if (window.innerWidth <= 850 && form?.contains(document.activeElement)) {

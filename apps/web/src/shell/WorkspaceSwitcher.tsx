@@ -4,8 +4,8 @@ import {workspacePath} from '../routes';
 import {Icon,operatingModelIcon} from '../ui/Icon';
 import {UiDialog,UiField} from '../ui/Primitives';
 
-export default function WorkspaceSwitcher({workspaces,blueprints,selected,identityId,onNavigate}:{
-  workspaces:Workspace[];blueprints:Blueprint[];selected?:Workspace;identityId:string;onNavigate:(path:string)=>void;
+export default function WorkspaceSwitcher({workspaces,blueprints,selected,identityId,onNavigate,workspaceType}:{
+  workspaces:Workspace[];blueprints:Blueprint[];selected?:Workspace;identityId:string;onNavigate:(path:string)=>void;workspaceType?:string;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
@@ -21,6 +21,7 @@ export default function WorkspaceSwitcher({workspaces,blueprints,selected,identi
   },[selected?.id,selected?.archived_at,storageKey]);
   const filtered=workspaces.filter(w=>w.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const recent=recentIds.map(id=>workspaces.find(w=>w.id===id)).filter((item):item is Workspace=>!!item);
+  const currentLabel = selected ? [selected.name, workspaceType ? workspaceType + ' workspace' : ''].filter(Boolean).join(' ') : 'All workspaces';
   const open=()=>{navigating.current=false;setQuery('');dialog.current?.showModal();requestAnimationFrame(()=>input.current?.focus());};
   const close=()=>dialog.current?.close();
   const navigate=(path:string,event:MouseEvent<HTMLAnchorElement>)=>{
@@ -28,8 +29,12 @@ export default function WorkspaceSwitcher({workspaces,blueprints,selected,identi
     event.preventDefault();navigating.current=true;close();onNavigate(path);
   };
   return <>
-    <button ref={trigger} className="workspace-switcher-button" type="button" onClick={open} aria-haspopup="dialog" title={selected?.name??'All workspaces'} aria-label={`Switch workspace, current: ${selected?.name??'All workspaces'}`}>
-      <Icon name="company"/><span className="truncate">{selected?.name??'All workspaces'}</span><Icon name="chevronDown"/>
+    <button ref={trigger} className="workspace-switcher-button" type="button" onClick={open} aria-haspopup="dialog" title={selected?.name??'All workspaces'} aria-label={`Switch workspace, current: ${currentLabel}`}>
+      {workspaceType && selected ? <>
+        <span className="workspace-switcher-avatar" aria-hidden="true">{Array.from(selected.name.trim() || 'W')[0].toUpperCase()}</span>
+        <span className="workspace-switcher-identity"><strong className="truncate" dir="auto">{selected.name}</strong><small>{workspaceType} workspace</small></span>
+      </> : <><Icon name="company"/><span className="truncate">{selected?.name??'All workspaces'}</span></>}
+      <Icon name="chevronDown" size={14}/>
     </button>
     <UiDialog ref={dialog} returnFocusRef={trigger} shouldReturnFocus={()=>!navigating.current} onClose={()=>{navigating.current=false;}} className="workspace-switcher-dialog" aria-labelledby="switcher-heading">
       <header><h2 id="switcher-heading">Switch workspace</h2><button type="button" onClick={close} aria-label="Close workspace switcher"><Icon name="close"/></button></header>

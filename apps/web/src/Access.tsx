@@ -42,11 +42,13 @@ export function AccessProvider({ workspaceId, children }: {
         return () => { ++sequence.current; setAccess(workspaceId, null); window.removeEventListener('agentic_company:session-expired', expire); window.removeEventListener('agentic_company:permissions-refresh', update); };
     }, [refresh, workspaceId]);
     return <Context.Provider value={data}>
-    {data?.mode === 'local' ? <details className="local-access-details"><summary>Local operator access</summary><div><p>Manage setup, draft work and review independently.</p><button type="button" onClick={() => { void refresh(); }}>Refresh access</button></div></details> :
-            <div className={`access-status ${data?.mode === 'local' ? 'local-access-status' : ''}`} role="status">{data ? <><strong>{data.mode === 'local' ? 'Local operator' : data.role + ' access'}</strong>
+    {data?.mode !== 'local' && <div className="access-status" role="status">{data ? <><strong>{data.role + ' access'}</strong>
       <span>{data.manage ? 'Manage setup, draft work and review independently.' : data.review ? 'Review evidence. Editing work requires an editor.' : data.edit ? 'Draft work. Approval requires an independent reviewer.' : 'Read-only. Ask an administrator if you need to contribute.'}</span>
       <button type="button" onClick={() => { void refresh(); }}>Refresh access</button></> : error ? <><span>{error}</span><button type="button" onClick={() => { void refresh(); }}>Retry access</button></> : 'Checking workspace access…'}</div>}
     {children}
+    {data?.mode === 'local' && <details className="local-access-details"><summary>Local operator access</summary>
+      <div><p>Manage setup, draft work and review independently.</p><button type="button" onClick={() => { void refresh(); }}>Refresh access</button></div>
+    </details>}
   </Context.Provider>;
 }
 export function ActionForm({ permission = 'edit', children, onSubmit, ...props }: FormHTMLAttributes<HTMLFormElement> & {
