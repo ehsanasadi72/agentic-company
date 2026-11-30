@@ -38,13 +38,24 @@ flowchart TD
   Review --> DB
 ```
 
-This diagram is a responsibility map. It does not require one process per box. Existing worker identities and PostgreSQL permissions are preserved unless a reviewed migration changes them.
+This diagram is a target responsibility map. It does not require one process per box or imply that generic versioned deliverables already exist. Existing worker identities and PostgreSQL permissions are preserved unless a reviewed migration changes them.
+
+## Current execution paths
+
+[ACTION_PATHS.md](ACTION_PATHS.md) maps current application source at `0979e820eb7c64723a76a2dd3a3608054b3e7c1b` to actual routes, authority, model admission, workers, receipts and recovery. Implementing models must use this map before adding shared abstractions.
+
+- Manual tasks, draft missions and saved Assistant intake remain useful without a model. Native reply has a separate exact start/preflight path.
+- Registry-backed chat, confirmed planning and production advisory reuse `ModelRunRow`, reservations, per-call receipts and current Project bindings. Retained no-confirmation planning and environment-configured patch generation bypass that admission chain today; their timeout/attempt bounds are not workspace spend enforcement. OPS-01 must close or explicitly constrain those exceptions without a second ledger.
+- Native advisory dispatch, bounded code proposal/application and functional QA are distinct execution families. Shared inspection must identify the actual family and supported controls. It must not turn advisory dispatch into a universal executor.
+- Research-brief Markdown export, managed artifact bytes and typed task reports already exist. Generic immutable document revisions and exact document decisions are additive work. Existing effect-specific review routes remain authoritative.
+
+The current policy response's `enforcement_available: false` is not evidence that priced chat/advisory reservations are absent. Conversely, those reservations do not establish coverage for the direct planner/patch paths or verify provider invoices.
 
 ## Native run lifecycle
 
 Use one shared **inspection envelope** around the existing run families before attempting a shared executor. A chat response, mission plan, code job and QA job may retain different engines and tables. Their projection identifies the underlying kind and ID, supported controls, status, reason, pinned inputs, output references and settlement. Only the owner of a concrete run kind may mutate that run.
 
-At admission, resolve the actor and scope, authorize all referenced records, pin applicable agent/model/skill/context versions, check per-call and aggregate limits, reserve capacity and record a request identity. At dispatch, revalidate mutable authorization and configuration revisions. Within the bounded loop, checkpoint before/after material steps and record tool receipts and model-call usage. At a decision boundary, persist a proposal and wait for the matching authorized action. At completion, validate actual outputs and settle known usage. An uncertain external or provider outcome enters explicit inspection/reconciliation; it is not a retry hint.
+The target contract for each inference-capable family is: at admission, resolve the actor and scope, authorize all referenced records, pin applicable agent/model/skill/context versions, check per-call and aggregate limits, reserve capacity and record a request identity. At dispatch, revalidate mutable authorization and configuration revisions. Within the bounded loop, checkpoint before/after material steps and record tool receipts and model-call usage. At a decision boundary, persist a proposal and wait for the matching authorized action. At completion, validate actual outputs and settle known usage. An uncertain external or provider outcome enters explicit inspection/reconciliation; it is not a retry hint. The current-path inventory identifies which portions already exist and which direct paths still require convergence.
 
 Default policy changes are versioned and do not retroactively expand a running grant. The current chat limit and delegation limit are measured baseline facts, not a mandate to raise them. Any new configurable limit has a server-enforced maximum, tested exhaustion behavior and an evaluated reason to increase it.
 
@@ -62,6 +73,8 @@ Proposed additions should be small and additive:
 - An **evaluation case/result** pins scenario, skill/process/model/configuration and evidence, so candidates can be compared honestly.
 
 Resolve concrete schema/API additions in the contract checkpoint, then implement one migration per bounded change. Never introduce an all-purpose JSON table that bypasses existing scope constraints. Never infer tenant isolation from separate filesystem directories.
+
+Delivery scope and byte access must agree. Current managed artifacts distinguish private owner access from explicit workspace sharing. A new delivery linked to a Project must not acquire implicit workspace sharing, and a delivery-only Project check cannot protect bytes still available through a broader artifact route. First-slice document contracts must reuse supported visibility or deliberately extend the underlying authorization with the same scope tests.
 
 ## Context and retrieval
 

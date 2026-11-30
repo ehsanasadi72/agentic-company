@@ -39,7 +39,22 @@ Paths below are repository-relative. They are entry points for code review, not 
 
 Unqualified Python implementation names above are under `apps/api/agentic_company/`; Python tests are under `apps/api/tests/`. Unqualified TS/TSX basenames are under `apps/web/src/`. Explicit paths keep their stated roots.
 
-Budget nuance: transaction-bound reservations are implemented. This must not be generalized into every public budget-policy promise: the inspected policy includes an `enforcement_available: false` distinction. FND-04 and OPS-01 trace actual admission paths and reconcile that copy/contract without erasing enforced ledgers or claiming provider-invoice verification.
+Budget nuance: transaction-bound reservations are implemented. This must not be generalized into every public budget-policy promise: the inspected policy includes an `enforcement_available: false` distinction. The execution-revision [action inventory](ACTION_PATHS.md) traces actual admission paths and the retained direct planner/patch exceptions. OPS-01 reconciles the policy projection and those paths without erasing enforced ledgers or claiming provider-invoice verification.
+
+## Execution-revision action inventory
+
+FND-04 inspected application source at `0979e820eb7c64723a76a2dd3a3608054b3e7c1b`, the recovery head recorded by FND-01. The later foundation documentation commits do not change these application paths. [ACTION_PATHS.md](ACTION_PATHS.md) is the authoritative route → authority → admission → worker → receipt mapping for implementation; it preserves the historical design inventory above rather than silently updating its provenance.
+
+| Verified current fact | Implementation consequence |
+| --- | --- |
+| Manual task creation and saving an Assistant request are database operations; native reply is a separate exact start operation. | Model readiness must not disable saving manual work. Saved and dispatched states stay distinct. |
+| Confirmed mission plans and production advisory use existing model reservations; no-confirmation legacy planning and patch drafting retain direct environment-model graphs exposed in Compose. | Keep per-path budget truth. Reuse the native ledger when closing the exceptions. |
+| Production `collaboration_worker.main` explicitly uses the model-worker bridge even though its helper has a retained direct-call default. | Do not incorrectly classify default production advice as bypassing priced admission. |
+| Owner-scoped research-brief export already creates real Markdown and a content hash after current citation/context and settlement checks. | Reuse that capability; add persisted immutable delivery grouping/revisions and exact document review where absent. |
+| Generic managed artifacts support owner/private and explicit workspace visibility. A Project link does not create a Project-only artifact access policy. | Do not implicitly share private Assistant output or enforce a delivery-only restriction that the artifact download route would bypass. |
+| Chat run state events and supported cancellation already exist. Review APIs distinguish plan, advisory, applied code and functional QA. | Shared run/delivery projections preserve concrete versions and supported controls; they cannot invent universal resume or generic approval. |
+
+This update is source evidence. It does not claim that provider, browser, restricted-role database, recovery or live deployment acceptance executed during FND-04.
 
 ## Concrete gaps to address first
 

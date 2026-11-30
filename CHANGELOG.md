@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Record the exact native-foundation execution baseline, branch ancestry and environment-specific evidence without treating skipped or unrun acceptance as complete.
+- Map native action, admission, worker and recovery ownership; identify the retained direct planner/patch model paths separately from enforced registry-backed reservations.
 - Restore the reference Home hierarchy with a compact request entry, accessible review strip, actual linked work and scoped team/resource context.
 - Simplify Work with quick views, optional advanced filters, removable filter chips and clearer loading, continuation and access states while retaining server filtering and queue return context.
 - Surface current-plan task advice and recorded work reports in Mission detail, with exact task revision inspection and truthful report semantics.

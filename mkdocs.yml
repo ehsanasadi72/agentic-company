@@ -34,6 +34,7 @@ nav:
       - Start here: plan/README.md
       - Source baseline: plan/BASELINE.md
       - Execution baseline: plan/BASELINE_DELTA.md
+      - Native action paths: plan/ACTION_PATHS.md
       - Decisions: plan/DECISIONS.md
       - Architecture: plan/ARCHITECTURE.md
       - Contracts: plan/CONTRACTS.md
