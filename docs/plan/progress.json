@@ -32,13 +32,34 @@
       "notes": "FND-01 complete: catalog validation, 17 focused tests and deterministic-view comparison (19 checks); strict docs plus submitted-file public-text and whitespace scans (3 checks). Six submitted blobs matched the remote commit. Independent reviewer corrected tested-merge provenance before commit; remote head and tested merge have identical trees. No browser/runtime/provider completion inferred. Source mirror and source-index limits are explicit in BASELINE_DELTA.md."
     },
     "FND-02": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root/native_core_plan; C1-C9 contract map and decisions files reserved. Base e1bf7a52e3dbc279bac247b90902c5e135f766d0; FND-01/04 completed. Root owns catalog/progress and integrations."
+      "evidence": [
+        {
+          "gate": "plan",
+          "status": "PASS",
+          "commit": "9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c",
+          "command": "python3 scripts/implementation_plan.py validate --source-index /workspace/scratch/cfbeb782b252/foundation-source-paths.json; python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -q",
+          "artifact": "docs/plan/CONTRACT_MAP.md",
+          "executed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "docs",
+          "status": "PASS",
+          "commit": "9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c",
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict",
+          "artifact": "docs/plan/CONTRACT_MAP.md",
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": "FND-02 complete: root and independent source review, catalog plus 17 plan-tool tests, strict docs and submitted-file public-text/whitespace checks. Nine remote blobs match local sources. DEL-02 explicitly owns the document-backed direct-content authorization hook and revoked-source regression. C3/C4/C5 are frozen additive targets; runtime acceptance is not inferred from contract review."
     },
     "FND-03": {
       "status": "not_started",
@@ -98,22 +119,22 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "QA-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_ops_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Structured pytest evidence and complete candidate unit gate. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
     },
     "API-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_core_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Pure action-specific readiness route, registry and focused API tests. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
     },
     "API-02": {
       "status": "not_started",
@@ -134,13 +155,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "UX-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_ux_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Disposable CI browser capture, strict synthetic request guards and actual evidence. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
     },
     "UX-02": {
       "status": "not_started",
