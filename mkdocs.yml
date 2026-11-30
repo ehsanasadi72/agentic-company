@@ -26,7 +26,12 @@ nav:
   - Blueprint extensions: BLUEPRINT_EXTENSIONS.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
+  - Design:
+      - Redesign specification: design/REDESIGN.md
+      - Ecosystem references: design/ECOSYSTEM.md
+      - Implementation record: design/IMPLEMENTATION.md
   - Releases: RELEASING.md
 validation:
   links:
     anchors: warn
+

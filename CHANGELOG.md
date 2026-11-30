@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added a connected workspace design reference, shared redesign specification and updated project-local design guidance. Production UI migration remains separate.
+- Recorded source-backed ecosystem references and proposed product decisions, including ambiguous project identities, integration boundaries and a shared evaluation scenario.
+- Added design documentation navigation and repaired source links used by the strict documentation build.
+
 ## 0.3.0-alpha.1
 
 - Open-source release candidate under the Agentic Company name, with a separate public history and neutral sample data.
@@ -11,3 +17,4 @@
 - Declared Blueprint manifests preview and import through the existing workspace template flow.
 - Workspace MCP registry with operator-approved stateless HTTPS discovery and versioned tool catalogs. Unavailable discovery preserves the most recent successful catalog.
 - Docker Compose setup, GitHub-hosted CI for fork contributions, and tag-based OCI build workflow.
+

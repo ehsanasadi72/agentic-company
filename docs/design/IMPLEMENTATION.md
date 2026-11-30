@@ -4,9 +4,9 @@
 
 This pass establishes a stronger visual and interaction reference and upgrades the project-local design workflow. It contains:
 
-- An updated [DESIGN.md](../../DESIGN.md) that separates current production tokens from the proposed target.
+- An updated [DESIGN.md](https://github.com/ehsanasadi72/agentic-company/blob/751d8cc1719d55b449da1f874969a9931533a3e7/DESIGN.md) that separates current production tokens from the proposed target.
 - A [specific redesign contract](REDESIGN.md) for screen priorities, journeys, visual treatment, state semantics and acceptance.
-- Updated journey, build and review skills, connected through [AGENTS.md](../../AGENTS.md).
+- Updated journey, build and review skills, connected through [AGENTS.md](https://github.com/ehsanasadi72/agentic-company/blob/751d8cc1719d55b449da1f874969a9931533a3e7/AGENTS.md).
 - An [interactive reference](prototype/index.html) with synthetic records and local browser behavior.
 
 The production React screens, API contracts, database schema, worker behavior and authorization rules have not been migrated by this documentation/reference change. The design is a proposal for evaluation; it has not been represented as user-approved or verified against real agents.
@@ -14,6 +14,14 @@ The production React screens, API contracts, database schema, worker behavior an
 Source baseline reviewed: `3d65962a99948d625937e0b346e6c3de0ea47ba2` from `docs/ui-ux-guidance`. This keeps the pre-existing design work reviewable and avoids overwriting concurrent changes to the application.
 
 ## Reference use
+
+### Ecosystem research follow-up
+
+The [ecosystem reference record](ECOSYSTEM.md), reviewed on 2026-11-30, adds the user's requested tools, primary sources, identity ambiguities and proposed adaptations. It informs contextual collaboration, actionable attention views, understandable specialists, runtime capability boundaries and recovery. This follow-up is documentation research; it does not change the published prototype, production application, dependencies or runtime support.
+
+The strict documentation build's four repository-source links were changed to explicit GitHub source URLs. Design pages are included in the documentation navigation. Validation results for this follow-up must be reported separately from the original prototype's browser checks below.
+
+### Running the reference
 
 Serve `docs/design/prototype/` as a static directory, then open its index page. The reference is independent of the application services. Its sample records and simulated actions must remain visibly identified as design-preview data. Do not enter credentials or installation-specific records.
 
