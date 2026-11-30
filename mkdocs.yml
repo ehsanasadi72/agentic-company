@@ -52,6 +52,10 @@ nav:
       - Execution guide: plan/HANDOFF.md
       - Validation: plan/VALIDATION.md
       - Release: plan/RELEASE.md
+      - Ecosystem extension: plan/ECOSYSTEM_EXTENSION.md
+      - Workspace version control: plan/WORKSPACE_VERSION_CONTROL.md
+      - Registries and protocols: plan/INTEROPERABILITY.md
+      - Keycloak identity: plan/KEYCLOAK_IDENTITY.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
   - Releases: RELEASING.md

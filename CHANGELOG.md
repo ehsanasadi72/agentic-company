@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document the proposed workspace GitOps, immutable releases, native registries and protocol gateways, and Keycloak identity roadmap; preserve the original implementation ledger and distinguish planned scope from implemented capabilities.
+
 - Expose scoped, action-specific readiness without starting work or reserving budget; preserve private conversations, current Project authority, active Skill checks and exact mutation preflights.
 
 - Exercise persisted manual work and configured conversations through production React, a disposable Local API and the native worker with deterministic model transport; distinguish these checks from live-provider acceptance.

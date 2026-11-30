@@ -62,3 +62,7 @@ Run focused checks on each card. At milestone integration, exercise the complete
 If a dependency is genuinely absent, record the concrete missing contract and split the card. If an existing service already implements a requirement, test and connect it rather than rewrite it. If scope exceeds one reviewable change, add child cards with IDs, dependencies and acceptance before implementation. Preserve the parent requirement in traceability; do not mark it done merely because its first child landed.
 
 The roadmap is complete for the declared release scope. New product ideas enter a later explicit change request with user outcome, dependency and evidence cost. A long wish list is not a reason to delay the first genuinely useful native workspace.
+
+## Proposed additional product scope
+
+The requested GitLab-like workspace version control, registry distribution, native protocol gateways and Keycloak identity integration are specified in the [extension roadmap](ECOSYSTEM_EXTENSION.md). Its new work is not included in the original progress denominator until reviewed rebaselining. Start the foundational contract design in parallel; preserve the first native delivery and current gates.

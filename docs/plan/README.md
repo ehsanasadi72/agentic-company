@@ -23,7 +23,7 @@ Build Agentic Company into a complete, self-hosted workspace where an owner desc
 | [Validation](VALIDATION.md) | Unit, DB-role, browser, provider, isolation and operational checks, with honest skips |
 | [Release](RELEASE.md) | Integration, migration, recovery, candidate evidence and acceptance boundaries |
 
-`backlog.json` is the canonical task specification. `progress.json` is the execution ledger. Generated task pages are reading views: edit the JSON and run `render`, rather than editing generated cards. The recovery UI changes have their own implementation record; none silently marks a broader platform card complete. All 100 cards initially remain `not_started`.
+`backlog.json` is the canonical task specification. `progress.json` is the execution ledger. Generated task pages are reading views: edit the JSON and run `render`, rather than editing generated cards. The recovery UI changes have their own implementation record; none silently marks a broader platform card complete. The current progress ledger is authoritative for the original 100 cards.
 
 ```bash
 python3 scripts/implementation_plan.py validate
@@ -53,3 +53,7 @@ The initial audience is an owner or small team directing research, writing, soft
 Audit evidence originally used design commit `a91815fffd0259341eccabc9c007e3706dfc2cb8`; current recovery implementation starts from Codex feature commit `55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e`. FND-01 reconciles any subsequent integration drift before assignments. The recovery branch is `feat/workspace-design-recovery`, targeting `feat/workspace-first-work` for a focused review. No merge or production deployment is implied.
 
 Repository `AGENTS.md`, security guidance, data preservation and current endpoint authority continue to apply. The plan is an additive target and ordered implementation contract, not a permission expansion. Public repository text remains English; user-authored content retains its language.
+
+## Proposed next-scope extension
+
+The owner has requested a Git/GitLab-like workspace repository, versioned registries, native protocol gateways and Keycloak integration. See [extension roadmap and implementation cards](ECOSYSTEM_EXTENSION.md), [Workspace Version Control](WORKSPACE_VERSION_CONTROL.md), [registries and interoperability](INTEROPERABILITY.md), and [Keycloak identity](KEYCLOAK_IDENTITY.md). These are proposed additional requirements, not completed tasks or changes to the current 100-card progress denominator. Keep native delivery and current design authority intact.
