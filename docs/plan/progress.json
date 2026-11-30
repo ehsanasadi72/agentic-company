@@ -32,13 +32,13 @@
       "notes": "FND-01 complete: catalog validation, 17 focused tests and deterministic-view comparison (19 checks); strict docs plus submitted-file public-text and whitespace scans (3 checks). Six submitted blobs matched the remote commit. Independent reviewer corrected tested-merge provenance before commit; remote head and tested merge have identical trees. No browser/runtime/provider completion inferred. Source mirror and source-index limits are explicit in BASELINE_DELTA.md."
     },
     "FND-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner /root/native_core_plan; C1-C9 contract map and decisions files reserved. Base e1bf7a52e3dbc279bac247b90902c5e135f766d0; FND-01/04 completed. Root owns catalog/progress and integrations."
     },
     "FND-03": {
       "status": "not_started",
@@ -50,13 +50,34 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "FND-04": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "e1bf7a52e3dbc279bac247b90902c5e135f766d0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root/native_core_plan; action-path inventory files reserved. Base b18633f6789d3da8e563d065702fba9cc86c226e; FND-01 source and evidence complete. Root owns catalog/progress and integration-only documentation registration."
+      "evidence": [
+        {
+          "gate": "plan",
+          "status": "PASS",
+          "commit": "e1bf7a52e3dbc279bac247b90902c5e135f766d0",
+          "command": "python3 scripts/implementation_plan.py validate --source-index /workspace/scratch/cfbeb782b252/foundation-source-paths.json; python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -q",
+          "artifact": "docs/plan/ACTION_PATHS.md",
+          "executed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "gate": "docs",
+          "status": "PASS",
+          "commit": "e1bf7a52e3dbc279bac247b90902c5e135f766d0",
+          "command": "PYTHONPATH=/workspace/scratch/cfbeb782b252/docs-deps python3 -m mkdocs build --strict",
+          "artifact": "docs/plan/ACTION_PATHS.md",
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": "FND-04 source inventory complete. Catalog + 17 focused tests; strict docs and submitted-file public-text/whitespace scans. Five blobs verified against remote source commit. Root reviewed action/scope/budget distinctions and checked named direct-model predicates. Live/provider/runtime acceptance remains separate."
     },
     "FND-05": {
       "status": "not_started",
