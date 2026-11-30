@@ -1,0 +1,41 @@
+.agentic-company-ui .mission-results { margin-block: 28px; min-width: 0; }
+.mission-results-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
+.mission-results-heading h3 { margin: 0; color: var(--ux-text); font-size: 18px; letter-spacing: -.02em; }
+.mission-results-heading p { margin: 5px 0 0; color: var(--ux-muted); font-size: 13px; max-width: 65ch; }
+.mission-results-heading .ux-button { flex-shrink: 0; }
+.mission-result-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 14px; }
+.mission-result-selector button { text-align: start; padding: 10px 13px; border: 1px solid var(--ux-line); border-radius: var(--ux-radius-control); background: var(--ux-page); color: var(--ux-text); cursor: pointer; min-width: 0; max-width: 270px; }
+.mission-result-selector button[aria-pressed="true"] { border-color: var(--ux-accent); background: var(--ux-raised); }
+.mission-result-selector button:hover { border-color: var(--ux-control); }
+.mission-result-selector button span { display: block; color: var(--ux-muted); font-size: 12px; }
+.mission-result-selector button strong { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mission-result-selector > p { width: 100%; color: var(--ux-muted); font-size: 13px; }
+.mission-result-preview { border: 1px solid var(--ux-line); border-radius: var(--ux-radius-panel); background: var(--ux-surface); overflow: hidden; min-width: 0; }
+.mission-result-preview > header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 22px; border-block-end: 1px solid var(--ux-line); }
+.mission-result-preview > header > div { flex: 1; min-width: 160px; }
+.mission-result-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 8px; color: var(--ux-accent); background: var(--accent-pale); }
+.mission-result-preview h4 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.mission-result-preview > header p { margin: 4px 0 0; color: var(--ux-muted); font-size: 12px; }
+.mission-result-body { padding: 24px; max-width: 85ch; line-height: 1.8; overflow-wrap: anywhere; }
+.mission-result-body > :first-child { margin-block-start: 0; }
+.mission-result-body > :last-child { margin-block-end: 0; }
+.mission-result-body :is(h1,h2,h3,h4) { color: var(--ux-text); line-height: 1.4; margin-block: 20px 10px; }
+.mission-result-body h1 { font-size: 24px; }.mission-result-body h2 { font-size: 21px; }.mission-result-body h3 { font-size: 18px; }
+.mission-result-body pre { max-width: 100%; overflow-x: auto; padding: 14px; border-radius: 6px; background: var(--ux-page); white-space: pre; }
+.mission-result-body blockquote { border-inline-start: 3px solid var(--ux-control); margin-inline: 0; padding-inline-start: 16px; color: var(--ux-muted); }
+.mission-result-preview > footer { padding: 15px 22px; border-block-start: 1px solid var(--ux-line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.mission-result-provenance { display: grid; gap: 4px; color: var(--ux-muted); font-size: 12px; overflow-wrap: anywhere; }
+.mission-result-provenance code { font-family: var(--ux-mono); font-size: 11px; }
+.mission-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mission-result-actions a { text-decoration: none; }
+.mission-results-note { color: var(--ux-muted); font-size: 13px; }
+.mission-results-empty { display: flex; align-items: start; gap: 14px; border-block: 1px solid var(--ux-line); padding: 22px 0; color: var(--ux-muted); }
+.mission-results-empty > svg { flex: none; margin-block-start: 3px; }
+.mission-results-empty h4 { margin: 0; color: var(--ux-text); font-size: 14px; }
+.mission-results-empty p { margin: 6px 0 0; font-size: 13px; }
+@media (max-width: 650px) {
+  .mission-results-heading { flex-wrap: wrap; gap: 6px; }
+  .mission-result-preview > header, .mission-result-preview > footer { padding: 16px; }
+  .mission-result-body { padding: 18px 16px; }
+  .mission-result-selector button { max-width: 100%; flex: 1 1 180px; }
+}

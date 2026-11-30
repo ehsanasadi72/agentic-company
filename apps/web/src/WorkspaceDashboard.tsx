@@ -1,277 +1,247 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ProjectContext, type ReviewInbox, type WorkInboxItem } from './api';
+import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ProjectContext, type ReviewInbox} from './api';
 import {addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles} from './ConversationAttachments';
-import { useAccess } from './Access';
-import { agentPath, manualTaskPath, newConversationPath, newManualTaskPath, projectPath, taskPath, workspaceAssistantPath, workspacePath } from './routes';
-import { overviewActions } from './overviewModel';
-import { workItemStatus, workOwnerLabel } from './workBoard';
+import {useAccess} from './Access';
+import {agentPath, newConversationPath, newManualTaskPath, workspaceAssistantPath, workspacePath} from './routes';
+import {overviewActions} from './overviewModel';
+import {readContextVersion} from './pendingReads';
+import {currentHomeSource, homeSourceState, homeTaskPath, projectHomeOverview, type HomeSource, type HomeSourceState, type HomeTaskPage} from './homeOverview';
+import {workItemStatus, workOwnerLabel} from './workBoard';
 import OverviewMap from './OverviewMap';
 import OverviewSites from './OverviewSites';
-import { Icon } from './ui/Icon';
+import {Icon} from './ui/Icon';
 import AssistantProjectContext from './AssistantProjectContext';
-import { UiBadge, UiButton, UiPanel, UiSectionState } from './ui/Primitives';
+import {UiBadge, UiButton, UiPanel, UiSectionState} from './ui/Primitives';
 import './WorkspaceDashboard.css';
 import './UX1Dashboard.css';
-type DashboardData = {
-    reviews: ReviewInbox | null;
-    tasks: WorkInboxItem[] | null;
-    resources: OverviewResources | null;
-    errors: string[];
-};
-export default function WorkspaceDashboard({ heading, workspaceId, blueprintId, operatingModel, identityId, missions, missionLoading, missionError, onRefreshMissions, navigate, archived, assistantDraft, onAssistantDraftChange, assistantProject, onAssistantProjectChange, draftFiles, onDraftFilesChange }: {
-    heading: ReactNode;
-    workspaceId: string;
-    blueprintId: string;
-    operatingModel: OperatingModel;
-    identityId: string;
-    missions: Mission[];
-    missionLoading: boolean;
-    missionError: string | null;
-    onRefreshMissions: () => Promise<void>;
-    navigate: (path: string) => void;
-    archived: boolean;
-    assistantDraft: string;
-    onAssistantDraftChange: (text: string) => void;
-    assistantProject: ProjectContext | null;
-    onAssistantProjectChange: (project: ProjectContext | null) => void;
-    draftFiles: typeof emptyAttachmentDraft;
-    onDraftFilesChange: (next: typeof emptyAttachmentDraft) => void;
+
+type SourceValues = {reviews: ReviewInbox; tasks: HomeTaskPage; resources: OverviewResources; agents: OrgAgent[]};
+type DashboardData = {[Key in keyof SourceValues]: HomeSource<SourceValues[Key]>};
+function emptyData(workspaceId: string, context: string, state: HomeSourceState = 'loading'): DashboardData {
+    return {reviews: {workspaceId, context, state, value: null}, tasks: {workspaceId, context, state, value: null},
+        resources: {workspaceId, context, state, value: null}, agents: {workspaceId, context, state, value: null}};
+}
+const initials = (name: string) => Array.from(name.trim()).slice(0, 2).join('').toUpperCase();
+
+export default function WorkspaceDashboard({heading, workspaceId, blueprintId, operatingModel, identityId, missions, missionLoading, missionError, onRefreshMissions, navigate, archived, assistantDraft, onAssistantDraftChange, assistantProject, onAssistantProjectChange, draftFiles, onDraftFilesChange}: {
+    heading: (subtitle: string) => ReactNode;
+    workspaceId: string; blueprintId: string; operatingModel: OperatingModel; identityId: string;
+    missions: Mission[]; missionLoading: boolean; missionError: string | null; onRefreshMissions: () => Promise<void>;
+    navigate: (path: string) => void; archived: boolean;
+    assistantDraft: string; onAssistantDraftChange: (text: string) => void;
+    assistantProject: ProjectContext | null; onAssistantProjectChange: (project: ProjectContext | null) => void;
+    draftFiles: typeof emptyAttachmentDraft; onDraftFilesChange: (next: typeof emptyAttachmentDraft) => void;
 }) {
-    const [data, setData] = useState<DashboardData>({ reviews: null, tasks: null, resources: null, errors: [] });
-    const [sourceLoading, setSourceLoading] = useState({ reviews: true, tasks: true, resources: true });
-    const [sourceFailure, setSourceFailure] = useState<{
-        reviews: 'error' | 'forbidden' | null;
-        tasks: 'error' | 'forbidden' | null;
-        resources: 'error' | 'forbidden' | null;
-    }>({ reviews: null, tasks: null, resources: null });
-    const [team, setTeam] = useState<OrgAgent[] | null>(null);
     const access = useAccess();
+    const accessIdentity = useRef(access);
+    const accessEpoch = useRef(0);
+    if (accessIdentity.current !== access) {accessIdentity.current = access; accessEpoch.current++;}
+    const context = `${readContextVersion()}:${accessEpoch.current}`;
+    const [data, setData] = useState<DashboardData>(() => emptyData(workspaceId, context));
+    const [missionContext, setMissionContext] = useState<string | null>(null);
+    const [sessionExpired, setSessionExpired] = useState(false);
     const generation = useRef(0);
+    const currentWorkspace = useRef(workspaceId);
+    currentWorkspace.current = workspaceId;
+    const promptField = useRef<HTMLTextAreaElement>(null);
+    const contextDisclosure = useRef<HTMLDetailsElement>(null);
+    const architectureDisclosure = useRef<HTMLDetailsElement>(null);
     async function refresh() {
         const ticket = ++generation.current;
-        setData(previous => ({ ...previous, errors: [] }));
-        setSourceLoading({ reviews: true, tasks: true, resources: true });
-        setSourceFailure({ reviews: null, tasks: null, resources: null });
-        const current = () => ticket === generation.current;
-        const reviews = api.reviews(workspaceId, 0).then(value => { if (current()) {
-            setData(previous => ({ ...previous, reviews: value }));
-            setSourceFailure(previous => ({ ...previous, reviews: null }));
-        } })
-            .catch(cause => { if (current()) {
-            setData(previous => ({ ...previous, reviews: null, errors: [...previous.errors, 'Reviews unavailable'] }));
-            setSourceFailure(previous => ({ ...previous, reviews: cause instanceof ApiError && cause.status === 403 ? 'forbidden' : 'error' }));
-        } })
-            .finally(() => { if (current())
-            setSourceLoading(previous => ({ ...previous, reviews: false })); });
-        const tasks = api.workInbox(workspaceId).then(value => { if (current()) {
-            setData(previous => ({ ...previous, tasks: value.items }));
-            setSourceFailure(previous => ({ ...previous, tasks: null }));
-        } })
-            .catch(cause => { if (current()) {
-            setData(previous => ({ ...previous, tasks: null, errors: [...previous.errors, 'Tasks unavailable'] }));
-            setSourceFailure(previous => ({ ...previous, tasks: cause instanceof ApiError && cause.status === 403 ? 'forbidden' : 'error' }));
-        } })
-            .finally(() => { if (current())
-            setSourceLoading(previous => ({ ...previous, tasks: false })); });
-        const resources = api.overviewResources(workspaceId).then(value => { if (current()) {
-            setData(previous => ({ ...previous, resources: value }));
-            setSourceFailure(previous => ({ ...previous, resources: null }));
-        } })
-            .catch(cause => { if (current()) {
-            setData(previous => ({ ...previous, resources: null, errors: [...previous.errors, 'Resource counts unavailable'] }));
-            setSourceFailure(previous => ({ ...previous, resources: cause instanceof ApiError && cause.status === 403 ? 'forbidden' : 'error' }));
-        } })
-            .finally(() => { if (current())
-            setSourceLoading(previous => ({ ...previous, resources: false })); });
-        await Promise.all([reviews, tasks, resources]);
+        setData(emptyData(workspaceId, context));
+        setMissionContext(null);
+        const current = () => ticket === generation.current && currentWorkspace.current === workspaceId
+            && context === `${readContextVersion()}:${accessEpoch.current}`;
+        async function load<Key extends keyof SourceValues>(key: Key, request: () => Promise<SourceValues[Key]>) {
+            try {
+                const value = await request();
+                if (current()) setData(previous => ({...previous, [key]: {workspaceId, context, state: 'ready', value}}));
+            } catch (cause) {
+                if (current()) setData(previous => ({...previous, [key]: {workspaceId, context,
+                    state: cause instanceof ApiError && cause.status === 403 ? 'forbidden' : 'error', value: null}}));
+            }
+        }
+        await Promise.all([load('reviews', () => api.reviews(workspaceId, 0)),
+            load('tasks', () => api.workInbox(workspaceId)), load('resources', () => api.overviewResources(workspaceId)),
+            load('agents', () => api.orgAgents(workspaceId)),
+            onRefreshMissions().then(() => {if (current()) setMissionContext(context);})]);
     }
     useEffect(() => {
-        const clear=()=>{generation.current++;setData({reviews:null,tasks:null,resources:null,errors:[]});setTeam(null);};
-        const reload=()=>{clear();void refresh();};
-        const expire=()=>{clear();setSourceLoading({reviews:false,tasks:false,resources:false});setSourceFailure({reviews:'forbidden',tasks:'forbidden',resources:'forbidden'});};
-        void refresh();
-        window.addEventListener('agentic_company:permissions-refresh',reload);
-        window.addEventListener('agentic_company:session-expired',expire);
-        return()=>{generation.current++;window.removeEventListener('agentic_company:permissions-refresh',reload);window.removeEventListener('agentic_company:session-expired',expire);};
-    },[workspaceId]);
+        const reload = () => {generation.current++; setSessionExpired(false); setMissionContext(null); setData(emptyData(workspaceId, context));};
+        const expire = () => {generation.current++; setSessionExpired(true); setMissionContext(null); setData(emptyData(workspaceId, context, 'forbidden'));};
+        if (access) {setSessionExpired(false); void refresh();}
+        else {generation.current++; setMissionContext(null); setData(emptyData(workspaceId, context));}
+        window.addEventListener('agentic_company:permissions-refresh', reload);
+        window.addEventListener('agentic_company:session-expired', expire);
+        return () => {generation.current++; window.removeEventListener('agentic_company:permissions-refresh', reload);
+            window.removeEventListener('agentic_company:session-expired', expire);};
+    }, [workspaceId, access]);
+    // Keep a new request compact, then grow only as its actual text needs more room.
+    useEffect(() => {
+        const field = promptField.current;
+        if (field) {field.style.height = 'auto'; field.style.height = `${Math.min(154, Math.max(38, field.scrollHeight))}px`;}
+    }, [assistantDraft]);
     const open = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault();
-            navigate(path);
+            event.preventDefault(); navigate(path);
         }
     };
-    const canStartWork = !!access?.edit && !archived;
-    const actions = overviewActions(workspaceId, { reviews: sourceLoading.reviews ? null : data.reviews, reviewLoading: sourceLoading.reviews, reviewForbidden: sourceFailure.reviews === 'forbidden',
-        missions, missionError: !!missionError, missionLoading, tasks: sourceLoading.tasks ? null : data.tasks, taskLoading: sourceLoading.tasks, taskForbidden: sourceFailure.tasks === 'forbidden',
-        resources: sourceLoading.resources ? null : data.resources, agentCount: team?.length, canEdit: canStartWork, canReview: !!access?.review, canManage: !!access?.manage, archived });
-    const loading = sourceLoading.reviews || sourceLoading.tasks || sourceLoading.resources;
-    const refreshAll = () => { void Promise.all([refresh(), onRefreshMissions()]); };
-    const resources = sourceLoading.resources ? null : data.resources;
+    const canRead = !!access && !sessionExpired;
+    const state = (key: keyof DashboardData) => canRead ? homeSourceState(workspaceId, data[key], context) : 'loading';
+    const canStartWork = !!access?.edit && !archived && !sessionExpired;
+    const canReview = !!access?.review && !sessionExpired;
+    const model = projectHomeOverview(workspaceId, {...data, context, canRead, canReview, archived,
+        missions: {workspaceId, context: missionContext ?? '', state: sessionExpired ? 'forbidden' : missionLoading || missionContext !== context ? 'loading' : missionError ? 'error' : 'ready', value: missions}});
+    const reviews = canReview ? currentHomeSource(workspaceId, data.reviews, context) : null;
+    const resources = model.resources;
+    const team = model.agents;
+    const actions = overviewActions(workspaceId, {reviews, reviewLoading: state('reviews') === 'loading',
+        reviewForbidden: state('reviews') === 'forbidden', missions: model.missions,
+        missionError: !!missionError || sessionExpired, missionLoading, tasks: model.tasks,
+        taskLoading: state('tasks') === 'loading', taskForbidden: state('tasks') === 'forbidden', resources,
+        agentCount: state('agents') === 'ready' ? team.length : undefined,
+        canEdit: canStartWork, canReview, canManage: !!access?.manage && !sessionExpired, archived});
+    const loading = Object.values(data).some(source => homeSourceState(workspaceId, source, context) === 'loading');
+    const refreshAll = () => {if (canRead) void refresh();};
     const focus = actions.focus;
-    const showFocus = !canStartWork || actions.needsYou.length > 0;
     const needsYou = actions.needsYou.filter(item => item.path !== focus.path);
-    const visibleWork = !sourceLoading.tasks ? data.tasks?.slice(0, 5) : null;
-    const focusProjects = resources?.work_projects?.filter(project =>
-        project.workspace_id === workspaceId && project.status === 'active').slice(0, 2) ?? [];
-    const taskLink = (task: WorkInboxItem) => task.kind === 'mission' && task.mission_id
-        ? taskPath(workspaceId, task.mission_id, task.id) : manualTaskPath(workspaceId, task.id);
-    const promptField = useRef<HTMLTextAreaElement>(null);
+    const showFocus = canRead && (!canStartWork || actions.needsYou.length > 0 || model.reviewCount === 0);
     const examples = [
-        { label: 'Prepare a brief', icon: 'knowledge', prompt: 'Help me prepare a brief for ' },
-        { label: 'Plan a project', icon: 'project', prompt: 'Help me plan the work for ' },
-        { label: 'Review a result', icon: 'review', prompt: 'Help me review the result of ' },
+        {label: 'Prepare a brief', icon: 'knowledge', prompt: 'Help me prepare a brief for '},
+        {label: 'Plan a project', icon: 'project', prompt: 'Help me plan the work for '},
+        {label: 'Review a result', icon: 'review', prompt: 'Help me review the result of '},
     ] as const;
-    const focusFirst = ['review', 'mission', 'unavailable'].includes(focus.kind);
-    const focusCard = showFocus && (
-        <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
-            <Icon name={focus.kind === 'review' ? 'review' : 'activity'} size={18}/>
-            <div><h2>{focus.title}</h2><p dir="auto">{focus.description}</p></div>
-            <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>
-                {focus.action}<Icon name="chevronRight" size={15}/>
-            </a>
-        </section>
-    );
+    const addFiles = (files: File[]) => {
+        onDraftFilesChange(addAttachmentFiles(draftFiles.attachments, files));
+        if (contextDisclosure.current) contextDisclosure.current.open = true;
+    };
+    const hasFailure = Object.values(data).some(source => ['error', 'forbidden', 'stale'].includes(homeSourceState(workspaceId, source, context)));
+    const focusLoading = !canRead || state('tasks') === 'loading' || state('resources') === 'loading' || missionLoading || missionContext !== context;
+    const focusFailure = ['error', 'forbidden', 'stale'].includes(state('tasks')) || ['error', 'forbidden', 'stale'].includes(state('resources')) || !!missionError;
+    const taskScope = model.taskPagePartial
+        ? `Showing ${model.personalTasks.length} of ${model.personalTaskCount} open tasks assigned to you in the loaded page. More work may exist.`
+        : model.personalTaskCount > model.personalTasks.length ? `Showing ${model.personalTasks.length} of ${model.personalTaskCount} open tasks assigned to you.`
+        : `${model.personalTaskCount} open ${model.personalTaskCount === 1 ? 'task' : 'tasks'} assigned to you.`;
     return <section className="workspace-dashboard ux-dashboard" aria-label="Workspace overview">
-      {heading}
+      {heading(model.subtitle)}
       <div className="overview-home-grid">
         <div className="overview-console">
-          {focusFirst && focusCard}
           {canStartWork && <section className="overview-command" aria-label="Start work">
             <form className="ux-dashboard-composer" onPaste={event => {
                 const files = pastedFiles(event.clipboardData);
                 if (!files.length) return;
-                event.preventDefault();
-                onDraftFilesChange(addAttachmentFiles(draftFiles.attachments, files));
-            }} onSubmit={event => {
-                event.preventDefault();
-                navigate(workspaceAssistantPath(workspaceId));
-            }}>
-              <header>
-                <h2>What would you like to get done?</h2>
-                <p id="ux-overview-draft-help">Describe the outcome. Refine the request with your Assistant.</p>
-              </header>
+                event.preventDefault(); addFiles(files);
+            }} onSubmit={event => {event.preventDefault(); navigate(workspaceAssistantPath(workspaceId));}}>
+              <header><h2>What would you like to get done?</h2>
+                <p id="ux-overview-draft-help">Bring an outcome. Shape the request with your Assistant.</p></header>
               <label className="visually-hidden" htmlFor="ux-overview-draft">Ask the Assistant</label>
               <div className="overview-prompt">
-                <textarea id="ux-overview-draft" ref={promptField} dir="auto" rows={2} maxLength={5000} value={assistantDraft}
+                <textarea id="ux-overview-draft" ref={promptField} dir="auto" rows={1} maxLength={5000} value={assistantDraft}
                   onChange={event => onAssistantDraftChange(event.target.value)}
                   placeholder="Prepare a brief, plan a project…" aria-describedby="ux-overview-draft-help"/>
-                <UiButton variant="primary" type="submit">
-                  {assistantDraft.trim() || draftFiles.attachments.length || assistantProject ? 'Continue in Assistant' : 'Open Assistant'}
-                  <Icon name="chevronRight" size={16}/>
-                </UiButton>
+                <UiButton variant="primary" type="submit">Open Assistant<Icon name="chevronRight" size={16}/></UiButton>
               </div>
-              <div className="overview-prompt-tools">
-                <AssistantProjectContext workspaceId={workspaceId} project={assistantProject} onChange={onAssistantProjectChange}/>
-                <ConversationAttachments attachments={draftFiles.attachments} notice={draftFiles.notice} disabled={false}
-                  onSelect={files => onDraftFilesChange(addAttachmentFiles(draftFiles.attachments, files))}
-                  onRemove={id => onDraftFilesChange({attachments: draftFiles.attachments.filter(file => file.requestId !== id), notice: ''})}/>
-              </div>
+              <div className="overview-composer-footer">
               <div className="overview-prompt-examples" aria-label="Example requests" role="group">
                 {examples.map(example => <UiButton key={example.label} onClick={() => {
                     if (!assistantDraft.trim()) onAssistantDraftChange(example.prompt);
                     promptField.current?.focus();
-                }}>
-                  <Icon name={example.icon} size={14}/>{example.label}
-                </UiButton>)}
-                <a className="overview-manual-link" href={newManualTaskPath(workspaceId)} onClick={open(newManualTaskPath(workspaceId))}>
-                  <Icon name="add" size={14}/> Create a task manually
-                </a>
+                }}><Icon name={example.icon} size={14}/>{example.label}</UiButton>)}
+              </div>
+              <details className="overview-context" ref={contextDisclosure}>
+                <summary><span>Context &amp; files</span><span className="overview-context-selection">
+                  {assistantProject ? <><Icon name="project" size={13}/><bdi>{assistantProject.name}</bdi></> : 'No project selected'}
+                  {draftFiles.attachments.length > 0 && <span>· {draftFiles.attachments.length} {draftFiles.attachments.length === 1 ? 'attachment' : 'attachments'}</span>}
+                </span></summary>
+                <div className="overview-prompt-tools">
+                  <AssistantProjectContext workspaceId={workspaceId} project={assistantProject} onChange={onAssistantProjectChange}/>
+                  <ConversationAttachments attachments={draftFiles.attachments} notice={draftFiles.notice} disabled={!canStartWork}
+                    onSelect={addFiles} onRemove={id => onDraftFilesChange({attachments: draftFiles.attachments.filter(file => file.requestId !== id), notice: ''})}/>
+                </div>
+              </details>
               </div>
             </form>
           </section>}
-          {!focusFirst && focusCard}
-          {!!focusProjects.length && <section className="overview-projects" aria-labelledby="overview-projects-title">
-            <div className="ux-dashboard-section-head">
-              <h2 id="overview-projects-title">Work in focus</h2>
-              <a href={workspacePath(workspaceId, 'projects')} onClick={open(workspacePath(workspaceId, 'projects'))}>View projects <Icon name="chevronRight" size={14}/></a>
-            </div>
-            <div className="overview-project-grid">
-              {focusProjects.map(project => {
-                const path = projectPath(workspaceId, project.id);
-                const task = data.tasks?.find(item => project.task_ids.includes(item.id));
-                return <a className="overview-project-card" key={project.id} href={path} onClick={open(path)}>
-                  <div className="overview-project-card-top"><span><Icon name="project" size={19}/></span><UiBadge>Active project</UiBadge></div>
-                  <h3 dir="auto">{project.name}</h3>
-                  {task && <p dir="auto">{task.title}</p>}
-                  <footer><span>View project work</span><Icon name="chevronRight" size={16}/></footer>
-                </a>;
-              })}
-            </div>
+          {showFocus && <section className="overview-focus" aria-label="Next action" data-kind={focus.kind}>
+            <span className="overview-focus-icon"><Icon name={focus.kind === 'review' ? 'review' : 'activity'} size={18}/></span>
+            <div><h2>{focus.kind === 'review' ? 'Your perspective is needed' : focus.title}</h2>
+              <p dir="auto">{focus.kind === 'review' && model.reviewCount !== null
+                ? `${model.reviewCount} ${model.reviewCount === 1 ? 'decision is' : 'decisions are'} waiting in your review queue.` : focus.description}</p></div>
+            <a className="ux-dashboard-primary" href={focus.path} onClick={open(focus.path)}>{focus.action}<Icon name="chevronRight" size={15}/></a>
           </section>}
-          <section id="workspace-activity" tabIndex={-1} aria-label="Current work">
-            <div className="ux-dashboard-section-head">
-              <h2>Next on your list</h2>
-              {canStartWork && <a href={newManualTaskPath(workspaceId)} onClick={open(newManualTaskPath(workspaceId))}>
-                <Icon name="add" size={14}/>New task
-              </a>}
-              <a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}>All tasks <Icon name="chevronRight" size={14}/></a>
-            </div>
-            {sourceLoading.tasks ? <UiSectionState state="loading"/> :
-              data.tasks === null ? <UiSectionState state={sourceFailure.tasks === 'forbidden' ? 'forbidden' : 'error'}
-                onRetry={sourceFailure.tasks === 'forbidden' ? undefined : refresh}/> :
-              visibleWork?.length ? <ul className="ux-dashboard-work-list">{visibleWork.map(task => {
-                const path = taskLink(task);
-                const status = workItemStatus(task);
-                return <li key={task.id}><a href={path} onClick={open(path)}>
-                  <Icon name="tasks" size={16}/>
-                  <span><strong dir="auto">{task.title}</strong>
-                    <small>{task.projects?.map(project => <bdi key={project.id}>{project.name} · </bdi>)}<bdi>{workOwnerLabel(task, team ?? [])}</bdi></small>
-                  </span>
-                  <UiBadge domain="task">{status.label}{status.qaLabel && ' · ' + status.qaLabel}</UiBadge>
-                </a></li>;
-              })}</ul> : <p className="overview-empty">No tasks to show.</p>}
+          <section className="overview-projects" aria-labelledby="overview-projects-title">
+            <div className="ux-dashboard-section-head"><h2 id="overview-projects-title">Work in focus</h2>
+              <a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}>View all work <Icon name="chevronRight" size={14}/></a></div>
+            {model.cards.length ? <div className="overview-project-grid">{model.cards.map(card =>
+              <a className="overview-project-card" key={`${card.kind}:${card.id}`} href={card.path} onClick={open(card.path)}>
+                <div className="overview-project-card-top"><span><Icon name={card.kind === 'mission' ? 'mission' : card.kind === 'project' ? 'project' : 'tasks'} size={18}/></span>
+                  <UiBadge tone={card.tone}>{card.status}</UiBadge></div>
+                <div className="overview-project-intro"><h3 dir="auto">{card.title}</h3><p dir="auto">{card.description}</p></div>
+                <div className="overview-card-outcome"><Icon name="knowledge" size={15}/><div><small>{card.outcomeLabel}</small><p dir="auto">{card.outcome}</p></div></div>
+                <footer><span className="overview-participants" aria-label="Assigned participants">
+                  {card.participants.slice(0, 3).map(person => <span className="overview-agent-avatar" key={person.id} title={person.name} aria-label={person.name}>{initials(person.name)}</span>)}
+                  {card.participants.length > 3 && <span className="overview-participant-more">+{card.participants.length - 3}</span>}
+                  {!card.participants.length && <span>Open {card.kind}</span>}</span>
+                  <span>{card.taskLabel}</span><Icon name="chevronRight" size={15}/></footer>
+              </a>)}</div> : focusLoading ? <UiSectionState state="loading"/> : focusFailure
+                ? <UiSectionState state={state('tasks') === 'forbidden' && state('resources') === 'forbidden' ? 'forbidden' : 'error'} onRetry={sessionExpired ? undefined : refreshAll}/>
+                : <div className="overview-empty-card"><Icon name="project" size={21}/><div><strong>Your next outcome starts here</strong>
+                  <p>Bring a request to the Assistant or create your first task.</p></div>
+                  {canStartWork && <a href={newManualTaskPath(workspaceId)} onClick={open(newManualTaskPath(workspaceId))}>Create a task<Icon name="chevronRight" size={14}/></a>}</div>}
+            {model.cards.length > 0 && (model.taskPagePartial || model.projectPreviewPartial) && <p className="overview-preview-note">This preview uses loaded work. Open a project or mission for its full details.</p>}
           </section>
-          {canStartWork && <details className="overview-other-starts">
-            <summary>Other ways to start</summary>
+          <section id="workspace-activity" tabIndex={-1} aria-label="Your open tasks">
+            <div className="ux-dashboard-section-head"><h2>Next on your list</h2>
+              {canStartWork && <a href={newManualTaskPath(workspaceId)} onClick={open(newManualTaskPath(workspaceId))}><Icon name="add" size={14}/>New task</a>}
+              <a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}>All tasks <Icon name="chevronRight" size={14}/></a></div>
+            {state('tasks') !== 'ready' ? <UiSectionState state={state('tasks')} onRetry={state('tasks') === 'forbidden' ? undefined : refreshAll}/> : <>
+              {model.personalTasks.length ? <ul className="ux-dashboard-work-list">{model.personalTasks.map(task => {
+                const path = homeTaskPath(workspaceId, task), status = workItemStatus(task);
+                return <li key={task.id}><a href={path} onClick={open(path)}><Icon name="tasks" size={16}/><span><strong dir="auto">{task.title}</strong>
+                  <small>{task.projects?.map(project => <bdi key={project.id}>{project.name} · </bdi>)}<bdi>{workOwnerLabel(task, team)}</bdi></small></span>
+                  <UiBadge domain="task" tone={status.column === 'attention' || status.column === 'review' ? 'warning' : 'neutral'}>{status.label}{status.qaLabel && ' · ' + status.qaLabel}</UiBadge>
+                </a></li>;
+              })}</ul> : <p className="overview-empty">{model.taskPagePartial ? 'No open tasks assigned to you in the loaded page.' : 'No open tasks are assigned to you.'}</p>}
+              <p className="overview-preview-note">{taskScope}</p></>}
+          </section>
+          {canStartWork && <details className="overview-other-starts"><summary>Other ways to start</summary>
             <nav className="ux-dashboard-create" aria-label="Other ways to start">
               <a href={workspacePath(workspaceId, 'missions', 'new')} onClick={open(workspacePath(workspaceId, 'missions', 'new'))}><Icon name="mission" size={16}/>Plan a mission</a>
               <a href={newConversationPath(workspaceId)} onClick={open(newConversationPath(workspaceId))}><Icon name="chat" size={16}/>Chat with an agent</a>
-            </nav>
-          </details>}
-          {(data.errors.length > 0 || missionError) && <p className="dashboard-warning" role="alert">
-            {Object.values(sourceFailure).includes('forbidden') ? 'Some sections are unavailable for your access.' : 'Some work could not be loaded.'}
-          </p>}
+            </nav></details>}
+          {(hasFailure || missionError) && <p className="dashboard-warning" role="alert">
+            {Object.values(data).some(source => source.state === 'forbidden') ? 'Some sections are unavailable for your access.' : 'Some work could not be loaded. The preview shows only available records.'}</p>}
           {resources?.sites?.items.length ? <OverviewSites workspaceId={workspaceId} sites={resources.sites} open={open}/> : null}
-          <div id="workspace-architecture" tabIndex={-1}>
+          {canRead && <details className="overview-architecture" id="workspace-architecture" ref={architectureDisclosure}>
+            <summary>Workspace architecture</summary>
             <OverviewMap workspaceId={workspaceId} blueprintId={blueprintId} operatingModel={operatingModel} identityId={identityId}
-              navigate={navigate} missions={missionLoading ? [] : missions} tasks={sourceLoading.tasks ? null : data.tasks}
-              missionLoading={missionLoading} missionError={!!missionError} taskLoading={sourceLoading.tasks}
-              resources={resources} resourceLoading={sourceLoading.resources}
-              onAgentSummary={agents => setTeam(agents?.filter(agent => agent.workspace_id === workspaceId) ?? null)}/>
-          </div>
+              navigate={navigate} missions={model.missions} tasks={model.tasks} missionLoading={missionLoading}
+              missionError={!!missionError || sessionExpired} taskLoading={state('tasks') === 'loading'} resources={resources} resourceLoading={state('resources') === 'loading'}/>
+          </details>}
         </div>
         <aside className="overview-rail" aria-label="Workspace context">
-          <section aria-label="Your team">
-            <div className="ux-dashboard-section-head"><h2>Your team</h2>
-              <a href={workspacePath(workspaceId, 'team')} onClick={open(workspacePath(workspaceId, 'team'))}>Meet the team <Icon name="chevronRight" size={14}/></a></div>
-            {team?.length ? <ul className="overview-roster">{team.slice(0, 4).map(agent => {
+          <section aria-label="Your team"><div className="ux-dashboard-section-head"><h2>Your team</h2>
+            <a href={workspacePath(workspaceId, 'team')} onClick={open(workspacePath(workspaceId, 'team'))}>Meet the team <Icon name="chevronRight" size={14}/></a></div>
+            {state('agents') !== 'ready' ? <UiSectionState state={state('agents')} onRetry={state('agents') === 'forbidden' ? undefined : refreshAll}/>
+              : team.length ? <ul className="overview-roster">{team.slice(0, 4).map(agent => {
                 const path = agentPath(workspaceId, agent.id);
-                return <li key={agent.id}><a href={path} onClick={open(path)}>
-                  <span className="overview-agent-avatar" aria-hidden="true">{Array.from(agent.name.trim()).slice(0, 2).join('').toUpperCase()}</span>
-                  <span><strong dir="auto">{agent.name}</strong><small dir="auto">{agent.role}</small></span>
-                  <Icon name="chevronRight" size={15}/>
-                </a></li>;
-            })}</ul> : <p className="overview-empty">{team ? 'No agent profiles yet.' : 'Open Team to see agent profiles.'}</p>}
-            <a className="overview-architecture-link" href="#workspace-architecture">Architecture <Icon name="chevronRight" size={14}/></a>
+                return <li key={agent.id}><a href={path} onClick={open(path)}><span className="overview-agent-avatar" aria-hidden="true">{initials(agent.name)}</span>
+                  <span><strong dir="auto">{agent.name}</strong><small dir="auto">{agent.role}{!agent.enabled && ' · Disabled'}</small></span><Icon name="chevronRight" size={15}/></a></li>;
+              })}</ul> : <p className="overview-empty">Add an agent profile to bring your team into this workspace.</p>}
+            <a className="overview-architecture-link" href="#workspace-architecture" onClick={() => {if (architectureDisclosure.current) architectureDisclosure.current.open = true;}}>Explore architecture <Icon name="chevronRight" size={14}/></a>
           </section>
-          {!!visibleWork?.length && <section aria-label="Recent work">
-            <div className="ux-dashboard-section-head"><h2>Latest work</h2></div>
-            <ul className="overview-latest">{visibleWork.slice(0, 3).map(task => <li key={task.id}>
-              <a href={taskLink(task)} onClick={open(taskLink(task))}><strong dir="auto">{task.title}</strong></a>
-              <small>{workItemStatus(task).label}</small>
-            </li>)}</ul>
-          </section>}
-          <details className="overview-activity">
-            <summary>Needs your attention{needsYou.length ? ' · ' + needsYou.length : ''}</summary>
-            <UiPanel className="ux-dashboard-attention" aria-label="Needs your attention">
-              <button type="button" onClick={refreshAll} disabled={loading || missionLoading} aria-label="Refresh overview"><Icon name="refresh" size={16}/></button>
-              {needsYou.length ? <ul>{needsYou.map(item => <li key={item.path}>
-                <a href={item.path} onClick={open(item.path)}>
-                  <strong>{item.title}</strong><small dir="auto">{item.description}</small><small>{item.action}</small>
-                </a>
-              </li>)}</ul> : <p>{loading || missionLoading ? 'Checking work…' : 'No additional items need your attention.'}</p>}
-            </UiPanel>
-          </details>
+          <section aria-label="Workspace resources"><div className="ux-dashboard-section-head"><h2>At a glance</h2></div>
+            {resources ? <ul className="overview-context-list">
+              <li><a href={workspacePath(workspaceId, 'knowledge')} onClick={open(workspacePath(workspaceId, 'knowledge'))}><Icon name="knowledge" size={16}/><span>Knowledge sources</span><strong>{resources.visible_knowledge_sources}</strong></a></li>
+              <li><a href={workspacePath(workspaceId, 'conversations')} onClick={open(workspacePath(workspaceId, 'conversations'))}><Icon name="chat" size={16}/><span>Your conversations</span><strong>{resources.my_conversations}</strong></a></li>
+              <li><a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}><Icon name="tasks" size={16}/><span>Standalone tasks</span><strong>{resources.standalone_tasks}</strong></a></li>
+            </ul> : <UiSectionState state={state('resources')} onRetry={state('resources') === 'forbidden' ? undefined : refreshAll}/>}
+          </section>
+          {needsYou.length > 0 && <details className="overview-activity"><summary>More to check · {needsYou.length}</summary>
+            <UiPanel className="ux-dashboard-attention" aria-label="More to check"><ul>{needsYou.map(item => <li key={item.path}>
+              <a href={item.path} onClick={open(item.path)}><strong>{item.title}</strong><small dir="auto">{item.description}</small><small>{item.action}</small></a>
+            </li>)}</ul></UiPanel></details>}
+          {!sessionExpired && <UiButton className="overview-refresh" variant="quiet" onClick={refreshAll} disabled={loading || missionLoading}><Icon name="refresh" size={14}/>Refresh overview</UiButton>}
         </aside>
       </div>
     </section>;

@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react';
-import { api, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem } from './api';
+import { api, ApiError, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem } from './api';
 import { manualTaskPath, newManualTaskPath, workspacePath } from './routes';
 import { taskEvidencePath } from './reviewLinks';
 import { ActionButton, useAccess } from './Access';
+import { readContextVersion } from './pendingReads';
 import './WorkInbox.css';
 import { Icon } from './ui/Icon';
+import { UiButton } from './ui/Primitives';
 import { boardColumns, workItemStatus, workOwnerLabel } from './workBoard';
+import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
 const inboxFilterCache = new Map<string, WorkInboxFilters>();
 type WorkView = 'list' | 'board';
 export type WorkPosition = {scope: string; id: string; pages: number; scrollY: number; rowTop: number; listTop: number};
@@ -20,17 +23,48 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
 }) {
     const access = useAccess();
     const cacheKey = identityId + ':' + workspaceId + (attentionOnly ? ':attention' : '');
+    const accessIdentity = useRef(access);
+    const activeKey = useRef(cacheKey);
+    const accessEpoch = useRef(0);
+    const pausedAccess = useRef(false);
+    if (accessIdentity.current !== access || activeKey.current !== cacheKey) {
+        accessIdentity.current = access;
+        activeKey.current = cacheKey;
+        accessEpoch.current++;
+        pausedAccess.current = !access;
+    }
+    function currentReadScope(): WorkReadScope {
+        return {key: activeKey.current, access: accessIdentity.current, epoch: accessEpoch.current, context: readContextVersion()};
+    }
+    const readScope = currentReadScope();
+    const [loadedScope, setLoadedScope] = useState<WorkReadScope | null>(null);
+    const [accessPaused, setAccessPaused] = useState(false);
+    const [sessionExpired, setSessionExpired] = useState(false);
+    const canShowWork = !accessPaused && workReadScopeMatches(loadedScope, readScope);
+    function scopeIsCurrent(scope: WorkReadScope) {
+        return !pausedAccess.current && workReadScopeMatches(scope, currentReadScope());
+    }
     const viewKey = 'agentic_company:work-view:' + cacheKey;
     const tagsListId = useId();
     const filterPanelId = useId();
-    const [items, setItems] = useState<WorkInboxItem[]>([]);
-    const [agents, setAgents] = useState<OrgAgent[]>([]);
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [projectCursor, setProjectCursor] = useState<string | null>(null);
+    const searchId = useId();
+    const searchInput = useRef<HTMLInputElement>(null);
+    const filterToggle = useRef<HTMLButtonElement>(null);
+    const allTasksButton = useRef<HTMLButtonElement>(null);
+    const [workSnapshot, setWorkSnapshot] = useState<WorkSnapshot<{items: WorkInboxItem[]; cursor: string | null}> | null>(null);
+    const [agentSnapshot, setAgentSnapshot] = useState<WorkSnapshot<OrgAgent[]> | null>(null);
+    const [projectSnapshot, setProjectSnapshot] = useState<WorkSnapshot<{items: Project[]; cursor: string | null}> | null>(null);
     const [projectLoading, setProjectLoading] = useState(false);
     const [projectError, setProjectError] = useState('');
-    const [knownTags, setKnownTags] = useState<string[]>([]);
-    const [cursor, setCursor] = useState<string | null>(null);
+    const [tagSnapshot, setTagSnapshot] = useState<WorkSnapshot<string[]> | null>(null);
+    const work = currentWorkSnapshot(workSnapshot, readScope);
+    const items = work?.items ?? [];
+    const cursor = work?.cursor ?? null;
+    const agents = currentWorkSnapshot(agentSnapshot, readScope) ?? [];
+    const projectChoices = currentWorkSnapshot(projectSnapshot, readScope);
+    const projects = projectChoices?.items ?? [];
+    const projectCursor = projectChoices?.cursor ?? null;
+    const knownTags = currentWorkSnapshot(tagSnapshot, readScope) ?? [];
     const [draft, setDraft] = useState<WorkInboxFilters>(() => inboxFilterCache.get(cacheKey) ?? {});
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [view, setView] = useState<WorkView>(() => {
@@ -40,81 +74,182 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [forbidden, setForbidden] = useState(false);
     const generation = useRef(0);
     const projectGeneration = useRef(0);
     const tagsGeneration = useRef(0);
+    const agentsGeneration = useRef(0);
+    const receiptGeneration = useRef(0);
     const previousRefreshKey = useRef(refreshKey);
     const filters = useRef<WorkInboxFilters>(attentionOnly ? {attention: 'true'} : inboxFilterCache.get(cacheKey) ?? {});
     const loadedPages = useRef(0);
     const inbox = useRef<HTMLElement>(null);
     const [returning, setReturning] = useState(() => position?.current?.scope === cacheKey);
+    const [readingCue,setReadingCue] = useState('');
+    const [readError,setReadError] = useState('');
+    function invalidateRequests() {
+        generation.current++;
+        projectGeneration.current++;
+        tagsGeneration.current++;
+        agentsGeneration.current++;
+        receiptGeneration.current++;
+    }
+    function clearMetadata() {
+        setWorkSnapshot(null);
+        setAgentSnapshot(null);
+        setProjectSnapshot(null);
+        setTagSnapshot(null);
+        setProjectError('');
+        setProjectLoading(false);
+        setReadingCue('');
+        setReadError('');
+    }
+    function denyAccess() {
+        invalidateRequests();
+        clearMetadata();
+        pausedAccess.current = true;
+        setLoading(false);
+        setForbidden(true);
+        setError('Refresh workspace access before loading this work again.');
+    }
     async function load(after?: string, pages = 1) {
+        const scope = readScope;
+        if (!scopeIsCurrent(scope)) return;
         const ticket = ++generation.current;
+        const current = () => ticket === generation.current && scopeIsCurrent(scope);
         setLoading(true);
         setError('');
+        setForbidden(false);
         try {
             const applied = filters.current;
             let page = await api.workInbox(workspaceId, after, applied);
             const loaded = [...page.items];
             let count = 1;
-            while (count < pages && page.next_cursor && ticket === generation.current) {
+            while (count < pages && page.next_cursor && current()) {
                 page = await api.workInbox(workspaceId, page.next_cursor, applied);
                 loaded.push(...page.items);
                 count++;
             }
-            if (ticket !== generation.current)
-                return;
-            setItems(previous => Array.from(new Map((after ? [...previous, ...loaded] : loaded).map(item => [item.id, item])).values()));
-            setCursor(page.next_cursor);
+            if (!current()) return;
+            setWorkSnapshot(previous => {
+                if (!current()) return previous;
+                const existing = currentWorkSnapshot(previous, scope)?.items ?? [];
+                return {scope, value: {items: Array.from(new Map((after ? [...existing, ...loaded] : loaded).map(item => [item.id, item])).values()), cursor: page.next_cursor}};
+            });
             loadedPages.current = after ? loadedPages.current + count : count;
         }
         catch (cause) {
-            if (ticket === generation.current)
+            if (current()) {
+                if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+                    denyAccess();
+                    return;
+                }
+                setWorkSnapshot(previous => !current() || retainWorkAfterFailure(cause instanceof ApiError ? cause.status : undefined, previous?.scope ?? null, scope) ? previous : null);
                 setError(cause instanceof Error ? cause.message : 'Unable to load work.');
+            }
         }
         finally {
-            if (ticket === generation.current)
+            if (current())
                 setLoading(false);
         }
     }
     async function loadProjects(after?: string) {
+        const scope = readScope;
+        if (!scopeIsCurrent(scope)) return;
         const ticket = ++projectGeneration.current;
+        const current = () => ticket === projectGeneration.current && scopeIsCurrent(scope);
         setProjectLoading(true);
         setProjectError('');
         try {
             const page = await api.projects(workspaceId, after);
-            if (ticket !== projectGeneration.current) return;
-            setProjects(previous => after ? [...previous, ...page.items.filter(item => !previous.some(old => old.id === item.id))] : page.items);
-            setProjectCursor(page.next_cursor);
-        } catch {
-            if (ticket === projectGeneration.current) setProjectError('Project choices could not be loaded.');
+            if (!current()) return;
+            setProjectSnapshot(previous => {
+                if (!current()) return previous;
+                const existing = currentWorkSnapshot(previous, scope)?.items ?? [];
+                return {scope, value: {items: after ? [...existing, ...page.items.filter(item => !existing.some(old => old.id === item.id))] : page.items, cursor: page.next_cursor}};
+            });
+        } catch (cause) {
+            if (current()) {
+                if (cause instanceof ApiError && [401, 403].includes(cause.status)) { denyAccess(); return; }
+                setProjectSnapshot(previous => !current() || retainWorkAfterFailure(cause instanceof ApiError ? cause.status : undefined, previous?.scope ?? null, scope) ? previous : null);
+                setProjectError('Project choices could not be loaded.');
+            }
         } finally {
-            if (ticket === projectGeneration.current) setProjectLoading(false);
+            if (current()) setProjectLoading(false);
         }
     }
     async function loadTags() {
+        const scope = readScope;
+        if (!scopeIsCurrent(scope)) return;
         const ticket = ++tagsGeneration.current;
+        const current = () => ticket === tagsGeneration.current && scopeIsCurrent(scope);
         try {
             const result = await api.workTags(workspaceId);
-            if (ticket === tagsGeneration.current) setKnownTags(result.items);
-        } catch {
-            if (ticket === tagsGeneration.current) setKnownTags([]);
+            if (current()) setTagSnapshot({scope, value: result.items});
+        } catch (cause) {
+            if (current()) {
+                if (cause instanceof ApiError && [401, 403].includes(cause.status)) { denyAccess(); return; }
+                setTagSnapshot(null);
+            }
+        }
+    }
+    async function loadAgents() {
+        const scope = readScope;
+        if (!scopeIsCurrent(scope)) return;
+        const ticket = ++agentsGeneration.current;
+        const current = () => ticket === agentsGeneration.current && scopeIsCurrent(scope);
+        try {
+            const rows = await api.orgAgents(workspaceId);
+            if (current()) setAgentSnapshot({scope, value: rows});
+        } catch (cause) {
+            if (current()) {
+                if (cause instanceof ApiError && [401, 403].includes(cause.status)) { denyAccess(); return; }
+                setAgentSnapshot(null);
+            }
         }
     }
     useEffect(() => {
-        setItems([]);
-        setCursor(null);
-        void load(undefined, position?.current?.scope === cacheKey ? position.current.pages : 1);
+        invalidateRequests();
+        clearMetadata();
+        setLoadedScope(null);
+        setError('');
+        setForbidden(false);
+        setLoading(true);
+        if (!access || !workReadScopeMatches(readScope, currentReadScope())) return invalidateRequests;
+        pausedAccess.current = false;
+        setAccessPaused(false);
+        setSessionExpired(false);
+        setLoadedScope(readScope);
+        void load(undefined, position?.current?.scope === cacheKey ? position.current.pages : loadedPages.current || 1);
         if (!attentionOnly) {
             void loadProjects();
             void loadTags();
         }
-        let active = true;
-        void api.orgAgents(workspaceId).then(rows => { if (active)
-            setAgents(rows); }).catch(() => { if (active)
-            setAgents([]); });
-        return () => { active = false; generation.current++; projectGeneration.current++; tagsGeneration.current++; };
-    }, [workspaceId, attentionOnly]);
+        void loadAgents();
+        return invalidateRequests;
+    }, [cacheKey, access]);
+    useEffect(() => {
+        const pause = (expired: boolean) => {
+            pausedAccess.current = true;
+            accessEpoch.current++;
+            invalidateRequests();
+            clearMetadata();
+            setLoadedScope(null);
+            setAccessPaused(true);
+            setSessionExpired(expired);
+            setLoading(true);
+            setError('');
+            setForbidden(false);
+        };
+        const expire = () => pause(true);
+        const refreshAccess = () => pause(false);
+        window.addEventListener('agentic_company:session-expired', expire);
+        window.addEventListener('agentic_company:permissions-refresh', refreshAccess);
+        return () => {
+            window.removeEventListener('agentic_company:session-expired', expire);
+            window.removeEventListener('agentic_company:permissions-refresh', refreshAccess);
+        };
+    }, []);
     useEffect(() => {
         if (refreshKey !== previousRefreshKey.current) {
             previousRefreshKey.current = refreshKey;
@@ -124,7 +259,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     }, [refreshKey]);
     useEffect(() => {
         const saved = position?.current;
-        if (!position || !saved || saved.scope !== cacheKey || selectedTaskId || loading || error || !returning) return;
+        if (!canShowWork || !position || !saved || saved.scope !== cacheKey || selectedTaskId || loading || error || !returning) return;
         const frame = window.requestAnimationFrame(() => {
             const row = inbox.current?.querySelector<HTMLAnchorElement>(`[data-task-id="${CSS.escape(saved.id)}"]`);
             const list = row?.closest('.work-inbox-list');
@@ -139,15 +274,30 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
             setReturning(false);
         });
         return () => window.cancelAnimationFrame(frame);
-    }, [cacheKey, selectedTaskId, loading, error, position, returning]);
+    }, [cacheKey, selectedTaskId, loading, error, position, returning, canShowWork]);
     function apply(next: WorkInboxFilters) {
         if (position) position.current = null;
         setReturning(false);
-        filters.current = next;
-        inboxFilterCache.set(cacheKey, next);
-        setItems([]);
-        setCursor(null);
+        const normalized = normalizeWorkFilters(next);
+        filters.current = normalized;
+        inboxFilterCache.set(cacheKey, normalized);
+        setWorkSnapshot(null);
+        loadedPages.current = 0;
         void load();
+    }
+    function chooseQuickView(next: WorkQuickView) {
+        setDraft(current => selectWorkQuickView(current, next));
+        apply(selectWorkQuickView(filters.current, next));
+    }
+    function clearFilter(key: WorkFilterKey) {
+        setDraft(current => removeWorkFilter(current, key));
+        apply(removeWorkFilter(filters.current, key));
+        searchInput.current?.focus();
+    }
+    function clearFilters() {
+        setDraft({});
+        apply({});
+        allTasksButton.current?.focus();
     }
     function chooseView(next: WorkView) {
         setView(next);
@@ -158,25 +308,33 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         event.preventDefault();
         navigate(path);
     };
-    const mine = filters.current.owner === 'mine';
-    const attention = filters.current.attention === 'true';
-    const filterCount = [filters.current.kind, !mine && filters.current.owner, filters.current.project_id, filters.current.tag].filter(Boolean).length;
-    const filtered = Boolean(filterCount || mine || attention || filters.current.q);
-    const [readingCue,setReadingCue] = useState('');
-    const [readError,setReadError] = useState('');
-
+    const quickView = workQuickView(filters.current);
+    const chips = workFilterChips(filters.current, projects);
+    const filterCount = [filters.current.kind, filters.current.owner !== 'mine' && filters.current.owner, filters.current.project_id, filters.current.tag].filter(Boolean).length;
+    const filtered = chips.length > 0;
+    const resultState = workInboxResultState({loading, error: !!error, forbidden, itemCount: items.length, cursor});
     async function markRead(item:WorkInboxItem) {
-        if(!item.attention || readingCue)return;
+        const scope = readScope;
+        if(!item.attention || readingCue || !canShowWork || !scopeIsCurrent(scope))return;
+        const ticket = ++receiptGeneration.current;
+        const current = () => ticket === receiptGeneration.current && scopeIsCurrent(scope);
         setReadingCue(item.id);
         setReadError('');
         try {
             const receipt=await api.markTaskAttentionRead(workspaceId,item.id,item.attention.cue);
-            setItems(current=>current.map(row=>row.id===item.id && row.attention?.cue===receipt.cue
-              ? {...row,attention:receipt} : row));
+            if (!current()) return;
+            setWorkSnapshot(previous => {
+                const value = currentWorkSnapshot(previous, scope);
+                return value && current() ? {scope, value: {...value, items: value.items.map(row => row.id === item.id && row.attention?.cue === receipt.cue
+                    ? {...row, attention: receipt} : row)}} : previous;
+            });
         } catch(cause) {
-            setReadError(cause instanceof Error ? cause.message : 'Could not mark task as read.');
+            if (current()) {
+                if (cause instanceof ApiError && [401, 403].includes(cause.status)) { denyAccess(); return; }
+                setReadError(cause instanceof Error ? cause.message : 'Could not mark task as read.');
+            }
         } finally {
-            setReadingCue('');
+            if (current()) setReadingCue('');
         }
     }
 
@@ -186,6 +344,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         const status = workItemStatus(item);
         return <li key={item.id}><a className="work-inbox-row" href={path}
           data-task-id={item.id} aria-current={item.id === selectedTaskId ? 'page' : undefined} onClick={event => {
+            if (!scopeIsCurrent(readScope)) { event.preventDefault(); return; }
             if (position && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 const row = event.currentTarget;
                 position.current = {scope:cacheKey, id:item.id, pages:loadedPages.current, scrollY:window.scrollY,
@@ -195,7 +354,6 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
             open(path)(event);
           }}>
           <div className="work-inbox-summary"><strong dir="auto">{item.title}</strong>
-            {item.expected_result?.trim() && <p className="work-inbox-result" dir="auto">{item.expected_result}</p>}
             {(item.kind === 'mission' || item.priority !== 'normal' || item.due_on) && <small>
               {[item.kind === 'mission' && 'Mission', item.priority !== 'normal' && `${item.priority} priority`, item.due_on && `Due ${item.due_on}`].filter(Boolean).join(' · ')}
             </small>}
@@ -205,67 +363,103 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
             </small>}
             {!!item.tags?.length && <span className="work-inbox-tags">{item.tags.map(tag => <span key={tag} dir="auto">{tag}</span>)}</span>}
           </div>
-          <span className="work-inbox-owner" dir="auto"><Icon name="team" size={14}/>{ownerLabel}</span>
-          <span className="work-inbox-state" data-state={item.state} data-column={status.column}>{status.label}{status.qaLabel && <small>{status.qaLabel}</small>}</span>
+          <span className="work-inbox-owner"><Icon name={item.owner_type === 'agent' ? 'agent' : 'team'} size={14}/><bdi>{ownerLabel}</bdi></span>
+          <span className="work-inbox-state" data-state={item.state} data-column={status.column}><span>{status.label}</span>{status.qaLabel && <small>{status.qaLabel}</small>}</span>
           <Icon name="chevronRight"/>
         </a>{item.attention&&<div className="work-inbox-attention-receipt">
-          {item.attention.read ? <small>Read</small> : <button type="button" disabled={!!readingCue}
-            aria-label={`Mark ${item.title} as read`} onClick={()=>void markRead(item)}>Mark as read</button>}
+          {item.attention.read ? <small>Read</small> : <UiButton variant="quiet" disabled={!!readingCue}
+            aria-label={`Mark ${item.title} as read`} onClick={()=>void markRead(item)}>Mark as read</UiButton>}
         </div>}</li>;
     }
+    if (!canShowWork || forbidden) return <section ref={inbox} className="work-inbox" aria-label="Workspace work inbox">
+      <div className="work-inbox-header"><h2>{attentionOnly ? 'Work needing attention' : 'Work queue'}</h2></div>
+      {forbidden && canShowWork ? <div className="work-inbox-notice work-inbox-error" role="alert">
+        <div><strong>You do not have access to this work.</strong><p>Ask a workspace owner to check your access, then refresh it.</p></div>
+        <UiButton onClick={() => window.dispatchEvent(new Event('agentic_company:permissions-refresh'))}>Refresh access</UiButton>
+      </div> : <p className="work-inbox-loaded" role="status">{sessionExpired
+          ? 'Your session expired. Sign in again to reload this work.'
+          : 'Work is hidden while workspace access is checked.'}</p>}
+    </section>;
     return <section ref={inbox} className="work-inbox" aria-label="Workspace work inbox">
-    {readError&&attention&&<p role="alert">{readError}</p>}
-    <div className="section-heading"><div className="work-inbox-heading"><h2>{attentionOnly ? 'Work needing attention' : 'Work queue'}</h2>
-      {!attentionOnly && <div className="work-view-switch" role="group" aria-label="Task view">
-      <button type="button" aria-pressed={view === 'list'} onClick={() => chooseView('list')}>List</button>
-      <button type="button" aria-pressed={view === 'board'} onClick={() => chooseView('board')}>Board</button>
-      </div>}</div>
-      <div className="work-inbox-toolbar"><button type="button" disabled={loading} onClick={() => void load()}>Refresh</button>
-        {!attentionOnly && <ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}><Icon name="add"/> New task</ActionButton>}</div></div>
+    {readError&&<p role="alert">{readError}</p>}
+    <div className="work-inbox-header"><h2>{attentionOnly ? 'Work needing attention' : 'Work queue'}</h2>
+      <div className="work-inbox-actions">
+        <UiButton variant="quiet" disabled={loading} onClick={() => void load(undefined, loadedPages.current || 1)}><Icon name="refresh" size={15}/>Refresh</UiButton>
+        {!attentionOnly && <ActionButton permission="edit" type="button" className="ux-button ux-button-primary work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}><Icon name="add" size={16}/>New task</ActionButton>}
+      </div>
+    </div>
     {!attentionOnly && <form className="work-inbox-filters" onSubmit={event => {
       event.preventDefault();
-      apply({...draft, tag:draft.tag?.trim() || undefined, q:draft.q?.trim() || undefined});
+      const applied = normalizeWorkFilters(draft);
+      const focusInPanel = document.getElementById(filterPanelId)?.contains(document.activeElement);
+      setDraft(applied);
+      apply(applied);
       setFiltersOpen(false);
+      if (focusInPanel) filterToggle.current?.focus();
     }}>
-      <label>Search tasks <input dir="auto" type="search" value={draft.q ?? ''} maxLength={120} onChange={event => setDraft({...draft, q:event.target.value})}/></label>
-      <button type="button" className="work-inbox-my-tasks" aria-pressed={mine} onClick={() => {
-        const owner = mine ? undefined : 'mine';
-        setDraft(current => ({...current, owner}));
-        apply({...filters.current, owner});
-      }}>My tasks</button>
-      <button type="button" className="work-inbox-attention" aria-pressed={attention} onClick={() => {
-        const value = attention ? undefined : 'true';
-        setDraft(current => ({...current, attention:value}));
-        apply({...filters.current, attention:value});
-      }}>Needs attention</button>
-      <button className="work-inbox-filter-toggle" type="button" aria-expanded={filtersOpen}
-        aria-controls={filterPanelId} onClick={() => setFiltersOpen(current => !current)}>
-        Filters{filterCount ? ` (${filterCount})` : ''}
-      </button>
-      <div id={filterPanelId} className="work-inbox-filter-options" data-expanded={filtersOpen}>
-      <label>Task type <select value={draft.kind ?? ''} onChange={event => setDraft({...draft, kind:event.target.value as WorkInboxFilters['kind']})}><option value="">All tasks</option><option value="mission">Mission tasks</option><option value="standalone">Standalone tasks</option></select></label>
-      <label>Owner <select value={draft.owner ?? ''} onChange={event => setDraft({...draft, owner:event.target.value as WorkInboxFilters['owner']})}><option value="">All owners</option><option value="mine">My tasks</option><option value="agent">Agent tasks</option><option value="unassigned">Unassigned</option></select></label>
-      <label>Project <select value={draft.project_id ?? ''} onChange={event => setDraft({...draft, project_id:event.target.value})}><option value="">All projects</option>
-        {draft.project_id && !projects.some(project => project.id === draft.project_id) && <option value={draft.project_id}>Selected project</option>}
-        {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-      </select></label>
-      {projectCursor && <button type="button" disabled={projectLoading} onClick={() => void loadProjects(projectCursor)}>More projects</button>}
-      {projectError && <button type="button" onClick={() => void loadProjects()}>Retry projects</button>}
-      <label>Tag <input dir="auto" value={draft.tag ?? ''} maxLength={40} list={tagsListId} onChange={event => setDraft({...draft, tag:event.target.value})}/></label>
-      <datalist id={tagsListId}>{knownTags.map(label => <option key={label} value={label}/>)}</datalist>
+      <div className="work-inbox-filter-bar">
+        <div className="work-inbox-quick-views" role="group" aria-label="Task quick views">
+          <UiButton ref={allTasksButton} variant="quiet" aria-pressed={quickView === 'all'} onClick={() => chooseQuickView('all')}>All tasks</UiButton>
+          <UiButton variant="quiet" aria-pressed={quickView === 'mine'} onClick={() => chooseQuickView('mine')}>My tasks</UiButton>
+          <UiButton variant="quiet" aria-pressed={quickView === 'attention'} onClick={() => chooseQuickView('attention')}>Needs attention</UiButton>
+        </div>
+        <div className="work-inbox-search">
+          <label className="visually-hidden" htmlFor={searchId}>Search tasks</label>
+          <Icon name="search" size={16}/>
+          <input ref={searchInput} id={searchId} dir="auto" type="search" placeholder="Search tasks…" value={draft.q ?? ''} maxLength={120} onChange={event => setDraft({...draft, q:event.target.value})}/>
+          <UiButton type="submit" variant="quiet" disabled={loading}>Search</UiButton>
+        </div>
+        <UiButton ref={filterToggle} className="work-inbox-filter-toggle" variant="quiet" aria-expanded={filtersOpen}
+          aria-controls={filterPanelId} onClick={() => setFiltersOpen(current => !current)}>
+          <Icon name="settings" size={15}/>Filters{filterCount > 0 && <span className="work-filter-count">{filterCount}</span>}
+          <Icon name="chevronDown" size={13}/>
+        </UiButton>
+        <div className="work-view-switch" role="group" aria-label="Task view">
+          <UiButton variant="quiet" aria-pressed={view === 'list'} onClick={() => chooseView('list')}><Icon name="tasks" size={15}/>List</UiButton>
+          <UiButton variant="quiet" aria-pressed={view === 'board'} onClick={() => chooseView('board')}><Icon name="panel" size={15}/>Board</UiButton>
+        </div>
       </div>
-      <button type="submit" disabled={loading}>Apply</button>
-      {filtered && <button type="button" onClick={() => {setDraft({}); apply({});}}>Clear filters</button>}
+      <div id={filterPanelId} className="work-inbox-filter-options" hidden={!filtersOpen}>
+        <div className="work-inbox-filter-fields">
+          <label>Task type <select value={draft.kind ?? ''} onChange={event => setDraft({...draft, kind:event.target.value as WorkInboxFilters['kind']})}><option value="">All tasks</option><option value="mission">Mission tasks</option><option value="standalone">Standalone tasks</option></select></label>
+          <label>Owner <select value={draft.owner ?? ''} onChange={event => setDraft({...draft, owner:event.target.value as WorkInboxFilters['owner']})}><option value="">All owners</option><option value="mine">My tasks</option><option value="agent">Agent tasks</option><option value="unassigned">Unassigned</option></select></label>
+          <label>Project <select value={draft.project_id ?? ''} onChange={event => setDraft({...draft, project_id:event.target.value})}><option value="">All projects</option>
+            {draft.project_id && !projects.some(project => project.id === draft.project_id) && <option value={draft.project_id}>Selected project</option>}
+            {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+          </select></label>
+          <label>Tag <input dir="auto" placeholder="Choose or enter a tag" value={draft.tag ?? ''} maxLength={40} list={tagsListId} onChange={event => setDraft({...draft, tag:event.target.value})}/></label>
+          <datalist id={tagsListId}>{knownTags.map(label => <option key={label} value={label}/>)}</datalist>
+        </div>
+        <div className="work-inbox-filter-footer">
+          <div className="work-inbox-project-choices">
+            {projectLoading && <span role="status">Loading project choices…</span>}
+            {projectCursor && <UiButton variant="quiet" disabled={projectLoading} onClick={() => void loadProjects(projectCursor)}>More projects</UiButton>}
+            {projectError && <><span role="alert">{projectError}</span><UiButton variant="quiet" disabled={projectLoading} onClick={() => void loadProjects()}>Retry projects</UiButton></>}
+          </div>
+          <UiButton type="submit" disabled={loading}>Apply filters</UiButton>
+        </div>
+      </div>
+      {filtered && <div className="work-inbox-applied" aria-label="Applied task filters">
+        {chips.map(chip => <UiButton key={chip.key} variant="quiet" className="work-filter-chip"
+          aria-label={`Remove filter: ${chip.label}`} onClick={() => clearFilter(chip.key)}><bdi>{chip.label}</bdi><Icon name="close" size={12}/></UiButton>)}
+        <UiButton variant="quiet" className="work-inbox-clear" onClick={clearFilters}>Clear filters</UiButton>
+      </div>}
     </form>}
-    {error && <p role="alert">Work inbox could not be refreshed: {error}. <button type="button" onClick={() =>
-      void load(undefined, returning && position?.current?.scope === cacheKey ? position.current.pages : 1)}>Retry</button></p>}
-    {loading && <p role="status">Loading workspace work…</p>}
-    {!loading && !error && !items.length && !cursor && <div className="work-inbox-empty"><span className="work-inbox-empty-icon" aria-hidden="true"><Icon name="tasks"/></span><h3>{attentionOnly ? 'No work needs attention' : filtered ? 'No matching tasks' : 'No tasks yet'}</h3>
-      <p>{attentionOnly ? 'Blocked tasks and work that needs a decision appear here.' : filtered ? 'Change or clear the filters to see more work.' : access?.edit ? 'Create a task with an owner and expected result, or start a mission when several tasks need to move together.' : 'Tasks will appear here when an editor creates work.'}</p>
-      {!filtered && access?.edit && <div className="work-inbox-empty-actions"><ActionButton permission="edit" type="button" className="work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}>Create a task</ActionButton><a href={workspacePath(workspaceId, 'missions', 'new')} onClick={open(workspacePath(workspaceId, 'missions', 'new'))}>Start a mission →</a></div>}
+    {error && <div className="work-inbox-notice work-inbox-error" role="alert">
+      <div><strong>Tasks could not be refreshed.</strong>
+        <p>{error}</p>
+        {!!items.length && <p>Showing previously loaded tasks.</p>}
+      </div>
+      <UiButton onClick={() => void load(undefined, returning && position?.current?.scope === cacheKey ? position.current.pages : loadedPages.current || 1)}>Retry</UiButton>
     </div>}
-    {!loading && !error && !items.length && cursor && <p role="status">No matches in the tasks checked so far.</p>}
-    {!!items.length && <p className="work-inbox-loaded" role="status">{items.length} {items.length === 1 ? 'task' : 'tasks'}{cursor || view === 'board' ? ' loaded' : ''}</p>}
+    {loading && <p className="work-inbox-loaded" role="status">{items.length ? 'Refreshing tasks…' : 'Loading tasks…'}</p>}
+    {resultState === 'empty' && <div className="work-inbox-empty"><span className="work-inbox-empty-icon" aria-hidden="true"><Icon name="tasks"/></span><h3>{attentionOnly ? 'No work needs attention' : filtered ? 'No matching tasks' : 'No tasks yet'}</h3>
+      <p>{attentionOnly ? 'Blocked tasks and work that needs a decision appear here.' : filtered ? 'Change or clear the filters to see more work.' : access?.edit ? 'Create a task with an owner and expected result, or start a mission when several tasks need to move together.' : 'Tasks will appear here when an editor creates work.'}</p>
+      {!attentionOnly && filtered && <UiButton className="work-inbox-empty-clear" onClick={clearFilters}>Clear filters</UiButton>}
+      {!filtered && access?.edit && <div className="work-inbox-empty-actions"><ActionButton permission="edit" type="button" className="ux-button ux-button-primary work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}>Create a task</ActionButton><a href={workspacePath(workspaceId, 'missions', 'new')} onClick={open(workspacePath(workspaceId, 'missions', 'new'))}>Start a mission →</a></div>}
+    </div>}
+    {resultState === 'partial' && <div className="work-inbox-notice" role="status"><div><strong>No matches in the tasks checked so far.</strong><p>More tasks are available to check. Load more to continue.</p></div></div>}
+    {!!items.length && !loading && <p className="work-inbox-loaded" role="status">{items.length} {items.length === 1 ? 'task' : 'tasks'} loaded{cursor ? ' · More available' : ''}</p>}
     {!!items.length && (view === 'list' ?
       <div className="work-inbox-table">
         <div className="work-inbox-columns" aria-hidden="true"><span>Task</span><span>Owner</span><span>Status</span></div>
@@ -278,6 +472,6 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
           {cards.length ? <ul className="work-inbox-list">{cards.map(workCard)}</ul> : <p>No loaded tasks</p>}
         </section>;
       })}</div>)}
-    {!error && cursor && <button type="button" disabled={loading} onClick={() => void load(cursor)}>Load more work</button>}
+    {!error && cursor && <div className="work-inbox-pagination"><UiButton disabled={loading} onClick={() => void load(cursor)}>Load more work<Icon name="chevronDown" size={14}/></UiButton></div>}
   </section>;
 }

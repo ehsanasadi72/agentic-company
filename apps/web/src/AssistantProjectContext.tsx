@@ -59,12 +59,13 @@ export default function AssistantProjectContext({ workspaceId, project, onChange
     const retained = project && !projects.some(item => item.id === project.id);
     return <div className="assistant-project-context">
         <label htmlFor={fieldId}>Project context</label>
-        <select id={fieldId} value={project?.id ?? ''} disabled={disabled} dir="auto"
+        <select id={fieldId} value={project?.id ?? ''} disabled={disabled} dir="auto" aria-describedby={project ? fieldId + '-help' : undefined}
             onChange={event => onChange(projects.find(item => item.id === event.currentTarget.value) ?? null)}>
-            <option value="">Entire workspace</option>
+            <option value="">No project selected</option>
             {retained && <option value={project.id}>{project.name}</option>}
             {projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
+        {project && <small id={fieldId + '-help'}>Included as background in your request.</small>}
         {loading && <small role="status">Loading projects…</small>}
         {failed && <div className="assistant-project-context-error" role="alert">
             <span>Could not load projects.</span>

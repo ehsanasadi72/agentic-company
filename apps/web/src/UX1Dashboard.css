@@ -5,9 +5,9 @@
 .ux-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .ux-dashboard > * { min-width: 0; }
 .agentic-company-ui .ux-dashboard .workspace-header h1 {
-  font-size: clamp(27px,2.4vw,34px);
+  font-size: clamp(26px,2.2vw,30px);
   letter-spacing: -.035em;
-  font-weight: 650;
+  font-weight: 600;
 }
 .ux-dashboard .workspace-header .workspace-home-kicker {
   margin: 0 0 8px;
@@ -69,14 +69,15 @@
   width: 100%;
   min-width: 0;
   min-height: 38px;
-  max-height: 170px;
+  max-height: 154px;
   padding: 7px 8px;
-  resize: vertical;
+  resize: none;
   border: 0;
   border-radius: 5px;
   background: transparent;
   color: var(--ux-text);
   font-size: 14px;
+  line-height: 24px;
 }
 .agentic-company-ui :is(.overview-prompt .ux-button-primary, .assistant-desk .assistant-send) {
   --ux-action: var(--ux-lead-action);
@@ -98,6 +99,18 @@
 }
 .overview-prompt-tools fieldset { min-width: 0; max-width: 100%; }
 .overview-prompt-tools > * { min-width: 0; max-width: 100%; }
+.overview-composer-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.overview-prompt-examples { flex: 1 1 auto; gap: 7px; }
+.overview-context { min-width: 0; max-width: 100%; }
+.overview-context[open] { flex-basis: 100%; }
+.overview-context summary { min-height: 34px; align-content: center; cursor: pointer; color: var(--ux-muted); font-size: 12px; }
+.overview-context summary > span:first-child { color: var(--ux-text); }
+.overview-context-selection { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-start: 7px; max-width: 100%; overflow-wrap: anywhere; }
+.overview-context-selection bdi { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overview-context:not([open]) .overview-context-selection:has(bdi) { color: var(--ux-accent); }
+.overview-context .overview-prompt-tools { padding-top: 12px; align-items: start; border-top: 1px solid var(--ux-line); }
+.overview-context .conversation-attachments { flex: 1 1 260px; }
+.overview-context .assistant-project-context { flex: 0 1 250px; }
 .agentic-company-ui .overview-prompt-examples button {
   display: inline-flex;
   align-items: center;
@@ -138,6 +151,8 @@
 .overview-focus :is(h2,p) { margin: 0; overflow-wrap: anywhere; }
 .overview-focus h2 { font-size: 14px; }
 .overview-focus p { margin-block-start: 2px; font-size: 13px; color: var(--ux-muted); }
+.overview-focus-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb,var(--ux-accent) 10%,transparent); color: var(--ux-accent); }
+.overview-focus[data-kind="review"] .overview-focus-icon { color: var(--ux-warning); background: color-mix(in srgb,var(--ux-warning) 12%,transparent); }
 .ux-dashboard-primary, .ux-dashboard-section-head a, .overview-architecture-link, .ux-dashboard-create a {
   display: inline-flex;
   min-height: 36px;
@@ -163,8 +178,9 @@
 .overview-project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .overview-project-card {
   display: grid;
-  gap: 13px;
-  padding: 18px;
+  gap: 14px;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 20px;
   border: 1px solid var(--ux-line);
   border-radius: var(--ux-radius-panel);
   background: var(--ux-surface);
@@ -188,9 +204,24 @@
   background: color-mix(in srgb, var(--ux-info) 12%, var(--ux-surface));
   color: var(--ux-info);
 }
-.overview-project-card h3 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
-.overview-project-card p { margin: -3px 0 0; color: var(--ux-muted); font-size: 13px; overflow-wrap: anywhere; }
+.overview-project-card h3 { margin: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.overview-project-card p { margin: 5px 0 0; color: var(--ux-muted); font-size: 13px; overflow-wrap: anywhere; }
 .overview-project-card footer { padding-top: 10px; border-top: 1px solid var(--ux-line); color: var(--ux-accent); font-size: 12px; }
+.overview-project-intro p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.overview-card-outcome { display: flex; align-items: start; gap: 9px; padding: 11px 12px; background: var(--ux-page); border: 1px solid var(--ux-line); border-radius: 8px; }
+.overview-card-outcome > svg { flex: none; margin-top: 2px; color: var(--ux-accent); }
+.overview-card-outcome > div { min-width: 0; }
+.overview-card-outcome small { color: var(--ux-muted); font-size: 11px; }
+.overview-card-outcome p { margin-top: 3px; font-size: 12px; color: var(--ux-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.overview-participants { display: inline-flex; align-items: center; }
+.overview-participants .overview-agent-avatar { width: 27px; height: 27px; border: 2px solid var(--ux-surface); font-size: 9px; }
+.overview-participants .overview-agent-avatar + .overview-agent-avatar { margin-inline-start: -5px; }
+.overview-participant-more { margin-inline-start: 4px; color: var(--ux-muted); }
+.overview-project-card footer > span:nth-child(2) { margin-inline-start: auto; color: var(--ux-muted); }
+.overview-empty-card { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 20px; border: 1px solid var(--ux-line); border-radius: var(--ux-radius-panel); background: var(--ux-surface); }
+.overview-empty-card > svg { color: var(--ux-accent); }
+.overview-empty-card p { margin: 4px 0 0; font-size: 13px; color: var(--ux-muted); }
+.overview-empty-card > a { display: inline-flex; gap: 5px; align-items: center; min-height: 36px; margin-inline-start: auto; font-size: 13px; }
 .ux-dashboard-work-list, .overview-latest, .overview-roster, .ux-dashboard-attention ul, .overview-site-links {
   margin: 0;
   padding: 0;
@@ -243,7 +274,13 @@
 }
 .overview-latest a { color: var(--ux-text); text-decoration: none; }
 .overview-latest a:hover { text-decoration: underline; }
-.overview-activity summary, .overview-other-starts summary { min-height: 36px; align-content: center; color: var(--ux-muted); font-size: 13px; }
+.overview-activity summary, .overview-other-starts summary, .overview-architecture > summary { min-height: 36px; align-content: center; color: var(--ux-muted); font-size: 13px; cursor: pointer; }
+.overview-architecture > .ux-overview-map { margin-top: 10px; }
+.overview-context-list { padding: 0; margin: 0; list-style: none; }
+.overview-context-list a { display: flex; align-items: center; gap: 9px; min-height: 39px; font-size: 12px; color: var(--ux-muted); text-decoration: none; }
+.overview-context-list a:hover { color: var(--ux-text); }
+.overview-context-list strong { margin-inline-start: auto; color: var(--ux-text); font-size: 13px; font-weight: 600; }
+.agentic-company-ui .overview-refresh { justify-self: start; display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; color: var(--ux-muted); font-size: 12px; }
 .ux-dashboard-attention li + li { margin-top: 8px; }
 .ux-dashboard-attention a { display: grid; gap: 2px; text-decoration: none; }
 .ux-dashboard-attention strong { overflow-wrap: anywhere; }
@@ -255,6 +292,8 @@
   .overview-console { gap: 18px; }
   .overview-prompt { flex-wrap: wrap; justify-content: end; }
   .overview-prompt .ux-button-primary { max-width: 100%; white-space: normal; }
+  .overview-prompt textarea { flex-basis: 100%; }
+  .overview-context { flex-basis: 100%; }
   .overview-project-grid { grid-template-columns: minmax(0, 1fr); }
   .overview-focus { grid-template-columns: auto minmax(0, 1fr); }
   .overview-focus .ux-dashboard-primary { grid-column: 2; }

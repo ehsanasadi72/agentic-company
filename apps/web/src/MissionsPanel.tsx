@@ -13,6 +13,7 @@ import { useLinkedSection } from './useLinkedSection';
 import PatchProposalPanel from './PatchProposalPanel';
 import StaticQAPanel from './StaticQAPanel';
 import MissionTaskBoard from './MissionTaskBoard';
+import MissionResults from './MissionResults';
 import {Icon} from './ui/Icon';
 import RepairProgressCard from './RepairProgressCard';
 import {useVisibleRead} from './useVisibleRead';
@@ -122,12 +123,20 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
             const current = ['review_ready', 'reviewed', 'changes_required'].includes(mission.state) ? 3 : hasWork ? 2 : mission.state === 'draft' ? 0 : 1;
             return <li key={label} aria-current={index === current ? 'step' : undefined}>{label}</li>;
           })}</ol>
+          {hasWork && <nav className="mission-section-links" aria-label="Mission sections">
+            <a href={'#results-' + mission.id}>Results</a>
+            <a href={'#tasks-' + mission.id}>Tasks</a>
+            <a href={'#delivery-' + mission.id}>Execution evidence</a>
+          </nav>}
           {hasRepairReadiness && <div id={'repair-' + mission.id} tabIndex={-1}>
             <CoordinateRepairPanel key={`${mission.id}:${mission.plan_sha256}:${mission.state}`} workspaceId={workspaceId} mission={mission}
               report={repairReport} loading={repairLoading} errorReading={repairError} onRefresh={() => { setRepairRevision(value => value + 1); void store.refresh(); }} onPrepared={()=>{
               setWorkRevision(value=>value+1);
               void store.refresh();
             }}/></div>}
+          {hasWork && <MissionResults workspaceId={workspaceId} missionId={mission.id}
+            planSha={mission.plan_sha256 ?? null} revision={`${mission.state}:${workRevision}:${repairRevision}`}
+            navigate={navigate}/>}
           {mission.proposal && <details className="mission-proposal" id={'plan-' + mission.id} tabIndex={-1}
             open={mission.state === 'proposed' || undefined}>
             <summary>Plan and acceptance criteria</summary>
@@ -154,9 +163,10 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
             <MissionPlanRequest key={mission.id} workspaceId={workspaceId} mission={mission} store={store}/>
           </div>}
           {hasWork && <>
-            <div className="mission-work-options"><a href={'#tasks-' + mission.id}>Coordinate Tasks ↓</a><a href={'#delivery-' + mission.id}>Inspect code & evidence ↓</a></div>
-            <p className="quiet">Code work needs a prepared repository and worktree. Research and advisory Tasks can start without one.</p>
-            <a className="text-button" href={workspacePath(workspaceId, 'settings')}>Open repository setup →</a>
+            <details className="mission-code-setup"><summary>Repository setup for code work</summary>
+              <p className="quiet">Code work needs a prepared repository and worktree. Research and advisory tasks can start without one.</p>
+              <a className="text-button" href={workspacePath(workspaceId, 'settings')}>Open repository setup →</a>
+            </details>
             <section id={'tasks-' + mission.id} tabIndex={-1}><MissionTaskBoard key={workRevision} workspaceId={workspaceId} missionId={mission.id} navigate={navigate}/></section>
             <section id={'delivery-' + mission.id} tabIndex={-1}><MissionEvidence workspaceId={workspaceId} mission={mission} onStateChange={store.refresh}/></section>
           </>}

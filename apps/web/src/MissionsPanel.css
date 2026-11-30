@@ -88,3 +88,32 @@
   padding-block: 6px;
   cursor: pointer;
 }
+
+/* Selected missions use the same semantic surfaces as the workspace reference. */
+.agentic-company-ui .mission-detail-list > .mission-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.agentic-company-ui .mission-detail-list .mission-card-top { align-items: center; }
+.agentic-company-ui .mission-detail-list .mission-card-top h2 { font-size: clamp(22px, 2.3vw, 30px); letter-spacing: -.035em; max-width: 40ch; }
+.agentic-company-ui .mission-detail-list .mission-state { border-color: var(--ux-line); color: var(--ux-muted); background: var(--ux-surface); font-size: 12px; }
+.agentic-company-ui .mission-detail-list .mission-state.warning { color: var(--ux-warning); background: var(--ux-warning-surface); border-color: var(--ux-warning-border); }
+.agentic-company-ui .mission-detail-list .mission-proposal { padding: 16px 0; border-block: 1px solid var(--ux-line); color: var(--ux-muted); font-size: 14px; }
+.agentic-company-ui .mission-detail-list .mission-proposal > summary { color: var(--ux-text); font-weight: 600; cursor: pointer; min-height: 28px; }
+.agentic-company-ui .mission-detail-list .mission-proposal :is(h3,h4,strong) { color: var(--ux-text); }
+.agentic-company-ui .mission-detail-list .mission-proposal strong { font-size: 14px; }
+.agentic-company-ui .mission-detail-list .mission-proposal small { margin-block-start: 4px; color: var(--ux-muted); font-size: 12px; }
+.agentic-company-ui .mission-detail-list .mission-evidence { background: var(--ux-surface); border-color: var(--ux-line); padding: 22px; }
+.agentic-company-ui .mission-detail-list .mission-evidence :is(p,label) { font-size: 14px; color: var(--ux-muted); }
+.agentic-company-ui .mission-detail-list .mission-evidence button { background: var(--ux-raised); border-color: var(--ux-control); color: var(--ux-text); }
+.agentic-company-ui .mission-section-links { display: flex; flex-wrap: wrap; gap: 6px; width: fit-content; padding: 5px; border-radius: 8px; background: var(--ux-surface); margin-block: 20px; }
+.mission-section-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: 5px; text-decoration: none; color: var(--ux-muted); font-size: 13px; font-weight: 600; }
+.mission-section-links a:hover { background: var(--ux-raised); color: var(--ux-text); }
+.mission-code-setup { margin-block: 20px; color: var(--ux-muted); font-size: 13px; }
+.mission-code-setup > summary { cursor: pointer; min-height: 32px; padding-block: 6px; }
+@media (max-width: 650px) {
+  .agentic-company-ui .mission-detail-list .mission-card-top { align-items: start; }
+  .agentic-company-ui .mission-detail-list .mission-evidence { padding: 16px; }
+}
