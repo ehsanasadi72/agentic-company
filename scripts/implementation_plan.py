@@ -2,19 +2,21 @@
 """Validate and read the implementation plan; never execute implementation work.
 
 Only ``render`` writes files, and only the generated Markdown reading views.
-Progress evidence uses gate/status and executed/failed/skipped counts. A PASS
-means at least one required check executed, with zero failures and skips. For
-manual review gates, one completed review counts as one executed check.
+Progress evidence binds selected checks to source and an explicit evidence class.
+It validates recorded receipts; it does not execute checks or authenticate claims.
 """
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter, deque
+import hashlib
 import json
+import math
 from pathlib import Path, PurePosixPath
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +25,17 @@ COMMIT = re.compile(r"[0-9a-fA-F]{40}\Z")
 STATUSES = ("not_started", "in_progress", "blocked", "in_review", "done", "deferred")
 ACTIVE = frozenset({"in_progress", "in_review", "blocked"})
 VERDICTS = frozenset({"PASS", "FAIL", "SKIPPED", "NOT_RUN", "PARTIAL", "BLOCKED"})
+CHECK_VERDICTS = VERDICTS - {"PARTIAL"}
+EVIDENCE_CLASSES = frozenset({"source", "unit_fixture", "browser_fixture", "real_service", "live_model", "human_review"})
+GATE_CLASSES = {
+    "plan": {"source", "unit_fixture", "human_review"},
+    "docs": {"source", "unit_fixture", "human_review"},
+    "api-unit": {"unit_fixture"}, "api-scope": {"unit_fixture", "real_service"},
+    "postgres": {"real_service"}, "docker": {"real_service"}, "web": {"unit_fixture"},
+    "browser": {"browser_fixture", "human_review"}, "live-model": {"live_model"},
+}
+COMPLETION_CLASSES = {gate: classes - {"source", "human_review"} for gate, classes in GATE_CLASSES.items()}
+SHA256 = re.compile(r"[0-9a-fA-F]{64}\Z")
 CONTRACTS = frozenset(f"C{i}" for i in range(1, 10))
 ARRAY_FIELDS = (
     "depends_on", "contracts", "read_paths", "write_paths", "new_paths",
@@ -66,7 +79,10 @@ def unique_json(pairs):
 
 def read_json(path):
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json)
+        def invalid_constant(value):
+            raise ValueError(f"Non-JSON numeric constant: {value}")
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json,
+                          parse_constant=invalid_constant)
     except (OSError, ValueError) as error:
         raise ValueError(f"Cannot read {path}: {error}") from error
 
@@ -77,46 +93,327 @@ def source_exists(root, path, source_index):
              any(item.startswith(path.rstrip("/") + "/") for item in source_index))))
 
 
+def evidence_schema():
+    """Canonical structural contract, also published as evidence-schema.json.
+
+    Cross-field/source/class invariants are enforced by validate_evidence below.
+    This small schema uses only the keywords supported by _shape, keeping the
+    checked-in JSON and the dependency-free runtime contract identical.
+    """
+    text = {"type": "string", "minLength": 1, "maxLength": 1000}
+    sha1 = {"type": "string", "pattern": r"^[0-9a-fA-F]{40}$"}
+    sha256 = {"type": "string", "pattern": r"^[0-9a-fA-F]{64}$"}
+    nullable_sha1 = {**sha1, "type": ["string", "null"]}
+    def obj(properties, required=None):
+        return {"type": "object", "properties": properties,
+                "required": list(properties) if required is None else required, "additionalProperties": False}
+    def array(items, minimum=1):
+        return {"type": "array", "items": items, "minItems": minimum, "uniqueItems": True}
+    def choice(values):
+        return {"type": "string", "enum": sorted(values)}
+    browser = obj({"route": text, "entry_route": text, "fixture_id": text, "role": text,
+        "viewport": obj({"width": {"type": "integer", "minimum": 200, "maximum": 8192},
+                         "height": {"type": "integer", "minimum": 200, "maximum": 8192},
+                         "device_scale_factor": {"type": "number", "minimum": 0.5, "maximum": 4}}),
+        "theme": choice({"light", "dark"}), "mode": choice({"intercepted", "seeded"})})
+    check = obj({"id": text, "status": choice(CHECK_VERDICTS), "executed": {"type": "boolean"},
+                 "source_paths": array(text)})
+    binding = obj({"kind": choice({"exact_commit", "same_tree", "applicable_source"}), "reference": text,
+        "paths": array(obj({"path": text, "source_sha256": sha256, "tested_sha256": sha256}))},
+        ["kind", "reference"])
+    binding["allOf"] = [{"if": {"properties": {"kind": {"const": "applicable_source"}}},
+                         "then": {"required": ["paths"]}}]
+    artifact = obj({"id": text, "kind": choice({"screenshot", "report", "source"}), "reference": text,
+        "sha256": sha256, "commit": sha1, "source_tree": sha1, "tested_commit": nullable_sha1,
+        "tested_tree": nullable_sha1, "source_binding_sha256": sha256,
+        "check_ids": array(text), "browser": browser},
+        ["id", "kind", "reference", "sha256", "commit", "source_tree", "tested_commit", "tested_tree",
+         "source_binding_sha256", "check_ids"])
+    artifact["allOf"] = [{"if": {"properties": {"kind": {"const": "screenshot"}}},
+                          "then": {"required": ["browser"]}}]
+    props = {"schema_version": {"const": 1, "type": "integer"}, "id": text,
+        "gate": text, "status": choice(VERDICTS), "evidence_class": choice(EVIDENCE_CLASSES),
+        "commit": sha1, "source_tree": sha1, "tested_commit": nullable_sha1, "tested_tree": nullable_sha1,
+        "source_binding": binding,
+        "environment": obj({"kind": choice({"local", "ci", "disposable"}),
+            "source_mode": choice({"checkout", "partial_mirror"}), "fixture_id": text, "roles": array(text)}),
+        "selected_checks": array(text), "checks": array(check),
+        **{key: {"type": "integer", "minimum": 0} for key in ("executed", "failed", "skipped", "not_run")},
+        "command": {"type": "string", "minLength": 1, "maxLength": 16000}, "artifact": text,
+        "artifacts": array(artifact), "browser": browser,
+        "service": obj({"kind": choice({"postgres", "docker", "native_stack", "oidc"}),
+            "transport": {"const": "real_service"},
+            "instance_id": text, "configuration_sha256": sha256,
+            "role_context": choice({"restricted_database_roles", "local_operator", "secured_roles", "platform_admin"}),
+            "schema_revision": text, "image_digests": array({"type": "string", "pattern": r"^sha256:[0-9a-f]{64}$"})},
+            ["kind", "transport", "instance_id", "configuration_sha256", "role_context"]),
+        "model": obj({"kind": {"const": "native_inference"}, "transport": {"const": "live_provider"},
+            "provider_id": text, "model_id": text,
+            "configuration_sha256": sha256, "run_ids": array(text), "receipt_sha256": sha256}),
+        "review": obj({"reviewer_kind": {"const": "human"}, "reviewer_id": text,
+                       "method": choice({"visual", "usability", "semantic"}), "reviewed_evidence_ids": array(text)}),
+        "reason": text}
+    optional = {"command", "artifact", "artifacts", "browser", "service", "model", "review", "reason"}
+    schema = obj(props, [key for key in props if key not in optional])
+    schema.update({"$schema": "https://json-schema.org/draft/2020-12/schema",
+                   "title": "Agentic Company plan evidence record v1",
+                   "description": "One recorded evidence observation; semantic validation is implementation_plan.validate_evidence.",
+                   "anyOf": [{"required": ["command"]}, {"required": ["artifact"]}],
+                   "allOf": []})
+    for kind, required in (("browser_fixture", ["browser", "artifacts"]),
+                           ("real_service", ["service"]), ("live_model", ["model"]),
+                           ("human_review", ["review"])):
+        schema["allOf"].append({"if": {"properties": {"evidence_class": {"const": kind}}},
+                                "then": {"required": required}})
+    for gate, classes in GATE_CLASSES.items():
+        schema["allOf"].append({"if": {"properties": {"gate": {"const": gate}}},
+                                "then": {"properties": {"evidence_class": choice(classes)}}})
+    schema["allOf"].append({"if": {"properties": {"status": {"const": "PASS"}}},
+        "then": {"properties": {"executed": {"minimum": 1}, "failed": {"const": 0},
+            "skipped": {"const": 0}, "not_run": {"const": 0},
+            "checks": {"items": {"properties": {"status": {"const": "PASS"}, "executed": {"const": True}}}}}}})
+    schema["x-semantic-invariants"] = ["exact source binding", "complete selected-check coverage",
+        "consistent outcome counts", "matching artifact identity and browser context",
+        "unique evidence and check identities", "compatible service roles and gate",
+        "safe public references", "latest qualifying class and exact completed commit"]
+    return schema
+
+
+def _shape(value, spec, label, errors):
+    """Validate the bounded JSON Schema vocabulary emitted by evidence_schema."""
+    types = {"object": lambda x: isinstance(x, dict), "array": lambda x: isinstance(x, list),
+             "string": lambda x: isinstance(x, str), "integer": lambda x: type(x) is int,
+             "number": lambda x: type(x) is int or type(x) is float and math.isfinite(x),
+             "boolean": lambda x: type(x) is bool, "null": lambda x: x is None}
+    expected = spec.get("type")
+    if expected and not any(types[kind](value) for kind in ([expected] if isinstance(expected, str) else expected)):
+        errors.append(f"{label}: invalid type")
+        return
+    if "const" in spec and (value != spec["const"] or type(value) is not type(spec["const"])):
+        errors.append(f"{label}: must equal {spec['const']!r}")
+    if "enum" in spec and value not in spec["enum"]:
+        errors.append(f"{label}: unsupported value")
+    if isinstance(value, dict):
+        for key in spec.get("required", []):
+            if key not in value:
+                errors.append(f"{label}: missing required field {key}")
+        properties = spec.get("properties", {})
+        if spec.get("additionalProperties") is False:
+            for key in value.keys() - properties.keys():
+                errors.append(f"{label}: unknown field {key}")
+        for key in value.keys() & properties.keys():
+            _shape(value[key], properties[key], f"{label}.{key}", errors)
+    if isinstance(value, list):
+        if len(value) < spec.get("minItems", 0):
+            errors.append(f"{label}: needs at least {spec['minItems']} items")
+        if spec.get("uniqueItems") and len({json.dumps(item, sort_keys=True) for item in value}) != len(value):
+            errors.append(f"{label}: duplicate items")
+        for index, item in enumerate(value):
+            _shape(item, spec.get("items", {}), f"{label}[{index}]", errors)
+    if isinstance(value, str):
+        if (len(value) < spec.get("minLength", 0) or len(value) > spec.get("maxLength", float("inf"))
+                or spec.get("minLength", 0) > 0 and not value.strip()):
+            errors.append(f"{label}: invalid text length")
+        if "pattern" in spec and not re.search(spec["pattern"], value):
+            errors.append(f"{label}: invalid format")
+    if type(value) in {int, float}:
+        if value < spec.get("minimum", -float("inf")) or value > spec.get("maximum", float("inf")):
+            errors.append(f"{label}: outside allowed bounds")
+    for child in spec.get("allOf", []):
+        _shape(value, child, label, errors)
+    if "anyOf" in spec:
+        failures = []
+        for child in spec["anyOf"]:
+            attempt = []
+            _shape(value, child, label, attempt)
+            failures.append(attempt)
+        if all(failures):
+            errors.append(f"{label}: requires a command or artifact reference")
+    if "if" in spec:
+        condition = []
+        _shape(value, spec["if"], label, condition)
+        if not condition:
+            _shape(value, spec.get("then", {}), label, errors)
+
+
+def safe_public_reference(value):
+    if not nonempty(value) or "%" in value or any(char.isspace() or ord(char) < 32 for char in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        if parsed.query or parsed.username or parsed.password:
+            return False
+        if parsed.fragment and not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", parsed.fragment):
+            return False
+        if parsed.scheme:
+            if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.port is not None:
+                return False
+            path = unquote(parsed.path)
+            if any(ord(char) < 32 or char.isspace() for char in path) or any(
+                    part.startswith(".") and part != ".github" for part in path.split("/")):
+                return False
+            return bool(re.fullmatch(r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(?:"
+                r"(?:blob|tree)/[0-9a-fA-F]{40}/[^?#]+|commit/[0-9a-fA-F]{40}|"
+                r"actions/runs/[0-9]+(?:/artifacts/[0-9]+)?|pull/[0-9]+)", parsed.path))
+        if parsed.netloc or not safe_path(parsed.path):
+            return False
+        return not any(part.startswith(".") and part != ".github" for part in PurePosixPath(parsed.path).parts)
+    except ValueError:
+        return False
+
+
+def source_binding_hash(binding):
+    return hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _evidence_semantics(row, label, errors):
+    if not safe_public_reference(row["source_binding"]["reference"]):
+        errors.append(f"{label}: unsafe public source reference")
+    if "artifact" in row and not safe_public_reference(row["artifact"]):
+        errors.append(f"{label}: unsafe public artifact reference")
+    binding, env = row["source_binding"], row["environment"]
+    target = row["commit"].lower(), row["source_tree"].lower()
+    tested = tuple(value.lower() if value is not None else None for value in (row["tested_commit"], row["tested_tree"]))
+    if binding["kind"] == "exact_commit":
+        if target != tested or env["source_mode"] != "checkout":
+            errors.append(f"{label}: exact_commit requires the actual matching checkout commit and tree")
+    elif binding["kind"] == "same_tree":
+        if tested[0] is None or tested[1] != target[1] or env["source_mode"] != "checkout":
+            errors.append(f"{label}: same_tree requires an actual tested checkout with the identical tree")
+    elif env["source_mode"] == "partial_mirror" and tested != (None, None):
+        errors.append(f"{label}: partial_mirror must not claim a tested Git commit or tree")
+    elif env["source_mode"] == "checkout" and None in tested:
+        errors.append(f"{label}: checkout requires tested_commit and tested_tree")
+    paths = {}
+    for entry in binding.get("paths", []):
+        if not safe_path(entry["path"]) or entry["path"] in paths:
+            errors.append(f"{label}: invalid or duplicate source binding path")
+        paths[entry["path"]] = entry
+        if entry["source_sha256"].lower() != entry["tested_sha256"].lower():
+            errors.append(f"{label}: source/tested file hash mismatch")
+    if binding["kind"] != "applicable_source" and paths:
+        errors.append(f"{label}: file applicability belongs in applicable_source")
+    ids = [check["id"] for check in row["checks"]]
+    if len(ids) != len(set(ids)):
+        errors.append(f"{label}: duplicate or contradictory check IDs")
+    if set(ids) != set(row["selected_checks"]):
+        errors.append(f"{label}: selected_checks must exactly match recorded check IDs")
+    for check in row["checks"]:
+        if check["status"] == "PASS" and not check["executed"]:
+            errors.append(f"{label}: PASS check must have executed")
+        if check["status"] in {"NOT_RUN", "BLOCKED"} and check["executed"]:
+            errors.append(f"{label}: an unrun check cannot have executed")
+        for path in check["source_paths"]:
+            if not safe_path(path):
+                errors.append(f"{label}: unsafe check source path")
+            if binding["kind"] == "applicable_source" and path not in paths:
+                errors.append(f"{label}: check source path is not covered by applicable_source")
+    expected = {"executed": sum(check["executed"] for check in row["checks"]),
+                "failed": sum(check["status"] == "FAIL" for check in row["checks"]),
+                "skipped": sum(check["status"] == "SKIPPED" for check in row["checks"]),
+                "not_run": sum(check["status"] in {"NOT_RUN", "BLOCKED"} for check in row["checks"])}
+    if any(row[key] != value for key, value in expected.items()):
+        errors.append(f"{label}: outcome counts contradict the recorded checks")
+    statuses = {check["status"] for check in row["checks"]}
+    actual = "FAIL" if "FAIL" in statuses else next(iter(statuses)) if len(statuses) == 1 else "PARTIAL"
+    if row["status"] != actual:
+        errors.append(f"{label}: status contradicts selected-check outcomes ({actual})")
+    if row["status"] == "PASS" and not (row["executed"] > 0 and row["failed"] == row["skipped"] == row["not_run"] == 0):
+        errors.append(f"{label}: PASS requires executed > 0, failed = 0, skipped = 0 and not_run = 0")
+    kind = row["evidence_class"]
+    if kind in {"real_service", "live_model"} and "not_applicable" in env["roles"]:
+        errors.append(f"{label}: real service/live checks require actual role contexts")
+    if kind == "real_service":
+        service = row["service"]
+        if row["gate"] == "postgres" and (service["kind"] != "postgres" or "schema_revision" not in service
+                                           or service["role_context"] != "restricted_database_roles"):
+            errors.append(f"{label}: postgres requires a migrated real PostgreSQL and restricted database roles")
+        if row["gate"] == "docker" and (service["kind"] not in {"docker", "native_stack"} or not service.get("image_digests")):
+            errors.append(f"{label}: docker requires actual named image digests")
+        if service["kind"] == "oidc" and service["role_context"] != "secured_roles":
+            errors.append(f"{label}: real IdP evidence requires secured role contexts")
+    browser = row.get("browser")
+    if browser:
+        if browser["fixture_id"] != env["fixture_id"] or browser["role"] not in env["roles"]:
+            errors.append(f"{label}: browser fixture/role differs from its environment")
+        for key in ("route", "entry_route"):
+            path = browser[key]
+            if not path.startswith("/") or path.startswith("//") or any(c in path for c in "?#\\\n\r"):
+                errors.append(f"{label}: browser routes must be ordinary internal pathnames")
+    artifacts = row.get("artifacts", [])
+    if len({item["id"] for item in artifacts}) != len(artifacts):
+        errors.append(f"{label}: duplicate artifact IDs")
+    covered = set()
+    for artifact in artifacts:
+        if not safe_public_reference(artifact["reference"]):
+            errors.append(f"{label}: unsafe public artifact reference")
+        if any(artifact[key] != row[key] for key in ("commit", "source_tree", "tested_commit", "tested_tree")):
+            errors.append(f"{label}: artifact source identity differs from its evidence")
+        if artifact["source_binding_sha256"] != source_binding_hash(binding):
+            errors.append(f"{label}: artifact source binding differs from its evidence")
+        if not set(artifact["check_ids"]) <= set(ids):
+            errors.append(f"{label}: artifact names an unselected check")
+        covered.update(artifact["check_ids"])
+        if artifact["kind"] == "screenshot" and artifact["browser"] != browser:
+            errors.append(f"{label}: screenshot browser context differs from its evidence")
+    if kind == "browser_fixture":
+        if not any(item["kind"] == "screenshot" for item in artifacts) or set(ids) - covered:
+            errors.append(f"{label}: browser checks require bound screenshots/reports covering the selection")
+    if kind == "human_review" and row["review"]["method"] in {"visual", "usability"} and not browser:
+        errors.append(f"{label}: visual/usability review requires the reviewed browser context")
+
+
 def validate_evidence(task_id, task, state, gates, errors):
     rows = state.get("evidence")
     if not isinstance(rows, list):
         errors.append(f"{task_id}: progress evidence must be an array of check objects")
         return
-    latest = {}
+    latest, by_id, artifact_refs = {}, {}, {}
+    schema = evidence_schema()
     for number, row in enumerate(rows, 1):
         label = f"{task_id}: evidence {number}"
         if not isinstance(row, dict):
             errors.append(f"{label} must be an object, not an expected-evidence string")
             continue
-        gate, verdict = row.get("gate"), row.get("status")
+        gate, verdict, kind = row.get("gate"), row.get("status"), row.get("evidence_class")
         if not isinstance(gate, str) or gate not in gates:
             errors.append(f"{label} has unknown gate {gate!r}")
-        else:
-            latest[gate] = row
-        if not isinstance(verdict, str) or verdict not in VERDICTS:
-            errors.append(f"{label} has invalid status {verdict!r}")
-        for count in ("executed", "failed", "skipped"):
-            if count in row and (type(row[count]) is not int or row[count] < 0):
-                errors.append(f"{label}: {count} must be a nonnegative integer")
-        if verdict == "PASS" and not (
-                type(row.get("executed")) is int and row["executed"] > 0
-                and type(row.get("failed")) is int and row["failed"] == 0
-                and type(row.get("skipped")) is int and row["skipped"] == 0):
-            errors.append(f"{label}: PASS requires executed > 0, failed = 0 and skipped = 0")
-        if verdict == "PASS" and not any(nonempty(row.get(key)) for key in ("command", "artifact")):
-            errors.append(f"{label}: PASS requires a command or artifact reference")
-        if "commit" in row and (not isinstance(row["commit"], str) or not COMMIT.fullmatch(row["commit"])):
-            errors.append(f"{label}: commit must be a full 40-character Git SHA")
+        start = len(errors)
+        _shape(row, schema, label, errors)
+        if len(errors) != start:
+            continue
+        if gate not in GATE_CLASSES:
+            errors.append(f"{label}: gate has no evidence-class policy")
+        if row["id"] in by_id:
+            errors.append(f"{label}: duplicate or contradictory evidence ID {row['id']}")
+        by_id[row["id"]] = row
+        latest[gate, kind] = row
+        _evidence_semantics(row, label, errors)
+        for artifact in row.get("artifacts", []):
+            identity = {key: value for key, value in artifact.items() if key not in {"id", "check_ids"}}
+            prior = artifact_refs.get(artifact["reference"])
+            if prior is not None and prior != identity:
+                errors.append(f"{label}: contradictory identity for the same artifact reference")
+            artifact_refs[artifact["reference"]] = identity
+    for row in by_id.values():
+        if row["evidence_class"] == "human_review":
+            for reviewed_id in row["review"]["reviewed_evidence_ids"]:
+                reviewed = by_id.get(reviewed_id)
+                if (reviewed is None or reviewed is row or reviewed["evidence_class"] == "human_review"
+                        or reviewed["commit"] != row["commit"] or reviewed["source_tree"] != row["source_tree"]
+                        or row.get("browser") != reviewed.get("browser")):
+                    errors.append(f"{task_id}: human review does not match an identified source/browser record")
     if state.get("status") != "done":
         return
     for gate in task.get("gates", []) if isinstance(task.get("gates"), list) else []:
         if not isinstance(gate, str):
             continue
-        row = latest.get(gate)
-        if row is None or row.get("status") != "PASS":
+        qualifying = [row for (record_gate, kind), row in latest.items()
+                      if record_gate == gate and kind in COMPLETION_CLASSES.get(gate, set())]
+        failed_review = any(row["status"] == "FAIL" for (record_gate, _), row in latest.items() if record_gate == gate)
+        if not qualifying or failed_review or any(row["status"] != "PASS" for row in qualifying):
             errors.append(f"{task_id}: done requires latest PASS evidence for gate {gate}")
-        elif (not isinstance(row.get("commit"), str) or not COMMIT.fullmatch(row["commit"])
-              or row["commit"].lower() != str(state.get("commit", "")).lower()):
+        elif any(row["commit"].lower() != str(state.get("commit", "")).lower() for row in qualifying):
             errors.append(f"{task_id}: latest {gate} evidence commit differs or is missing; "
                           "done requires evidence.commit matching the completed commit")
 

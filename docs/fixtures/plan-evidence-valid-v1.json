@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-unit-receipt",
+  "gate": "api-unit",
+  "status": "PASS",
+  "evidence_class": "unit_fixture",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tested_commit": null,
+  "tested_tree": null,
+  "source_binding": {
+    "kind": "applicable_source",
+    "reference": "docs/fixtures/plan-evidence-valid-v1.json",
+    "paths": [
+      {
+        "path": "scripts/implementation_plan.py",
+        "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "tested_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ]
+  },
+  "environment": {
+    "kind": "local",
+    "source_mode": "partial_mirror",
+    "fixture_id": "synthetic-schema-fixture",
+    "roles": [
+      "not_applicable"
+    ]
+  },
+  "command": "synthetic validation fixture; no real check is claimed",
+  "selected_checks": [
+    "fixture.scope",
+    "fixture.duplicate"
+  ],
+  "checks": [
+    {
+      "id": "fixture.scope",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/implementation_plan.py"
+      ]
+    },
+    {
+      "id": "fixture.duplicate",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/implementation_plan.py"
+      ]
+    }
+  ],
+  "executed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "not_run": 0,
+  "reason": "Synthetic schema-test data only; never copy this as a completion receipt."
+}

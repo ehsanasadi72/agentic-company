@@ -36,6 +36,7 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 
 - `apps/api/agentic_company/main.py`
 - `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/missions_api.py`
 
 #### Proposed new paths
 
@@ -50,11 +51,13 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/agentic_company/authorized_routes.py`
 - `file:apps/api/agentic_company/main.py`
 - `file:apps/api/tests/test_action_readiness.py`
+- `file:apps/api/agentic_company/missions_api.py`
+- `mission-planning-admission`
 
 #### Implementation steps
 
 - Use FND-04 mappings to implement C5 for the finite initial action set; reject unsupported scope/action combinations.
-- Delegate checks to current permission/configuration/budget/prerequisite logic without reserving money or changing state.
+- Delegate checks to current permission/configuration/budget/prerequisite logic without reserving money or changing state. Extract the unchanged pure new-attempt guard from missions_api.py so existing start/readiness routes and the projection share it.
 - Return supported, authorized and ready dimensions separately with safe reason/remediation keys and observed/stale times.
 - Add role/scope/current-config tests and verify actual admission rechecks a formerly ready response.
 
@@ -356,6 +359,8 @@ None.
 #### Proposed new paths
 
 - `scripts/tests/test_workspace_recovery_browser.py` (proposed)
+- `scripts/smoke_workspace_journeys_browser.py` (proposed)
+- `scripts/tests/test_workspace_journeys_browser.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -367,6 +372,9 @@ None.
 - `file:.github/workflows/ci.yml`
 - `file:scripts/smoke_workspace_recovery_browser.py`
 - `file:scripts/tests/test_workspace_recovery_browser.py`
+- `file:scripts/smoke_workspace_journeys_browser.py`
+- `file:scripts/tests/test_workspace_journeys_browser.py`
+- `local-browser-journey`
 
 #### Implementation steps
 
@@ -374,6 +382,7 @@ None.
 - Capture Home, Work, Mission and one failure state at 1366x768 with the same data in both themes.
 - Record the exact normal entry path, observed result and all NOT_RUN service/provider cases.
 - Run the existing normal-route synthetic recovery scenario in a disposable CI browser when the implementation executor has no browser. Pin standard actions/browser tooling, reject unexpected API requests and writes, capture current source/tested SHA and both-theme laptop/narrow states, upload bounded screenshot/report artifacts, and record failure or missing checks explicitly. Do not fetch a browser back through artifacts or silently change product acceptance.
+- Complete the normal keyless manual-task and configured native-conversation journeys through the production UI and a fresh disposable Local API/SQLite database. Use public API setup and the existing native worker with an explicit deterministic provider transport fixture. Verify reload/persistence, bind reports to source and roles, and distinguish real Local service/worker behavior from unrun live-provider, OIDC and PostgreSQL gates. Reuse the existing Playwright tooling and CI browser; do not change product behavior.
 
 #### Acceptance criteria
 

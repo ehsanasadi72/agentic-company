@@ -1,0 +1,968 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "browser_fixture"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "browser",
+          "artifacts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "real_service"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "service"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "live_model"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "human_review"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "review"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "plan"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "human_review",
+              "source",
+              "unit_fixture"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "docs"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "human_review",
+              "source",
+              "unit_fixture"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "api-unit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "unit_fixture"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "api-scope"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "real_service",
+              "unit_fixture"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "postgres"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "real_service"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "docker"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "real_service"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "web"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "unit_fixture"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "browser"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "browser_fixture",
+              "human_review"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "live-model"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "enum": [
+              "live_model"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PASS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "items": {
+              "properties": {
+                "executed": {
+                  "const": true
+                },
+                "status": {
+                  "const": "PASS"
+                }
+              }
+            }
+          },
+          "executed": {
+            "minimum": 1
+          },
+          "failed": {
+            "const": 0
+          },
+          "not_run": {
+            "const": 0
+          },
+          "skipped": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "command"
+      ]
+    },
+    {
+      "required": [
+        "artifact"
+      ]
+    }
+  ],
+  "description": "One recorded evidence observation; semantic validation is implementation_plan.validate_evidence.",
+  "properties": {
+    "artifact": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "artifacts": {
+      "items": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "screenshot"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "browser"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "browser": {
+            "additionalProperties": false,
+            "properties": {
+              "entry_route": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "fixture_id": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "mode": {
+                "enum": [
+                  "intercepted",
+                  "seeded"
+                ],
+                "type": "string"
+              },
+              "role": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "route": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "theme": {
+                "enum": [
+                  "dark",
+                  "light"
+                ],
+                "type": "string"
+              },
+              "viewport": {
+                "additionalProperties": false,
+                "properties": {
+                  "device_scale_factor": {
+                    "maximum": 4,
+                    "minimum": 0.5,
+                    "type": "number"
+                  },
+                  "height": {
+                    "maximum": 8192,
+                    "minimum": 200,
+                    "type": "integer"
+                  },
+                  "width": {
+                    "maximum": 8192,
+                    "minimum": 200,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "width",
+                  "height",
+                  "device_scale_factor"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "route",
+              "entry_route",
+              "fixture_id",
+              "role",
+              "viewport",
+              "theme",
+              "mode"
+            ],
+            "type": "object"
+          },
+          "check_ids": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "commit": {
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "report",
+              "screenshot",
+              "source"
+            ],
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "source_binding_sha256": {
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "source_tree": {
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "type": "string"
+          },
+          "tested_commit": {
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tested_tree": {
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reference",
+          "sha256",
+          "commit",
+          "source_tree",
+          "tested_commit",
+          "tested_tree",
+          "source_binding_sha256",
+          "check_ids"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "browser": {
+      "additionalProperties": false,
+      "properties": {
+        "entry_route": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "fixture_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "intercepted",
+            "seeded"
+          ],
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "route": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "theme": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "type": "string"
+        },
+        "viewport": {
+          "additionalProperties": false,
+          "properties": {
+            "device_scale_factor": {
+              "maximum": 4,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "height": {
+              "maximum": 8192,
+              "minimum": 200,
+              "type": "integer"
+            },
+            "width": {
+              "maximum": 8192,
+              "minimum": 200,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "device_scale_factor"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "route",
+        "entry_route",
+        "fixture_id",
+        "role",
+        "viewport",
+        "theme",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "checks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "executed": {
+            "type": "boolean"
+          },
+          "id": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_paths": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "status": {
+            "enum": [
+              "BLOCKED",
+              "FAIL",
+              "NOT_RUN",
+              "PASS",
+              "SKIPPED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "executed",
+          "source_paths"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "command": {
+      "maxLength": 16000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "commit": {
+      "pattern": "^[0-9a-fA-F]{40}$",
+      "type": "string"
+    },
+    "environment": {
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ci",
+            "disposable",
+            "local"
+          ],
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "source_mode": {
+          "enum": [
+            "checkout",
+            "partial_mirror"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source_mode",
+        "fixture_id",
+        "roles"
+      ],
+      "type": "object"
+    },
+    "evidence_class": {
+      "enum": [
+        "browser_fixture",
+        "human_review",
+        "live_model",
+        "real_service",
+        "source",
+        "unit_fixture"
+      ],
+      "type": "string"
+    },
+    "executed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "gate": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "id": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "model": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "native_inference"
+        },
+        "model_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "receipt_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "type": "string"
+        },
+        "run_ids": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "transport": {
+          "const": "live_provider"
+        }
+      },
+      "required": [
+        "kind",
+        "transport",
+        "provider_id",
+        "model_id",
+        "configuration_sha256",
+        "run_ids",
+        "receipt_sha256"
+      ],
+      "type": "object"
+    },
+    "not_run": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "reason": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "review": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "semantic",
+            "usability",
+            "visual"
+          ],
+          "type": "string"
+        },
+        "reviewed_evidence_ids": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reviewer_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reviewer_kind": {
+          "const": "human"
+        }
+      },
+      "required": [
+        "reviewer_kind",
+        "reviewer_id",
+        "method",
+        "reviewed_evidence_ids"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "selected_checks": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "service": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_sha256": {
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "type": "string"
+        },
+        "image_digests": {
+          "items": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "instance_id": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "docker",
+            "native_stack",
+            "oidc",
+            "postgres"
+          ],
+          "type": "string"
+        },
+        "role_context": {
+          "enum": [
+            "local_operator",
+            "platform_admin",
+            "restricted_database_roles",
+            "secured_roles"
+          ],
+          "type": "string"
+        },
+        "schema_revision": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "transport": {
+          "const": "real_service"
+        }
+      },
+      "required": [
+        "kind",
+        "transport",
+        "instance_id",
+        "configuration_sha256",
+        "role_context"
+      ],
+      "type": "object"
+    },
+    "skipped": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "source_binding": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "applicable_source"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "paths"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "applicable_source",
+            "exact_commit",
+            "same_tree"
+          ],
+          "type": "string"
+        },
+        "paths": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "source_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "type": "string"
+              },
+              "tested_sha256": {
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "source_sha256",
+              "tested_sha256"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reference": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "source_tree": {
+      "pattern": "^[0-9a-fA-F]{40}$",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "BLOCKED",
+        "FAIL",
+        "NOT_RUN",
+        "PARTIAL",
+        "PASS",
+        "SKIPPED"
+      ],
+      "type": "string"
+    },
+    "tested_commit": {
+      "pattern": "^[0-9a-fA-F]{40}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tested_tree": {
+      "pattern": "^[0-9a-fA-F]{40}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "gate",
+    "status",
+    "evidence_class",
+    "commit",
+    "source_tree",
+    "tested_commit",
+    "tested_tree",
+    "source_binding",
+    "environment",
+    "selected_checks",
+    "checks",
+    "executed",
+    "failed",
+    "skipped",
+    "not_run"
+  ],
+  "title": "Agentic Company plan evidence record v1",
+  "type": "object",
+  "x-semantic-invariants": [
+    "exact source binding",
+    "complete selected-check coverage",
+    "consistent outcome counts",
+    "matching artifact identity and browser context",
+    "unique evidence and check identities",
+    "compatible service roles and gate",
+    "safe public references",
+    "latest qualifying class and exact completed commit"
+  ]
+}

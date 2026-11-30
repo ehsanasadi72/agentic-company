@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Validate implementation receipts against exact source bindings, selected checks and distinct fixture, browser, service, model and human-review evidence.
+
 - Capture the production React recovery journey in an independent CI browser matrix with exact source/fixture provenance, request guards and retained failure evidence.
 
 - Make fixture evaluations use invocation-bound pytest outcome receipts, distinguish skipped and partial work, and run web behavior tests before the candidate production build.

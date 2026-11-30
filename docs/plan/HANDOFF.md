@@ -74,18 +74,25 @@ Give the implementer the selected card, related contract sections, current files
 
 A task is done only when its acceptance behavior exists on an identified commit, dependencies are satisfied, required checks actually ran, independent review is recorded where required, and documentation/evidence match the resulting behavior. A local-only implementation may use `local_reason` instead of a PR reference, but must state why and cannot claim remote integration. Missing environment evidence keeps the task in review/blocked until the required gate is obtained or an explicit scoped release decision removes that requirement.
 
-`progress.json` is not a marketing dashboard. Each entry stores status, branch, PR or local reason, commit, evidence records and notes. Evidence records use the literal fields `gate`, `status`, `commit`, `command` or `artifact`, `executed`, `failed` and `skipped`. The evidence `commit` must match the completed task commit. `status` is the verdict, such as `PASS`, not an alternative field named `verdict`. Required gates must have PASS evidence; FAIL/PARTIAL/NOT_RUN/BLOCKED results cannot be hidden by a passing unrelated test. Maintain sanitized public summaries and keep real installation credentials or private reports outside the repository.
+`progress.json` is not a marketing dashboard. Each entry stores status, branch, PR or local reason, commit, evidence records and notes. Its task/status/card API remains unchanged. Evidence objects follow the [version 1 evidence schema](evidence-schema.json) and the [machine-checked receipt rules](VALIDATION.md#machine-checked-completion-receipts). The existing `gate`, `status`, `commit`, `command` or `artifact`, `executed`, `failed` and `skipped` fields remain; source binding, class, environment, selected checks and `not_run` make their meaning explicit. `status` is the verdict, not a field named `verdict`.
+
+Every required gate needs passing executed evidence from its qualifying class on the completed task's exact commit. A source inspection does not satisfy unit execution; fixtures do not satisfy real PostgreSQL/Docker or live-provider work; browser capture is distinct from human review. A later required FAIL/PARTIAL/NOT_RUN/BLOCKED result cannot be hidden by an earlier pass or an unrelated test. Do not reuse a receipt ID for a new execution.
+
+For a partial source mirror, identify the verified target commit/tree, use `source_binding.kind: applicable_source` with matching per-file source/tested hashes, and leave `tested_commit`/`tested_tree` null. Do not claim a nonexistent checkout. A different tested PR merge SHA needs verified identical trees or an explicit reviewed applicability binding. The coordinator migrates existing receipts only from actual historical commands, check identities and source verification; missing proof remains missing.
+
+Browser evidence records the normal entry route, capture route, fixture, role, theme and viewport. Its screenshot/report hashes and source identities must match that context. Keep public references sanitized and immutable where possible; private reports, credentials, signed artifact URLs and installation-specific payloads stay outside the repository. The validator checks the receipt's consistency; independent review still verifies that the named checks and artifacts actually support the claim.
 
 ## Completion packet
 
 ```text
 Task ID and objective:
 Base SHA / result SHA / branch / PR:
+Evidence class / environment / target tree / tested source binding:
 Implemented behavior:
 Preserved contracts and any reviewed additive change:
 Changed files:
 Acceptance criteria -> evidence mapping:
-Commands and actual pass/fail/skip counts:
+Commands, selected check IDs and actual executed/fail/skip/unrun counts:
 Browser route, role, fixture, viewport and screenshot references if relevant:
 Provider/DB/Docker/IdP checks: executed versus NOT_RUN:
 Migration, compatibility and recovery notes:

@@ -16,7 +16,251 @@
           "artifact": "docs/plan/BASELINE_DELTA.md",
           "executed": 19,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-01-plan-b18633f",
+          "evidence_class": "unit_fixture",
+          "source_tree": "a45298ea0bfdc39a3449f32de064d204b2071be8",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b18633f6789d3da8e563d065702fba9cc86c226e",
+            "paths": [
+              {
+                "path": "docs/plan/TASKS.md",
+                "source_sha256": "e298f47c510ebeaa14e7505dbb996fdf6cc7a79c6bc9a211dbfb7c64ca79c51b",
+                "tested_sha256": "e298f47c510ebeaa14e7505dbb996fdf6cc7a79c6bc9a211dbfb7c64ca79c51b"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "722a6101efcdbd80c6dce1a0463934aa76c8a2af2eee44af516de63b6302b87c",
+                "tested_sha256": "722a6101efcdbd80c6dce1a0463934aa76c8a2af2eee44af516de63b6302b87c"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "4564e1d4bb1e99031043633b3e23110baa3ee6fa1cb29128069c20f2d621266d",
+                "tested_sha256": "4564e1d4bb1e99031043633b3e23110baa3ee6fa1cb29128069c20f2d621266d"
+              },
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083",
+                "tested_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6",
+                "tested_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-synthetic-fixtures",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "plan.catalog",
+            "plan.render-deterministic"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "plan.catalog",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "scripts/implementation_plan.py"
+              ]
+            },
+            {
+              "id": "plan.render-deterministic",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/TASKS.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "scripts/implementation_plan.py"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "docs",
@@ -26,7 +270,104 @@
           "artifact": "docs/plan/BASELINE_DELTA.md",
           "executed": 3,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-01-docs-b18633f",
+          "evidence_class": "unit_fixture",
+          "source_tree": "a45298ea0bfdc39a3449f32de064d204b2071be8",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b18633f6789d3da8e563d065702fba9cc86c226e",
+            "paths": [
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "c0966265d214719b33a77481afcf4dab8da98e5ffcaa5437f459ae5f3a8e66a7",
+                "tested_sha256": "c0966265d214719b33a77481afcf4dab8da98e5ffcaa5437f459ae5f3a8e66a7"
+              },
+              {
+                "path": "docs/plan/BASELINE.md",
+                "source_sha256": "4168cb32787e928ace1a5bfd3464feba45f9bd6f0fca12cdbb0db92d1b57299f",
+                "tested_sha256": "4168cb32787e928ace1a5bfd3464feba45f9bd6f0fca12cdbb0db92d1b57299f"
+              },
+              {
+                "path": "docs/plan/BASELINE_DELTA.md",
+                "source_sha256": "9e3b83a5520767838b01243b4238415d92813fadfd4c4d565fb68d659d1b51b9",
+                "tested_sha256": "9e3b83a5520767838b01243b4238415d92813fadfd4c4d565fb68d659d1b51b9"
+              },
+              {
+                "path": "docs/plan/TASKS.md",
+                "source_sha256": "e298f47c510ebeaa14e7505dbb996fdf6cc7a79c6bc9a211dbfb7c64ca79c51b",
+                "tested_sha256": "e298f47c510ebeaa14e7505dbb996fdf6cc7a79c6bc9a211dbfb7c64ca79c51b"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "4564e1d4bb1e99031043633b3e23110baa3ee6fa1cb29128069c20f2d621266d",
+                "tested_sha256": "4564e1d4bb1e99031043633b3e23110baa3ee6fa1cb29128069c20f2d621266d"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "24ed20eee36b7eb1a7b918988da9c0f30bdcd21d362a5246c81018c246d19c63",
+                "tested_sha256": "24ed20eee36b7eb1a7b918988da9c0f30bdcd21d362a5246c81018c246d19c63"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "repository-docs-partial-mirror",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "docs.mkdocs-strict",
+            "submitted-files.public-language",
+            "submitted-files.whitespace"
+          ],
+          "checks": [
+            {
+              "id": "docs.mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/BASELINE.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/TASKS.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/BASELINE.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/progress.json",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/BASELINE.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/progress.json",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
       "notes": "FND-01 complete: catalog validation, 17 focused tests and deterministic-view comparison (19 checks); strict docs plus submitted-file public-text and whitespace scans (3 checks). Six submitted blobs matched the remote commit. Independent reviewer corrected tested-merge provenance before commit; remote head and tested merge have identical trees. No browser/runtime/provider completion inferred. Source mirror and source-index limits are explicit in BASELINE_DELTA.md."
@@ -46,7 +387,234 @@
           "artifact": "docs/plan/CONTRACT_MAP.md",
           "executed": 18,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-02-plan-9dcbfa0",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7a793badc633fc9053ff02fd44820ef240662f18",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c",
+            "paths": [
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "acfe6ac4bb6d302db8859ee6ee1b1d606028c842d869ecd90a6bfbda8f36cfbd",
+                "tested_sha256": "acfe6ac4bb6d302db8859ee6ee1b1d606028c842d869ecd90a6bfbda8f36cfbd"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "e44153afc336d419001037b2a7e3f5bd3dfb2297f41c9a57630fd7fe31ff83f4",
+                "tested_sha256": "e44153afc336d419001037b2a7e3f5bd3dfb2297f41c9a57630fd7fe31ff83f4"
+              },
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083",
+                "tested_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6",
+                "tested_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-synthetic-fixtures",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "plan.catalog"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "plan.catalog",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "scripts/implementation_plan.py"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "docs",
@@ -56,7 +624,128 @@
           "artifact": "docs/plan/CONTRACT_MAP.md",
           "executed": 3,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-02-docs-9dcbfa0",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7a793badc633fc9053ff02fd44820ef240662f18",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c",
+            "paths": [
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "c5bf350c782d3d8928a91b599348471d37e25dd72735b4fcf4a1b8caa18fe3fe",
+                "tested_sha256": "c5bf350c782d3d8928a91b599348471d37e25dd72735b4fcf4a1b8caa18fe3fe"
+              },
+              {
+                "path": "docs/plan/CONTRACTS.md",
+                "source_sha256": "b3382b6306fe9ff717d628b7151527fbe5820b5f3cd82e27b3197bbedc419d91",
+                "tested_sha256": "b3382b6306fe9ff717d628b7151527fbe5820b5f3cd82e27b3197bbedc419d91"
+              },
+              {
+                "path": "docs/plan/CONTRACT_MAP.md",
+                "source_sha256": "0a0075745c664386f4881b7dbb7dcacf06731328a99cf77b8afb60a760c6831a",
+                "tested_sha256": "0a0075745c664386f4881b7dbb7dcacf06731328a99cf77b8afb60a760c6831a"
+              },
+              {
+                "path": "docs/plan/DECISIONS.md",
+                "source_sha256": "87d70d2928d14da67aaaf93a5299738ecdcc5328d5367f9de2fc991a89800e9e",
+                "tested_sha256": "87d70d2928d14da67aaaf93a5299738ecdcc5328d5367f9de2fc991a89800e9e"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "acfe6ac4bb6d302db8859ee6ee1b1d606028c842d869ecd90a6bfbda8f36cfbd",
+                "tested_sha256": "acfe6ac4bb6d302db8859ee6ee1b1d606028c842d869ecd90a6bfbda8f36cfbd"
+              },
+              {
+                "path": "docs/plan/tasks-P0.md",
+                "source_sha256": "0d54b9cc3b606b5199ad1d67a8082d5c9f87a3d864d8ebd148e6d91672292de0",
+                "tested_sha256": "0d54b9cc3b606b5199ad1d67a8082d5c9f87a3d864d8ebd148e6d91672292de0"
+              },
+              {
+                "path": "docs/plan/tasks-P1.md",
+                "source_sha256": "5704478e1acb8b55f02df34e288b72180b5abf792e6a197539b1f1e1cbff093e",
+                "tested_sha256": "5704478e1acb8b55f02df34e288b72180b5abf792e6a197539b1f1e1cbff093e"
+              },
+              {
+                "path": "docs/plan/tasks-P2.md",
+                "source_sha256": "f884e928ceb86e36662a69c760a3eb3c7925f2a65d6a48b5d0584e216ffabf81",
+                "tested_sha256": "f884e928ceb86e36662a69c760a3eb3c7925f2a65d6a48b5d0584e216ffabf81"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e",
+                "tested_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "repository-docs-partial-mirror",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "docs.mkdocs-strict",
+            "submitted-files.public-language",
+            "submitted-files.whitespace"
+          ],
+          "checks": [
+            {
+              "id": "docs.mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/CONTRACTS.md",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/DECISIONS.md",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/CONTRACTS.md",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/DECISIONS.md",
+                "docs/plan/backlog.json",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/CONTRACTS.md",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/DECISIONS.md",
+                "docs/plan/backlog.json",
+                "docs/plan/tasks-P0.md",
+                "docs/plan/tasks-P1.md",
+                "docs/plan/tasks-P2.md",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
       "notes": "FND-02 complete: root and independent source review, catalog plus 17 plan-tool tests, strict docs and submitted-file public-text/whitespace checks. Nine remote blobs match local sources. DEL-02 explicitly owns the document-backed direct-content authorization hook and revoked-source regression. C3/C4/C5 are frozen additive targets; runtime acceptance is not inferred from contract review."
@@ -85,7 +774,234 @@
           "artifact": "docs/plan/ACTION_PATHS.md",
           "executed": 18,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-04-plan-e1bf7a5",
+          "evidence_class": "unit_fixture",
+          "source_tree": "16e1fc66671c66409d83c881b99bf8c36aeb4a2f",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/e1bf7a52e3dbc279bac247b90902c5e135f766d0",
+            "paths": [
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "722a6101efcdbd80c6dce1a0463934aa76c8a2af2eee44af516de63b6302b87c",
+                "tested_sha256": "722a6101efcdbd80c6dce1a0463934aa76c8a2af2eee44af516de63b6302b87c"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "4e5ccf449fb2faa860c9e5fd094905751ccc109f892ac916b8e177208ded554f",
+                "tested_sha256": "4e5ccf449fb2faa860c9e5fd094905751ccc109f892ac916b8e177208ded554f"
+              },
+              {
+                "path": "scripts/implementation_plan.py",
+                "source_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083",
+                "tested_sha256": "eed40737278e418a20a66cbdc6614d285414f8602f53e4b57a7877a262444083"
+              },
+              {
+                "path": "scripts/tests/test_implementation_plan.py",
+                "source_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6",
+                "tested_sha256": "5c7d6a0e7ae9f7719a5d1dce2d22c7214e95318fd8f8760c57a06d0705acb6a6"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "implementation-plan-synthetic-fixtures",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "plan.catalog"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "plan.catalog",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "scripts/implementation_plan.py"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "docs",
@@ -95,7 +1011,97 @@
           "artifact": "docs/plan/ACTION_PATHS.md",
           "executed": 3,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "fnd-04-docs-e1bf7a5",
+          "evidence_class": "unit_fixture",
+          "source_tree": "16e1fc66671c66409d83c881b99bf8c36aeb4a2f",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/e1bf7a52e3dbc279bac247b90902c5e135f766d0",
+            "paths": [
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "5b369cc8eb1d501a1bd879d39fa0edd7bb72c0f4fbd53b41177275a1cc3961b3",
+                "tested_sha256": "5b369cc8eb1d501a1bd879d39fa0edd7bb72c0f4fbd53b41177275a1cc3961b3"
+              },
+              {
+                "path": "docs/plan/ACTION_PATHS.md",
+                "source_sha256": "f839e541c685e074b45bccd6360c8eb10609270fd4c482c46f86a29cb3f5007f",
+                "tested_sha256": "f839e541c685e074b45bccd6360c8eb10609270fd4c482c46f86a29cb3f5007f"
+              },
+              {
+                "path": "docs/plan/ARCHITECTURE.md",
+                "source_sha256": "6afa0efea104b633ac103c724ff2d16383fb53bae0ab8814996b12ed102db819",
+                "tested_sha256": "6afa0efea104b633ac103c724ff2d16383fb53bae0ab8814996b12ed102db819"
+              },
+              {
+                "path": "docs/plan/BASELINE.md",
+                "source_sha256": "85fc5fa99fd26e7e4a701f616c2a0f29bc7466399b61753d116bd2ce77b2e8fa",
+                "tested_sha256": "85fc5fa99fd26e7e4a701f616c2a0f29bc7466399b61753d116bd2ce77b2e8fa"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "11d8c6356fa23ae71df9d4bb91a55845a5cc2a31e33a692e51d340ece15fd13e",
+                "tested_sha256": "11d8c6356fa23ae71df9d4bb91a55845a5cc2a31e33a692e51d340ece15fd13e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "repository-docs-partial-mirror",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "docs.mkdocs-strict",
+            "submitted-files.public-language",
+            "submitted-files.whitespace"
+          ],
+          "checks": [
+            {
+              "id": "docs.mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/ARCHITECTURE.md",
+                "docs/plan/BASELINE.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/ARCHITECTURE.md",
+                "docs/plan/BASELINE.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/ARCHITECTURE.md",
+                "docs/plan/BASELINE.md",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
       "notes": "FND-04 source inventory complete. Catalog + 17 focused tests; strict docs and submitted-file public-text/whitespace scans. Five blobs verified against remote source commit. Root reviewed action/scope/budget distinctions and checked named direct-model predicates. Live/provider/runtime acceptance remains separate."
@@ -133,7 +1139,777 @@
           "artifact": "scripts/tests/test_pytest_evidence.py",
           "executed": 44,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "qa-01-api-unit-aa25195",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7d5ba054a73a5a8cc4ceeba93ba1bdf989273e86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/aa2519535c529a5788005f3715dee9cb3d8e63f8",
+            "paths": [
+              {
+                "path": "scripts/eval_harness.py",
+                "source_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9",
+                "tested_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9"
+              },
+              {
+                "path": "scripts/evaluate_platform.py",
+                "source_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be",
+                "tested_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be"
+              },
+              {
+                "path": "scripts/pytest_evidence.py",
+                "source_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5",
+                "tested_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5"
+              },
+              {
+                "path": "scripts/tests/test_eval_harness.py",
+                "source_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c",
+                "tested_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c"
+              },
+              {
+                "path": "scripts/tests/test_evaluate_platform.py",
+                "source_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529",
+                "tested_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529"
+              },
+              {
+                "path": "scripts/tests/test_pytest_evidence.py",
+                "source_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1",
+                "tested_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1"
+              },
+              {
+                "path": "scripts/tests/test_verify_candidate.py",
+                "source_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec",
+                "tested_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec"
+              },
+              {
+                "path": "scripts/verify_candidate.sh",
+                "source_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3",
+                "tested_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "pytest-receipt-and-candidate-synthetic-fixtures",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_pytest_evidence.py::test_real_pass_requires_the_exact_node_and_all_three_phases",
+            "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.skip(reason='private reason')\\ndef test_case(): pass\\n-SKIPPED-0-0]",
+            "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\ndef test_case(): pytest.skip('private reason')\\n-SKIPPED-1-0]",
+            "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.xfail(reason='private reason')\\ndef test_case(): assert False\\n-SKIPPED-1-1]",
+            "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.xfail(run=False, reason='private reason')\\ndef test_case(): assert False\\n-SKIPPED-0-1]",
+            "scripts/tests/test_pytest_evidence.py::test_unexpected_pass_is_not_a_verified_pass[False]",
+            "scripts/tests/test_pytest_evidence.py::test_unexpected_pass_is_not_a_verified_pass[True]",
+            "scripts/tests/test_pytest_evidence.py::test_parameterized_selector_reports_partial_when_one_case_skips",
+            "scripts/tests/test_pytest_evidence.py::test_all_parameterized_cases_must_pass_and_exact_parameter_selector_stays_exact",
+            "scripts/tests/test_pytest_evidence.py::test_collection_only_is_not_execution",
+            "scripts/tests/test_pytest_evidence.py::test_deselected_parameter_case_is_explicitly_incomplete",
+            "scripts/tests/test_pytest_evidence.py::test_entire_expected_node_deselected_cannot_pass",
+            "scripts/tests/test_pytest_evidence.py::test_fixture_errors_fail_even_after_a_passing_call[setup-    raise RuntimeError('private setup content')\\n    yield\\n-0]",
+            "scripts/tests/test_pytest_evidence.py::test_fixture_errors_fail_even_after_a_passing_call[teardown-    yield\\n    raise RuntimeError('private teardown content')\\n-1]",
+            "scripts/tests/test_pytest_evidence.py::test_collection_failure_records_error_without_leaking_traceback",
+            "scripts/tests/test_pytest_evidence.py::test_collection_skip_is_distinct_from_missing_test",
+            "scripts/tests/test_pytest_evidence.py::test_node_ids_are_canonical_with_nested_pytest_root",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[malformed]",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[invocation]",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[selectors]",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[exit]",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[missing_phase]",
+            "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[unexpected_node]",
+            "scripts/tests/test_pytest_evidence.py::test_exit_zero_and_plausible_terminal_summary_are_not_execution_evidence",
+            "scripts/tests/test_pytest_evidence.py::test_timeout_and_unavailable_python_have_explicit_nonpass_outcomes",
+            "scripts/tests/test_pytest_evidence.py::test_aggregate_status_never_promotes_partial_or_unrun_work",
+            "scripts/tests/test_pytest_evidence.py::test_unsupported_distributed_collection_fails_before_registration",
+            "scripts/tests/test_evaluate_platform.py::test_manifest_pins_approved_tests_and_dataset",
+            "scripts/tests/test_evaluate_platform.py::test_evaluation_cannot_promote_live_cases_and_records_fixture_failure",
+            "scripts/tests/test_evaluate_platform.py::test_platform_all_skipped_fixture_is_explicit",
+            "scripts/tests/test_evaluate_platform.py::test_unapproved_node_and_duplicate_case_are_rejected",
+            "scripts/tests/test_evaluate_platform.py::test_report_is_private_and_cannot_overwrite",
+            "scripts/tests/test_eval_harness.py::test_manifest_rejects_arbitrary_commands_and_duplicate_ids",
+            "scripts/tests/test_eval_harness.py::test_fixture_pass_cannot_turn_unrun_real_provider_into_full_pass",
+            "scripts/tests/test_eval_harness.py::test_terminal_pass_text_without_receipt_is_a_failure",
+            "scripts/tests/test_eval_harness.py::test_failure_or_timeout_is_not_reported_as_pass",
+            "scripts/tests/test_eval_harness.py::test_private_report_is_exclusive",
+            "scripts/tests/test_eval_harness.py::test_private_corpus_gate_keeps_provider_unrun_and_omits_document_text",
+            "scripts/tests/test_verify_candidate.py::test_unit_candidate_runs_web_tests_before_build_without_claiming_skipped_gates",
+            "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[backend-2]",
+            "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[scripts-3]",
+            "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[web-4]",
+            "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[build-5]",
+            "scripts/tests/test_verify_candidate.py::test_missing_web_dependencies_and_invalid_mode_cannot_report_completion"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_real_pass_requires_the_exact_node_and_all_three_phases",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.skip(reason='private reason')\\ndef test_case(): pass\\n-SKIPPED-0-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\ndef test_case(): pytest.skip('private reason')\\n-SKIPPED-1-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.xfail(reason='private reason')\\ndef test_case(): assert False\\n-SKIPPED-1-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_skips_and_expected_failures_are_never_pass[import pytest\\n@pytest.mark.xfail(run=False, reason='private reason')\\ndef test_case(): assert False\\n-SKIPPED-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_unexpected_pass_is_not_a_verified_pass[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_unexpected_pass_is_not_a_verified_pass[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_parameterized_selector_reports_partial_when_one_case_skips",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_all_parameterized_cases_must_pass_and_exact_parameter_selector_stays_exact",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_collection_only_is_not_execution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_deselected_parameter_case_is_explicitly_incomplete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_entire_expected_node_deselected_cannot_pass",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_fixture_errors_fail_even_after_a_passing_call[setup-    raise RuntimeError('private setup content')\\n    yield\\n-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_fixture_errors_fail_even_after_a_passing_call[teardown-    yield\\n    raise RuntimeError('private teardown content')\\n-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_collection_failure_records_error_without_leaking_traceback",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_collection_skip_is_distinct_from_missing_test",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_node_ids_are_canonical_with_nested_pytest_root",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[malformed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[invocation]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[selectors]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[exit]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[missing_phase]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_corrupt_or_incomplete_receipts_never_pass[unexpected_node]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_exit_zero_and_plausible_terminal_summary_are_not_execution_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_timeout_and_unavailable_python_have_explicit_nonpass_outcomes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_aggregate_status_never_promotes_partial_or_unrun_work",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_pytest_evidence.py::test_unsupported_distributed_collection_fails_before_registration",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_evaluate_platform.py::test_manifest_pins_approved_tests_and_dataset",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_evaluate_platform.py::test_evaluation_cannot_promote_live_cases_and_records_fixture_failure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_evaluate_platform.py::test_platform_all_skipped_fixture_is_explicit",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_evaluate_platform.py::test_unapproved_node_and_duplicate_case_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_evaluate_platform.py::test_report_is_private_and_cannot_overwrite",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_manifest_rejects_arbitrary_commands_and_duplicate_ids",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_fixture_pass_cannot_turn_unrun_real_provider_into_full_pass",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_terminal_pass_text_without_receipt_is_a_failure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_failure_or_timeout_is_not_reported_as_pass",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_private_report_is_exclusive",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_eval_harness.py::test_private_corpus_gate_keeps_provider_unrun_and_omits_document_text",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_unit_candidate_runs_web_tests_before_build_without_claiming_skipped_gates",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[backend-2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[scripts-3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[web-4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_candidate_fails_fast_at_each_test_or_build_step[build-5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_verify_candidate.py::test_missing_web_dependencies_and_invalid_mode_cannot_report_completion",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "docs",
@@ -143,7 +1919,194 @@
           "artifact": "docs/plan/VALIDATION.md",
           "executed": 3,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "qa-01-docs-aa25195",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7d5ba054a73a5a8cc4ceeba93ba1bdf989273e86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/aa2519535c529a5788005f3715dee9cb3d8e63f8",
+            "paths": [
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "bfcb1463d9ef8f8486ac0e601b18c9743be89a572e6200f9d6fb41faf1bdbd9d",
+                "tested_sha256": "bfcb1463d9ef8f8486ac0e601b18c9743be89a572e6200f9d6fb41faf1bdbd9d"
+              },
+              {
+                "path": "apps/api/agentic_company/native_run_projection.py",
+                "source_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8",
+                "tested_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/tests/test_native_run_projection.py",
+                "source_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1",
+                "tested_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1"
+              },
+              {
+                "path": "docs/plan/CONTRACT_MAP.md",
+                "source_sha256": "da8010a7c87ba52d9106b5016419fa0c3e37bf6fb70ffe84e69273956cdba08e",
+                "tested_sha256": "da8010a7c87ba52d9106b5016419fa0c3e37bf6fb70ffe84e69273956cdba08e"
+              },
+              {
+                "path": "docs/plan/TASKS.md",
+                "source_sha256": "8c23914060e7789a1550bf77b78025c519e533ae9077577535166ae72a59287a",
+                "tested_sha256": "8c23914060e7789a1550bf77b78025c519e533ae9077577535166ae72a59287a"
+              },
+              {
+                "path": "docs/plan/VALIDATION.md",
+                "source_sha256": "3f326fb3efc783851918579d9169f9e6040612015ac5411489a3013ba833a122",
+                "tested_sha256": "3f326fb3efc783851918579d9169f9e6040612015ac5411489a3013ba833a122"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "078539ca7b3abe66d64a13b3d3ffdf19233a5d504db353a071e8c7ea9d346cec",
+                "tested_sha256": "078539ca7b3abe66d64a13b3d3ffdf19233a5d504db353a071e8c7ea9d346cec"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "8d77932cb875f8a9081a4e38be0ca38a5dd9d0cf3898ae1ca734d2fa3bfe4d16",
+                "tested_sha256": "8d77932cb875f8a9081a4e38be0ca38a5dd9d0cf3898ae1ca734d2fa3bfe4d16"
+              },
+              {
+                "path": "docs/plan/tasks-P1.md",
+                "source_sha256": "4a7449e51c05ef33cd1f25576c25c8724b7964106e0cf7d5599d7409e525efbe",
+                "tested_sha256": "4a7449e51c05ef33cd1f25576c25c8724b7964106e0cf7d5599d7409e525efbe"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e",
+                "tested_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e"
+              },
+              {
+                "path": "scripts/eval_harness.py",
+                "source_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9",
+                "tested_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9"
+              },
+              {
+                "path": "scripts/evaluate_platform.py",
+                "source_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be",
+                "tested_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be"
+              },
+              {
+                "path": "scripts/pytest_evidence.py",
+                "source_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5",
+                "tested_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5"
+              },
+              {
+                "path": "scripts/tests/test_eval_harness.py",
+                "source_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c",
+                "tested_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c"
+              },
+              {
+                "path": "scripts/tests/test_evaluate_platform.py",
+                "source_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529",
+                "tested_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529"
+              },
+              {
+                "path": "scripts/tests/test_pytest_evidence.py",
+                "source_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1",
+                "tested_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1"
+              },
+              {
+                "path": "scripts/tests/test_verify_candidate.py",
+                "source_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec",
+                "tested_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec"
+              },
+              {
+                "path": "scripts/verify_candidate.sh",
+                "source_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3",
+                "tested_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "repository-docs-partial-mirror",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "docs.mkdocs-strict",
+            "submitted-files.public-language",
+            "submitted-files.whitespace"
+          ],
+          "checks": [
+            {
+              "id": "docs.mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/tasks-P1.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "docs/plan/tasks-P1.md",
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "submitted-files.whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "docs/plan/tasks-P1.md",
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
       "notes": "QA-01 code and review complete. Root independently reran 44 actual tests (0 failed/skipped); agent also exercised two actual API node selectors through the collector. Strict docs plus submitted-file public-language/whitespace checks passed. All 18 integration blobs matched the remote source tree. Exact-source full evaluator entry points remain unrun in this partial non-Git mirror; serial fixture evidence is not live-provider/Docker acceptance."
@@ -155,7 +2118,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Owner /root/native_core_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Pure action-specific readiness route, registry and focused API tests. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded."
+      "notes": "Owner /root/native_core_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Pure action-specific readiness route, registry and focused API tests. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded. Reserved missions_api.py and mission-planning-admission for the unchanged module-scope pure new-attempt guard extraction; existing planning start behavior remains authoritative."
     },
     "API-02": {
       "status": "not_started",
@@ -182,7 +2145,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Owner /root/native_ux_plan; CI/browser plumbing implemented and independently reviewed. Nineteen pure harness tests pass; 56 named browser checks across four viewports/two themes remain pending the first CI run. Full UX-01 also requires its persisted manual-task and configured-conversation cases. Root owns artifact retrieval, visual review and completion evidence; no browser or live-service pass inferred from unit tests."
+      "notes": "Owner /root/native_ux_plan; CI/browser plumbing implemented and independently reviewed. Nineteen pure harness tests pass; 56 named browser checks across four viewports/two themes remain pending the first CI run. Full UX-01 also requires its persisted manual-task and configured-conversation cases. Root owns artifact retrieval, visual review and completion evidence; no browser or live-service pass inferred from unit tests. Reserved smoke_workspace_journeys_browser.py and its focused tests for the remaining disposable Local API/SQLite and deterministic native-worker browser journeys. No live provider use. Root retains artifact review and completion receipts."
     },
     "UX-02": {
       "status": "not_started",
@@ -298,7 +2261,541 @@
           "artifact": "apps/api/tests/test_native_run_projection.py",
           "executed": 35,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "run-01-api-unit-aa25195",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7d5ba054a73a5a8cc4ceeba93ba1bdf989273e86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/aa2519535c529a5788005f3715dee9cb3d8e63f8",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/conversation_turns.py",
+                "source_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e",
+                "tested_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e"
+              },
+              {
+                "path": "apps/api/agentic_company/native_run_projection.py",
+                "source_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8",
+                "tested_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8"
+              },
+              {
+                "path": "apps/api/agentic_company/run_events.py",
+                "source_sha256": "30bd8ec58fb0d096f302d423acc92f7ea3487230977ec459a8155a799173ddce",
+                "tested_sha256": "30bd8ec58fb0d096f302d423acc92f7ea3487230977ec459a8155a799173ddce"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/tests/test_model_unknown_close.py",
+                "source_sha256": "2cd8fa403c9efc4b9ba3c1b64a885037f55a720ca9e2b3fccf54024a0eb8a8fc",
+                "tested_sha256": "2cd8fa403c9efc4b9ba3c1b64a885037f55a720ca9e2b3fccf54024a0eb8a8fc"
+              },
+              {
+                "path": "apps/api/tests/test_native_run_projection.py",
+                "source_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1",
+                "tested_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1"
+              },
+              {
+                "path": "apps/api/tests/test_project_execution.py",
+                "source_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e",
+                "tested_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e"
+              },
+              {
+                "path": "apps/api/tests/test_run_events.py",
+                "source_sha256": "6ddf00e344f39b57576a95d2a7be22db93beff5b20ee413d510c29055a17458d",
+                "tested_sha256": "6ddf00e344f39b57576a95d2a7be22db93beff5b20ee413d510c29055a17458d"
+              },
+              {
+                "path": "apps/api/tests/test_run_inspection.py",
+                "source_sha256": "805d7d2f5da4c61e39477bdc73b9b57c0ca87c575ddd8fb2aea04d04919fca16",
+                "tested_sha256": "805d7d2f5da4c61e39477bdc73b9b57c0ca87c575ddd8fb2aea04d04919fca16"
+              },
+              {
+                "path": "apps/api/tests/test_runtime_prompt_skills.py",
+                "source_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff",
+                "tested_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "native-and-legacy-run-sqlite-fixtures",
+            "roles": [
+              "local_operator",
+              "owner",
+              "editor",
+              "viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+            "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+            "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+            "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+            "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+            "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+            "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+            "apps/api/tests/test_run_inspection.py::test_private_run_inspection_scopes_owner_and_redacts_tool_data",
+            "apps/api/tests/test_run_events.py::test_state_events_commit_with_run_and_paginate_without_replay",
+            "apps/api/tests/test_run_events.py::test_run_event_migration_refuses_to_erase_history",
+            "apps/api/tests/test_model_unknown_close.py::test_admin_full_charge_is_idempotent_and_run_remains_unknown",
+            "apps/api/tests/test_model_unknown_close.py::test_unknown_close_is_admin_only_and_workspace_scoped",
+            "apps/api/tests/test_model_unknown_close.py::test_reviewed_usage_prices_all_calls_without_completing_the_run",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+            "apps/api/tests/test_project_execution.py::test_credit_run_reserves_both_project_and_workspace_credits",
+            "apps/api/tests/test_project_execution.py::test_two_projects_share_agent_with_distinct_checkout_and_budget",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+            "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[True]",
+            "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[False]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-before]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-during]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[unknown]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[insufficient]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_inspection.py::test_private_run_inspection_scopes_owner_and_redacts_tool_data",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_inspection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_events.py::test_state_events_commit_with_run_and_paginate_without_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_events.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_events.py::test_run_event_migration_refuses_to_erase_history",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_events.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_admin_full_charge_is_idempotent_and_run_remains_unknown",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_unknown_close_is_admin_only_and_workspace_scoped",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_reviewed_usage_prices_all_calls_without_completing_the_run",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_credit_run_reserves_both_project_and_workspace_credits",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_two_projects_share_agent_with_distinct_checkout_and_budget",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-before]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-during]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[insufficient]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "api-scope",
@@ -308,7 +2805,541 @@
           "artifact": "apps/api/tests/test_native_run_projection.py",
           "executed": 35,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "run-01-api-scope-aa25195",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7d5ba054a73a5a8cc4ceeba93ba1bdf989273e86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/aa2519535c529a5788005f3715dee9cb3d8e63f8",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/conversation_turns.py",
+                "source_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e",
+                "tested_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e"
+              },
+              {
+                "path": "apps/api/agentic_company/native_run_projection.py",
+                "source_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8",
+                "tested_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8"
+              },
+              {
+                "path": "apps/api/agentic_company/run_events.py",
+                "source_sha256": "30bd8ec58fb0d096f302d423acc92f7ea3487230977ec459a8155a799173ddce",
+                "tested_sha256": "30bd8ec58fb0d096f302d423acc92f7ea3487230977ec459a8155a799173ddce"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/tests/test_model_unknown_close.py",
+                "source_sha256": "2cd8fa403c9efc4b9ba3c1b64a885037f55a720ca9e2b3fccf54024a0eb8a8fc",
+                "tested_sha256": "2cd8fa403c9efc4b9ba3c1b64a885037f55a720ca9e2b3fccf54024a0eb8a8fc"
+              },
+              {
+                "path": "apps/api/tests/test_native_run_projection.py",
+                "source_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1",
+                "tested_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1"
+              },
+              {
+                "path": "apps/api/tests/test_project_execution.py",
+                "source_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e",
+                "tested_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e"
+              },
+              {
+                "path": "apps/api/tests/test_run_events.py",
+                "source_sha256": "6ddf00e344f39b57576a95d2a7be22db93beff5b20ee413d510c29055a17458d",
+                "tested_sha256": "6ddf00e344f39b57576a95d2a7be22db93beff5b20ee413d510c29055a17458d"
+              },
+              {
+                "path": "apps/api/tests/test_run_inspection.py",
+                "source_sha256": "805d7d2f5da4c61e39477bdc73b9b57c0ca87c575ddd8fb2aea04d04919fca16",
+                "tested_sha256": "805d7d2f5da4c61e39477bdc73b9b57c0ca87c575ddd8fb2aea04d04919fca16"
+              },
+              {
+                "path": "apps/api/tests/test_runtime_prompt_skills.py",
+                "source_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff",
+                "tested_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "native-and-legacy-run-sqlite-fixtures",
+            "roles": [
+              "local_operator",
+              "owner",
+              "editor",
+              "viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+            "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+            "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+            "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+            "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+            "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+            "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+            "apps/api/tests/test_run_inspection.py::test_private_run_inspection_scopes_owner_and_redacts_tool_data",
+            "apps/api/tests/test_run_events.py::test_state_events_commit_with_run_and_paginate_without_replay",
+            "apps/api/tests/test_run_events.py::test_run_event_migration_refuses_to_erase_history",
+            "apps/api/tests/test_model_unknown_close.py::test_admin_full_charge_is_idempotent_and_run_remains_unknown",
+            "apps/api/tests/test_model_unknown_close.py::test_unknown_close_is_admin_only_and_workspace_scoped",
+            "apps/api/tests/test_model_unknown_close.py::test_reviewed_usage_prices_all_calls_without_completing_the_run",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+            "apps/api/tests/test_project_execution.py::test_credit_run_reserves_both_project_and_workspace_credits",
+            "apps/api/tests/test_project_execution.py::test_two_projects_share_agent_with_distinct_checkout_and_budget",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+            "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[True]",
+            "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[False]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-before]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-during]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[unknown]",
+            "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[insufficient]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_inspection.py::test_private_run_inspection_scopes_owner_and_redacts_tool_data",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_inspection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_events.py::test_state_events_commit_with_run_and_paginate_without_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_events.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_events.py::test_run_event_migration_refuses_to_erase_history",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_run_events.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_admin_full_charge_is_idempotent_and_run_remains_unknown",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_unknown_close_is_admin_only_and_workspace_scoped",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_unknown_close.py::test_reviewed_usage_prices_all_calls_without_completing_the_run",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_model_unknown_close.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_credit_run_reserves_both_project_and_workspace_credits",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_two_projects_share_agent_with_distinct_checkout_and_budget",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_excerpt_tool_cannot_read_another_shared_file[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-before]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[revoked-during]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_budget_and_revocation[insufficient]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/conversation_turns.py",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_events.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_project_execution.py"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         },
         {
           "gate": "docs",
@@ -318,7 +3349,194 @@
           "artifact": "docs/plan/CONTRACT_MAP.md",
           "executed": 3,
           "failed": 0,
-          "skipped": 0
+          "skipped": 0,
+          "schema_version": 1,
+          "id": "run-01-docs-aa25195",
+          "evidence_class": "unit_fixture",
+          "source_tree": "7d5ba054a73a5a8cc4ceeba93ba1bdf989273e86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/aa2519535c529a5788005f3715dee9cb3d8e63f8",
+            "paths": [
+              {
+                "path": "CHANGELOG.md",
+                "source_sha256": "bfcb1463d9ef8f8486ac0e601b18c9743be89a572e6200f9d6fb41faf1bdbd9d",
+                "tested_sha256": "bfcb1463d9ef8f8486ac0e601b18c9743be89a572e6200f9d6fb41faf1bdbd9d"
+              },
+              {
+                "path": "apps/api/agentic_company/native_run_projection.py",
+                "source_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8",
+                "tested_sha256": "c55ec1423bb8add231432ee1dcf5ddbb477f0ebf2387f63d55703e9d61d7ccf8"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/tests/test_native_run_projection.py",
+                "source_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1",
+                "tested_sha256": "3e52886144d0f141fddfea6cbd18270a6721d266ad465886d97ba3debde2dab1"
+              },
+              {
+                "path": "docs/plan/CONTRACT_MAP.md",
+                "source_sha256": "da8010a7c87ba52d9106b5016419fa0c3e37bf6fb70ffe84e69273956cdba08e",
+                "tested_sha256": "da8010a7c87ba52d9106b5016419fa0c3e37bf6fb70ffe84e69273956cdba08e"
+              },
+              {
+                "path": "docs/plan/TASKS.md",
+                "source_sha256": "8c23914060e7789a1550bf77b78025c519e533ae9077577535166ae72a59287a",
+                "tested_sha256": "8c23914060e7789a1550bf77b78025c519e533ae9077577535166ae72a59287a"
+              },
+              {
+                "path": "docs/plan/VALIDATION.md",
+                "source_sha256": "3f326fb3efc783851918579d9169f9e6040612015ac5411489a3013ba833a122",
+                "tested_sha256": "3f326fb3efc783851918579d9169f9e6040612015ac5411489a3013ba833a122"
+              },
+              {
+                "path": "docs/plan/backlog.json",
+                "source_sha256": "078539ca7b3abe66d64a13b3d3ffdf19233a5d504db353a071e8c7ea9d346cec",
+                "tested_sha256": "078539ca7b3abe66d64a13b3d3ffdf19233a5d504db353a071e8c7ea9d346cec"
+              },
+              {
+                "path": "docs/plan/progress.json",
+                "source_sha256": "8d77932cb875f8a9081a4e38be0ca38a5dd9d0cf3898ae1ca734d2fa3bfe4d16",
+                "tested_sha256": "8d77932cb875f8a9081a4e38be0ca38a5dd9d0cf3898ae1ca734d2fa3bfe4d16"
+              },
+              {
+                "path": "docs/plan/tasks-P1.md",
+                "source_sha256": "4a7449e51c05ef33cd1f25576c25c8724b7964106e0cf7d5599d7409e525efbe",
+                "tested_sha256": "4a7449e51c05ef33cd1f25576c25c8724b7964106e0cf7d5599d7409e525efbe"
+              },
+              {
+                "path": "mkdocs.yml",
+                "source_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e",
+                "tested_sha256": "825492f38a5f00710cb35d0becb08aca6def44681b992dc4b357cff33571c11e"
+              },
+              {
+                "path": "scripts/eval_harness.py",
+                "source_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9",
+                "tested_sha256": "f06881e5242f7ee607578d98e54fa9734ee9e9b28490de8b0f62374da76db6a9"
+              },
+              {
+                "path": "scripts/evaluate_platform.py",
+                "source_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be",
+                "tested_sha256": "c47aaf735e236a3144bf70010902866b71e16954d81a1cbac934dfc9d5f018be"
+              },
+              {
+                "path": "scripts/pytest_evidence.py",
+                "source_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5",
+                "tested_sha256": "c9389cebbba03ba41c221a660fb36324a319e295e21fa205ef9e71cd0f1f3ce5"
+              },
+              {
+                "path": "scripts/tests/test_eval_harness.py",
+                "source_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c",
+                "tested_sha256": "792e682735b95b7b519904029c18ce3c4cff31d77d97c1de822097ca764beb7c"
+              },
+              {
+                "path": "scripts/tests/test_evaluate_platform.py",
+                "source_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529",
+                "tested_sha256": "7a5747fc5018fbc28fb5aca14b9abe4a5afe821612f6b6e199d45ad887c80529"
+              },
+              {
+                "path": "scripts/tests/test_pytest_evidence.py",
+                "source_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1",
+                "tested_sha256": "ee4b142ec166f8e33ef088434f3f52b4efb9466b90970ccac48b4c79a2c3c2a1"
+              },
+              {
+                "path": "scripts/tests/test_verify_candidate.py",
+                "source_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec",
+                "tested_sha256": "df497272bf50056c328e2275828056e9d6a382b741d29fa00e048a4be7722fec"
+              },
+              {
+                "path": "scripts/verify_candidate.sh",
+                "source_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3",
+                "tested_sha256": "800f4878d565e5366252b3f6beb7a5aefc8a494e156a22ff529abeb717f457d3"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "repository-docs-partial-mirror",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "docs.mkdocs-strict",
+            "submitted-files.public-language",
+            "submitted-files.whitespace"
+          ],
+          "checks": [
+            {
+              "id": "docs.mkdocs-strict",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/tasks-P1.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "submitted-files.public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "docs/plan/tasks-P1.md",
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            },
+            {
+              "id": "submitted-files.whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "CHANGELOG.md",
+                "apps/api/agentic_company/native_run_projection.py",
+                "apps/api/agentic_company/run_inspection.py",
+                "apps/api/tests/test_native_run_projection.py",
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/TASKS.md",
+                "docs/plan/VALIDATION.md",
+                "docs/plan/backlog.json",
+                "docs/plan/progress.json",
+                "docs/plan/tasks-P1.md",
+                "scripts/eval_harness.py",
+                "scripts/evaluate_platform.py",
+                "scripts/pytest_evidence.py",
+                "scripts/tests/test_eval_harness.py",
+                "scripts/tests/test_evaluate_platform.py",
+                "scripts/tests/test_pytest_evidence.py",
+                "scripts/tests/test_verify_candidate.py",
+                "scripts/verify_candidate.sh"
+              ]
+            }
+          ],
+          "not_run": 0,
+          "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
       "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed."
