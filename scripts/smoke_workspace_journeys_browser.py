@@ -1,0 +1,673 @@
+"""Production React journeys with a disposable Local API and real SQLite records.
+
+The native ChatModelWorker runs once with an injected deterministic provider
+response. No provider socket, user installation, deployment or external effect
+is permitted. This is Local persistence/worker evidence, not live-model evidence.
+"""
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import ipaddress
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import signal
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+from urllib.parse import parse_qs, urlparse
+from uuid import UUID, uuid4
+from unittest.mock import patch
+
+from smoke_workspace_recovery_browser import REPOSITORY, preview_origin, source_provenance
+
+SCENARIOS = ((1366, 768, 'dark'), (390, 844, 'light'))
+CHECKS = ('directory', 'workspace-home', 'keyless-task', 'task-restart',
+          'assistant-saved', 'native-reply', 'conversation-restart')
+FIXTURE_ID = 'workspace-local-journeys-v1'
+WORKSPACE_NAME = 'Synthetic journey studio'
+TASK_TITLE = 'Prepare the preview release notes'
+TASK_RESULT = 'Record the verified scope and the remaining questions for the team.'
+PROMPT = 'Summarize the preview checks and list what still needs review.'
+REPLY = '## Preview review\n\nThis deterministic test reply lists the next review step. Confirm the recorded scope before sharing the brief.'
+PROVIDER_URL = 'https://journey-provider.example/v1'
+MODEL_ID = 'fixture/native-journey'
+SYNTHETIC_CREDENTIAL = 'synthetic-journey-credential-not-a-real-key'
+
+
+def require_uuid(value):
+    if not isinstance(value, str) or str(UUID(value)) != value:
+        raise ValueError('Expected a canonical generated UUID.')
+    return value
+
+
+def start_payload(quote):
+    """The exact reply-only confirmation used by the current Assistant."""
+    if not quote.get('ready') or quote.get('history_state') == 'unavailable' or quote.get('attachment_blocker'):
+        raise ValueError('A current ready conversation quote is required.')
+    return {'expected_capacity_revision': quote['capacity_revision'],
+            'expected_price_revision': quote['price_revision'], 'output_tokens': quote['output_tokens'],
+            'expected_context_sha256': quote['context_sha256'],
+            'confirm_max_reservation_microusd': quote['max_reservation_microusd']}
+
+
+class JourneyGuard:
+    """Exact browser reads and four deliberate writes to a newly created scope."""
+    def __init__(self, origin):
+        self.origin = origin
+        self.workspace_id = self.task_id = self.conversation_id = self.turn_id = None
+        self.expected_start = None
+        self.violations, self.requests = [], []
+
+    def classify(self, method, url, body=None):
+        parsed = urlparse(url)
+        actual = (parsed.scheme, parsed.hostname, parsed.port or (443 if parsed.scheme == 'https' else 80))
+        if actual != preview_origin(self.origin) or parsed.username or parsed.password or parsed.params or parsed.fragment:
+            raise ValueError('Only the exact loopback preview origin is permitted.')
+        query = parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True)
+        if any(len(values) != 1 for values in query.values()):
+            raise ValueError('Repeated query keys are not part of this journey.')
+        path = parsed.path
+        prefix = f'/api/workspaces/{self.workspace_id}' if self.workspace_id else None
+        if method == 'POST' and not query:
+            if path == '/api/workspaces' and self.workspace_id is None:
+                if body != {'name': WORKSPACE_NAME, 'description': '', 'blueprint_id': 'blank'}:
+                    raise ValueError('Unexpected workspace creation payload.')
+                return 'workspace'
+            if prefix and path == prefix + '/manual-tasks' and self.task_id is None:
+                require_uuid(body.get('request_id') if isinstance(body, dict) else None)
+                expected = {'request_id': body['request_id'], 'title': TASK_TITLE, 'expected_result': TASK_RESULT,
+                            'owner_agent_id': None, 'assign_to_self': True, 'priority': 'normal', 'due_on': None}
+                if body != expected:
+                    raise ValueError('Only the named human-owned manual task may be created.')
+                return 'task'
+            if prefix and path == prefix + '/assistant/requests' and self.conversation_id is None:
+                require_uuid(body.get('request_id') if isinstance(body, dict) else None)
+                if body != {'request_id': body['request_id'], 'content': PROMPT, 'attachments': []}:
+                    raise ValueError('Only the named text-only Assistant request may be saved.')
+                return 'assistant'
+            if prefix and self.conversation_id and self.turn_id and path == (
+                    prefix + f'/conversations/{self.conversation_id}/turns/{self.turn_id}/start'):
+                if self.expected_start is None or body != self.expected_start:
+                    raise ValueError('Model confirmation must match the current reply-only quote.')
+                return 'start'
+        if method != 'GET':
+            raise ValueError('Write is outside this bounded journey.')
+        if path in ('/api/auth/session', '/api/workspaces', '/api/blueprints') and not query:
+            return 'api'
+        if prefix and path.startswith(prefix + '/'):
+            key = path[len(prefix) + 1:]
+            reads = {'capabilities': ({},), 'missions': ({},), 'overview/resources': ({},),
+                     'organization/agents': ({},), 'organization/teams': ({},), 'organization/relations': ({},),
+                     'work-inbox': ({},), 'work-tags': ({},), 'assistant/settings': ({},),
+                     'projects': ({'include_archived': ['false']},), 'reviews': ({'offset': ['0']},),
+                     'conversations': ({'assistant': ['true']},)}
+            if self.task_id:
+                reads.update({f'manual-tasks/{self.task_id}': ({},),
+                              f'manual-tasks/{self.task_id}/relationships': ({},),
+                              f'work-inbox/{self.task_id}/tags': ({},)})
+            if self.conversation_id and self.turn_id:
+                conversation = f'conversations/{self.conversation_id}'
+                reads.update({conversation: ({},), conversation + '/messages': ({},),
+                              conversation + '/turns': ({},),
+                              conversation + '/readiness': ({'turn_id': [self.turn_id]},),
+                              f'assistant/conversations/{self.conversation_id}/activity': ({},),
+                              f'assistant/turns/{self.turn_id}/actions': ({},)})
+            if key in reads and query in reads[key]:
+                return 'api'
+        if path.startswith('/api'):
+            raise ValueError('API scope, route or query is outside this journey.')
+        pages = {'/', '/workspaces/new'}
+        if self.workspace_id:
+            base = f'/workspaces/{self.workspace_id}'
+            pages.update({base, base + '/overview', base + '/tasks', base + '/tasks/new', base + '/assistant'})
+            if self.task_id:
+                pages.add(base + '/tasks/' + self.task_id)
+            if self.conversation_id:
+                pages.add(base + '/assistant/' + self.conversation_id)
+        asset = re.fullmatch(r'/assets/[A-Za-z0-9_.-]+\.(?:js|css|woff2|svg|png|webp|ico)', path)
+        if query or not (path in pages or asset or path in ('/agentic-company.svg', '/favicon.ico')):
+            raise ValueError('Page or asset is outside this journey.')
+        return 'static'
+
+    def observe_write(self, kind, result):
+        if kind == 'workspace':
+            self.workspace_id = require_uuid(result['id'])
+        elif kind == 'task':
+            if result['workspace_id'] != self.workspace_id:
+                raise ValueError('Task receipt is outside the created workspace.')
+            self.task_id = require_uuid(result['id'])
+        elif kind == 'assistant':
+            conversation, turn = result['conversation'], result['turn']
+            if conversation['workspace_id'] != self.workspace_id or turn['conversation_id'] != conversation['id']:
+                raise ValueError('Assistant receipt scope mismatch.')
+            self.conversation_id, self.turn_id = require_uuid(conversation['id']), require_uuid(turn['id'])
+        elif kind == 'start':
+            if result['id'] != self.turn_id or result['conversation_id'] != self.conversation_id or result['state'] != 'queued':
+                raise ValueError('Expected this exact saved turn to be queued.')
+            require_uuid(result['run_id'])
+            self.expected_start = None  # This scenario authorizes one start only.
+
+    def route(self, route):
+        request = route.request
+        try:
+            kind = self.classify(request.method, request.url,
+                                 request.post_data_json if request.method == 'POST' else None)
+            row = {'method': request.method, 'path': urlparse(request.url).path}
+            self.requests.append(row)
+            if kind in ('workspace', 'task', 'assistant', 'start'):
+                # Forward to the real API via Vite, register its actual scope before
+                # React can issue dependent reads, then return the unchanged response.
+                response = route.fetch(max_redirects=0, max_retries=0)
+                row['status'] = response.status
+                if response.status not in (200, 201, 202):
+                    raise ValueError('Local API rejected the intended journey write.')
+                self.observe_write(kind, response.json())
+                route.fulfill(response=response)
+            else:
+                route.continue_()
+        except Exception as cause:
+            self.violations.append({'method': request.method, 'path': urlparse(request.url).path,
+                                    'reason': str(cause)})
+            route.abort('blockedbyclient')
+
+
+def isolated_environment(root):
+    root = Path(root)
+    home = root / 'home'
+    home.mkdir(parents=True)
+    user_config, global_config = root / 'empty-npm-user-config', root / 'empty-npm-global-config'
+    user_config.touch()
+    global_config.touch()
+    # Only runtime paths survive. No installation settings, proxy, provider,
+    # cloud credentials, cookies or user home configuration are inherited.
+    environment = {name: os.environ[name] for name in ('PATH', 'LD_LIBRARY_PATH') if name in os.environ}
+    environment.update(HOME=str(home), LANG='C.UTF-8', XDG_CONFIG_HOME=str(home / '.config'),
+                       XDG_CACHE_HOME=str(home / '.cache'), NPM_CONFIG_USERCONFIG=str(user_config),
+                       NPM_CONFIG_GLOBALCONFIG=str(global_config), AGENTIC_COMPANY_SECURITY_MODE='local',
+                       AGENTIC_COMPANY_DB_BOOTSTRAP='true', DATABASE_URL=f'sqlite:///{root / "journey.db"}',
+                       AGENTIC_COMPANY_PROVIDER_MASTER_KEY_FILE=str(root / 'provider.key'),
+                       PLAYWRIGHT_BROWSERS_PATH=os.environ.get('PLAYWRIGHT_BROWSERS_PATH',
+                           str(Path.home() / '.cache' / 'ms-playwright')))
+    return environment
+
+
+@contextmanager
+def loopback_sockets(violations):
+    """Fail before Python API/worker code can resolve or connect externally."""
+    original_connect, original_connect_ex, original_dns = socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo
+
+    def allowed(host):
+        if host == 'localhost':
+            return True
+        try:
+            return ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            return False
+
+    def check(host):
+        if not allowed(host):
+            violations.append({'kind': 'python-network', 'host': str(host)})
+            raise RuntimeError('External network is disabled for the Local journey.')
+
+    def connect(sock, address):
+        if sock.family in (socket.AF_INET, socket.AF_INET6):
+            check(address[0])
+        return original_connect(sock, address)
+
+    def connect_ex(sock, address):
+        if sock.family in (socket.AF_INET, socket.AF_INET6):
+            check(address[0])
+        return original_connect_ex(sock, address)
+
+    def dns(host, *args, **kwargs):
+        check(host)
+        return original_dns(host, *args, **kwargs)
+
+    with patch.object(socket.socket, 'connect', connect), patch.object(socket.socket, 'connect_ex', connect_ex), patch.object(socket, 'getaddrinfo', dns):
+        yield
+
+
+class LocalAPI:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.url = f'sqlite:///{self.root / "journey.db"}'
+        self.server = self.thread = self.client = self.listener = None
+        self.port = 0
+        self.starts = 0
+
+    def start(self):
+        import httpx
+        import uvicorn
+        from agentic_company.main import create_app
+        from agentic_company.oidc import SecuritySettings
+        listener = self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind(('127.0.0.1', self.port))
+        self.port = listener.getsockname()[1]
+        self.origin = f'http://127.0.0.1:{self.port}'
+        self.server = uvicorn.Server(uvicorn.Config(create_app(self.url, security_settings=SecuritySettings()),
+            host='127.0.0.1', port=self.port, log_config=None, access_log=False, log_level='error',
+            timeout_graceful_shutdown=3))
+        self.thread = threading.Thread(target=self.server.run, kwargs={'sockets': [listener]}, daemon=True)
+        self.thread.start()
+        self.client = httpx.Client(base_url=self.origin, timeout=10, trust_env=False)
+        for _ in range(200):
+            if self.server.started:
+                assert self.read('/api/health') == {'status': 'ok', 'scope': 'api-only'}
+                self.starts += 1
+                return
+            if not self.thread.is_alive():
+                break
+            time.sleep(0.05)
+        self.stop()
+        raise RuntimeError('The disposable Local API did not start.')
+
+    def request(self, method, path, body=None):
+        if not path.startswith('/api/') or '://' in path:
+            raise ValueError('Only explicit relative Local API paths are permitted.')
+        response = self.client.request(method, path, json=body)
+        if response.status_code not in (200, 201, 202):
+            raise AssertionError(f'Local API {method} {path} returned {response.status_code}: {response.text}')
+        return response.json()
+
+    def read(self, path):
+        return self.request('GET', path)
+
+    def stop(self):
+        if self.client:
+            self.client.close()
+            self.client = None
+        if self.server:
+            self.server.should_exit = True
+        if self.thread:
+            self.thread.join(8)
+            if self.thread.is_alive():
+                self.server.force_exit = True
+                self.thread.join(2)
+            if self.thread.is_alive():
+                raise RuntimeError('The disposable Local API failed to stop.')
+        if self.listener:
+            self.listener.close()
+            self.listener = None
+        self.server = self.thread = None
+
+    def restart(self):
+        self.stop()
+        self.start()
+
+
+def configure_native_agent(api, workspace_id):
+    base = f'/api/workspaces/{workspace_id}'
+    agent = api.request('POST', base + '/organization/agents', {'name': 'Synthetic review assistant', 'role': 'Preview review'})
+    connection = api.request('POST', base + '/model-connections', {'request_id': str(uuid4()),
+        'name': 'Deterministic test transport', 'provider_kind': 'openai_compatible', 'transport': 'openai_chat',
+        'base_url': PROVIDER_URL, 'api_key': SYNTHETIC_CREDENTIAL})
+    connections = base + '/model-connections'
+    model = api.request('POST', f"{connections}/{connection['id']}/models", {'request_id': str(uuid4()),
+        'expected_connection_version': 1, 'name': 'Synthetic native reply', 'model_id': MODEL_ID,
+        'reasoning_effort': 'medium', 'timeout_seconds': 30})
+    api.request('PUT', connections + '/agent-bindings/' + agent['id'], {'expected_version': 0,
+        'model_id': model['id'], 'expected_model_version': 1, 'expected_connection_version': 1})
+    api.request('PUT', connections + '/budget-policy/current', {'expected_version': 0, 'limit_microusd': 1000000})
+    model_path = f"{connections}/{connection['id']}/models/{model['id']}"
+    expected = {'expected_revision': 0, 'expected_connection_version': 1, 'expected_model_version': 1}
+    api.request('PUT', model_path + '/capacity', {**expected, 'context_tokens': 8192,
+        'output_tokens': 256, 'source_kind': 'operator_contract'})
+    api.request('PUT', model_path + '/pricing', {**expected, 'input_microusd_per_million': 1000000,
+        'output_microusd_per_million': 1000000})
+    api.request('PUT', base + '/assistant/settings', {'agent_id': agent['id'], 'expected_version': 0})
+    return agent['id']
+
+
+class DeterministicProvider:
+    def __init__(self):
+        self.calls = 0
+
+    def __call__(self, base_url, api_key, payload, *, timeout_seconds):
+        if (base_url != PROVIDER_URL or api_key != SYNTHETIC_CREDENTIAL or payload.get('model') != MODEL_ID
+                or payload.get('tools') or timeout_seconds != 30 or self.calls):
+            raise AssertionError('Unexpected provider fixture invocation.')
+        if not any(PROMPT in str(message.get('content', '')) for message in payload['messages']):
+            raise AssertionError('The saved user request is missing from the native context.')
+        self.calls += 1
+        return {'model': MODEL_ID, 'choices': [{'finish_reason': 'stop',
+                'message': {'role': 'assistant', 'content': REPLY}}],
+                'usage': {'prompt_tokens': 16, 'completion_tokens': 24, 'total_tokens': 40}}
+
+
+class JourneyReport:
+    def __init__(self, output):
+        self.output = Path(output)
+        self.output.mkdir(parents=True, exist_ok=True)
+        self.current = None
+        self.value = {'schema': 'agentic-company-local-journeys-v1', 'status': 'NOT_RUN',
+            'started_at': datetime.now(timezone.utc).isoformat(), 'fixture_id': FIXTURE_ID,
+            'evidence_class': 'production-react-real-local-api-sqlite-with-deterministic-provider',
+            'mode': 'seeded', 'roles': ['local-operator'], 'entry_route': '/',
+            'persistence': 'real disposable SQLite; reload and API restart',
+            'provider_transport': 'in-process deterministic response; no provider HTTP request',
+            'worker_mode': 'native ChatModelWorker.run_once; not the PostgreSQL worker service loop',
+            'not_run': ['Live model provider', 'PostgreSQL', 'Real OIDC', 'Docker/restore',
+                        'Human visual comparison', 'Representative-user acceptance'],
+            'checks': [{'id': f'{width}x{height}-{theme}-{name}', 'name': name, 'status': 'NOT_RUN',
+                        'browser': {'entry_route': '/', 'fixture_id': FIXTURE_ID, 'role': 'local-operator',
+                                    'viewport': {'width': width, 'height': height, 'device_scale_factor': 1},
+                                    'theme': theme, 'mode': 'seeded'}}
+                       for width, height, theme in SCENARIOS for name in CHECKS],
+            'screenshots': [], 'scenarios': [], 'runtime': {'python': platform.python_version()}}
+        self.write()
+
+    def write(self):
+        rows = self.value['checks']
+        self.value.update(passed=sum(row['status'] == 'PASS' for row in rows),
+                          failed=sum(row['status'] == 'FAIL' for row in rows),
+                          executed=sum(row['status'] in ('PASS', 'FAIL') for row in rows),
+                          skipped=sum(row['status'] == 'NOT_RUN' for row in rows))
+        temporary = self.output / 'report.json.tmp'
+        temporary.write_text(json.dumps(self.value, indent=2) + '\n', encoding='utf-8')
+        temporary.replace(self.output / 'report.json')
+
+    def begin(self, width, height, theme, name):
+        identity = f'{width}x{height}-{theme}-{name}'
+        self.current = next(row for row in self.value['checks'] if row['id'] == identity)
+        if self.current['status'] != 'NOT_RUN':
+            raise ValueError('A named journey check cannot be repeated silently.')
+        self.value['status'] = 'RUNNING'
+        self.write()
+
+    def passed(self):
+        if self.current is None:
+            raise ValueError('No current journey check.')
+        self.current['status'] = 'PASS'
+        self.current = None
+        self.write()
+
+    def screenshot(self, page, name):
+        if self.current is None:
+            raise ValueError('Capture must belong to a named journey check.')
+        page.evaluate('async () => { await document.fonts.ready; window.scrollTo(0, 0); }')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Page overflow'
+        filename = self.current['id'] + '-' + name + '.png'
+        page.screenshot(path=str(self.output / filename), full_page=False, animations='disabled')
+        self.value['screenshots'].append({'file': filename, 'sha256': hashlib.sha256((self.output / filename).read_bytes()).hexdigest(),
+            'check_ids': [self.current['id']], 'browser': {**self.current['browser'], 'route': urlparse(page.url).path}})
+        self.write()
+
+    def fail(self, cause):
+        if self.current:
+            self.current.update(status='FAIL', reason=str(cause))
+        else:
+            self.value['infrastructure_error'] = True
+        self.value.update(status='FAIL' if self.value['status'] != 'NOT_RUN' else 'NOT_RUN', error=str(cause))
+        self.write()
+
+    def complete(self):
+        if self.value.get('error') or any(row['status'] != 'PASS' for row in self.value['checks']):
+            raise ValueError('An incomplete or failed journey cannot become PASS.')
+        self.value.update(status='PASS', finished_at=datetime.now(timezone.utc).isoformat())
+        self.write()
+
+
+def stop_preview(process):
+    # The npm parent can exit before its Vite child. Stop the owned process group
+    # even when poll() already reports that the parent exited.
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=5)
+
+
+@contextmanager
+def preview_server(api, output, port):
+    import httpx
+    log_path = Path(output) / f'preview-{port}.log'
+    with log_path.open('a', encoding='utf-8') as log:
+        process = subprocess.Popen(['npm', '--prefix', 'apps/web', 'run', 'preview', '--',
+            '--host', '127.0.0.1', '--port', str(port), '--strictPort'], cwd=REPOSITORY,
+            env={**os.environ, 'VITE_API_PROXY_TARGET': api.origin}, stdout=log, stderr=subprocess.STDOUT,
+            start_new_session=True)
+        try:
+            origin = f'http://127.0.0.1:{port}'
+            with httpx.Client(timeout=1, trust_env=False) as client:
+                for _ in range(100):
+                    if process.poll() is not None:
+                        raise RuntimeError('The loopback Vite preview exited during startup.')
+                    try:
+                        if client.get(origin + '/api/health').json() == {'status': 'ok', 'scope': 'api-only'}:
+                            break
+                    except (httpx.HTTPError, ValueError):
+                        pass
+                    time.sleep(0.1)
+                else:
+                    raise RuntimeError('The loopback Vite preview did not reach the disposable API.')
+            yield origin
+        finally:
+            stop_preview(process)
+
+
+def assert_task(api, guard):
+    base = f'/api/workspaces/{guard.workspace_id}'
+    task = api.read(base + '/manual-tasks/' + guard.task_id)
+    assert (task['id'], task['workspace_id'], task['title'], task['expected_result'], task['state'],
+            task['owner_type'], task['owner_is_current_user']) == (
+            guard.task_id, guard.workspace_id, TASK_TITLE, TASK_RESULT, 'pending', 'human', True)
+    assert api.read(base + '/organization/agents') == []
+    assert api.read(base + '/model-connections') == []
+    return task
+
+
+def browser_scenario(browser, expect, report, api, origin, width, height, theme):
+    guard, errors, responses = JourneyGuard(origin), [], []
+    context = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=1,
+                                  color_scheme=theme, service_workers='block')
+    page = context.new_page()
+    page.set_default_timeout(15000)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('response', lambda response: responses.append({'status': response.status, 'path': urlparse(response.url).path})
+            if '/api/' in response.url and response.status >= 400 else None)
+    context.route('**/*', lambda route: (guard.violations.append({'reason': 'Unconfigured popup or worker request'}), route.abort('blockedbyclient')))
+    page.route('**/*', guard.route)
+    context.route_web_socket('**/*', lambda connection: (guard.violations.append({'reason': 'Unexpected WebSocket'}), connection.close(code=1008)))
+    provider = DeterministicProvider()
+    worker = None
+    receipt = {'viewport': {'width': width, 'height': height}, 'theme': theme, 'entry_route': '/', 'role': 'local-operator'}
+    report.value['scenarios'].append(receipt)
+
+    def healthy():
+        assert not guard.violations and not errors and not responses, (guard.violations, errors, responses)
+
+    def capture(name):
+        healthy()
+        report.screenshot(page, name)
+        healthy()
+
+    try:
+        report.begin(width, height, theme, 'directory')
+        page.goto(origin + '/', wait_until='networkidle')
+        expect(page.get_by_role('heading', name='Your workspaces', exact=True)).to_be_visible()
+        expect(page.get_by_role('button', name='Create your first workspace', exact=True)).to_be_enabled()
+        capture('entry')
+        report.passed()
+
+        report.begin(width, height, theme, 'workspace-home')
+        page.get_by_role('button', name='Create your first workspace', exact=True).click()
+        expect(page).to_have_url(origin + '/workspaces/new')
+        page.get_by_label('Workspace name', exact=True).fill(WORKSPACE_NAME)
+        page.get_by_role('button', name='Create workspace →', exact=True).click()
+        expect(page.get_by_role('heading', name='Let’s move work forward.', exact=True)).to_be_visible()
+        assert guard.workspace_id
+        base = f'/api/workspaces/{guard.workspace_id}'
+        home = origin + f'/workspaces/{guard.workspace_id}/overview'
+        assert api.read('/api/workspaces')[0]['id'] == guard.workspace_id
+        capture('home')
+        report.passed()
+
+        report.begin(width, height, theme, 'keyless-task')
+        page.get_by_role('link', name='Create a task', exact=True).click()
+        expect(page).to_have_url(origin + f'/workspaces/{guard.workspace_id}/tasks/new')
+        page.get_by_label('Task title', exact=True).fill(TASK_TITLE)
+        page.get_by_label('Expected result', exact=True).fill(TASK_RESULT)
+        page.get_by_label('Owner', exact=True).select_option('self')
+        page.get_by_role('button', name='Create task', exact=True).click()
+        expect(page.get_by_role('heading', name=TASK_TITLE, exact=True)).to_be_visible()
+        assert guard.task_id
+        task_url = origin + f'/workspaces/{guard.workspace_id}/tasks/{guard.task_id}'
+        expect(page).to_have_url(task_url)
+        assert_task(api, guard)
+        expect(page.get_by_role('button', name='Start manual work', exact=True)).to_be_enabled()
+        capture('created-task')
+        report.passed()
+
+        report.begin(width, height, theme, 'task-restart')
+        page.reload(wait_until='networkidle')
+        expect(page.get_by_role('heading', name=TASK_TITLE, exact=True)).to_be_visible()
+        page.goto('about:blank')  # Stop page reads while the disposable process is restarted.
+        api.restart()
+        assert_task(api, guard)
+        page.goto(task_url, wait_until='networkidle')
+        expect(page.get_by_role('heading', name=TASK_TITLE, exact=True)).to_be_visible()
+        expect(page.get_by_text(TASK_RESULT, exact=True)).to_be_visible()
+        capture('task-after-api-restart')
+        report.passed()
+
+        report.begin(width, height, theme, 'assistant-saved')
+        agent_id = configure_native_agent(api, guard.workspace_id)
+        page.goto(home, wait_until='networkidle')
+        page.get_by_role('textbox', name='Ask the Assistant', exact=True).fill(PROMPT)
+        page.get_by_role('button', name='Open Assistant', exact=True).click()
+        expect(page.get_by_role('textbox', name='Message the Assistant', exact=True)).to_have_value(PROMPT)
+        page.get_by_role('button', name='Save request', exact=True).click()
+        expect(page.get_by_role('button', name='Confirm model request', exact=True)).to_be_visible()
+        assert guard.conversation_id and guard.turn_id
+        conversation = base + '/conversations/' + guard.conversation_id
+        conversation_url = origin + f'/workspaces/{guard.workspace_id}/assistant/{guard.conversation_id}'
+        expect(page).to_have_url(conversation_url)
+        saved = api.read(conversation)
+        assert saved['agent_id'] == agent_id and saved['assistant_mode'] and saved['visibility'] == 'private'
+        assert api.read(conversation + '/turns')['items'][0]['run_id'] is None and provider.calls == 0
+        page.get_by_label('After the Assistant replies').select_option('none')
+        capture('saved-request-with-quote')
+        report.passed()
+
+        report.begin(width, height, theme, 'native-reply')
+        quote = api.read(conversation + '/readiness?turn_id=' + guard.turn_id)
+        guard.expected_start = start_payload(quote)
+        start_path = conversation + '/turns/' + guard.turn_id + '/start'
+        with page.expect_response(lambda response: urlparse(response.url).path == start_path and response.request.method == 'POST'):
+            page.get_by_role('button', name='Confirm model request', exact=True).click()
+        from agentic_company.chat_model_worker import ChatModelWorker
+        from agentic_company.conversation_context import ConversationAuthoritySettings
+        worker = ChatModelWorker(api.url, ConversationAuthoritySettings('local'), send=provider)
+        assert worker.run_once() is True and provider.calls == 1
+        assert worker.run_once() is False and provider.calls == 1
+        page.get_by_role('button', name='Refresh responses', exact=True).click()
+        expect(page.locator('.conversation-response-text')).to_contain_text('This deterministic test reply')
+        turn = api.read(conversation + '/turns')['items'][0]
+        assert turn['id'] == guard.turn_id and turn['state'] == 'completed' and turn['response_text'] == REPLY
+        run = api.read(conversation + '/turns/' + guard.turn_id + '/run')
+        assert run['state'] == 'completed'
+        assert api.read(base + '/missions') == []
+        assert len(api.read(base + '/manual-tasks')['items']) == 1
+        capture('native-worker-reply')
+        report.passed()
+
+        report.begin(width, height, theme, 'conversation-restart')
+        page.reload(wait_until='networkidle')
+        expect(page.locator('.conversation-response-text')).to_contain_text('This deterministic test reply')
+        page.goto('about:blank')
+        worker.engine.dispose()
+        worker = None
+        api.restart()
+        assert api.read(conversation + '/turns')['items'][0]['response_text'] == REPLY
+        assert api.read(base + '/manual-tasks/' + guard.task_id)['title'] == TASK_TITLE
+        page.goto(conversation_url, wait_until='networkidle')
+        expect(page.locator('.conversation-response-text')).to_contain_text('This deterministic test reply')
+        expect(page.get_by_role('button', name='Confirm model request', exact=True)).to_have_count(0)
+        capture('conversation-after-api-restart')
+        writes = [row for row in guard.requests if row['method'] == 'POST']
+        assert [row['path'] for row in writes] == ['/api/workspaces', base + '/manual-tasks', base + '/assistant/requests', start_path]
+        receipt.update(workspace_id=guard.workspace_id, task_id=guard.task_id, conversation_id=guard.conversation_id,
+            turn_id=guard.turn_id, api_starts=api.starts, deterministic_provider_calls=provider.calls,
+            live_provider_calls=0, browser_writes=writes, api_reads=sum(row['method'] == 'GET' and row['path'].startswith('/api/') for row in guard.requests))
+        context.close()
+        healthy()
+        report.passed()
+    except Exception:
+        if not page.is_closed() and report.current:
+            try:
+                report.screenshot(page, 'failure')
+            except Exception:
+                pass
+        raise
+    finally:
+        if worker:
+            worker.engine.dispose()
+        context.close()
+        receipt.update(unexpected_requests=guard.violations, page_errors=errors, api_errors=responses)
+        report.write()
+
+
+def run(args):
+    report = JourneyReport(args.output)
+    try:
+        report.value['source'] = source_provenance()
+        report.value['fixture_sha256'] = hashlib.sha256(json.dumps(
+            [FIXTURE_ID, SCENARIOS, WORKSPACE_NAME, TASK_TITLE, TASK_RESULT, PROMPT, REPLY, MODEL_ID], sort_keys=True).encode()).hexdigest()
+        report.write()
+        if args.initialize_only:
+            return report.value
+        from cryptography.fernet import Fernet
+        from playwright.sync_api import expect, sync_playwright
+        report.value['runtime'].update(playwright=importlib.metadata.version('playwright'),
+            node=subprocess.check_output(['node', '--version'], text=True, timeout=10).strip(),
+            api_dependencies={name: importlib.metadata.version(name) for name in ('fastapi', 'uvicorn', 'sqlalchemy')})
+        for width, height, theme in SCENARIOS:
+            with tempfile.TemporaryDirectory(prefix='agentic-local-journey-') as temporary:
+                root = Path(temporary)
+                key = root / 'provider.key'
+                key.write_bytes(Fernet.generate_key())
+                key.chmod(0o600)
+                violations = []
+                with patch.dict(os.environ, isolated_environment(root), clear=True), loopback_sockets(violations):
+                    api = LocalAPI(root)
+                    try:
+                        api.start()
+                        with preview_server(api, report.output, args.port) as origin, sync_playwright() as p:
+                            browser = p.chromium.launch(headless=True)
+                            try:
+                                report.value['runtime'].update(browser=browser.version, browser_executable=p.chromium.executable_path)
+                                browser_scenario(browser, expect, report, api, origin, width, height, theme)
+                            finally:
+                                browser.close()
+                    finally:
+                        api.stop()
+                    assert not violations, violations
+        report.complete()
+        print(json.dumps({key: report.value[key] for key in ('status', 'passed', 'failed', 'executed', 'skipped')}))
+        return report.value
+    except Exception as cause:
+        report.fail(cause)
+        raise
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', required=True)
+    parser.add_argument('--port', type=int, default=5174)
+    parser.add_argument('--initialize-only', action='store_true')
+    run(parser.parse_args())

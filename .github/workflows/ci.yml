@@ -69,8 +69,13 @@ jobs:
       - name: Set browser evidence directory
         run: |
           printf 'BROWSER_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/workspace-recovery" >> "$GITHUB_ENV"
+      - name: Set Local journey evidence directory
+        run: |
+          printf 'LOCAL_JOURNEY_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/workspace-local-journeys" >> "$GITHUB_ENV"
       - name: Record checkout provenance before dependencies
-        run: python scripts/smoke_workspace_recovery_browser.py --initialize-only --output "$BROWSER_EVIDENCE_DIR"
+        run: |
+          python scripts/smoke_workspace_recovery_browser.py --initialize-only --output "$BROWSER_EVIDENCE_DIR"
+          python scripts/smoke_workspace_journeys_browser.py --initialize-only --output "$LOCAL_JOURNEY_EVIDENCE_DIR"
       - name: Build the production frontend
         run: |
           npm --prefix apps/web ci --no-audit --no-fund
@@ -99,12 +104,24 @@ jobs:
           done
           test "$preview_ready" = 1
           python scripts/smoke_workspace_recovery_browser.py --base-url http://127.0.0.1:5173 --output "$BROWSER_EVIDENCE_DIR"
+      - name: Install the disposable Local API dependencies
+        run: python -m pip install -e './apps/api[dev]'
+      - name: Capture persisted manual work and the native conversation
+        run: python scripts/smoke_workspace_journeys_browser.py --output "$LOCAL_JOURNEY_EVIDENCE_DIR"
       - name: Retain synthetic screenshots and result manifest
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: workspace-recovery-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/workspace-recovery/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain Local API journey evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: workspace-local-journeys-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/workspace-local-journeys/
           if-no-files-found: error
           retention-days: 14
 

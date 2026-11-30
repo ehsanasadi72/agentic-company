@@ -4,6 +4,8 @@
 
 - Expose scoped, action-specific readiness without starting work or reserving budget; preserve private conversations, current Project authority, active Skill checks and exact mutation preflights.
 
+- Exercise persisted manual work and configured conversations through production React, a disposable Local API and the native worker with deterministic model transport; distinguish these checks from live-provider acceptance.
+
 - Validate implementation receipts against exact source bindings, selected checks and distinct fixture, browser, service, model and human-review evidence.
 
 - Capture the production React recovery journey in an independent CI browser matrix with exact source/fixture provenance, request guards and retained failure evidence.

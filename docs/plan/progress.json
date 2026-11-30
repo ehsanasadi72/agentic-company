@@ -3449,13 +3449,2468 @@
       "notes": "QA-01 code and review complete. Root independently reran 44 actual tests (0 failed/skipped); agent also exercised two actual API node selectors through the collector. Strict docs plus submitted-file public-language/whitespace checks passed. All 18 integration blobs matched the remote source tree. Exact-source full evaluator entry points remain unrun in this partial non-Git mirror; serial fixture evidence is not live-provider/Docker acceptance."
     },
     "API-01": {
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/native-platform-foundation",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "41c433d5f9c86812b159272464562001a994b2c1",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Owner /root/native_core_plan; declared file/contract locks reserved. Implementation base 9dcbfa0ce1a8af04dfc0123a33f71ba08d3d896c. Pure action-specific readiness route, registry and focused API tests. Root owns catalog/progress/changelog and integration. Full card acceptance remains outstanding until executed evidence is recorded. Reserved missions_api.py and mission-planning-admission for the unchanged module-scope pure new-attempt guard extraction; existing planning start behavior remains authoritative."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "api-01-api-unit-41c433d",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "41c433d5f9c86812b159272464562001a994b2c1",
+          "source_tree": "1433e91289eb8f22a58cbc378e5a4ccd66f8ab86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/41c433d5f9c86812b159272464562001a994b2c1",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/action_readiness.py",
+                "source_sha256": "de0ddbb3375dc0c7775bd97e2b4e979d32434acbb7d8c1783a3affd743c1cd6c",
+                "tested_sha256": "de0ddbb3375dc0c7775bd97e2b4e979d32434acbb7d8c1783a3affd743c1cd6c"
+              },
+              {
+                "path": "apps/api/agentic_company/agent_knowledge_policy.py",
+                "source_sha256": "d1967c3a430660240ba1a6b0f85f6457233de866f1ad76c37a80f7035d8895db",
+                "tested_sha256": "d1967c3a430660240ba1a6b0f85f6457233de866f1ad76c37a80f7035d8895db"
+              },
+              {
+                "path": "apps/api/agentic_company/agent_model_bindings.py",
+                "source_sha256": "35a075206deb55a95fa039ec92c0085bae27601f05d0092a8844249978e350e9",
+                "tested_sha256": "35a075206deb55a95fa039ec92c0085bae27601f05d0092a8844249978e350e9"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_images.py",
+                "source_sha256": "44c772639074267ca3cbf49c18501104cea8bba0b7357d29a226997d16c58136",
+                "tested_sha256": "44c772639074267ca3cbf49c18501104cea8bba0b7357d29a226997d16c58136"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_intake.py",
+                "source_sha256": "fcce02f75594c474cea9299bfd5dea7f856cbfb6d3a15187be23fc7643456157",
+                "tested_sha256": "fcce02f75594c474cea9299bfd5dea7f856cbfb6d3a15187be23fc7643456157"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_repair_automation.py",
+                "source_sha256": "899a9cab05216b5d5f61d4d38a765f629d20ea753172577700f60b1e1b0445f9",
+                "tested_sha256": "899a9cab05216b5d5f61d4d38a765f629d20ea753172577700f60b1e1b0445f9"
+              },
+              {
+                "path": "apps/api/agentic_company/authorized_routes.py",
+                "source_sha256": "32ba3ee0f26b02b03ee2c7847fbff7e6986014d523457ab7ddcbd3c17a43aead",
+                "tested_sha256": "32ba3ee0f26b02b03ee2c7847fbff7e6986014d523457ab7ddcbd3c17a43aead"
+              },
+              {
+                "path": "apps/api/agentic_company/catalog.py",
+                "source_sha256": "cc050e135357421f900bedd0325bb1fea57e8f16ee044e1425dcd6381a1c7254",
+                "tested_sha256": "cc050e135357421f900bedd0325bb1fea57e8f16ee044e1425dcd6381a1c7254"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_admission.py",
+                "source_sha256": "342d06ebb134e7be4ad7de454929024e8fc08f9a958841bb16d20f8e30210e4c",
+                "tested_sha256": "342d06ebb134e7be4ad7de454929024e8fc08f9a958841bb16d20f8e30210e4c"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_model_worker.py",
+                "source_sha256": "787c649fbfd2d0676585274e248173d606709a76f73b2cc17af96cced940d173",
+                "tested_sha256": "787c649fbfd2d0676585274e248173d606709a76f73b2cc17af96cced940d173"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_tool_grant.py",
+                "source_sha256": "1ad15fc5f08e48f94a83e999400197ba4be8b8d95e471316847e234fd1eb3db4",
+                "tested_sha256": "1ad15fc5f08e48f94a83e999400197ba4be8b8d95e471316847e234fd1eb3db4"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_transcript.py",
+                "source_sha256": "2c0772671eaad7c4c5af9a91c1e26036ba526fe737d856a001ee7d1b18cf5b7c",
+                "tested_sha256": "2c0772671eaad7c4c5af9a91c1e26036ba526fe737d856a001ee7d1b18cf5b7c"
+              },
+              {
+                "path": "apps/api/agentic_company/context_preview.py",
+                "source_sha256": "64638e94fa12a8c961fffca61907d79efec93c03d03dc5f77c6a672587c815a6",
+                "tested_sha256": "64638e94fa12a8c961fffca61907d79efec93c03d03dc5f77c6a672587c815a6"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_context.py",
+                "source_sha256": "2fbab26dead5600afa5995fa9691d823638b55586ec75e68929016cbda8e46ff",
+                "tested_sha256": "2fbab26dead5600afa5995fa9691d823638b55586ec75e68929016cbda8e46ff"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_start.py",
+                "source_sha256": "d732c25820204cb9668e59931c11e5cecf4cb34c6e41c2dba088fb3099d0380f",
+                "tested_sha256": "d732c25820204cb9668e59931c11e5cecf4cb34c6e41c2dba088fb3099d0380f"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_task_origin.py",
+                "source_sha256": "542b732064d18248c44c1f11b6cf4fd5fc6a08ed3591db5449ee65b2f4fdc898",
+                "tested_sha256": "542b732064d18248c44c1f11b6cf4fd5fc6a08ed3591db5449ee65b2f4fdc898"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_turns.py",
+                "source_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e",
+                "tested_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e"
+              },
+              {
+                "path": "apps/api/agentic_company/conversations.py",
+                "source_sha256": "229acfa0a7122ad972fc82100a508a75b3169ca06052cf430dc001ae320e2339",
+                "tested_sha256": "229acfa0a7122ad972fc82100a508a75b3169ca06052cf430dc001ae320e2339"
+              },
+              {
+                "path": "apps/api/agentic_company/db.py",
+                "source_sha256": "35653e10daa64883829425a01fd8113655865b924399011f0fa2e20099b8a78f",
+                "tested_sha256": "35653e10daa64883829425a01fd8113655865b924399011f0fa2e20099b8a78f"
+              },
+              {
+                "path": "apps/api/agentic_company/external_operations.py",
+                "source_sha256": "d76c44a16c062234175569460bf593f434b665bcc7b39684b294e869ef48799e",
+                "tested_sha256": "d76c44a16c062234175569460bf593f434b665bcc7b39684b294e869ef48799e"
+              },
+              {
+                "path": "apps/api/agentic_company/git_probe.py",
+                "source_sha256": "c83f939db87d3aef86ef6421ee2ff6948dfa7a396014086a6a9e38844fb3054d",
+                "tested_sha256": "c83f939db87d3aef86ef6421ee2ff6948dfa7a396014086a6a9e38844fb3054d"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_missions.py",
+                "source_sha256": "d86cbe6a42911b9b767bfe4bf8148ac4a0e0e0c12853df1053ac66d75801f6b0",
+                "tested_sha256": "d86cbe6a42911b9b767bfe4bf8148ac4a0e0e0c12853df1053ac66d75801f6b0"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_review.py",
+                "source_sha256": "b1a46136eed0fc38d972043f11d666ca296faa4d41e1a8981b130fb6d8cb4708",
+                "tested_sha256": "b1a46136eed0fc38d972043f11d666ca296faa4d41e1a8981b130fb6d8cb4708"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_schedules.py",
+                "source_sha256": "85a96e368172aadee5488acd59e7864ecb6cde9b9ea484a0103c85f248a5c3be",
+                "tested_sha256": "85a96e368172aadee5488acd59e7864ecb6cde9b9ea484a0103c85f248a5c3be"
+              },
+              {
+                "path": "apps/api/agentic_company/goals.py",
+                "source_sha256": "45c6d5a1f29d91aea0f33c37cb69bf6c0afbce2ad9f58ce4a311e0f44403be92",
+                "tested_sha256": "45c6d5a1f29d91aea0f33c37cb69bf6c0afbce2ad9f58ce4a311e0f44403be92"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_citations.py",
+                "source_sha256": "3156450cc27f24fd63380a0517138064e3142a88b5417d36e55c7b389f2de51e",
+                "tested_sha256": "3156450cc27f24fd63380a0517138064e3142a88b5417d36e55c7b389f2de51e"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_import_jobs.py",
+                "source_sha256": "4056c39818570c74ff0799bce92d54fde821eec28a3bced224639b0e0bf888a9",
+                "tested_sha256": "4056c39818570c74ff0799bce92d54fde821eec28a3bced224639b0e0bf888a9"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_improvements.py",
+                "source_sha256": "ad1f2f482fb796bf1a9ca620499b6a142e88ef41f4d8e4ff60465373872186c3",
+                "tested_sha256": "ad1f2f482fb796bf1a9ca620499b6a142e88ef41f4d8e4ff60465373872186c3"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_lifecycle.py",
+                "source_sha256": "7ab01af33f16c6b9c60ae068bf78a8ab84b6d1e2313675a1c1991f69995bdb56",
+                "tested_sha256": "7ab01af33f16c6b9c60ae068bf78a8ab84b6d1e2313675a1c1991f69995bdb56"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_sources.py",
+                "source_sha256": "c3f288c483cc9945acdf812db871bdec84ab4fcf456fc71a1c4a2242f67fa8e1",
+                "tested_sha256": "c3f288c483cc9945acdf812db871bdec84ab4fcf456fc71a1c4a2242f67fa8e1"
+              },
+              {
+                "path": "apps/api/agentic_company/main.py",
+                "source_sha256": "fc33fc51528c6f2f63a286a011668400db7d8c470432b3461e4b265d572e683f",
+                "tested_sha256": "fc33fc51528c6f2f63a286a011668400db7d8c470432b3461e4b265d572e683f"
+              },
+              {
+                "path": "apps/api/agentic_company/managed_artifacts.py",
+                "source_sha256": "61e8a7b414c8b779200d8bb903092d9039888d914d6b1650a7e6cb988baf101b",
+                "tested_sha256": "61e8a7b414c8b779200d8bb903092d9039888d914d6b1650a7e6cb988baf101b"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_task_progress.py",
+                "source_sha256": "f09c02c5e30613b2a80e81e5019f7cbbbd731cea40a9b26d977b35907f402657",
+                "tested_sha256": "f09c02c5e30613b2a80e81e5019f7cbbbd731cea40a9b26d977b35907f402657"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_task_relationships.py",
+                "source_sha256": "939e462f9a873fcddc748ae0572ffcd2f3a04ab05e06f658b4dd9dbd5da9e957",
+                "tested_sha256": "939e462f9a873fcddc748ae0572ffcd2f3a04ab05e06f658b4dd9dbd5da9e957"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_tasks.py",
+                "source_sha256": "41acd151549dff6541543ef0432b0df45e7b66e9d214a715f5d04116a63ad814",
+                "tested_sha256": "41acd151549dff6541543ef0432b0df45e7b66e9d214a715f5d04116a63ad814"
+              },
+              {
+                "path": "apps/api/agentic_company/mcp_registry.py",
+                "source_sha256": "7b390d8f63f5489d48dfab9abe7ccc345741a3f61559a0c7fdafdd598a981764",
+                "tested_sha256": "7b390d8f63f5489d48dfab9abe7ccc345741a3f61559a0c7fdafdd598a981764"
+              },
+              {
+                "path": "apps/api/agentic_company/memory_records.py",
+                "source_sha256": "c155b24b8458997eedc7f62aa76f8d0fe90fe001768b18b2184de909d76b15d5",
+                "tested_sha256": "c155b24b8458997eedc7f62aa76f8d0fe90fe001768b18b2184de909d76b15d5"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_coordination.py",
+                "source_sha256": "937688aab5be7680b3ecfc794206000ce253a43bccbd15ccdab129b6a18b8791",
+                "tested_sha256": "937688aab5be7680b3ecfc794206000ce253a43bccbd15ccdab129b6a18b8791"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_delivery.py",
+                "source_sha256": "79c9adf7d9d3190743c346372ca21e2a0ddf806896dce07cd30ca5778128f77d",
+                "tested_sha256": "79c9adf7d9d3190743c346372ca21e2a0ddf806896dce07cd30ca5778128f77d"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_graph.py",
+                "source_sha256": "a22a765f22f8323b3c2326cea3d460f91053f5391d2d1f4d58c172a3aae54f72",
+                "tested_sha256": "a22a765f22f8323b3c2326cea3d460f91053f5391d2d1f4d58c172a3aae54f72"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_patch_api.py",
+                "source_sha256": "ae0f40a7dfc51ef8e3965eff96979a8481d7affef213c6f27edbfbe69f8988e6",
+                "tested_sha256": "ae0f40a7dfc51ef8e3965eff96979a8481d7affef213c6f27edbfbe69f8988e6"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_plan_model.py",
+                "source_sha256": "0d3a2cf155131d03b0655b233ad520dfae9dab310f3f58551c7c714385ad9bc2",
+                "tested_sha256": "0d3a2cf155131d03b0655b233ad520dfae9dab310f3f58551c7c714385ad9bc2"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_tasks.py",
+                "source_sha256": "09f8af5d8d3470061d4915864286e3709d81cd21d723088528b885e89f7a3506",
+                "tested_sha256": "09f8af5d8d3470061d4915864286e3709d81cd21d723088528b885e89f7a3506"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_worker.py",
+                "source_sha256": "08aafdbb06a917d21802ee48ff4a2402d5b95944905af0a6637e1666b94e48d3",
+                "tested_sha256": "08aafdbb06a917d21802ee48ff4a2402d5b95944905af0a6637e1666b94e48d3"
+              },
+              {
+                "path": "apps/api/agentic_company/missions_api.py",
+                "source_sha256": "76f346573f8e39ddf7aa2fd68f7d76b5b9b04f32104ed65a9fbf264ffc62bd7b",
+                "tested_sha256": "76f346573f8e39ddf7aa2fd68f7d76b5b9b04f32104ed65a9fbf264ffc62bd7b"
+              },
+              {
+                "path": "apps/api/agentic_company/model_budget_policy.py",
+                "source_sha256": "75046c3a5f99ab82bbd8228969bb81c874d983a9b8ed2d517922918158c6555b",
+                "tested_sha256": "75046c3a5f99ab82bbd8228969bb81c874d983a9b8ed2d517922918158c6555b"
+              },
+              {
+                "path": "apps/api/agentic_company/model_budgets.py",
+                "source_sha256": "f45ce3d984e7f0e7508f59c933cebee9a0cac3dda8a0ac197f1b23d5ddd3c278",
+                "tested_sha256": "f45ce3d984e7f0e7508f59c933cebee9a0cac3dda8a0ac197f1b23d5ddd3c278"
+              },
+              {
+                "path": "apps/api/agentic_company/model_capacity.py",
+                "source_sha256": "d034d45d2ae7367d8c16eabac2c1e3f599c45c4c66226ce018a293f5e3f70515",
+                "tested_sha256": "d034d45d2ae7367d8c16eabac2c1e3f599c45c4c66226ce018a293f5e3f70515"
+              },
+              {
+                "path": "apps/api/agentic_company/model_connections.py",
+                "source_sha256": "c328357f266bee1f517edd1f9b0dedcb365d40c4b80ca3635863c3f9d9d647cf",
+                "tested_sha256": "c328357f266bee1f517edd1f9b0dedcb365d40c4b80ca3635863c3f9d9d647cf"
+              },
+              {
+                "path": "apps/api/agentic_company/model_discovery.py",
+                "source_sha256": "0eb2cf10076d279f7c07752c1f01b6a3d07775ad95ad5521a76a7250b580413f",
+                "tested_sha256": "0eb2cf10076d279f7c07752c1f01b6a3d07775ad95ad5521a76a7250b580413f"
+              },
+              {
+                "path": "apps/api/agentic_company/model_prices.py",
+                "source_sha256": "496c99f839bfffdbd8561ea5814c4b9f6f0f3ea245a93ce56ace1c515da245ec",
+                "tested_sha256": "496c99f839bfffdbd8561ea5814c4b9f6f0f3ea245a93ce56ace1c515da245ec"
+              },
+              {
+                "path": "apps/api/agentic_company/model_profiles.py",
+                "source_sha256": "deef8bc43882f60ced8f1a01a25179cd07b493a19554570c74e35e2601166b0e",
+                "tested_sha256": "deef8bc43882f60ced8f1a01a25179cd07b493a19554570c74e35e2601166b0e"
+              },
+              {
+                "path": "apps/api/agentic_company/model_runs.py",
+                "source_sha256": "d129c73c654e840e27004cfcc8825403e42cc14201e92e846ce3d4d39d9f3283",
+                "tested_sha256": "d129c73c654e840e27004cfcc8825403e42cc14201e92e846ce3d4d39d9f3283"
+              },
+              {
+                "path": "apps/api/agentic_company/model_runtime_config.py",
+                "source_sha256": "7dce846b8c0b3db62a8387440329210c58ac8d4989dd16e88e0290dc784d8639",
+                "tested_sha256": "7dce846b8c0b3db62a8387440329210c58ac8d4989dd16e88e0290dc784d8639"
+              },
+              {
+                "path": "apps/api/agentic_company/model_unknown_close.py",
+                "source_sha256": "031549f4065716a2b7a247b26da2203df8a758da072134ee7fc51f791a29e1bd",
+                "tested_sha256": "031549f4065716a2b7a247b26da2203df8a758da072134ee7fc51f791a29e1bd"
+              },
+              {
+                "path": "apps/api/agentic_company/oidc.py",
+                "source_sha256": "7fbe420bb8ff6218ef2267bd9becdeadbcabdc0b30f9392c1662779b747eb58e",
+                "tested_sha256": "7fbe420bb8ff6218ef2267bd9becdeadbcabdc0b30f9392c1662779b747eb58e"
+              },
+              {
+                "path": "apps/api/agentic_company/operations_api.py",
+                "source_sha256": "5406eced81a98545ffe1ad172f7d3b1ceb5dd65a501323a4818cf6f828abc679",
+                "tested_sha256": "5406eced81a98545ffe1ad172f7d3b1ceb5dd65a501323a4818cf6f828abc679"
+              },
+              {
+                "path": "apps/api/agentic_company/organization.py",
+                "source_sha256": "c5cd1bb2f88739d23cfe456cc35602700efe8e6e11c894a2f2f8a565087cce3d",
+                "tested_sha256": "c5cd1bb2f88739d23cfe456cc35602700efe8e6e11c894a2f2f8a565087cce3d"
+              },
+              {
+                "path": "apps/api/agentic_company/plan_revision_api.py",
+                "source_sha256": "58fdceabc85f31792fe4e798ac375e1bf6c579bc4b5ecb51b7f6135ab86de397",
+                "tested_sha256": "58fdceabc85f31792fe4e798ac375e1bf6c579bc4b5ecb51b7f6135ab86de397"
+              },
+              {
+                "path": "apps/api/agentic_company/process_evaluations.py",
+                "source_sha256": "a7aef46837819e926528936de7aaa397ea385d2a1030b4b68c709267cb6b98be",
+                "tested_sha256": "a7aef46837819e926528936de7aaa397ea385d2a1030b4b68c709267cb6b98be"
+              },
+              {
+                "path": "apps/api/agentic_company/process_improvements.py",
+                "source_sha256": "ed2a682f5dd9bd5d5f9a75f924409daabb0db5231308f121099b40ce1d257d99",
+                "tested_sha256": "ed2a682f5dd9bd5d5f9a75f924409daabb0db5231308f121099b40ce1d257d99"
+              },
+              {
+                "path": "apps/api/agentic_company/project_advisory.py",
+                "source_sha256": "c869875f541dd2fb947318f8792482c5193dcea772c3cee5ab80af8b74c677bd",
+                "tested_sha256": "c869875f541dd2fb947318f8792482c5193dcea772c3cee5ab80af8b74c677bd"
+              },
+              {
+                "path": "apps/api/agentic_company/project_execution_api.py",
+                "source_sha256": "3267b359914462872447f767ef85a6cccb0d7bc4c3748a625393b89a30f26d30",
+                "tested_sha256": "3267b359914462872447f767ef85a6cccb0d7bc4c3748a625393b89a30f26d30"
+              },
+              {
+                "path": "apps/api/agentic_company/project_scope.py",
+                "source_sha256": "3bcc518b6d756a3c8e5abd5561d0279856e6b31c4fb56ac170bca591d3b52ad0",
+                "tested_sha256": "3bcc518b6d756a3c8e5abd5561d0279856e6b31c4fb56ac170bca591d3b52ad0"
+              },
+              {
+                "path": "apps/api/agentic_company/project_scope_models.py",
+                "source_sha256": "0f32c1ebdcffba077d30bf3e8db50ce644127a8d664dd0ef45dd5cb924c6e5ef",
+                "tested_sha256": "0f32c1ebdcffba077d30bf3e8db50ce644127a8d664dd0ef45dd5cb924c6e5ef"
+              },
+              {
+                "path": "apps/api/agentic_company/projects.py",
+                "source_sha256": "0291976bf70edf6b9da2524c0d1e918fd5ffffa006a95c3aa184bc3088ed4674",
+                "tested_sha256": "0291976bf70edf6b9da2524c0d1e918fd5ffffa006a95c3aa184bc3088ed4674"
+              },
+              {
+                "path": "apps/api/agentic_company/provider_egress.py",
+                "source_sha256": "fbf192e8b591daf045052b6b75bec42820b7f76c608c5a04214f05415457aba7",
+                "tested_sha256": "fbf192e8b591daf045052b6b75bec42820b7f76c608c5a04214f05415457aba7"
+              },
+              {
+                "path": "apps/api/agentic_company/qa_routes.py",
+                "source_sha256": "c4eab29bbadbb1ae3ff5daad9ceff11e73c27e2f78aff9c90a17a79d3e807a54",
+                "tested_sha256": "c4eab29bbadbb1ae3ff5daad9ceff11e73c27e2f78aff9c90a17a79d3e807a54"
+              },
+              {
+                "path": "apps/api/agentic_company/release.py",
+                "source_sha256": "5c2bc662a9b29fb55ba0c353bf7d3f320d7540177ec4b1be7291b21a46c59980",
+                "tested_sha256": "5c2bc662a9b29fb55ba0c353bf7d3f320d7540177ec4b1be7291b21a46c59980"
+              },
+              {
+                "path": "apps/api/agentic_company/repositories.py",
+                "source_sha256": "17b6bf9828c75bf1cdcea7202eb531834790f4d74bcaf8ebf9b62d5d1f8efd00",
+                "tested_sha256": "17b6bf9828c75bf1cdcea7202eb531834790f4d74bcaf8ebf9b62d5d1f8efd00"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/agentic_company/runtime_prompt_skills.py",
+                "source_sha256": "2dd6ad159dbe91c7c33d91f195137c11ee1847b8aa875fb9db685fe72e81d9d8",
+                "tested_sha256": "2dd6ad159dbe91c7c33d91f195137c11ee1847b8aa875fb9db685fe72e81d9d8"
+              },
+              {
+                "path": "apps/api/agentic_company/secrets.py",
+                "source_sha256": "d6b09e6353cc728a889ad3524edd7fd5ac43f88a8989caa07f65cd2d28093060",
+                "tested_sha256": "d6b09e6353cc728a889ad3524edd7fd5ac43f88a8989caa07f65cd2d28093060"
+              },
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "3cdaafffc511f4f73815f726076fa211291bb9f5d9cf4c15d3b26de141f66c81",
+                "tested_sha256": "3cdaafffc511f4f73815f726076fa211291bb9f5d9cf4c15d3b26de141f66c81"
+              },
+              {
+                "path": "apps/api/agentic_company/security_logging.py",
+                "source_sha256": "0a26b6effd3efcf15182387e9f0a32add10346066d6adc6c97f22b7110a9de1d",
+                "tested_sha256": "0a26b6effd3efcf15182387e9f0a32add10346066d6adc6c97f22b7110a9de1d"
+              },
+              {
+                "path": "apps/api/agentic_company/security_models.py",
+                "source_sha256": "4464a02b15dfdae6ed5a1803ca7995ae1181a600c775009faeed4f5b190331a0",
+                "tested_sha256": "4464a02b15dfdae6ed5a1803ca7995ae1181a600c775009faeed4f5b190331a0"
+              },
+              {
+                "path": "apps/api/agentic_company/sites.py",
+                "source_sha256": "b0def57139d1f597ae1a07f06258bad51f7d23d4c9e35c58849f85836365af40",
+                "tested_sha256": "b0def57139d1f597ae1a07f06258bad51f7d23d4c9e35c58849f85836365af40"
+              },
+              {
+                "path": "apps/api/agentic_company/skill_improvements.py",
+                "source_sha256": "9da7f6d9da04f97ae20d7889992373c6372f7872cd68f0f65dabab3e7a18dc4a",
+                "tested_sha256": "9da7f6d9da04f97ae20d7889992373c6372f7872cd68f0f65dabab3e7a18dc4a"
+              },
+              {
+                "path": "apps/api/agentic_company/skills_api.py",
+                "source_sha256": "a0a79c98f66ca861a7d44cc0ae3a0aa35da3d19f822bd444b9d05179212ec043",
+                "tested_sha256": "a0a79c98f66ca861a7d44cc0ae3a0aa35da3d19f822bd444b9d05179212ec043"
+              },
+              {
+                "path": "apps/api/agentic_company/task_delivery.py",
+                "source_sha256": "94b008b2f6fb511801c200c833af8a29072ff0cacf517987663bb70fa602a0ab",
+                "tested_sha256": "94b008b2f6fb511801c200c833af8a29072ff0cacf517987663bb70fa602a0ab"
+              },
+              {
+                "path": "apps/api/agentic_company/task_inbox.py",
+                "source_sha256": "62b73958ef4ee87105a8e80ab5a23210df66804fdb47f3a731ae734d6d37919a",
+                "tested_sha256": "62b73958ef4ee87105a8e80ab5a23210df66804fdb47f3a731ae734d6d37919a"
+              },
+              {
+                "path": "apps/api/agentic_company/task_interactions.py",
+                "source_sha256": "8e6363cf2539175d648418538360ac8a8350d9efd2fb45b3b519a5ccef851e06",
+                "tested_sha256": "8e6363cf2539175d648418538360ac8a8350d9efd2fb45b3b519a5ccef851e06"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_bridge.py",
+                "source_sha256": "95c8ccea874e168f204b58b4db915cdf47f63de54fc12f6d1ba3dd8b35c7ad63",
+                "tested_sha256": "95c8ccea874e168f204b58b4db915cdf47f63de54fc12f6d1ba3dd8b35c7ad63"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_flow.py",
+                "source_sha256": "bbcf041c3e66f7ff1993f1e25f037ec81e683e1d659d1dbec9728627af587248",
+                "tested_sha256": "bbcf041c3e66f7ff1993f1e25f037ec81e683e1d659d1dbec9728627af587248"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_gate.py",
+                "source_sha256": "ff5896b1cf8e38ae007d9099550622dbd984f42148080ab7356002127caeeb50",
+                "tested_sha256": "ff5896b1cf8e38ae007d9099550622dbd984f42148080ab7356002127caeeb50"
+              },
+              {
+                "path": "apps/api/agentic_company/tool_grants.py",
+                "source_sha256": "2c0193767218c0c0c32de599151e4c142a96ebc88df8cb8f699ad766a9dc2520",
+                "tested_sha256": "2c0193767218c0c0c32de599151e4c142a96ebc88df8cb8f699ad766a9dc2520"
+              },
+              {
+                "path": "apps/api/agentic_company/tool_models.py",
+                "source_sha256": "6ab419310bfef3887572b0a7a3dc0e2f6251fe064aa90495f4c6d11f1c301255",
+                "tested_sha256": "6ab419310bfef3887572b0a7a3dc0e2f6251fe064aa90495f4c6d11f1c301255"
+              },
+              {
+                "path": "apps/api/agentic_company/ux_api.py",
+                "source_sha256": "f572490865f32ed340b340cd2f09ba2ee00978bcd6bfc224bc0032c9f0cc7826",
+                "tested_sha256": "f572490865f32ed340b340cd2f09ba2ee00978bcd6bfc224bc0032c9f0cc7826"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_assistant.py",
+                "source_sha256": "4bb7cc699415c760c83e01e0431481d808221a62c4450118baa8466a021f73d6",
+                "tested_sha256": "4bb7cc699415c760c83e01e0431481d808221a62c4450118baa8466a021f73d6"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_lifecycle.py",
+                "source_sha256": "6f53a5baacac738f15c71b861759989fa11409b962c6b7d3e65734919c668dee",
+                "tested_sha256": "6f53a5baacac738f15c71b861759989fa11409b962c6b7d3e65734919c668dee"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_ops.py",
+                "source_sha256": "a183f8d9a156c3bb53cdd122656d07edd59a0bddf518673e03ed3870bf74c637",
+                "tested_sha256": "a183f8d9a156c3bb53cdd122656d07edd59a0bddf518673e03ed3870bf74c637"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_overview.py",
+                "source_sha256": "b986fa68686e3601d10483120bc3630cb3564e04e8bbffa5ad463d608c714779",
+                "tested_sha256": "b986fa68686e3601d10483120bc3630cb3564e04e8bbffa5ad463d608c714779"
+              },
+              {
+                "path": "apps/api/tests/test_action_readiness.py",
+                "source_sha256": "03e757e846b0948632fddfe425709d3b1fdf196bf4f18dcfd9cfbe595dd240b7",
+                "tested_sha256": "03e757e846b0948632fddfe425709d3b1fdf196bf4f18dcfd9cfbe595dd240b7"
+              },
+              {
+                "path": "apps/api/tests/test_chat_dispatch.py",
+                "source_sha256": "313b95e56d25a3ac1b0dbab5cfbd20dcc0da6b088aa3ae8e4a6182547e15e687",
+                "tested_sha256": "313b95e56d25a3ac1b0dbab5cfbd20dcc0da6b088aa3ae8e4a6182547e15e687"
+              },
+              {
+                "path": "apps/api/tests/test_chat_execution_path.py",
+                "source_sha256": "b913097e8fdc5aad5daa4476f99fc3d5a7cdfe4c36aaaca5ce62d766cad522ca",
+                "tested_sha256": "b913097e8fdc5aad5daa4476f99fc3d5a7cdfe4c36aaaca5ce62d766cad522ca"
+              },
+              {
+                "path": "apps/api/tests/test_chat_transcript.py",
+                "source_sha256": "82fc7eb289bbc360579b34280e50d3cfd63a464d2aeaa929eab910a0aacfe907",
+                "tested_sha256": "82fc7eb289bbc360579b34280e50d3cfd63a464d2aeaa929eab910a0aacfe907"
+              },
+              {
+                "path": "apps/api/tests/test_conversation_turns.py",
+                "source_sha256": "f9a7da90e3b6e647bd7879ce4012a6c996c92a7f9e91783dca2d401666493346",
+                "tested_sha256": "f9a7da90e3b6e647bd7879ce4012a6c996c92a7f9e91783dca2d401666493346"
+              },
+              {
+                "path": "apps/api/tests/test_mission_plan_model.py",
+                "source_sha256": "5a41e508a81b7e1eb6cd657001278069144ff5ab070d92ae0cbe1e8f27f5a6f7",
+                "tested_sha256": "5a41e508a81b7e1eb6cd657001278069144ff5ab070d92ae0cbe1e8f27f5a6f7"
+              },
+              {
+                "path": "apps/api/tests/test_mission_tasks.py",
+                "source_sha256": "da9950360b895420e0207fa318f58aa9ad1ec7156c0f3f62f70ed0021942f8c9",
+                "tested_sha256": "da9950360b895420e0207fa318f58aa9ad1ec7156c0f3f62f70ed0021942f8c9"
+              },
+              {
+                "path": "apps/api/tests/test_model_connections.py",
+                "source_sha256": "4f32c7b2e78eeb4c5153a95f3c5a3e2ee5b9a5dfae654c86da714de397a8185b",
+                "tested_sha256": "4f32c7b2e78eeb4c5153a95f3c5a3e2ee5b9a5dfae654c86da714de397a8185b"
+              },
+              {
+                "path": "apps/api/tests/test_model_profiles.py",
+                "source_sha256": "238232de269971f16ef17cd23d5ee0e899652c9e01f57de76997bffd8cfc93e9",
+                "tested_sha256": "238232de269971f16ef17cd23d5ee0e899652c9e01f57de76997bffd8cfc93e9"
+              },
+              {
+                "path": "apps/api/tests/test_model_run_results.py",
+                "source_sha256": "d4e6fab267b8aa4af855df493990e6d50142a69118c1c4af4be6a41253ed2a4a",
+                "tested_sha256": "d4e6fab267b8aa4af855df493990e6d50142a69118c1c4af4be6a41253ed2a4a"
+              },
+              {
+                "path": "apps/api/tests/test_model_runs.py",
+                "source_sha256": "087d87187952378611560c3a25f359449bc816c0c4fbef04ea7b40bda0cc4531",
+                "tested_sha256": "087d87187952378611560c3a25f359449bc816c0c4fbef04ea7b40bda0cc4531"
+              },
+              {
+                "path": "apps/api/tests/test_project_execution.py",
+                "source_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e",
+                "tested_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e"
+              },
+              {
+                "path": "apps/api/tests/test_runtime_prompt_skills.py",
+                "source_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff",
+                "tested_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff"
+              },
+              {
+                "path": "apps/api/tests/test_security.py",
+                "source_sha256": "70edd1b9c79e8d585f2920d89ebcfa84caeb81077399036d8910338ea1d12f11",
+                "tested_sha256": "70edd1b9c79e8d585f2920d89ebcfa84caeb81077399036d8910338ea1d12f11"
+              },
+              {
+                "path": "apps/api/tests/test_skills.py",
+                "source_sha256": "ea257a709151a988db64435ccbde2876aca3406325605b4945bcad163631da69",
+                "tested_sha256": "ea257a709151a988db64435ccbde2876aca3406325605b4945bcad163631da69"
+              },
+              {
+                "path": "apps/api/tests/test_tool_grants.py",
+                "source_sha256": "7b342c13dd73b4e9a7a299eac76a3e42e8a1cf5f3efb2510cbc9b892b4ae5634",
+                "tested_sha256": "7b342c13dd73b4e9a7a299eac76a3e42e8a1cf5f3efb2510cbc9b892b4ae5634"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "action-readiness-sqlite-synthetic-role-fixtures",
+            "roles": [
+              "local_operator",
+              "admin",
+              "editor",
+              "reviewer",
+              "viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_action_readiness.py::test_manual_task_is_ready_without_model_and_archiving_blocks_actual_save",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query0]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query1]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query2]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query3]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query4]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query5]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query6]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query7]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query8]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query9]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query10]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query11]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query12]",
+            "apps/api/tests/test_action_readiness.py::test_role_denial_is_not_a_configuration_disclosure",
+            "apps/api/tests/test_action_readiness.py::test_private_conversation_and_workspace_boundaries",
+            "apps/api/tests/test_action_readiness.py::test_editor_can_read_own_ready_action_without_administrator_details",
+            "apps/api/tests/test_action_readiness.py::test_foreign_agent_mission_turn_and_grant_are_not_readiness_targets",
+            "apps/api/tests/test_action_readiness.py::test_assistant_setup_does_not_create_a_request_and_uses_saved_agent",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[capacity-CAPACITY_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[price-PRICE_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[budget-BUDGET_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[exhausted-BUDGET_EXCEEDED]",
+            "apps/api/tests/test_action_readiness.py::test_saved_turn_unknown_and_unresolved_history_never_looks_ready",
+            "apps/api/tests/test_action_readiness.py::test_project_membership_is_rechecked_for_query_scope_and_real_start",
+            "apps/api/tests/test_action_readiness.py::test_assistant_background_project_does_not_become_execution_scope",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[model]",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[price]",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[grant]",
+            "apps/api/tests/test_action_readiness.py::test_reads_never_write_rows_reserve_or_invoke_execution",
+            "apps/api/tests/test_action_readiness.py::test_mission_selection_eligibility_and_existing_quote_stay_authoritative",
+            "apps/api/tests/test_action_readiness.py::test_mission_project_access_and_unknown_model_outcome_are_not_replanned",
+            "apps/api/tests/test_action_readiness.py::test_task_families_dependencies_and_consultation_unknown_are_truthful",
+            "apps/api/tests/test_action_readiness.py::test_task_families_do_not_inherit_other_families_admission_rules",
+            "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[integrity]",
+            "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+            "apps/api/tests/test_action_readiness.py::test_document_review_remains_explicitly_unsupported",
+            "apps/api/tests/test_action_readiness.py::test_unrecognized_internal_failure_never_becomes_ready_or_raw_text",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[proposed]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[unknown]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[invalid]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[recover]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[recovered]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unchanged]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unknown]",
+            "apps/api/tests/test_conversation_turns.py::test_turn_is_private_scoped_idempotent_and_honestly_blocked",
+            "apps/api/tests/test_conversation_turns.py::test_turn_cannot_access_another_members_private_conversation",
+            "apps/api/tests/test_conversation_turns.py::test_readiness_reports_configuration_without_revealing_secrets",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+            "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+            "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+            "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_manual_task_is_ready_without_model_and_archiving_blocks_actual_save",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query7]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query8]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query9]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query10]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query11]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query12]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_role_denial_is_not_a_configuration_disclosure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_private_conversation_and_workspace_boundaries",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_editor_can_read_own_ready_action_without_administrator_details",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_foreign_agent_mission_turn_and_grant_are_not_readiness_targets",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_assistant_setup_does_not_create_a_request_and_uses_saved_agent",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[capacity-CAPACITY_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[price-PRICE_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[budget-BUDGET_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[exhausted-BUDGET_EXCEEDED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_saved_turn_unknown_and_unresolved_history_never_looks_ready",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_project_membership_is_rechecked_for_query_scope_and_real_start",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_assistant_background_project_does_not_become_execution_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[model]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[price]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[grant]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_reads_never_write_rows_reserve_or_invoke_execution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_mission_selection_eligibility_and_existing_quote_stay_authoritative",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_mission_project_access_and_unknown_model_outcome_are_not_replanned",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_task_families_dependencies_and_consultation_unknown_are_truthful",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_task_families_do_not_inherit_other_families_admission_rules",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[integrity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_document_review_remains_explicitly_unsupported",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_unrecognized_internal_failure_never_becomes_ready_or_raw_text",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[proposed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[invalid]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[recover]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[recovered]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unchanged]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_turn_is_private_scoped_idempotent_and_honestly_blocked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_turn_cannot_access_another_members_private_conversation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_readiness_reports_configuration_without_revealing_secrets",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            }
+          ],
+          "executed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "PYTHONPATH=apps/api /workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest --rootdir . -q apps/api/tests/test_action_readiness.py apps/api/tests/test_mission_plan_model.py apps/api/tests/test_conversation_turns.py apps/api/tests/test_runtime_prompt_skills.py apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity -k 'not budgeted_mission_under_separate_postgres_roles and not turn_migration_guard_preserves_requests' --junitxml=/workspace/scratch/cfbeb782b252/api01-root-results.xml",
+          "reason": "54 selected cases executed after the final patch (38 new readiness cases and 16 compatibility cases); the same execution covers both gates, not 108 tests. The existing separate-PostgreSQL-role planning acceptance and unchanged turn migration guard were explicitly deselected. Source files matched published Git blobs; partial mirror is not a Git checkout. No PostgreSQL, browser or live-provider claim."
+        },
+        {
+          "schema_version": 1,
+          "id": "api-01-api-scope-41c433d",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "41c433d5f9c86812b159272464562001a994b2c1",
+          "source_tree": "1433e91289eb8f22a58cbc378e5a4ccd66f8ab86",
+          "tested_commit": null,
+          "tested_tree": null,
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/41c433d5f9c86812b159272464562001a994b2c1",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/action_readiness.py",
+                "source_sha256": "de0ddbb3375dc0c7775bd97e2b4e979d32434acbb7d8c1783a3affd743c1cd6c",
+                "tested_sha256": "de0ddbb3375dc0c7775bd97e2b4e979d32434acbb7d8c1783a3affd743c1cd6c"
+              },
+              {
+                "path": "apps/api/agentic_company/agent_knowledge_policy.py",
+                "source_sha256": "d1967c3a430660240ba1a6b0f85f6457233de866f1ad76c37a80f7035d8895db",
+                "tested_sha256": "d1967c3a430660240ba1a6b0f85f6457233de866f1ad76c37a80f7035d8895db"
+              },
+              {
+                "path": "apps/api/agentic_company/agent_model_bindings.py",
+                "source_sha256": "35a075206deb55a95fa039ec92c0085bae27601f05d0092a8844249978e350e9",
+                "tested_sha256": "35a075206deb55a95fa039ec92c0085bae27601f05d0092a8844249978e350e9"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_images.py",
+                "source_sha256": "44c772639074267ca3cbf49c18501104cea8bba0b7357d29a226997d16c58136",
+                "tested_sha256": "44c772639074267ca3cbf49c18501104cea8bba0b7357d29a226997d16c58136"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_intake.py",
+                "source_sha256": "fcce02f75594c474cea9299bfd5dea7f856cbfb6d3a15187be23fc7643456157",
+                "tested_sha256": "fcce02f75594c474cea9299bfd5dea7f856cbfb6d3a15187be23fc7643456157"
+              },
+              {
+                "path": "apps/api/agentic_company/assistant_repair_automation.py",
+                "source_sha256": "899a9cab05216b5d5f61d4d38a765f629d20ea753172577700f60b1e1b0445f9",
+                "tested_sha256": "899a9cab05216b5d5f61d4d38a765f629d20ea753172577700f60b1e1b0445f9"
+              },
+              {
+                "path": "apps/api/agentic_company/authorized_routes.py",
+                "source_sha256": "32ba3ee0f26b02b03ee2c7847fbff7e6986014d523457ab7ddcbd3c17a43aead",
+                "tested_sha256": "32ba3ee0f26b02b03ee2c7847fbff7e6986014d523457ab7ddcbd3c17a43aead"
+              },
+              {
+                "path": "apps/api/agentic_company/catalog.py",
+                "source_sha256": "cc050e135357421f900bedd0325bb1fea57e8f16ee044e1425dcd6381a1c7254",
+                "tested_sha256": "cc050e135357421f900bedd0325bb1fea57e8f16ee044e1425dcd6381a1c7254"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_admission.py",
+                "source_sha256": "342d06ebb134e7be4ad7de454929024e8fc08f9a958841bb16d20f8e30210e4c",
+                "tested_sha256": "342d06ebb134e7be4ad7de454929024e8fc08f9a958841bb16d20f8e30210e4c"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_model_worker.py",
+                "source_sha256": "787c649fbfd2d0676585274e248173d606709a76f73b2cc17af96cced940d173",
+                "tested_sha256": "787c649fbfd2d0676585274e248173d606709a76f73b2cc17af96cced940d173"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_tool_grant.py",
+                "source_sha256": "1ad15fc5f08e48f94a83e999400197ba4be8b8d95e471316847e234fd1eb3db4",
+                "tested_sha256": "1ad15fc5f08e48f94a83e999400197ba4be8b8d95e471316847e234fd1eb3db4"
+              },
+              {
+                "path": "apps/api/agentic_company/chat_transcript.py",
+                "source_sha256": "2c0772671eaad7c4c5af9a91c1e26036ba526fe737d856a001ee7d1b18cf5b7c",
+                "tested_sha256": "2c0772671eaad7c4c5af9a91c1e26036ba526fe737d856a001ee7d1b18cf5b7c"
+              },
+              {
+                "path": "apps/api/agentic_company/context_preview.py",
+                "source_sha256": "64638e94fa12a8c961fffca61907d79efec93c03d03dc5f77c6a672587c815a6",
+                "tested_sha256": "64638e94fa12a8c961fffca61907d79efec93c03d03dc5f77c6a672587c815a6"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_context.py",
+                "source_sha256": "2fbab26dead5600afa5995fa9691d823638b55586ec75e68929016cbda8e46ff",
+                "tested_sha256": "2fbab26dead5600afa5995fa9691d823638b55586ec75e68929016cbda8e46ff"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_start.py",
+                "source_sha256": "d732c25820204cb9668e59931c11e5cecf4cb34c6e41c2dba088fb3099d0380f",
+                "tested_sha256": "d732c25820204cb9668e59931c11e5cecf4cb34c6e41c2dba088fb3099d0380f"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_task_origin.py",
+                "source_sha256": "542b732064d18248c44c1f11b6cf4fd5fc6a08ed3591db5449ee65b2f4fdc898",
+                "tested_sha256": "542b732064d18248c44c1f11b6cf4fd5fc6a08ed3591db5449ee65b2f4fdc898"
+              },
+              {
+                "path": "apps/api/agentic_company/conversation_turns.py",
+                "source_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e",
+                "tested_sha256": "ad9ef8f9e9b77cbc46267e5d205c1407c7facc6fe05a02fdae678bcf62a1684e"
+              },
+              {
+                "path": "apps/api/agentic_company/conversations.py",
+                "source_sha256": "229acfa0a7122ad972fc82100a508a75b3169ca06052cf430dc001ae320e2339",
+                "tested_sha256": "229acfa0a7122ad972fc82100a508a75b3169ca06052cf430dc001ae320e2339"
+              },
+              {
+                "path": "apps/api/agentic_company/db.py",
+                "source_sha256": "35653e10daa64883829425a01fd8113655865b924399011f0fa2e20099b8a78f",
+                "tested_sha256": "35653e10daa64883829425a01fd8113655865b924399011f0fa2e20099b8a78f"
+              },
+              {
+                "path": "apps/api/agentic_company/external_operations.py",
+                "source_sha256": "d76c44a16c062234175569460bf593f434b665bcc7b39684b294e869ef48799e",
+                "tested_sha256": "d76c44a16c062234175569460bf593f434b665bcc7b39684b294e869ef48799e"
+              },
+              {
+                "path": "apps/api/agentic_company/git_probe.py",
+                "source_sha256": "c83f939db87d3aef86ef6421ee2ff6948dfa7a396014086a6a9e38844fb3054d",
+                "tested_sha256": "c83f939db87d3aef86ef6421ee2ff6948dfa7a396014086a6a9e38844fb3054d"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_missions.py",
+                "source_sha256": "d86cbe6a42911b9b767bfe4bf8148ac4a0e0e0c12853df1053ac66d75801f6b0",
+                "tested_sha256": "d86cbe6a42911b9b767bfe4bf8148ac4a0e0e0c12853df1053ac66d75801f6b0"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_review.py",
+                "source_sha256": "b1a46136eed0fc38d972043f11d666ca296faa4d41e1a8981b130fb6d8cb4708",
+                "tested_sha256": "b1a46136eed0fc38d972043f11d666ca296faa4d41e1a8981b130fb6d8cb4708"
+              },
+              {
+                "path": "apps/api/agentic_company/goal_schedules.py",
+                "source_sha256": "85a96e368172aadee5488acd59e7864ecb6cde9b9ea484a0103c85f248a5c3be",
+                "tested_sha256": "85a96e368172aadee5488acd59e7864ecb6cde9b9ea484a0103c85f248a5c3be"
+              },
+              {
+                "path": "apps/api/agentic_company/goals.py",
+                "source_sha256": "45c6d5a1f29d91aea0f33c37cb69bf6c0afbce2ad9f58ce4a311e0f44403be92",
+                "tested_sha256": "45c6d5a1f29d91aea0f33c37cb69bf6c0afbce2ad9f58ce4a311e0f44403be92"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_citations.py",
+                "source_sha256": "3156450cc27f24fd63380a0517138064e3142a88b5417d36e55c7b389f2de51e",
+                "tested_sha256": "3156450cc27f24fd63380a0517138064e3142a88b5417d36e55c7b389f2de51e"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_import_jobs.py",
+                "source_sha256": "4056c39818570c74ff0799bce92d54fde821eec28a3bced224639b0e0bf888a9",
+                "tested_sha256": "4056c39818570c74ff0799bce92d54fde821eec28a3bced224639b0e0bf888a9"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_improvements.py",
+                "source_sha256": "ad1f2f482fb796bf1a9ca620499b6a142e88ef41f4d8e4ff60465373872186c3",
+                "tested_sha256": "ad1f2f482fb796bf1a9ca620499b6a142e88ef41f4d8e4ff60465373872186c3"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_lifecycle.py",
+                "source_sha256": "7ab01af33f16c6b9c60ae068bf78a8ab84b6d1e2313675a1c1991f69995bdb56",
+                "tested_sha256": "7ab01af33f16c6b9c60ae068bf78a8ab84b6d1e2313675a1c1991f69995bdb56"
+              },
+              {
+                "path": "apps/api/agentic_company/knowledge_sources.py",
+                "source_sha256": "c3f288c483cc9945acdf812db871bdec84ab4fcf456fc71a1c4a2242f67fa8e1",
+                "tested_sha256": "c3f288c483cc9945acdf812db871bdec84ab4fcf456fc71a1c4a2242f67fa8e1"
+              },
+              {
+                "path": "apps/api/agentic_company/main.py",
+                "source_sha256": "fc33fc51528c6f2f63a286a011668400db7d8c470432b3461e4b265d572e683f",
+                "tested_sha256": "fc33fc51528c6f2f63a286a011668400db7d8c470432b3461e4b265d572e683f"
+              },
+              {
+                "path": "apps/api/agentic_company/managed_artifacts.py",
+                "source_sha256": "61e8a7b414c8b779200d8bb903092d9039888d914d6b1650a7e6cb988baf101b",
+                "tested_sha256": "61e8a7b414c8b779200d8bb903092d9039888d914d6b1650a7e6cb988baf101b"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_task_progress.py",
+                "source_sha256": "f09c02c5e30613b2a80e81e5019f7cbbbd731cea40a9b26d977b35907f402657",
+                "tested_sha256": "f09c02c5e30613b2a80e81e5019f7cbbbd731cea40a9b26d977b35907f402657"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_task_relationships.py",
+                "source_sha256": "939e462f9a873fcddc748ae0572ffcd2f3a04ab05e06f658b4dd9dbd5da9e957",
+                "tested_sha256": "939e462f9a873fcddc748ae0572ffcd2f3a04ab05e06f658b4dd9dbd5da9e957"
+              },
+              {
+                "path": "apps/api/agentic_company/manual_tasks.py",
+                "source_sha256": "41acd151549dff6541543ef0432b0df45e7b66e9d214a715f5d04116a63ad814",
+                "tested_sha256": "41acd151549dff6541543ef0432b0df45e7b66e9d214a715f5d04116a63ad814"
+              },
+              {
+                "path": "apps/api/agentic_company/mcp_registry.py",
+                "source_sha256": "7b390d8f63f5489d48dfab9abe7ccc345741a3f61559a0c7fdafdd598a981764",
+                "tested_sha256": "7b390d8f63f5489d48dfab9abe7ccc345741a3f61559a0c7fdafdd598a981764"
+              },
+              {
+                "path": "apps/api/agentic_company/memory_records.py",
+                "source_sha256": "c155b24b8458997eedc7f62aa76f8d0fe90fe001768b18b2184de909d76b15d5",
+                "tested_sha256": "c155b24b8458997eedc7f62aa76f8d0fe90fe001768b18b2184de909d76b15d5"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_coordination.py",
+                "source_sha256": "937688aab5be7680b3ecfc794206000ce253a43bccbd15ccdab129b6a18b8791",
+                "tested_sha256": "937688aab5be7680b3ecfc794206000ce253a43bccbd15ccdab129b6a18b8791"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_delivery.py",
+                "source_sha256": "79c9adf7d9d3190743c346372ca21e2a0ddf806896dce07cd30ca5778128f77d",
+                "tested_sha256": "79c9adf7d9d3190743c346372ca21e2a0ddf806896dce07cd30ca5778128f77d"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_graph.py",
+                "source_sha256": "a22a765f22f8323b3c2326cea3d460f91053f5391d2d1f4d58c172a3aae54f72",
+                "tested_sha256": "a22a765f22f8323b3c2326cea3d460f91053f5391d2d1f4d58c172a3aae54f72"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_patch_api.py",
+                "source_sha256": "ae0f40a7dfc51ef8e3965eff96979a8481d7affef213c6f27edbfbe69f8988e6",
+                "tested_sha256": "ae0f40a7dfc51ef8e3965eff96979a8481d7affef213c6f27edbfbe69f8988e6"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_plan_model.py",
+                "source_sha256": "0d3a2cf155131d03b0655b233ad520dfae9dab310f3f58551c7c714385ad9bc2",
+                "tested_sha256": "0d3a2cf155131d03b0655b233ad520dfae9dab310f3f58551c7c714385ad9bc2"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_tasks.py",
+                "source_sha256": "09f8af5d8d3470061d4915864286e3709d81cd21d723088528b885e89f7a3506",
+                "tested_sha256": "09f8af5d8d3470061d4915864286e3709d81cd21d723088528b885e89f7a3506"
+              },
+              {
+                "path": "apps/api/agentic_company/mission_worker.py",
+                "source_sha256": "08aafdbb06a917d21802ee48ff4a2402d5b95944905af0a6637e1666b94e48d3",
+                "tested_sha256": "08aafdbb06a917d21802ee48ff4a2402d5b95944905af0a6637e1666b94e48d3"
+              },
+              {
+                "path": "apps/api/agentic_company/missions_api.py",
+                "source_sha256": "76f346573f8e39ddf7aa2fd68f7d76b5b9b04f32104ed65a9fbf264ffc62bd7b",
+                "tested_sha256": "76f346573f8e39ddf7aa2fd68f7d76b5b9b04f32104ed65a9fbf264ffc62bd7b"
+              },
+              {
+                "path": "apps/api/agentic_company/model_budget_policy.py",
+                "source_sha256": "75046c3a5f99ab82bbd8228969bb81c874d983a9b8ed2d517922918158c6555b",
+                "tested_sha256": "75046c3a5f99ab82bbd8228969bb81c874d983a9b8ed2d517922918158c6555b"
+              },
+              {
+                "path": "apps/api/agentic_company/model_budgets.py",
+                "source_sha256": "f45ce3d984e7f0e7508f59c933cebee9a0cac3dda8a0ac197f1b23d5ddd3c278",
+                "tested_sha256": "f45ce3d984e7f0e7508f59c933cebee9a0cac3dda8a0ac197f1b23d5ddd3c278"
+              },
+              {
+                "path": "apps/api/agentic_company/model_capacity.py",
+                "source_sha256": "d034d45d2ae7367d8c16eabac2c1e3f599c45c4c66226ce018a293f5e3f70515",
+                "tested_sha256": "d034d45d2ae7367d8c16eabac2c1e3f599c45c4c66226ce018a293f5e3f70515"
+              },
+              {
+                "path": "apps/api/agentic_company/model_connections.py",
+                "source_sha256": "c328357f266bee1f517edd1f9b0dedcb365d40c4b80ca3635863c3f9d9d647cf",
+                "tested_sha256": "c328357f266bee1f517edd1f9b0dedcb365d40c4b80ca3635863c3f9d9d647cf"
+              },
+              {
+                "path": "apps/api/agentic_company/model_discovery.py",
+                "source_sha256": "0eb2cf10076d279f7c07752c1f01b6a3d07775ad95ad5521a76a7250b580413f",
+                "tested_sha256": "0eb2cf10076d279f7c07752c1f01b6a3d07775ad95ad5521a76a7250b580413f"
+              },
+              {
+                "path": "apps/api/agentic_company/model_prices.py",
+                "source_sha256": "496c99f839bfffdbd8561ea5814c4b9f6f0f3ea245a93ce56ace1c515da245ec",
+                "tested_sha256": "496c99f839bfffdbd8561ea5814c4b9f6f0f3ea245a93ce56ace1c515da245ec"
+              },
+              {
+                "path": "apps/api/agentic_company/model_profiles.py",
+                "source_sha256": "deef8bc43882f60ced8f1a01a25179cd07b493a19554570c74e35e2601166b0e",
+                "tested_sha256": "deef8bc43882f60ced8f1a01a25179cd07b493a19554570c74e35e2601166b0e"
+              },
+              {
+                "path": "apps/api/agentic_company/model_runs.py",
+                "source_sha256": "d129c73c654e840e27004cfcc8825403e42cc14201e92e846ce3d4d39d9f3283",
+                "tested_sha256": "d129c73c654e840e27004cfcc8825403e42cc14201e92e846ce3d4d39d9f3283"
+              },
+              {
+                "path": "apps/api/agentic_company/model_runtime_config.py",
+                "source_sha256": "7dce846b8c0b3db62a8387440329210c58ac8d4989dd16e88e0290dc784d8639",
+                "tested_sha256": "7dce846b8c0b3db62a8387440329210c58ac8d4989dd16e88e0290dc784d8639"
+              },
+              {
+                "path": "apps/api/agentic_company/model_unknown_close.py",
+                "source_sha256": "031549f4065716a2b7a247b26da2203df8a758da072134ee7fc51f791a29e1bd",
+                "tested_sha256": "031549f4065716a2b7a247b26da2203df8a758da072134ee7fc51f791a29e1bd"
+              },
+              {
+                "path": "apps/api/agentic_company/oidc.py",
+                "source_sha256": "7fbe420bb8ff6218ef2267bd9becdeadbcabdc0b30f9392c1662779b747eb58e",
+                "tested_sha256": "7fbe420bb8ff6218ef2267bd9becdeadbcabdc0b30f9392c1662779b747eb58e"
+              },
+              {
+                "path": "apps/api/agentic_company/operations_api.py",
+                "source_sha256": "5406eced81a98545ffe1ad172f7d3b1ceb5dd65a501323a4818cf6f828abc679",
+                "tested_sha256": "5406eced81a98545ffe1ad172f7d3b1ceb5dd65a501323a4818cf6f828abc679"
+              },
+              {
+                "path": "apps/api/agentic_company/organization.py",
+                "source_sha256": "c5cd1bb2f88739d23cfe456cc35602700efe8e6e11c894a2f2f8a565087cce3d",
+                "tested_sha256": "c5cd1bb2f88739d23cfe456cc35602700efe8e6e11c894a2f2f8a565087cce3d"
+              },
+              {
+                "path": "apps/api/agentic_company/plan_revision_api.py",
+                "source_sha256": "58fdceabc85f31792fe4e798ac375e1bf6c579bc4b5ecb51b7f6135ab86de397",
+                "tested_sha256": "58fdceabc85f31792fe4e798ac375e1bf6c579bc4b5ecb51b7f6135ab86de397"
+              },
+              {
+                "path": "apps/api/agentic_company/process_evaluations.py",
+                "source_sha256": "a7aef46837819e926528936de7aaa397ea385d2a1030b4b68c709267cb6b98be",
+                "tested_sha256": "a7aef46837819e926528936de7aaa397ea385d2a1030b4b68c709267cb6b98be"
+              },
+              {
+                "path": "apps/api/agentic_company/process_improvements.py",
+                "source_sha256": "ed2a682f5dd9bd5d5f9a75f924409daabb0db5231308f121099b40ce1d257d99",
+                "tested_sha256": "ed2a682f5dd9bd5d5f9a75f924409daabb0db5231308f121099b40ce1d257d99"
+              },
+              {
+                "path": "apps/api/agentic_company/project_advisory.py",
+                "source_sha256": "c869875f541dd2fb947318f8792482c5193dcea772c3cee5ab80af8b74c677bd",
+                "tested_sha256": "c869875f541dd2fb947318f8792482c5193dcea772c3cee5ab80af8b74c677bd"
+              },
+              {
+                "path": "apps/api/agentic_company/project_execution_api.py",
+                "source_sha256": "3267b359914462872447f767ef85a6cccb0d7bc4c3748a625393b89a30f26d30",
+                "tested_sha256": "3267b359914462872447f767ef85a6cccb0d7bc4c3748a625393b89a30f26d30"
+              },
+              {
+                "path": "apps/api/agentic_company/project_scope.py",
+                "source_sha256": "3bcc518b6d756a3c8e5abd5561d0279856e6b31c4fb56ac170bca591d3b52ad0",
+                "tested_sha256": "3bcc518b6d756a3c8e5abd5561d0279856e6b31c4fb56ac170bca591d3b52ad0"
+              },
+              {
+                "path": "apps/api/agentic_company/project_scope_models.py",
+                "source_sha256": "0f32c1ebdcffba077d30bf3e8db50ce644127a8d664dd0ef45dd5cb924c6e5ef",
+                "tested_sha256": "0f32c1ebdcffba077d30bf3e8db50ce644127a8d664dd0ef45dd5cb924c6e5ef"
+              },
+              {
+                "path": "apps/api/agentic_company/projects.py",
+                "source_sha256": "0291976bf70edf6b9da2524c0d1e918fd5ffffa006a95c3aa184bc3088ed4674",
+                "tested_sha256": "0291976bf70edf6b9da2524c0d1e918fd5ffffa006a95c3aa184bc3088ed4674"
+              },
+              {
+                "path": "apps/api/agentic_company/provider_egress.py",
+                "source_sha256": "fbf192e8b591daf045052b6b75bec42820b7f76c608c5a04214f05415457aba7",
+                "tested_sha256": "fbf192e8b591daf045052b6b75bec42820b7f76c608c5a04214f05415457aba7"
+              },
+              {
+                "path": "apps/api/agentic_company/qa_routes.py",
+                "source_sha256": "c4eab29bbadbb1ae3ff5daad9ceff11e73c27e2f78aff9c90a17a79d3e807a54",
+                "tested_sha256": "c4eab29bbadbb1ae3ff5daad9ceff11e73c27e2f78aff9c90a17a79d3e807a54"
+              },
+              {
+                "path": "apps/api/agentic_company/release.py",
+                "source_sha256": "5c2bc662a9b29fb55ba0c353bf7d3f320d7540177ec4b1be7291b21a46c59980",
+                "tested_sha256": "5c2bc662a9b29fb55ba0c353bf7d3f320d7540177ec4b1be7291b21a46c59980"
+              },
+              {
+                "path": "apps/api/agentic_company/repositories.py",
+                "source_sha256": "17b6bf9828c75bf1cdcea7202eb531834790f4d74bcaf8ebf9b62d5d1f8efd00",
+                "tested_sha256": "17b6bf9828c75bf1cdcea7202eb531834790f4d74bcaf8ebf9b62d5d1f8efd00"
+              },
+              {
+                "path": "apps/api/agentic_company/run_inspection.py",
+                "source_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde",
+                "tested_sha256": "be77147227d7a4dcde54d08e6017242d41a81d426ad8efc6f09c15e005ad3dde"
+              },
+              {
+                "path": "apps/api/agentic_company/runtime_prompt_skills.py",
+                "source_sha256": "2dd6ad159dbe91c7c33d91f195137c11ee1847b8aa875fb9db685fe72e81d9d8",
+                "tested_sha256": "2dd6ad159dbe91c7c33d91f195137c11ee1847b8aa875fb9db685fe72e81d9d8"
+              },
+              {
+                "path": "apps/api/agentic_company/secrets.py",
+                "source_sha256": "d6b09e6353cc728a889ad3524edd7fd5ac43f88a8989caa07f65cd2d28093060",
+                "tested_sha256": "d6b09e6353cc728a889ad3524edd7fd5ac43f88a8989caa07f65cd2d28093060"
+              },
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "3cdaafffc511f4f73815f726076fa211291bb9f5d9cf4c15d3b26de141f66c81",
+                "tested_sha256": "3cdaafffc511f4f73815f726076fa211291bb9f5d9cf4c15d3b26de141f66c81"
+              },
+              {
+                "path": "apps/api/agentic_company/security_logging.py",
+                "source_sha256": "0a26b6effd3efcf15182387e9f0a32add10346066d6adc6c97f22b7110a9de1d",
+                "tested_sha256": "0a26b6effd3efcf15182387e9f0a32add10346066d6adc6c97f22b7110a9de1d"
+              },
+              {
+                "path": "apps/api/agentic_company/security_models.py",
+                "source_sha256": "4464a02b15dfdae6ed5a1803ca7995ae1181a600c775009faeed4f5b190331a0",
+                "tested_sha256": "4464a02b15dfdae6ed5a1803ca7995ae1181a600c775009faeed4f5b190331a0"
+              },
+              {
+                "path": "apps/api/agentic_company/sites.py",
+                "source_sha256": "b0def57139d1f597ae1a07f06258bad51f7d23d4c9e35c58849f85836365af40",
+                "tested_sha256": "b0def57139d1f597ae1a07f06258bad51f7d23d4c9e35c58849f85836365af40"
+              },
+              {
+                "path": "apps/api/agentic_company/skill_improvements.py",
+                "source_sha256": "9da7f6d9da04f97ae20d7889992373c6372f7872cd68f0f65dabab3e7a18dc4a",
+                "tested_sha256": "9da7f6d9da04f97ae20d7889992373c6372f7872cd68f0f65dabab3e7a18dc4a"
+              },
+              {
+                "path": "apps/api/agentic_company/skills_api.py",
+                "source_sha256": "a0a79c98f66ca861a7d44cc0ae3a0aa35da3d19f822bd444b9d05179212ec043",
+                "tested_sha256": "a0a79c98f66ca861a7d44cc0ae3a0aa35da3d19f822bd444b9d05179212ec043"
+              },
+              {
+                "path": "apps/api/agentic_company/task_delivery.py",
+                "source_sha256": "94b008b2f6fb511801c200c833af8a29072ff0cacf517987663bb70fa602a0ab",
+                "tested_sha256": "94b008b2f6fb511801c200c833af8a29072ff0cacf517987663bb70fa602a0ab"
+              },
+              {
+                "path": "apps/api/agentic_company/task_inbox.py",
+                "source_sha256": "62b73958ef4ee87105a8e80ab5a23210df66804fdb47f3a731ae734d6d37919a",
+                "tested_sha256": "62b73958ef4ee87105a8e80ab5a23210df66804fdb47f3a731ae734d6d37919a"
+              },
+              {
+                "path": "apps/api/agentic_company/task_interactions.py",
+                "source_sha256": "8e6363cf2539175d648418538360ac8a8350d9efd2fb45b3b519a5ccef851e06",
+                "tested_sha256": "8e6363cf2539175d648418538360ac8a8350d9efd2fb45b3b519a5ccef851e06"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_bridge.py",
+                "source_sha256": "95c8ccea874e168f204b58b4db915cdf47f63de54fc12f6d1ba3dd8b35c7ad63",
+                "tested_sha256": "95c8ccea874e168f204b58b4db915cdf47f63de54fc12f6d1ba3dd8b35c7ad63"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_flow.py",
+                "source_sha256": "bbcf041c3e66f7ff1993f1e25f037ec81e683e1d659d1dbec9728627af587248",
+                "tested_sha256": "bbcf041c3e66f7ff1993f1e25f037ec81e683e1d659d1dbec9728627af587248"
+              },
+              {
+                "path": "apps/api/agentic_company/task_qa_gate.py",
+                "source_sha256": "ff5896b1cf8e38ae007d9099550622dbd984f42148080ab7356002127caeeb50",
+                "tested_sha256": "ff5896b1cf8e38ae007d9099550622dbd984f42148080ab7356002127caeeb50"
+              },
+              {
+                "path": "apps/api/agentic_company/tool_grants.py",
+                "source_sha256": "2c0193767218c0c0c32de599151e4c142a96ebc88df8cb8f699ad766a9dc2520",
+                "tested_sha256": "2c0193767218c0c0c32de599151e4c142a96ebc88df8cb8f699ad766a9dc2520"
+              },
+              {
+                "path": "apps/api/agentic_company/tool_models.py",
+                "source_sha256": "6ab419310bfef3887572b0a7a3dc0e2f6251fe064aa90495f4c6d11f1c301255",
+                "tested_sha256": "6ab419310bfef3887572b0a7a3dc0e2f6251fe064aa90495f4c6d11f1c301255"
+              },
+              {
+                "path": "apps/api/agentic_company/ux_api.py",
+                "source_sha256": "f572490865f32ed340b340cd2f09ba2ee00978bcd6bfc224bc0032c9f0cc7826",
+                "tested_sha256": "f572490865f32ed340b340cd2f09ba2ee00978bcd6bfc224bc0032c9f0cc7826"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_assistant.py",
+                "source_sha256": "4bb7cc699415c760c83e01e0431481d808221a62c4450118baa8466a021f73d6",
+                "tested_sha256": "4bb7cc699415c760c83e01e0431481d808221a62c4450118baa8466a021f73d6"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_lifecycle.py",
+                "source_sha256": "6f53a5baacac738f15c71b861759989fa11409b962c6b7d3e65734919c668dee",
+                "tested_sha256": "6f53a5baacac738f15c71b861759989fa11409b962c6b7d3e65734919c668dee"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_ops.py",
+                "source_sha256": "a183f8d9a156c3bb53cdd122656d07edd59a0bddf518673e03ed3870bf74c637",
+                "tested_sha256": "a183f8d9a156c3bb53cdd122656d07edd59a0bddf518673e03ed3870bf74c637"
+              },
+              {
+                "path": "apps/api/agentic_company/workspace_overview.py",
+                "source_sha256": "b986fa68686e3601d10483120bc3630cb3564e04e8bbffa5ad463d608c714779",
+                "tested_sha256": "b986fa68686e3601d10483120bc3630cb3564e04e8bbffa5ad463d608c714779"
+              },
+              {
+                "path": "apps/api/tests/test_action_readiness.py",
+                "source_sha256": "03e757e846b0948632fddfe425709d3b1fdf196bf4f18dcfd9cfbe595dd240b7",
+                "tested_sha256": "03e757e846b0948632fddfe425709d3b1fdf196bf4f18dcfd9cfbe595dd240b7"
+              },
+              {
+                "path": "apps/api/tests/test_chat_dispatch.py",
+                "source_sha256": "313b95e56d25a3ac1b0dbab5cfbd20dcc0da6b088aa3ae8e4a6182547e15e687",
+                "tested_sha256": "313b95e56d25a3ac1b0dbab5cfbd20dcc0da6b088aa3ae8e4a6182547e15e687"
+              },
+              {
+                "path": "apps/api/tests/test_chat_execution_path.py",
+                "source_sha256": "b913097e8fdc5aad5daa4476f99fc3d5a7cdfe4c36aaaca5ce62d766cad522ca",
+                "tested_sha256": "b913097e8fdc5aad5daa4476f99fc3d5a7cdfe4c36aaaca5ce62d766cad522ca"
+              },
+              {
+                "path": "apps/api/tests/test_chat_transcript.py",
+                "source_sha256": "82fc7eb289bbc360579b34280e50d3cfd63a464d2aeaa929eab910a0aacfe907",
+                "tested_sha256": "82fc7eb289bbc360579b34280e50d3cfd63a464d2aeaa929eab910a0aacfe907"
+              },
+              {
+                "path": "apps/api/tests/test_conversation_turns.py",
+                "source_sha256": "f9a7da90e3b6e647bd7879ce4012a6c996c92a7f9e91783dca2d401666493346",
+                "tested_sha256": "f9a7da90e3b6e647bd7879ce4012a6c996c92a7f9e91783dca2d401666493346"
+              },
+              {
+                "path": "apps/api/tests/test_mission_plan_model.py",
+                "source_sha256": "5a41e508a81b7e1eb6cd657001278069144ff5ab070d92ae0cbe1e8f27f5a6f7",
+                "tested_sha256": "5a41e508a81b7e1eb6cd657001278069144ff5ab070d92ae0cbe1e8f27f5a6f7"
+              },
+              {
+                "path": "apps/api/tests/test_mission_tasks.py",
+                "source_sha256": "da9950360b895420e0207fa318f58aa9ad1ec7156c0f3f62f70ed0021942f8c9",
+                "tested_sha256": "da9950360b895420e0207fa318f58aa9ad1ec7156c0f3f62f70ed0021942f8c9"
+              },
+              {
+                "path": "apps/api/tests/test_model_connections.py",
+                "source_sha256": "4f32c7b2e78eeb4c5153a95f3c5a3e2ee5b9a5dfae654c86da714de397a8185b",
+                "tested_sha256": "4f32c7b2e78eeb4c5153a95f3c5a3e2ee5b9a5dfae654c86da714de397a8185b"
+              },
+              {
+                "path": "apps/api/tests/test_model_profiles.py",
+                "source_sha256": "238232de269971f16ef17cd23d5ee0e899652c9e01f57de76997bffd8cfc93e9",
+                "tested_sha256": "238232de269971f16ef17cd23d5ee0e899652c9e01f57de76997bffd8cfc93e9"
+              },
+              {
+                "path": "apps/api/tests/test_model_run_results.py",
+                "source_sha256": "d4e6fab267b8aa4af855df493990e6d50142a69118c1c4af4be6a41253ed2a4a",
+                "tested_sha256": "d4e6fab267b8aa4af855df493990e6d50142a69118c1c4af4be6a41253ed2a4a"
+              },
+              {
+                "path": "apps/api/tests/test_model_runs.py",
+                "source_sha256": "087d87187952378611560c3a25f359449bc816c0c4fbef04ea7b40bda0cc4531",
+                "tested_sha256": "087d87187952378611560c3a25f359449bc816c0c4fbef04ea7b40bda0cc4531"
+              },
+              {
+                "path": "apps/api/tests/test_project_execution.py",
+                "source_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e",
+                "tested_sha256": "54acfeacbc425e1690948992abca319eff6b36ff1c918d8c833cfec8439e948e"
+              },
+              {
+                "path": "apps/api/tests/test_runtime_prompt_skills.py",
+                "source_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff",
+                "tested_sha256": "efe138ac019c93713b6266a3588a55fbc9d9334d015a38850fb70bb0a9b3afff"
+              },
+              {
+                "path": "apps/api/tests/test_security.py",
+                "source_sha256": "70edd1b9c79e8d585f2920d89ebcfa84caeb81077399036d8910338ea1d12f11",
+                "tested_sha256": "70edd1b9c79e8d585f2920d89ebcfa84caeb81077399036d8910338ea1d12f11"
+              },
+              {
+                "path": "apps/api/tests/test_skills.py",
+                "source_sha256": "ea257a709151a988db64435ccbde2876aca3406325605b4945bcad163631da69",
+                "tested_sha256": "ea257a709151a988db64435ccbde2876aca3406325605b4945bcad163631da69"
+              },
+              {
+                "path": "apps/api/tests/test_tool_grants.py",
+                "source_sha256": "7b342c13dd73b4e9a7a299eac76a3e42e8a1cf5f3efb2510cbc9b892b4ae5634",
+                "tested_sha256": "7b342c13dd73b4e9a7a299eac76a3e42e8a1cf5f3efb2510cbc9b892b4ae5634"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "local",
+            "source_mode": "partial_mirror",
+            "fixture_id": "action-readiness-sqlite-synthetic-role-fixtures",
+            "roles": [
+              "local_operator",
+              "admin",
+              "editor",
+              "reviewer",
+              "viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_action_readiness.py::test_manual_task_is_ready_without_model_and_archiving_blocks_actual_save",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query0]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query1]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query2]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query3]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query4]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query5]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query6]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query7]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query8]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query9]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query10]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query11]",
+            "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query12]",
+            "apps/api/tests/test_action_readiness.py::test_role_denial_is_not_a_configuration_disclosure",
+            "apps/api/tests/test_action_readiness.py::test_private_conversation_and_workspace_boundaries",
+            "apps/api/tests/test_action_readiness.py::test_editor_can_read_own_ready_action_without_administrator_details",
+            "apps/api/tests/test_action_readiness.py::test_foreign_agent_mission_turn_and_grant_are_not_readiness_targets",
+            "apps/api/tests/test_action_readiness.py::test_assistant_setup_does_not_create_a_request_and_uses_saved_agent",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[capacity-CAPACITY_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[price-PRICE_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[budget-BUDGET_NOT_CONFIGURED]",
+            "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[exhausted-BUDGET_EXCEEDED]",
+            "apps/api/tests/test_action_readiness.py::test_saved_turn_unknown_and_unresolved_history_never_looks_ready",
+            "apps/api/tests/test_action_readiness.py::test_project_membership_is_rechecked_for_query_scope_and_real_start",
+            "apps/api/tests/test_action_readiness.py::test_assistant_background_project_does_not_become_execution_scope",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[model]",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[price]",
+            "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[grant]",
+            "apps/api/tests/test_action_readiness.py::test_reads_never_write_rows_reserve_or_invoke_execution",
+            "apps/api/tests/test_action_readiness.py::test_mission_selection_eligibility_and_existing_quote_stay_authoritative",
+            "apps/api/tests/test_action_readiness.py::test_mission_project_access_and_unknown_model_outcome_are_not_replanned",
+            "apps/api/tests/test_action_readiness.py::test_task_families_dependencies_and_consultation_unknown_are_truthful",
+            "apps/api/tests/test_action_readiness.py::test_task_families_do_not_inherit_other_families_admission_rules",
+            "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[integrity]",
+            "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+            "apps/api/tests/test_action_readiness.py::test_document_review_remains_explicitly_unsupported",
+            "apps/api/tests/test_action_readiness.py::test_unrecognized_internal_failure_never_becomes_ready_or_raw_text",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[proposed]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[unknown]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[invalid]",
+            "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[recover]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[recovered]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unchanged]",
+            "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unknown]",
+            "apps/api/tests/test_conversation_turns.py::test_turn_is_private_scoped_idempotent_and_honestly_blocked",
+            "apps/api/tests/test_conversation_turns.py::test_turn_cannot_access_another_members_private_conversation",
+            "apps/api/tests/test_conversation_turns.py::test_readiness_reports_configuration_without_revealing_secrets",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+            "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+            "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+            "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_manual_task_is_ready_without_model_and_archiving_blocks_actual_save",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query7]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query8]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query9]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query10]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query11]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_scope_is_finite_and_does_not_reflect_invalid_inputs[query12]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_role_denial_is_not_a_configuration_disclosure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_private_conversation_and_workspace_boundaries",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_editor_can_read_own_ready_action_without_administrator_details",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_foreign_agent_mission_turn_and_grant_are_not_readiness_targets",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_assistant_setup_does_not_create_a_request_and_uses_saved_agent",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[capacity-CAPACITY_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[price-PRICE_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[budget-BUDGET_NOT_CONFIGURED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_model_setup_reasons_are_safe_and_distinct[exhausted-BUDGET_EXCEEDED]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_saved_turn_unknown_and_unresolved_history_never_looks_ready",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_project_membership_is_rechecked_for_query_scope_and_real_start",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_assistant_background_project_does_not_become_execution_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[model]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[price]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_readiness_never_authorizes_a_stale_start[grant]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_reads_never_write_rows_reserve_or_invoke_execution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_mission_selection_eligibility_and_existing_quote_stay_authoritative",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_mission_project_access_and_unknown_model_outcome_are_not_replanned",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_task_families_dependencies_and_consultation_unknown_are_truthful",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_task_families_do_not_inherit_other_families_admission_rules",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[integrity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_document_review_remains_explicitly_unsupported",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_unrecognized_internal_failure_never_becomes_ready_or_raw_text",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[proposed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[invalid]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_managed_plan_lifecycle[recover]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[recovered]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unchanged]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_priced_revision_uses_exact_saved_answers_and_one_send[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_turn_is_private_scoped_idempotent_and_honestly_blocked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_turn_cannot_access_another_members_private_conversation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_turns.py::test_readiness_reports_configuration_without_revealing_secrets",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_turns.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py",
+                "apps/api/agentic_company/action_readiness.py",
+                "apps/api/agentic_company/missions_api.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            }
+          ],
+          "executed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "PYTHONPATH=apps/api /workspace/scratch/cfbeb782b252/foundation-api-venv/bin/python -m pytest --rootdir . -q apps/api/tests/test_action_readiness.py apps/api/tests/test_mission_plan_model.py apps/api/tests/test_conversation_turns.py apps/api/tests/test_runtime_prompt_skills.py apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity -k 'not budgeted_mission_under_separate_postgres_roles and not turn_migration_guard_preserves_requests' --junitxml=/workspace/scratch/cfbeb782b252/api01-root-results.xml",
+          "reason": "54 selected cases executed after the final patch (38 new readiness cases and 16 compatibility cases); the same execution covers both gates, not 108 tests. The existing separate-PostgreSQL-role planning acceptance and unchanged turn migration guard were explicitly deselected. Source files matched published Git blobs; partial mirror is not a Git checkout. No PostgreSQL, browser or live-provider claim."
+        }
+      ],
+      "notes": "Finite C5 action-readiness route reuses current pure admission and exact family predicates. Private/Project scope, keyless manual save, no-write snapshots, stale-start rejection, active prompt Skills, no-store and redacted scoped remedies are verified. Root and independent source review resolved false-ready and over-restrictive task predicates; final root54cases passed. No migration/new execution authority."
     },
     "API-02": {
       "status": "not_started",
