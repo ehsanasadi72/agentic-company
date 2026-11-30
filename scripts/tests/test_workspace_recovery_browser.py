@@ -54,6 +54,46 @@ class FixtureRequestTests(unittest.TestCase):
         self.assertEqual(self.kind(BASE + '/assets/inter-latin-Ab12.woff2'), 'static')
         self.assertEqual(self.kind(BASE + f'/workspaces/{browser_fixture.WORKSPACE}/overview'), 'static')
 
+    def test_approved_advisory_mission_reads_an_explicit_absent_patch(self):
+        key = f'missions/{browser_fixture.MISSION}/patch-draft'
+        self.assertIn(key, self.records)
+        self.assertIsNone(self.records[key])
+        self.assertIsNone(self.records[f'missions/{browser_fixture.MISSION}/execution'])
+        self.assertEqual(self.records['checkouts'], [])
+        self.assertEqual(self.kind(PREFIX + key), 'api')
+
+        page = Mock()
+        unexpected = browser_fixture.install(page, browser_fixture.WORKSPACE, records=self.records)
+        responder = page.route.call_args.args[1]
+        route = Mock(request=SimpleNamespace(method='GET', url=PREFIX + key))
+        browser_fixture.guard_route(route, BASE, self.records, unexpected)
+        route.fallback.assert_called_once_with()
+        route.continue_.assert_not_called()
+        route.abort.assert_not_called()
+        responder(route)
+        route.fulfill.assert_called_once_with(content_type='application/json', body='null')
+        self.assertEqual(unexpected, [])
+
+    def test_patch_read_does_not_allow_other_ids_methods_or_query_scope(self):
+        path = PREFIX + f'missions/{browser_fixture.MISSION}/patch-draft'
+        rejected = [('GET', path.replace(browser_fixture.MISSION, 'foreign-mission')),
+                    ('GET', path.replace(browser_fixture.WORKSPACE, 'foreign-workspace')),
+                    ('GET', path + '?mission_id=foreign'), ('GET', path + '/accept'),
+                    ('GET', path + '/retry')]
+        rejected.extend((method, path) for method in ('POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'))
+        for method, url in rejected:
+            with self.subTest(method=method, url=url):
+                route = Mock(request=SimpleNamespace(method=method, url=url))
+                unexpected = []
+                browser_fixture.guard_route(route, BASE, self.records, unexpected)
+                route.abort.assert_called_once_with('blockedbyclient')
+                route.fallback.assert_not_called()
+                route.continue_.assert_not_called()
+                route.fulfill.assert_not_called()
+                self.assertEqual(len(unexpected), 1)
+                self.assertEqual(unexpected[0]['method'], method)
+                self.assertEqual(unexpected[0]['url'], url)
+
     def test_external_origins_other_ports_and_workspace_substitution_are_rejected(self):
         for url in (PREFIX.replace('127.0.0.1', 'example.invalid') + 'work-inbox?owner=mine',
                     PREFIX.replace(':5173', ':8000') + 'work-inbox?owner=mine',
