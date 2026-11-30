@@ -1,0 +1,99 @@
+# Execution guide for lower-cost models
+
+## Coordinator responsibilities
+
+Keep one integration owner for the repository. That owner freezes C1–C9, selects dependency-ready tasks, reserves shared-file/schema ownership, reviews risky changes and maintains progress. Implementers receive one card and the relevant source, not the entire roadmap or every audit transcript. A cheaper model is appropriate for a bounded change with explicit contracts; it should not independently redesign the runtime, authorization or storage.
+
+The recovery integration branch is `feat/workspace-design-recovery`, based on Codex feature commit `55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e`. Its implementation and planning package are reviewed together against `feat/workspace-first-work`; the design authority remains `design/workspace-experience-v2` at `a91815fffd0259341eccabc9c007e3706dfc2cb8`. While the recovery draft PR is pending, a dependent implementation branch can start from its exact reviewed head. The coordinator must state the intended PR base in the assignment. After integration into the normal development branch, update the execution base; do not keep building on an obsolete stacked branch. No merge or production deployment is implied by this planning package.
+
+## Selecting work
+
+```bash
+python scripts/implementation_plan.py validate
+python scripts/implementation_plan.py next --limit 3
+python scripts/implementation_plan.py show FND-01 --format prompt
+```
+
+`next` suggests unstarted tasks whose prerequisites are done, while avoiding active/conflicting locks. It does not start agents, reserve locks, edit progress, invoke a model or spend money. The coordinator records one owner/branch and changes status to `in_progress` before another assignment. `deferred` does not satisfy a dependency. A task with missing fixture access is `blocked`, not done.
+
+Read the task's declared files and the functions they actually call. `read_paths` and `write_paths` name current baseline files; `new_paths` are proposed additions. Dependencies may have created additional required files since the baseline; inspect those diffs. A new filename is not a claim that an API already exists.
+
+## Copyable implementation assignment
+
+Replace every angle-bracket field with concrete values. Keep public repository text English.
+
+```text
+You are implementing <TASK-ID> in ehsanasadi72/agentic-company.
+Execution base: <branch and full commit SHA>.
+Task branch/worktree: <isolated path and branch>.
+Expected PR base: <integration branch>.
+Task specification: output of implementation_plan.py show <TASK-ID> --format prompt.
+Dependency evidence: <completed task IDs, exact SHAs, relevant contract decisions>.
+Available environment: <unit / PostgreSQL roles / disposable Docker / browser / model>.
+Allocated scope: <task paths and locks>. Authoritative contracts: <C IDs>.
+
+Read AGENTS.md, README.md and docs/ARCHITECTURE.md, then
+this card, docs/plan/HANDOFF.md and the relevant sections of
+CONTRACTS.md. For UI, also read DESIGN.md and the relevant
+redesign journey/skill and docs/design/RECOVERY.md. The supplied reference governs composition; do not introduce a new design direction. Inspect current implementations before editing.
+
+Implement this card completely using existing services and conventions.
+The product owns its native agents/runtime. Do not add a mandatory external
+agent platform, a parallel UI stack or a second budget/permission system.
+Preserve scope, exact revisions, recorded outcomes and effect-specific review.
+Follow the card's acceptance and failure cases. Add meaningful regression
+coverage for changed behavior. Do not fabricate capabilities or test results.
+
+Work autonomously on reversible in-scope changes. If a contract must change,
+produce the smallest concrete proposed change and explain the blocker;
+continue independent safe work. Do not widen scope, reset data, replace
+credentials, merge or deploy production without existing authorization.
+
+Return the completion packet below. Update progress only with actual evidence.
+A passing build or fixture cannot substitute for the required live/visual gate.
+```
+
+## Implementation loop
+
+1. **Inspect.** Confirm the base SHA, clean/isolated worktree, applicable instructions, dependency commits and actual current paths. Summarize the card's invariant in a few lines.
+2. **Bound the patch.** Identify current reuse points, exact changed behavior and the meaningful failure cases. Add no unrelated formatting, framework migration or cleanup.
+3. **Implement.** Keep server authority, typed client boundaries and version checks. Serialize shared migrations/route registry updates. A backend contract lands before UI code relying on it.
+4. **Verify.** Run the smallest meaningful checks and the card's required gates. Use [Validation](VALIDATION.md) for prerequisites. If a command reports skipped tests, inspect which required cases did not run.
+5. **Review.** Inspect the diff and actual evidence. Risky cards get independent semantic review. UI cards need normal-route rendered inspection, not just generated markup or a build.
+6. **Hand off.** Record exact source/result SHA, changed files, evidence, limitations and next dependencies. Create a focused draft PR if authorized in the assignment. Never state pushed/merged/deployed without verifying it.
+
+If two substantive implementation attempts fail on the same invariant, stop repeating broad patches. Produce a narrow reproduction and ask the coordinator for a targeted review. This is an escalation of a concrete technical blocker, not a request to reapprove ordinary work.
+
+## Cost discipline
+
+Use an economy model for local presentation, straightforward typed adapters, fixtures, documentation and focused tests after the contract is fixed. Use a stronger implementer or independent review for transaction boundaries, migrations, authorization, money accounting, sandbox/egress and unknown-effect reconciliation. `executor` in a card is a routing recommendation; `senior-review` means the patch needs expert review, not that every token must come from the largest model.
+
+Give the implementer the selected card, related contract sections, current files and predecessor diff. Do not paste the whole repository, all task pages or the full chat. Reuse cached contracts and a concise session checkpoint. Let separate reviewers read the patch and evidence rather than replay the entire implementation transcript. Track actual input/output usage, retries and accepted tasks; choose cheaper models by correct accepted work, not token price alone.
+
+## Definition of done
+
+A task is done only when its acceptance behavior exists on an identified commit, dependencies are satisfied, required checks actually ran, independent review is recorded where required, and documentation/evidence match the resulting behavior. A local-only implementation may use `local_reason` instead of a PR reference, but must state why and cannot claim remote integration. Missing environment evidence keeps the task in review/blocked until the required gate is obtained or an explicit scoped release decision removes that requirement.
+
+`progress.json` is not a marketing dashboard. Each entry stores status, branch, PR or local reason, commit, evidence records and notes. Evidence records use the literal fields `gate`, `status`, `commit`, `command` or `artifact`, `executed`, `failed` and `skipped`. The evidence `commit` must match the completed task commit. `status` is the verdict, such as `PASS`, not an alternative field named `verdict`. Required gates must have PASS evidence; FAIL/PARTIAL/NOT_RUN/BLOCKED results cannot be hidden by a passing unrelated test. Maintain sanitized public summaries and keep real installation credentials or private reports outside the repository.
+
+## Completion packet
+
+```text
+Task ID and objective:
+Base SHA / result SHA / branch / PR:
+Implemented behavior:
+Preserved contracts and any reviewed additive change:
+Changed files:
+Acceptance criteria -> evidence mapping:
+Commands and actual pass/fail/skip counts:
+Browser route, role, fixture, viewport and screenshot references if relevant:
+Provider/DB/Docker/IdP checks: executed versus NOT_RUN:
+Migration, compatibility and recovery notes:
+Independent review result:
+Remaining limitations or blockers:
+Next dependency-ready task:
+```
+
+## Review assignment
+
+Review the implemented commit against the card, not against its author's confidence. Reproduce the highest-risk failure case; inspect scope/version/idempotency boundaries and new dependencies. For UI, follow the ordinary starting route through action, result and return using the same fixture. Report concrete defects with impact, location, reproduction and expected behavior. Do not approve a missing gate, or invent a new product requirement unrelated to the assigned card.

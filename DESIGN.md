@@ -4,33 +4,35 @@ name: Agentic Company
 description: Design guidance for a self-hosted workspace that organizes, delegates, and reviews human and agent work.
 colors:
   light:
-    page: "#f5f7f5"
+    page: "#f6f7f5"
     surface: "#ffffff"
-    raised: "#e8f0eb"
-    text: "#17251e"
-    muted: "#4e6259"
-    control: "#667f72"
-    accent: "#006956"
-    action: "#006956"
-    focus: "#006956"
+    raised: "#f1f4f1"
+    text: "#192a28"
+    muted: "#596861"
+    control: "#78877e"
+    accent: "#086452"
+    action: "#086452"
+    focus: "#086452"
     success: "#006a45"
-    warning: "#7a4900"
+    warning: "#7b5316"
     danger: "#9d263b"
-    info: "#1f539b"
+    info: "#3159ae"
   dark:
-    page: "#0a121c"
-    surface: "#171d25"
-    raised: "#132132"
-    text: "#eaecef"
-    muted: "#aebfd0"
-    control: "#647b93"
-    accent: "#67e2e7"
-    action: "#2962ff"
-    focus: "#9af1f3"
-    success: "#0ecb81"
-    warning: "#f0b90b"
-    danger: "#f6465d"
-    info: "#58a6ff"
+    page: "#101714"
+    surface: "#17211d"
+    raised: "#202e27"
+    text: "#ebf1ed"
+    muted: "#a6b6ac"
+    control: "#718b7a"
+    accent: "#9cddbc"
+    action: "#1e6a50"
+    leadAction: "#9cddbc"
+    onLeadAction: "#102a1c"
+    focus: "#a3e7c6"
+    success: "#88d9af"
+    warning: "#e9c27b"
+    danger: "#f0a0a5"
+    info: "#a1bcff"
 typography:
   body:
     fontFamily: "Inter, Vazirmatn, ui-sans-serif, system-ui"
@@ -52,16 +54,16 @@ spacing:
   section: 32px
 rounded:
   control: 6px
-  panel: 8px
+  panel: 12px
 ---
 
 # Agentic Company Design
 
 ## Status and references
 
-The frontmatter describes the current production tokens in [tokens.css](apps/web/src/ui/tokens.css). It is not a claim that the proposed redesign has been migrated into the React application.
+The frontmatter describes the current workspace semantic tokens in [tokens.css](apps/web/src/ui/tokens.css), including the palette already migrated by the first-work branch. It does not claim that every production screen has completed the reference migration.
 
-Use [the redesign specification](docs/design/REDESIGN.md) for the proposed product, interaction and visual target. Inspect [the interactive reference](docs/design/prototype/index.html) for connected example screens. Its records and actions are synthetic and local. Track production migration and verification separately in [the implementation record](docs/design/IMPLEMENTATION.md).
+Use [the recovery contract](docs/design/RECOVERY.md) and [the redesign specification](docs/design/REDESIGN.md) for the accepted interaction and visual target. The latest user direction fixes the supplied reference composition; general redesign guidance below is not permission for an implementing model to choose a new direction. Inspect [the interactive reference](docs/design/prototype/index.html) for connected example screens. Its records and actions are synthetic and local. Track production migration and verification separately in [the implementation record](docs/design/IMPLEMENTATION.md).
 
 ## Product direction
 
@@ -116,4 +118,3 @@ Give empty, no-results, loading, stale, forbidden, failed and unknown states dif
 ## Verification
 
 Verify the normal entry path and its reachable exceptions with synthetic records. For a broad redesign, compare populated Home, Work and Mission screens at the same viewport and state. Check keyboard use, focus return, narrow layout, both themes and long content as relevant. Record which results come from static inspection, browser observation, service acceptance or actual user research. The reference prototype is design evidence, not proof that production behavior has changed.
-

@@ -1,0 +1,905 @@
+{
+  "schema_version": 1,
+  "tasks": {
+    "FND-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "FND-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "FND-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "FND-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "FND-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-00": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "API-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "API-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-07": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-09": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "API-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CTX-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "TOOL-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-08": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-10": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-11": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-12": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-14": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-15": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-16": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "DEL-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "RUN-07": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "TOOL-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-13": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-18": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-22": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "KNW-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "KNW-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "KNW-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "ORG-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-17": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-19": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-20": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "UX-21": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CTX-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CTX-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CTX-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "AUTO-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CAP-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CAP-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CAP-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "CAP-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "TOOL-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "TOOL-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "TOOL-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-08": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-07": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "REL-01": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "REL-02": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-05": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-07": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-09": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "OPS-10": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "QA-08": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "GATE-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "REL-03": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    },
+    "REL-04": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+    }
+  }
+}

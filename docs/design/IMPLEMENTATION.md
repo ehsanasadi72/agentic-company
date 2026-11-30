@@ -1,6 +1,8 @@
 # Redesign implementation record
 
-## Scope of this change
+For the current production correction, start at [Workspace recovery batch](#workspace-recovery-batch). Earlier evidence below remains historical and applies only to its stated source and fixture.
+
+## Scope of the original reference change
 
 This pass establishes a stronger visual and interaction reference and upgrades the project-local design workflow. It contains:
 
@@ -96,3 +98,27 @@ Verification used the built React app, an isolated Local API and a fresh SQLite 
 The React workspace now uses the reference's dark 218px navigation, workspace breadcrumb, warm page surfaces and teal or mint first-work actions. The compact desktop rail remembers its selection. The top navigation menu opens an accessible drawer at narrow widths. Project shortcuts use the active Workspace's Project list.
 
 Home uses the reference's request panel, next-action strip, work cards and team and work summary. The app populates them from Workspace records, including actual Project links, agent profiles and task states. Manual task creation and the text, attachment and Project handoff remain connected to the application. The reference artwork and original design guidance remain available for comparison. The new shared shell and palette apply across the Workspace. Page-specific migration for Work, Mission and Inbox has its own acceptance work.
+
+
+## Workspace recovery batch
+
+Source base: `55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e`. Design authority: `a91815fffd0259341eccabc9c007e3706dfc2cb8` and the latest supplied target screenshot. Branch: `feat/workspace-design-recovery`. See [RECOVERY.md](RECOVERY.md) for the scenario, drift findings and content substitutions.
+
+The React implementation restores the outcome heading and compact Home composer, moves the next-action strip below it, exposes actual linked work and participant metadata, and removes repeated task rows masquerading as activity. Work receives quick views and optional filters while preserving its server/pagination/return behavior. Mission detail now previews current-plan advisory evidence and recorded work reports before technical setup, using the existing task decision links. The generic immutable-delivery feature remains planned.
+
+Source review corrected access-refresh snapshot retention in Home, Work and the new result surface. Mission previews distinguish unresolved evidence from known empty state, bind to the current plan and capability context, and resolve contributor metadata within the workspace. Project context remains saved background for Assistant intake, not implied task placement or execution grants.
+
+The implementation mirror contains the complete frontend source and lockfile plus the relevant API delta and documentation. It is not a complete Git clone. Tests of frontend modules and its production build do not imply full API/worker integration. The broader planning catalog was validated against the pinned source index; its evidence records initially mark all future cards unstarted.
+
+| Evidence | Current result | Limit |
+| --- | --- | --- |
+| Frontend regression suite | 127 passed; 0 failed; 0 skipped | Controlled module tests, not browser interaction |
+| Production TypeScript/Vite build | Passed on the submitted frontend source | Compiles the full frontend; does not certify UX |
+| Plan CLI regression tests | 17 passed, no failures or skips | Validates catalog/evidence metadata, not external report authenticity |
+| Browser fixture and visual comparison | BLOCKED before page execution | No runnable Chromium in this executor; browser download blocked |
+| API/PostgreSQL/native workers/provider/OIDC/restore | NOT_RUN for this recovery batch | Use the Local acceptance handoff and later phase gates |
+| Representative-user acceptance | NOT_RUN | Internal source checks are not user acceptance |
+
+The new `scripts/smoke_workspace_recovery_browser.py` is supplied for the test-only Local run. Its scenario was not executed here. The previous prototype screenshots remain design references; no new production screenshot is claimed by this batch.
+
+Machine-readable results and changed frontend SHA-256 hashes: [recovery-checks.json](recovery-checks.json). The containing commit identifies the submitted source; no self-referential result SHA is fabricated inside the file.

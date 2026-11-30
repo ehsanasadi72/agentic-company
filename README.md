@@ -34,3 +34,8 @@ For a software example, seed a preview release project with `python3 scripts/dem
 - **Planned.** Invoking remote MCP tools from an agent run and installing third-party plugins. [Public readiness](docs/PUBLIC_READINESS.md)
 
 - [Alpha roadmap](docs/ROADMAP.md)
+
+
+## Development direction
+
+The [native-platform implementation plan](docs/plan/README.md) contains the source baseline, architecture contracts, seven-wave roadmap and 100 bounded task cards. The [workspace recovery contract](docs/design/RECOVERY.md) fixes the current visual reference and tracks production corrections separately from the synthetic design. The platform owns its agents and execution lifecycle.

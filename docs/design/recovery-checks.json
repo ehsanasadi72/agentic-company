@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "source_base": "55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e",
+  "design_reference": "a91815fffd0259341eccabc9c007e3706dfc2cb8",
+  "branch": "feat/workspace-design-recovery",
+  "source_description": "Complete frontend source and lockfile, relevant API delta and complete documentation hydrated from the source base. Not a complete Git clone. Unchanged hydrated base files were verified against their Git blob hashes.",
+  "changed_frontend_sha256": {
+    "apps/web/src/AssistantProjectContext.tsx": "ced33649f4c02f99687567ff32fcbbdf3f2ca012c367b25cfdcb25621172bca7",
+    "apps/web/src/MissionResults.css": "43762ced633502447d8f21f0b5af80aca644790f64d6b9e45bb9ec55e6764405",
+    "apps/web/src/MissionResults.tsx": "67c6eff879cd18fea48c7b4ba8397f5e81b53d8bf97503a25a222b5978d07175",
+    "apps/web/src/MissionsPanel.css": "e133d124707a26cc48a323168231f323c65e1dc9efc339d2776dba5a0dd00907",
+    "apps/web/src/MissionsPanel.tsx": "6336b77491f7aa268a11cf06adf180ff3df00c7b59231a45641158e182ab8f3d",
+    "apps/web/src/UX1Dashboard.css": "3b3458b65c82fbae5ceaf1e4dbc26856df60629b627c1dc7dc39edbdf7d0e63b",
+    "apps/web/src/WorkInbox.css": "31be73c0217cdf9fc5dfc0c4c2f4f5b9bb6e1762ba071770e048c70e2122fa4f",
+    "apps/web/src/WorkInbox.tsx": "b61d65e15d58944cc06458e1923f12dda7b8658f9a8c117339c99b63e7b11583",
+    "apps/web/src/WorkspaceDashboard.tsx": "33af2e86b78ae6632bbf2389b7dc55c8343ce3c83cf04900b4e0d259e277af14",
+    "apps/web/src/WorkspaceView.tsx": "124deea30839645bc76bc8ebf2c8b498da81420d0babe517243304fed488bfd7",
+    "apps/web/src/homeOverview.ts": "bfa180ccd1b877f322f1dc985813f6a5ee7d4712513c4156adebc5f6f337abea",
+    "apps/web/src/missionResults.ts": "72df84ea90a3779ea97b51cfac34144228e272eb34ddefc848bbf6d2849586c0",
+    "apps/web/src/workInboxPresentation.ts": "ca8358a2a1b793c05dc4ce36bdd340f316cef959e51b5cd1eb11a8d3c0c1dec4",
+    "apps/web/tests/home-overview.test.mjs": "073363304f70432a37c62a6df552b75c70175fafe66c955acd3e1b182aa8b68b",
+    "apps/web/tests/mission-results.test.mjs": "f929bdc3b3cac0090942ec4c73deb349c5b668414197a5000e045a1a3f341b77",
+    "apps/web/tests/work-inbox-presentation.test.mjs": "7563d01ff3c806fdda2ca1f0e90a369aa2aa2f8861aea287944eaf664fe273cc"
+  },
+  "checks": [
+    {
+      "id": "web-unit",
+      "status": "PASS",
+      "executed": 127,
+      "failed": 0,
+      "skipped": 0,
+      "command": "npm test -- --test-reporter=dot",
+      "cwd": "apps/web"
+    },
+    {
+      "id": "web-build",
+      "status": "PASS",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "npm run build",
+      "cwd": "apps/web"
+    },
+    {
+      "id": "plan-tests",
+      "status": "PASS",
+      "executed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python3 -m unittest discover -s scripts/tests -p test_implementation_plan.py -q"
+    },
+    {
+      "id": "plan-validator",
+      "status": "PASS",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python3 scripts/implementation_plan.py validate --source-index <pinned-source-index>",
+      "detail": "100 tasks, seven phases, all not_started; source index supplements the partial repository mirror."
+    },
+    {
+      "id": "docs-build",
+      "status": "PASS",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python3 -m mkdocs build --strict",
+      "detail": "MkDocs 1.6.1 installed from requirements-docs.txt; complete documentation and exact base asset bytes."
+    },
+    {
+      "id": "browser",
+      "status": "BLOCKED",
+      "executed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "No runnable Chromium: provided cache path absent; system launcher target absent. Standard Playwright install was blocked by the network before any page check."
+    },
+    {
+      "id": "browser-script-syntax",
+      "status": "PASS",
+      "executed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python3 -m py_compile scripts/smoke_workspace_recovery_browser.py",
+      "detail": "Syntax only; the browser scenario was not executed."
+    },
+    {
+      "id": "changed-public-text",
+      "status": "PASS",
+      "executed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Changed-file script-range and trailing-whitespace scan. Full reachable Git-history language check remains for a complete checkout."
+    },
+    {
+      "id": "live-api-workers-provider-oidc-restore",
+      "status": "NOT_RUN",
+      "executed": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "visual-user-acceptance",
+      "status": "NOT_RUN",
+      "executed": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "source_review": "Separate reviewers inspected Home/Work scope guards and Mission result semantics. Three result findings fixed: capability identity, unresolved-result copy, scoped contributor lookup."
+}

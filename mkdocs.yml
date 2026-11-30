@@ -24,6 +24,31 @@ nav:
       - Scoped read design: MCP_READ_OPERATION.md
   - Architecture: ARCHITECTURE.md
   - Blueprint extensions: BLUEPRINT_EXTENSIONS.md
+  - Workspace design:
+      - Reference: design/REDESIGN.md
+      - Recovery contract: design/RECOVERY.md
+      - Implementation evidence: design/IMPLEMENTATION.md
+      - Local acceptance: design/LOCAL_ACCEPTANCE.md
+      - Ecosystem decisions: design/ECOSYSTEM.md
+  - Native platform plan:
+      - Start here: plan/README.md
+      - Source baseline: plan/BASELINE.md
+      - Decisions: plan/DECISIONS.md
+      - Architecture: plan/ARCHITECTURE.md
+      - Contracts: plan/CONTRACTS.md
+      - User experience: plan/UX_SPEC.md
+      - Roadmap: plan/ROADMAP.md
+      - Task index: plan/TASKS.md
+      - P0: plan/tasks-P0.md
+      - P1: plan/tasks-P1.md
+      - P2: plan/tasks-P2.md
+      - P3: plan/tasks-P3.md
+      - P4: plan/tasks-P4.md
+      - P5: plan/tasks-P5.md
+      - P6: plan/tasks-P6.md
+      - Execution guide: plan/HANDOFF.md
+      - Validation: plan/VALIDATION.md
+      - Release: plan/RELEASE.md
   - Alpha scope: PUBLIC_READINESS.md
   - Roadmap: ROADMAP.md
   - Releases: RELEASING.md

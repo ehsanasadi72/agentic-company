@@ -1,5 +1,8 @@
 # Workspace redesign specification
 
+**Current implementation authority:** the supplied workspace-experience-v2 target is fixed for this recovery. Follow [RECOVERY.md](RECOVERY.md) before applying the general redesign options below. Production content and permissions remain authoritative.
+
+
 Status: proposed design direction for product evaluation and incremental implementation. Fundamental presentation changes are in scope. This specification does not claim user acceptance, production migration or real-agent execution.
 
 ## Contents
