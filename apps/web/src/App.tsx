@@ -1,9 +1,9 @@
-import { AccessProvider } from './Access';
+import { AccessProvider, useAccess } from './Access';
 import SessionRecovery from './SessionRecovery';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Project, type Workspace } from './api';
 import { useRoute } from './useRoute';
-import { projectPath, workspacePath } from './routes';
+import { newManualTaskPath, projectPath, workspaceAssistantPath, workspacePath } from './routes';
 import { workspaceAreas, workspaceSections, overviewSections } from './workspaceNavigation';
 import WorkspaceSwitcher from './shell/WorkspaceSwitcher';
 import MobileWorkspaceNav from './shell/MobileWorkspaceNav';
@@ -19,8 +19,129 @@ import './WorkspaceDirectory.css';
 import { invalidateReadContext, readContextVersion } from './pendingReads';
 const modelNames: Record<OperatingModel, string> = { company: 'Company', team: 'Team', project: 'Project', mission: 'Mission', custom: 'Custom' };
 const WorkspaceView = lazy(() => import('./WorkspaceView'));
+
+type WorkspaceCommandMenuProps = {
+    workspaceId: string;
+    projects: Project[];
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    triggerRef: React.RefObject<HTMLButtonElement | null>;
+    navigate: (path: string) => void;
+};
+
+function WorkspaceCommandMenu({workspaceId, projects, open, onOpenChange, triggerRef, navigate}: WorkspaceCommandMenuProps) {
+    const access = useAccess();
+    const dialog = useRef<HTMLDialogElement>(null);
+    const input = useRef<HTMLInputElement>(null);
+    const [query, setQuery] = useState('');
+    const [activeIndex, setActiveIndex] = useState(0);
+    const pages = access ? workspaceSections.filter(section => {
+        if (section.tab === 'settings') return access.manage;
+        if (section.tab === 'reviews') return access.review;
+        return true;
+    }).map(section => ({
+        id: `page:${section.tab}`,
+        label: section.label,
+        detail: section.area === 'tasks' ? 'Work' : workspaceAreas.find(area => area.area === section.area)?.label ?? 'Workspace',
+        path: workspacePath(workspaceId, section.tab),
+        kind: 'page' as const,
+    })) : [];
+    const secondary = projects.map(project => ({
+        id: `project:${project.id}`,
+        label: project.name,
+        detail: 'Project',
+        path: projectPath(workspaceId, project.id),
+        kind: 'record' as const,
+    }));
+    const actions = access?.edit ? [
+        {id: 'action:new-task', label: 'Create a task', detail: 'Start useful work without model setup',
+            path: newManualTaskPath(workspaceId), kind: 'action' as const},
+        {id: 'action:new-mission', label: 'Plan a mission', detail: 'Break an outcome into accountable work',
+            path: workspacePath(workspaceId, 'missions', 'new'), kind: 'action' as const},
+        {id: 'action:new-assistant', label: 'Start an Assistant conversation', detail: 'Prepare a request for an Agent',
+            path: workspaceAssistantPath(workspaceId), kind: 'action' as const},
+    ] : [];
+    const commands = [...pages, ...secondary, ...actions];
+    const normalized = query.trim().toLocaleLowerCase();
+    const filtered = commands.filter(command => !normalized ||
+        `${command.label} ${command.detail}`.toLocaleLowerCase().includes(normalized));
+    const choose = (path: string) => {
+        onOpenChange(false);
+        navigate(path);
+    };
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+            if (open) return;
+            const target = event.target as HTMLElement | null;
+            if (target?.isContentEditable || target?.closest('input,textarea,select,[contenteditable="true"]')) return;
+            event.preventDefault();
+            onOpenChange(true);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open, onOpenChange]);
+    useEffect(() => {
+        const element = dialog.current;
+        if (!element) return;
+        if (open && !element.open) {
+            setQuery('');
+            setActiveIndex(0);
+            element.showModal();
+            window.requestAnimationFrame(() => input.current?.focus());
+        } else if (!open && element.open) {
+            element.close();
+        }
+    }, [open]);
+    useEffect(() => {
+        if (activeIndex >= filtered.length) setActiveIndex(Math.max(0, filtered.length - 1));
+    }, [activeIndex, filtered.length]);
+    return <dialog ref={dialog} id="workspace-command-dialog" aria-labelledby="workspace-command-title"
+        onCancel={event => {event.preventDefault(); onOpenChange(false);}}
+        onClose={() => {onOpenChange(false); window.requestAnimationFrame(() => triggerRef.current?.focus());}}
+        style={{width: 'min(620px, calc(100vw - 28px))', maxWidth: '620px', padding: '0',
+            border: '1px solid var(--ux-line)', borderRadius: '14px', color: 'var(--ux-text)',
+            background: 'var(--ux-surface)', boxShadow: '0 24px 80px #0005'}}>
+        <div style={{padding: '20px', display: 'grid', gap: '14px'}}>
+            <header>
+                <p className="eyebrow">WORKSPACE COMMAND</p>
+                <h2 id="workspace-command-title" style={{margin: '4px 0'}}>Find a page or action</h2>
+                <p className="quiet" style={{margin: 0}}>Search only the pages, projects and actions available in this workspace.</p>
+            </header>
+            <label className="visually-hidden" htmlFor="workspace-command-search">Find a page or action</label>
+            <input ref={input} id="workspace-command-search" type="search" role="combobox" aria-expanded="true"
+                aria-controls="workspace-command-results" aria-autocomplete="list"
+                aria-activedescendant={filtered[activeIndex] ? `workspace-command-${filtered[activeIndex].id}` : undefined}
+                value={query} onChange={event => {setQuery(event.target.value); setActiveIndex(0);}}
+                onKeyDown={event => {
+                    if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
+                    else if (event.key === 'ArrowUp') {event.preventDefault(); setActiveIndex(index => Math.max(0, index - 1));}
+                    else if (event.key === 'Enter' && filtered[activeIndex]) {event.preventDefault(); choose(filtered[activeIndex].path);}
+                }}
+                placeholder="Find a page or action…" autoComplete="off"/>
+            <div id="workspace-command-results" role="listbox" aria-label="Available pages and actions"
+                style={{display: 'grid', gap: '4px', maxHeight: 'min(52vh, 420px)', overflowY: 'auto'}}>
+                {!access ? <p role="status">Checking workspace access…</p> :
+                    filtered.length ? filtered.map((command, index) => <button key={command.id} type="button"
+                        id={`workspace-command-${command.id}`} role="option" aria-selected={activeIndex === index}
+                        onMouseMove={() => setActiveIndex(index)} onClick={() => choose(command.path)}
+                        style={{display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '10px', textAlign: 'start',
+                            padding: '11px 12px', borderRadius: '8px', border: '1px solid var(--ux-line)',
+                            background: activeIndex === index ? 'var(--ux-raised)' : 'transparent', color: 'inherit'}}>
+                        <span><strong>{command.label}</strong><small style={{display: 'block', color: 'var(--ux-muted)'}}>{command.detail}</small></span>
+                        <small style={{color: 'var(--ux-muted)', alignSelf: 'center'}}>{command.kind === 'action' ? 'Action' : command.kind === 'record' ? 'Project' : 'Page'}</small>
+                    </button>) : <p role="status">No matching pages or actions.</p>}
+            </div>
+            <footer style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--ux-muted)', fontSize: '12px'}}>
+                <span>Use ↑ ↓ and Enter to navigate</span><button type="button" className="text-button" onClick={() => onOpenChange(false)}>Close · Esc</button>
+            </footer>
+        </div>
+    </dialog>;
+}
 export default function App() {
     const { route, navigate } = useRoute();
+    const [commandOpen, setCommandOpen] = useState(false);
+    const commandTrigger = useRef<HTMLButtonElement>(null);
     const [compactNavigation, setCompactNavigation] = useState(() => {
         try { return localStorage.getItem('agentic-company:compact-navigation') === 'true'; }
         catch { return false; }
@@ -244,6 +365,11 @@ export default function App() {
           </div>}
           {auth?.authenticated && <div className="app-header-controls">
             {selected ? <ReleaseDetails/> : workspaceSwitcher}
+            {selected && <button ref={commandTrigger} type="button" className="app-rail-toggle"
+                aria-label="Find a page or action" title="Find a page or action · Ctrl K" aria-haspopup="dialog"
+                aria-expanded={commandOpen} aria-controls="workspace-command-dialog" onClick={() => setCommandOpen(true)}>
+                <Icon name="search" size={18}/>
+            </button>}
             <AppearanceMenu/>
             {selected && <button type="button" className="app-rail-toggle" aria-controls="workspace-area-navigation"
               aria-label={compactNavigation ? 'Expand workspace navigation' : 'Compact workspace navigation'}
@@ -318,6 +444,9 @@ export default function App() {
               actionLabel="Reload workspace" onFallback={() => window.location.reload()}>
               <Suspense fallback={<p className="quiet" role="status">Opening workspace…</p>}>
                 <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}>
+                  <WorkspaceCommandMenu workspaceId={selected.id}
+                    projects={selected.id === projectLinks?.workspaceId ? projectLinks.items : []}
+                    open={commandOpen} onOpenChange={setCommandOpen} triggerRef={commandTrigger} navigate={navigate}/>
                   <WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)}
                     identityId={auth.identity_id ?? 'local'} route={route} navigate={navigate}
                     onWorkspaceChange={workspace => setWorkspaces(rows => rows.map(row =>
