@@ -5916,7 +5916,7 @@
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
+      "commit": "a60e6db80fe70f964a6d32a4e7ce54e777af1360",
       "local_reason": null,
       "evidence": [],
       "notes": "Bounded first-page Work summaries now flow through the Work inbox and are consumed consistently by Home and Team. Home requests the unfiltered visible-work snapshot; Team requests the agent-owned slice and shows per-profile task/board counts separately from actor-private conversation run states. Team profile loading is independent of the summary request, so a slow/unavailable summary cannot hold up the directory. Truncated scans and unknown/private activity are explicit. Remaining API-unit, API-scope and PostgreSQL snapshot gates are intentionally left for the user's Codex run; not marked done."
@@ -11551,7 +11551,7 @@
     },
     "UX-03": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
@@ -11560,7 +11560,7 @@
     },
     "UX-05": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
@@ -11569,7 +11569,7 @@
     },
     "UX-06": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
@@ -11587,16 +11587,16 @@
     },
     "UX-09": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "94860ba48b220237b506981e34a4db4e7aedbe7d",
       "local_reason": null,
       "evidence": [],
       "notes": "The shared server-authoritative ActionReadiness component is used for Assistant replies, Agent configuration and setup; manual task creation now also shows save_task readiness. Snapshots remain short-lived and the server rechecks permission/prerequisites at action time. Exact API/browser acceptance remains pending."
     },
     "UX-04": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
