@@ -31,6 +31,7 @@ nav:
       - Implementation evidence: design/IMPLEMENTATION.md
       - Local acceptance: design/LOCAL_ACCEPTANCE.md
       - Ecosystem decisions: design/ECOSYSTEM.md
+      - Design system: design/DESIGN_SYSTEM.md
   - Native platform plan:
       - Start here: plan/README.md
       - Unified program roadmap: plan/PROGRAM_ROADMAP.md

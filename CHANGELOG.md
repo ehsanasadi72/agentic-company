@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a navigable design-system contrast record and repair strict documentation navigation for the visual-acceptance evidence.
+
 - Extend responsive navigation acceptance across the seven primary areas and secondary Projects/Missions/Goals destinations, including desktop direct-route/back navigation and mobile drawer selection/focus behavior.
 
 - Expose the synthetic design-system sheet at `/__design/components` for local visual review; add light/dark token contrast checks, mixed-direction content and 200% zoom coverage to the design-system acceptance matrix.
