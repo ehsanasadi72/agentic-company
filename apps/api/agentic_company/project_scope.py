@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from agentic_company.db import ProjectRow, RepositoryCheckoutRow
 from agentic_company.project_scope_models import ProjectCheckoutRow, ProjectConversationRow, ProjectExecutorRow, ProjectRunRow
+from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.tool_registry import (KNOWLEDGE_READ_KEYS, REPOSITORY_INSPECT, WOO_CATALOG_READ,
                                     granted_catalog_target, granted_checkout_snapshot, granted_knowledge_scope)
 from agentic_company.woo_catalog import agent_catalog_configured, agent_catalog_origin, read_credential
@@ -31,9 +32,18 @@ def require_project_member(session, workspace_id: str, project_id: str, actor: s
     from agentic_company.company_constitution import POLICY_VERSION, PolicyLayer, evaluate_policy
 
     membership = session.get(ProjectExecutorRow, (workspace_id, project_id, actor), populate_existing=True)
+    workspace_member = session.get(WorkspaceMemberRow, (workspace_id, actor), populate_existing=True)
+    # Local mode has one reserved operator principal; OIDC principals must retain a live Workspace grant.
+    workspace_role = workspace_member.role if workspace_member else ("admin" if actor == "local-operator" else None)
     platform = PolicyLayer(
         level="platform", version=POLICY_VERSION,
         allow_actions=frozenset({"project.execute"}),
+    )
+    workspace = PolicyLayer(
+        level="workspace", version="workspace-role-map/v1",
+        allow_actions=frozenset({"project.execute"})
+            if workspace_role in {"editor", "reviewer", "admin"} else frozenset(),
+        scope_constraints=(("workspace_id", workspace_id),),
     )
     project = PolicyLayer(
         level="project", version="project-executor-live/v1",
@@ -41,7 +51,7 @@ def require_project_member(session, workspace_id: str, project_id: str, actor: s
         scope_constraints=(("workspace_id", workspace_id), ("project_id", project_id)),
     )
     decision = evaluate_policy(
-        (platform, project), "project.execute",
+        (platform, workspace, project), "project.execute",
         scope={"workspace_id": workspace_id, "project_id": project_id},
     )
     if not membership or not decision.allowed:

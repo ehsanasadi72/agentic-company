@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Harden the Company Constitution evaluator against malformed policy records and recheck live Workspace membership together with Project executor grants at every Project execution boundary. Removing or downgrading an OIDC Workspace member now invalidates an otherwise stale enabled Project executor record; the reserved local-operator exception remains local-only.
+
 - Show server-authoritative `save_task` readiness in the native manual-task form as well as Setup. Keep the readiness snapshot informational and short-lived; the create endpoint remains responsible for rechecking authorization and prerequisites.
 
 - Extend the shared UI button primitive with an explicit pending state (`aria-busy`, disabled interaction and progress cursor); add pending/error examples to the component sheet so the visual language documents these states.

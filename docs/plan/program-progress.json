@@ -17,7 +17,7 @@
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
-      "notes": "Typed v1 policy evaluator is implemented in company_constitution.py and integrated with route-role and live project-executor scope checks. Unit and scope tests are added; exact CI evidence remains pending."
+      "notes": "The v1 evaluator now rejects malformed/empty actions, invalid scope tuples, duplicate keys, boolean-as-integer limits and untrusted layer inputs. Route authorization intersects platform and live Workspace role; Project execution now intersects platform, current Workspace membership and the live Project executor grant, so an OIDC membership removal/downgrade invalidates a stale Project grant before continuation. The reserved local-operator path remains explicit for local mode. API-unit and API-scope gates are intentionally left for the user's Codex run; not marked done."
     },
     "E-FND-01": {
       "status": "in_progress",
