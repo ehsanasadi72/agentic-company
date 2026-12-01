@@ -118,3 +118,22 @@ Give empty, no-results, loading, stale, forbidden, failed and unknown states dif
 ## Verification
 
 Verify the normal entry path and its reachable exceptions with synthetic records. For a broad redesign, compare populated Home, Work and Mission screens at the same viewport and state. Check keyboard use, focus return, narrow layout, both themes and long content as relevant. Record which results come from static inspection, browser observation, service acceptance or actual user research. The reference prototype is design evidence, not proof that production behavior has changed.
+
+
+## Measured semantic contrast
+
+The shared semantic tokens are paired with `light-dark()` values in `apps/web/src/ui/tokens.css`. The WCAG 2.2 relative-luminance calculation is enforced by `apps/web/tests/appearance.test.mjs`; normal text/status labels target at least 4.5:1. The current source values measure:
+
+| Pair | Light | Dark |
+| --- | ---: | ---: |
+| Body text / page | 13.93:1 | 15.88:1 |
+| Muted text / page | 5.46:1 | 8.58:1 |
+| Accent / surface | 6.61:1 | 11.68:1 |
+| White / primary action | 7.11:1 | 6.50:1 |
+| Lead-action label / lead action | 7.11:1 | 9.84:1 |
+| Navigation ink / navigation background | 14.63:1 | 16.46:1 |
+| Navigation muted / navigation background | 9.36:1 | 10.52:1 |
+
+Semantic success, warning, danger, info, orange and research colors also pass 4.5:1 against the page surface in both themes. Borders and focus indicators are separate non-text contrast requirements; passing text contrast does not replace keyboard, focus-visible, zoom or visual-state review.
+
+The synthetic component sheet is available at `/__design/components`. It demonstrates shared primitives, empty/loading/error states, task dependency maps, and mixed-direction content without reading workspace data or performing mutations. The browser matrix captures it in both themes and tests a 200% zoom layout.

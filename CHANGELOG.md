@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expose the synthetic design-system sheet at `/__design/components` for local visual review; add light/dark token contrast checks, mixed-direction content and 200% zoom coverage to the design-system acceptance matrix.
+
 - Add a workspace-scoped Ctrl/Cmd+K command menu for accessible pages, current-workspace Projects and capability-gated task/mission/Assistant/review actions; include keyboard search, selection, Escape and focus-return coverage in the production browser matrix.
 
 - Set the Home request field's responsive minimum height before paint and remeasure on composer/viewport resize; assert the computed and inline 62px minimum height at 320px.

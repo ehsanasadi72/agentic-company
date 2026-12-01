@@ -15,6 +15,7 @@ import AppearanceMenu from './ui/AppearanceMenu';
 import LocalSample from './ui/LocalSample';
 import ReleaseDetails from './ui/ReleaseDetails';
 import WorkspaceCommandMenu from './ui/CommandMenu';
+import ComponentSheet from './ui/ComponentSheet';
 import ChunkBoundary from './ui/ChunkBoundary';
 import './WorkspaceDirectory.css';
 import { invalidateReadContext, readContextVersion } from './pendingReads';
@@ -339,7 +340,9 @@ export default function App() {
               </Suspense>
             </ChunkBoundary> :
             <section className="empty-state"><h1>Workspace unavailable</h1><p>This workspace is not in your accessible list. It may have been removed, or you may need access.</p><a href="/" onClick={link('/')}>Return to your workspaces</a></section>)}
-        {!loading && route.screen === 'not-found' && <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
+        {!loading && route.screen === 'not-found' && window.location.pathname === '/__design/components' && <ComponentSheet/>}
+        {!loading && route.screen === 'not-found' && window.location.pathname !== '/__design/components' &&
+          <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
       </div>
     </main>
       </div>

@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('component-sheet', 'home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -76,7 +76,7 @@ def request_kind(method, url, base_url, records):
         if query not in allowed:
             raise ValueError('API query is outside the configured scenario.')
         return 'work-inbox' if key == 'work-inbox' else 'api'
-    navigation = {'/', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
+    navigation = {'/', '/__design/components', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
         f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
     asset = re.fullmatch(r'/assets/[A-Za-z0-9_.-]+\.(?:js|css|woff2|svg|png|webp|ico)', path)
     if query or not (path in navigation or asset or path in ('/agentic-company.svg', '/favicon.ico')):
@@ -312,6 +312,19 @@ def run(args):
                 report.write()
                 for width, height in VIEWPORTS:
                     for appearance in APPEARANCES:
+                        report.begin(width, height, appearance, 'component-sheet')
+                        page.goto(args.base_url + '/__design/components', wait_until='networkidle')
+                        expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
+                        expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
+                        expect(page.get_by_text('مراجعة النتيجة', exact=True)).to_be_visible()
+                        if width >= 1366:
+                            page.evaluate("document.documentElement.style.zoom = '2'")
+                            expect(page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")).to_be_truthy()
+                            page.evaluate("document.documentElement.style.zoom = '1'")
+                        capture('component-sheet')
+                        report.passed()
+                        page.goto(args.base_url + f'/workspaces/{WORKSPACE}/overview', wait_until='networkidle')
+
                         report.begin(width, height, appearance, 'home')
                         context = browser.new_context(viewport={'width': width, 'height': height},
                             color_scheme=appearance, service_workers='block')

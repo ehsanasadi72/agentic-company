@@ -41,3 +41,6 @@ The 320px browser failure on the exact candidate measured a 44px textarea despit
 
 
 The M1 local command menu is part of the production navigation acceptance: it opens with Ctrl/Cmd+K, searches only current-workspace pages and accessible project records, filters actions by live workspace capabilities, supports arrow/Enter navigation and Escape focus return, and is exercised at the existing viewport/theme matrix. The command menu is a local route/action index; it does not search arbitrary private records or bypass page authorization.
+
+
+The shared design-system evidence includes a synthetic component sheet at `/__design/components`, captured at the browser viewport/theme matrix. The same browser check verifies mixed-direction Persian/Latin content and a 200% zoom layout. Semantic text/status token contrast is computed from the actual light/dark `light-dark()` source pairs by the appearance test; the current measured pairs are recorded in [DESIGN.md](../../DESIGN.md). These checks do not replace manual focus/keyboard inspection.
