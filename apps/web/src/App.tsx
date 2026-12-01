@@ -1,6 +1,6 @@
 import { AccessProvider, useAccess } from './Access';
 import SessionRecovery from './SessionRecovery';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent, type RefObject } from 'react';
 import { api, ApiError, setCSRFToken, type AuthSession, type Blueprint, type OperatingModel, type Project, type Workspace } from './api';
 import { useRoute } from './useRoute';
 import { newManualTaskPath, projectPath, workspaceAssistantPath, workspacePath } from './routes';
@@ -25,7 +25,7 @@ type WorkspaceCommandMenuProps = {
     projects: Project[];
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    triggerRef: React.RefObject<HTMLButtonElement | null>;
+    triggerRef: RefObject<HTMLButtonElement | null>;
     navigate: (path: string) => void;
 };
 
