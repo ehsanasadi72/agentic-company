@@ -6,9 +6,17 @@ import TaskDependencyMap from '../TaskDependencyMap';
 import type {MissionTask} from '../api';
 import './ComponentSheet.css';
 
-const colors=[['Page','--ux-page'],['Sidebar','--ux-sidebar'],['Surface','--ux-surface'],['Raised','--ux-raised'],
+const colors=[
+  ['Page','--ux-page'],['Sidebar','--ux-sidebar'],['Surface','--ux-surface'],['Raised','--ux-raised'],
   ['Text','--ux-text'],['Muted','--ux-muted'],['Line','--ux-line'],['Control','--ux-control'],
-  ['Accent','--ux-accent'],['Action','--ux-action'],['Success','--ux-success'],['Warning','--ux-warning'],['Danger','--ux-danger']];
+  ['Accent','--ux-accent'],['Focus','--ux-focus'],['Action','--ux-action'],['Action hover','--ux-action-hover'],
+  ['Lead action','--ux-lead-action'],['Lead hover','--ux-lead-action-hover'],['On lead action','--ux-on-lead-action'],
+  ['Navigation','--ux-nav-background'],['Nav ink','--ux-nav-ink'],['Nav muted','--ux-nav-muted'],
+  ['Nav selection','--ux-nav-selection'],['Nav accent','--ux-nav-accent'],
+  ['Success','--ux-success'],['Warning','--ux-warning'],['Warning surface','--ux-warning-surface'],
+  ['Danger','--ux-danger'],['Danger text','--ux-danger-text'],['Danger surface','--ux-danger-surface'],
+  ['Danger border','--ux-danger-border'],['Info','--ux-info'],['Orange','--ux-orange'],['Research','--ux-research'],
+];
 const fixtureWorkspace='00000000-0000-4000-8000-000000000001';
 const fixtureMission='00000000-0000-4000-8000-000000000002';
 function demoTask(id:string,title:string,prerequisite_ids:string[]):MissionTask{return {
@@ -48,7 +56,7 @@ export default function ComponentSheet(){
       <div className="ux-sheet-badges"><UiBadge domain="profile">Configured</UiBadge><UiBadge domain="task" tone="success">Ready</UiBadge><UiBadge domain="review" tone="warning">Needs review</UiBadge><UiBadge domain="run" tone="danger">Failed</UiBadge><UiBadge domain="operation" tone="info">Recorded</UiBadge></div>
       <UiDialog ref={dialog} returnFocusRef={trigger} aria-labelledby="ux-sheet-dialog-title"><h3 id="ux-sheet-dialog-title">Example dialog</h3><p>Escape closes this example and returns focus.</p><UiButton onClick={()=>dialog.current?.close()}>Close</UiButton></UiDialog></UiPanel>
     <div className="ux-sheet-pair"><UiPanel><h2>Empty</h2><UiEmpty icon="team" title="No Agent profiles">Add a profile when the work needs one.</UiEmpty></UiPanel>
-      <UiPanel><h2>Loading and error</h2><UiSectionState state="loading"/><UiSectionState state="error" onRetry={()=>{}}/><UiSectionState state="forbidden"/><UiSectionState state="stale" onRetry={()=>{}}/></UiPanel></div>
+      <UiPanel><h2>Loading, empty, ready and access states</h2><UiSectionState state="loading"/><UiSectionState state="empty"/><UiSectionState state="ready"><p className="ux-sheet-ready-state">The current workspace data is available.</p></UiSectionState><UiSectionState state="error" onRetry={()=>{}}/><UiSectionState state="forbidden"/><UiSectionState state="stale" onRetry={()=>{}}/></UiPanel></div>
     <UiPanel><h2>Brand at 16 and 32</h2><div className="ux-sheet-brand-sizes"><BrandMark size={16}/><BrandMark size={32}/>
       <span className="ux-sheet-mono light"><BrandMark size={24}/></span><span className="ux-sheet-mono dark"><BrandMark size={24}/></span></div><h2>Semantic icons</h2>
       <div className="ux-sheet-icons">{iconNames.map(name=><div key={name}><div><Icon name={name} size={16}/><Icon name={name} size={20}/><Icon name={name} size={24}/></div><span>{name}</span></div>)}</div></UiPanel>

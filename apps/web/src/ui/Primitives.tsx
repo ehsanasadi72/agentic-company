@@ -14,9 +14,9 @@ export function UiSectionState({state,children,onRetry}:{state:'loading'|'error'
   if(state==='ready')return <>{children}</>;
   if(state==='loading')return <p className="ux-section-state" role="status">Loading…</p>;
   if(state==='error')return <div className="ux-section-state" role="alert">Could not load this section. {onRetry&&<UiButton onClick={onRetry}>Try again</UiButton>}</div>;
-  if(state==='forbidden')return <p className="ux-section-state">This section is unavailable for your access.</p>;
+  if(state==='forbidden')return <p className="ux-section-state" role="status">This section is unavailable for your access.</p>;
   if(state==='stale')return <div className="ux-section-state" role="status">Showing previously loaded information. {onRetry&&<UiButton onClick={onRetry}>Refresh</UiButton>}</div>;
-  return <p className="ux-section-state">Nothing here yet.</p>;
+  return <p className="ux-section-state" role="status">Nothing here yet.</p>;
 }
 export function UiPanel({children,className='',...props}:HTMLAttributes<HTMLElement>){return <section {...props} className={`ux-panel ${className}`}>{children}</section>;}
 export function UiField({id,label,children,className=''}:{id:string;label:string;children:ReactNode;className?:string}){
