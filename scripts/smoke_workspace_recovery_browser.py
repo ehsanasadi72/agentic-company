@@ -148,11 +148,14 @@ def assert_mobile_prompt_layout(page, width):
             field_bottom: fieldBox.bottom,
             button_top: buttonBox.top,
             field_width: fieldBox.width,
+            field_height: fieldBox.height,
             root_width: root.getBoundingClientRect().width
         };
     }""")
     if geometry['button_top'] < geometry['field_bottom'] - 1:
         raise AssertionError(('Home request field overlaps its submit button', width, geometry))
+    if geometry['field_height'] < 60:
+        raise AssertionError(('Home request placeholder is clipped on a narrow screen', width, geometry))
     if geometry['field_width'] < geometry['root_width'] - 24:
         raise AssertionError(('Home request field is not full-width on a narrow screen', width, geometry))
 
