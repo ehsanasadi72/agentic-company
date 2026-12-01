@@ -1,5 +1,7 @@
 # Workspace design recovery
 
+**Integration status:** the workspace recovery implementation and native foundation are now part of the canonical develop history. The old recovery/native branch names are historical aliases, not active bases for new work. This document preserves the original reference contract, production substitutions and acceptance boundaries; remaining same-fixture visual acceptance is tracked by FND-05.
+
 ## Authority and source boundary
 
 The current task is to restore the supplied workspace-experience-v2 design faithfully and continue the native-platform plan. The owner explicitly rejected autonomous visual changes made during implementation. Earlier permission to explore a fundamental redesign does not authorize a new visual direction in this recovery.

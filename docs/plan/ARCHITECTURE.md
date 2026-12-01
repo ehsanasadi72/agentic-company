@@ -42,7 +42,7 @@ This diagram is a target responsibility map. It does not require one process per
 
 ## Current execution paths
 
-[ACTION_PATHS.md](ACTION_PATHS.md) maps current application source at `0979e820eb7c64723a76a2dd3a3608054b3e7c1b` to actual routes, authority, model admission, workers, receipts and recovery. Implementing models must use this map before adding shared abstractions.
+[ACTION_PATHS.md](ACTION_PATHS.md) is a pinned historical source inventory at `0979e820eb7c64723a76a2dd3a3608054b3e7c1b`, not a claim that the current develop tree is identical. Subsequent native additions include RUN-01 run inspection, API-01 action readiness and the scoped Work summary slice. Before adding abstractions, inspect the current develop implementation and tests alongside that historical authority map.
 
 - Manual tasks, draft missions and saved Assistant intake remain useful without a model. Native reply has a separate exact start/preflight path.
 - Registry-backed chat, confirmed planning and production advisory reuse `ModelRunRow`, reservations, per-call receipts and current Project bindings. Retained no-confirmation planning and environment-configured patch generation bypass that admission chain today; their timeout/attempt bounds are not workspace spend enforcement. OPS-01 must close or explicitly constrain those exceptions without a second ledger.

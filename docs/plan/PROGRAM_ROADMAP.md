@@ -25,7 +25,7 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at `d5bacbcf916e86cb48e9b1c8a974fc55d616fa17` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Three cards are in progress (FND-05, API-02 and A-01); 160 are neither accepted nor in progress. See [integration](INTEGRATION.md) for branch and CI status and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at `e5321fcf916e86cb48e9b1c8a974fc55d616fa17` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Three cards are in progress (FND-05, API-02 and A-01); 160 are neither accepted nor in progress. See [integration](INTEGRATION.md) for branch and CI status and the [capability inventory](../FEATURES.md) for current versus target scope.
 
 | Milestone | Area | Cards | Done | Completion |
 | --- | --- | ---: | ---: | ---: |

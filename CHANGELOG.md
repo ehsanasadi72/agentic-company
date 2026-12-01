@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reconcile the published alpha branch history into develop without changing the release branch; publish distinct alpha and development READMEs; establish develop as the sole integration base; fast-forward legacy feature/design refs after verifying that all their commits are already in the integrated history. Close superseded stacked reviews and keep the original branch ancestry.
+
 - Consolidate the reviewed workspace and native platform branches into develop without rewriting history. Reconcile the remaining design-only ecosystem research and design priorities with the later native-first decisions; retain the historical design reference and current implementation evidence. No program-card acceptance is inferred from integration.
 
 - Refresh the product README and documentation entry points with a capability inventory, source-bound 171-card progress snapshot and current-versus-target architecture. Record branch ancestry, historical CI, the first non-force guidance integration and visual-asset provenance; preserve open acceptance gates and the editable target diagrams.

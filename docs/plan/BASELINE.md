@@ -1,5 +1,11 @@
 # Baseline and gap inventory
 
+## Current branch checkpoint (2026-12-01)
+
+The inventory below is a historical source review, originally grounded in the design reference at a91815ff and the development head 880b5ca. It must not be read as a current checkout or as proof that every listed path has been retested. The native implementation and workspace recovery were subsequently integrated into develop; the tested application candidate is f78b146, and the consolidated branch checkpoint is e5321fc. The published main history is also preserved in the develop ancestry while main remains the release branch. New implementation work starts from the exact current develop head. Historical feature/design refs are fast-forwarded to the consolidated develop commit and are not active task bases.
+
+The current task acceptance source remains docs/plan/progress.json plus docs/plan/program-progress.json. The 171-card M0-M9 mapping does not change merely because branches or documents were integrated.
+
 ## Provenance and confidence
 
 The execution checkpoint is [FND-01: baseline delta](BASELINE_DELTA.md). It resolves the reviewed source, feature, recovery and development revisions separately and identifies the next implementation branch. The historical inventory below remains source evidence for its original revision; later checks do not silently replace it.

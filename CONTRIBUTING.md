@@ -14,6 +14,10 @@ make check
 
 Some PostgreSQL, OIDC, and Docker acceptance tests require dedicated fixtures and skip without them. Keep each change focused. Add a regression test for changed behavior and mention the exact checks that ran in your pull request. Apply database schema changes through Alembic.
 
+## Branch and pull request workflow
+
+Use develop as the integration branch. Create a focused branch from the current develop head, describe the exact behavior and acceptance checks, and open a PR targeting develop. Do not branch from an old feature/recovery/design ref or merge develop wholesale into main. Keep main for reviewed releases. Preserve history, avoid force-pushes, and report exact test execution and skip counts.
+
 ## UI and UX changes
 
 Start with [DESIGN.md](DESIGN.md) and the relevant workflow in [AGENTS.md](AGENTS.md). For coding tools with manual context, attach the design guide and the matching `SKILL.md` to your request. Include the affected route, what the operator is trying to do, and the behavior that would show the change works.

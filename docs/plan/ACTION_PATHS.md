@@ -1,5 +1,9 @@
 # Current native action paths
 
+## Current integration context
+
+This file is the FND-04 source inventory pinned to recovery commit 0979e820eb7c64723a76a2dd3a3608054b3e7c1b. It is intentionally preserved as a historical map of that exact source, not a claim that every route or worker has been re-audited at the current develop head. Subsequent native additions include RUN-01 run inspection, API-01 action readiness and the scoped Work summary slice; see the native candidate history at f78b146 and the current source tree on develop before changing any path. Use this map to understand original authority boundaries, then verify the live implementation and tests at the current develop SHA.
+
 ## Inspection scope
 
 This is the FND-04 source inventory for application source at `0979e820eb7c64723a76a2dd3a3608054b3e7c1b`. The FND-01 documentation source commit is `b18633f6789d3da8e563d065702fba9cc86c226e`; its receipt/assignment head is `5a842f620bc008bd9d768c55fdf5154395fdbb1a`. Those foundation commits do not change these application paths. The selected integration and schema provenance are recorded in [BASELINE_DELTA](BASELINE_DELTA.md). Do not substitute the older design source revision for this execution inventory.

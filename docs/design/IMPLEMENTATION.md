@@ -1,5 +1,7 @@
 # Redesign implementation record
 
+**Current integration status:** the workspace recovery batch is integrated into develop. The recovery branch is no longer an active implementation base. The remaining same-fixture visual review and evidence required by FND-05 are still open; branch integration and successful CI do not close that gate.
+
 The [ecosystem reference record](ECOSYSTEM.md) and [branch integration checkpoint](../plan/INTEGRATION.md) preserve the design-only research alongside the subsequent recovery evidence. These records are distinct from production runtime and same-fixture visual acceptance.
 
 For the current production correction, start at [Workspace recovery batch](#workspace-recovery-batch). Earlier evidence below remains historical and applies only to its stated source and fixture.

@@ -1,53 +1,73 @@
-# Branch integration and documentation checkpoint
+# Branch integration and repository housekeeping
 
-Reviewed on 2026-12-01 through GitHub metadata, comparisons, file contents, PR records and workflow results. This is a coordination record, not a runtime acceptance receipt. Review source: [d5bacbc](https://github.com/ehsanasadi72/agentic-company/commit/d5bacbcf916e86cb48e9b1c8a974fc55d616fa17).
+Reviewed on 2026-12-01 from GitHub branch refs, commit ancestry, tree identities, PR state, file contents and Actions results. This record distinguishes source history, current branch policy and test evidence.
 
-## Branch inventory and evidence
+## Canonical branch model
 
-| Branch | Observed head | Comparison | Disposition |
-| --- | --- | --- | --- |
-| main | [135eb8e](https://github.com/ehsanasadi72/agentic-company/commit/135eb8edcb9242252d96975cc0ba32db0840b685) | Published alpha; one history commit ahead of original develop | Preserve release branch |
-| develop | [f78b146](https://github.com/ehsanasadi72/agentic-company/commit/f78b14638467a62e90e4704050fd52095a8bbaba) | Promoted cumulative native candidate; original base 880b5ca | Canonical development branch; design-reference reconciliation is the final integration slice |
-| docs/ui-ux-guidance | [3d65962](https://github.com/ehsanasadi72/agentic-company/commit/3d65962a99948d625937e0b346e6c3de0ea47ba2) | 3 ahead, 0 behind original develop; 6 paths, documentation and Skills only | Integrated by fast-forward after checking scope and successful CI/Documentation; [PR 24](https://github.com/ehsanasadi72/agentic-company/pull/24) |
-| design/workspace-experience-v2 | [a91815f](https://github.com/ehsanasadi72/agentic-company/commit/a91815fffd0259341eccabc9c007e3706dfc2cb8) | 2 ahead of guidance; static reference; one design-only commit relative to native | Retain accepted design authority; reconcile content rather than overwriting production; [PR 25](https://github.com/ehsanasadi72/agentic-company/pull/25) |
-| feat/workspace-first-work | [55fdb1c](https://github.com/ehsanasadi72/agentic-company/commit/55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e) | 9 ahead, 0 behind original develop; 47 paths | Ancestor of recovery/native; no standalone workflow run found for this exact head |
-| feat/workspace-design-recovery | [0979e82](https://github.com/ehsanasadi72/agentic-company/commit/0979e820eb7c64723a76a2dd3a3608054b3e7c1b) | 2 ahead, 0 behind first-work; 50 paths | Ancestor of native; CI and Documentation passed; [PR 26](https://github.com/ehsanasadi72/agentic-company/pull/26) |
-| feat/native-platform-foundation | [d5bacbc](https://github.com/ehsanasadi72/agentic-company/commit/d5bacbcf916e86cb48e9b1c8a974fc55d616fa17) | 19 ahead, 0 behind recovery; 30 ahead of original develop and 139 changed paths | Active integration candidate; [PR 27](https://github.com/ehsanasadi72/agentic-company/pull/27) |
+- **main** is the published alpha/release line. Its README describes only the published 0.3.0-alpha.1 scope. Do not fast-forward it to unreleased development work.
+- **develop** is the single integration branch for all ongoing product, UX, architecture and documentation work. New task branches start from the exact current develop SHA and return to develop through focused review.
+- Historical design and feature branch names are retained as fast-forwarded aliases of the consolidated develop commit. They contain no unique commits after the cleanup; no future work should start from them. The connected GitHub actions expose safe ref updates but not branch deletion, so the aliases are retained rather than destructively removed.
 
-The design branch diverges from native at [751d8cc](https://github.com/ehsanasadi72/agentic-company/commit/751d8cc1719d55b449da1f874969a9931533a3e7). Its unique commit touches ecosystem research, redesign and implementation notes, changelog and navigation. Native already contains a recovered ecosystem document and navigation with later production and acceptance records. Preserve later records; reconcile remaining links and attribution rather than applying older files over them. A three-dot comparison is not proof that design-side files are absent.
+## Integrated source history
 
-## Observed workflow results
-
-| Exact submitted head | CI | Documentation |
+| Historical source | Reviewed head before cleanup | Integrated through |
 | --- | --- | --- |
-| 3d65962 | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46387787724) | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46387787649) |
-| a91815f | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46472383013) | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46472382791) |
-| 0979e82 | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46485995477) | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46485995366) |
-| d5bacbc | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46581112959) | [Success](https://github.com/ehsanasadi72/agentic-company/actions/runs/46581112983) |
+| Published alpha | [e0197fc](https://github.com/ehsanasadi72/agentic-company/commit/e0197fcdb9d608c71df74bd576756a1586ecf987) | Main release history is an additional parent of the develop consolidation commit; main remains its own release branch |
+| UI/UX guidance | [3d65962](https://github.com/ehsanasadi72/agentic-company/commit/3d65962a99948d625937e0b346e6c3de0ea47ba2) | Fast-forwarded into develop; PR #24 merged |
+| Workspace design reference | [a91815f](https://github.com/ehsanasadi72/agentic-company/commit/a91815fffd0259341eccabc9c007e3706dfc2cb8) | Preserved as a merge parent; its design research was reconciled with later native-first decisions |
+| Workspace first work | [55fdb1c](https://github.com/ehsanasadi72/agentic-company/commit/55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e) | Ancestor of recovery and native implementation |
+| Workspace design recovery | [0979e82](https://github.com/ehsanasadi72/agentic-company/commit/0979e820eb7c64723a76a2dd3a3608054b3e7c1b) | Integrated in native history; PR #26 superseded and closed |
+| Native platform foundation | [f78b146](https://github.com/ehsanasadi72/agentic-company/commit/f78b14638467a62e90e4704050fd52095a8bbaba) | Promoted to develop after exact-tree CI and Documentation passed; PR #27 superseded and closed |
+| Consolidated develop | [e5321fc](https://github.com/ehsanasadi72/agentic-company/commit/e5321fcc3f597f282a9c1d1951c01a65f857c8dd) | Starting point for this final documentation and branch-hygiene commit |
 
-PR 27 records a prior exact-tree browser checkpoint: [CI 46504186666](https://github.com/ehsanasadi72/agentic-company/actions/runs/46504186666) reports 1040 API passes / 176 skips, 257 script passes / 1 skip, 136 frontend passes, 56 intercepted read-only browser passes and 14 persisted Local browser passes. The PR records the tested source/tree and deterministic provider transport. These historical figures are not execution results of this documentation change.
+The main release commit has the same tree as its develop ancestor 880b5ca; it adds release-history ancestry rather than a code delta. The updated main documentation commit is retained as a parent of the final develop consolidation, while the develop README continues to describe the broader development candidate.
 
-## Integration sequence
+## Pull requests
 
-The cumulative application candidate was promoted by expected-head fast-forward to develop after [PR 28](https://github.com/ehsanasadi72/agentic-company/pull/28) passed [CI](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990415) and [Documentation](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990345). The generated merge tree and submitted candidate tree matched exactly (`d6f63f0d875d816befc437d227241b9b6213d171`). The subsequent design reconciliation is documentation-only and records both histories with an additional merge parent. It preserves current application behavior and the later native-first decision. Future work branches from develop; historical feature and reference branches are retained for provenance, not parallel implementation.
+| PR | Result | Meaning |
+| --- | --- | --- |
+| [#24](https://github.com/ehsanasadi72/agentic-company/pull/24) | Merged | UI/UX guidance |
+| [#28](https://github.com/ehsanasadi72/agentic-company/pull/28) | Merged | Cumulative workspace and native platform candidate |
+| [#25](https://github.com/ehsanasadi72/agentic-company/pull/25) | Closed, not merged | Design source retained through explicit merge ancestry and document reconciliation |
+| [#26](https://github.com/ehsanasadi72/agentic-company/pull/26) | Closed, not merged | Recovery changes retained in the cumulative native branch |
+| [#27](https://github.com/ehsanasadi72/agentic-company/pull/27) | Closed, not merged | Native changes promoted through PR #28 |
 
-1. Preserve main, tags and branch histories. The initial six-path guidance step advances develop to 3d65962 using an expected-head fast-forward. Do not separately merge ancestors of a later integrated commit just to close PRs.
-2. Keep the accepted design reference pinned; retain production recovery and native execution semantics. Reconcile design-only research without blindly applying older files.
-3. Review the cumulative first-work/recovery/native diff, verify the updated candidate's exact-head CI and documentation, and record required visual and service evidence. The active branch is a consolidation candidate, not a released product.
-4. Promote reviewed, compatible work to develop in bounded ancestry-preserving steps. Refresh the expected head before each update. Do not force-push, delete reference branches or retarget PRs to hide changes.
-5. Keep main unchanged until release acceptance. Preserve incomplete program-card status during integration; a merge is not a card receipt.
+No open PR remains from this branch stack. Closing a superseded PR is not a program-card acceptance or release decision.
+
+## Exact workflow evidence
+
+The cumulative native candidate [f78b146](https://github.com/ehsanasadi72/agentic-company/commit/f78b14638467a62e90e4704050fd52095a8bbaba) passed:
+
+- [CI run 46585990415](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990415): production React browser fixture, API/script tests, clean Local installation, web tests and build all succeeded.
+- [Documentation run 46585990345](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990345): documentation workflow succeeded.
+
+The subsequent develop merge e5321fc and this documentation/branch-hygiene commit trigger their own workflows. Historical CI is not a substitute for the latest commit's status; use the [develop Actions page](https://github.com/ehsanasadi72/agentic-company/actions?query=branch%3Adevelop).
+
+## Program status and product scope
+
+The canonical ledgers at e5321fc record 8 accepted cards out of 171 (4.7%) and three in progress: FND-05, API-02 and A-01. M0 is 5/14 (35.7%), M1 is 2/11 (18.2%), and M2 is 1/36 (2.8%). This documentation and branch consolidation does not change task acceptance.
+
+- The 100 core cards remain in TASKS.md / progress.json.
+- The 54 ecosystem cards remain in ECOSYSTEM_EXTENSION.md.
+- The 17 execution-assurance cards remain in EXECUTION_ASSURANCE.md / program-progress.json.
+- The combined M0-M9 mapping is in program.json; P0-P6 and E0-E5 are source indexes, not extra work to count again.
 
 ## Visual documentation assets
 
-The repository includes editable `docs/assets/program-architecture.svg` and `docs/assets/program-roadmap.svg`. The owner supplied two higher-resolution generated illustrations (1672 x 941) on 2026-12-01. They are illustrative target diagrams, not UI acceptance screenshots. Exact binaries are not yet in the Git tree because the connector accepts inline blob content rather than mounted binary files. Do not add broken image references or mark FND-05 complete.
+The repository includes editable docs/assets/program-architecture.svg and docs/assets/program-roadmap.svg. The two owner-supplied PNGs are still not in the Git tree; their verified source hashes are:
 
-| Intended asset path | SHA-256 of supplied PNG |
+| Intended asset path | SHA-256 |
 | --- | --- |
-| `docs/assets/program-architecture.png` | `f350e9e2860d076ba99f1f220d3e4daa1bbab4e3320240256e8db1a3b7bf419b` |
-| `docs/assets/program-roadmap.png` | `f99781a06addf86f65d2ed693a51d6bd11e65396427f35b897d8fced16735ed7` |
+| docs/assets/program-architecture.png | f350e9e2860d076ba99f1f220d3e4daa1bbab4e3320240256e8db1a3b7bf419b |
+| docs/assets/program-roadmap.png | f99781a06addf86f65d2ed693a51d6bd11e65396427f35b897d8fced16735ed7 |
 
-Once present, verify their hashes, link from README and the product/architecture/roadmap pages, retain the SVG originals, and run strict docs. No design implementation or acceptance credit follows from these images.
+Keep the working SVG references until the exact PNG bytes can be uploaded. Do not create broken image links or treat conceptual diagrams as UI acceptance evidence. The two images are not part of FND-05 acceptance.
 
-## Remaining verification
+## Ongoing workflow
 
-No complete local Git checkout, real provider, real IdP, PostgreSQL isolation or representative-user review was executed in this documentation pass. Previous workflow results are historical evidence. The cumulative candidate CI and Documentation passed; the subsequent design-only reconciliation needs its own workflow result; FND-05, API-02 and A-01 remain open. See [Validation](VALIDATION.md), [Visual target](VISUAL_TARGET.md) and [Program roadmap](PROGRAM_ROADMAP.md).
+1. Start every new task from the current develop head.
+2. Select dependency-ready cards, reserve exact paths/schema locks, and record in-progress ownership before implementation.
+3. Implement and test a bounded change; preserve native authorization, work state and evidence semantics.
+4. Update progress only with typed evidence on the resulting commit.
+5. Update README, architecture, feature inventory, roadmap and changelog when behavior changes.
+6. Merge only reviewed changes into develop. Keep main for published releases; do not merge develop wholesale into main before release gates pass.

@@ -1,5 +1,11 @@
 # FND-01: execution baseline and incoming changes
 
+## Current integration note (2026-12-01)
+
+This FND-01 delta is a historical checkpoint, not the current branch topology. The cumulative native candidate f78b146 was promoted into develop, the design reference a91815f was retained as merge ancestry, and the updated published-alpha main history is now also an ancestor of develop. The current development integration point is the latest develop branch head; start new work there, not from the historical recovery/native branch names below. The legacy feature/design refs are fast-forwarded to the consolidated develop commit and carry no unique work.
+
+The original source table and evidence below remain unchanged because they describe the exact historical review boundary. Do not reinterpret their older branch names or CI results as the latest source or test result.
+
 ## Selected source
 
 This checkpoint was inspected on 2026-11-30. Full commit IDs were resolved from GitHub branch metadata and compared through the repository API. It does not infer a deployed revision from a branch name.

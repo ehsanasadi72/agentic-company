@@ -54,9 +54,11 @@ The initial audience is an owner or small team directing research, writing, soft
 
 ## Execution boundary
 
-Audit evidence originally used design commit `a91815fffd0259341eccabc9c007e3706dfc2cb8`; current recovery implementation starts from Codex feature commit `55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e`. FND-01 reconciles any subsequent integration drift before assignments. The recovery branch is `feat/workspace-design-recovery`, targeting `feat/workspace-first-work` for a focused review. No merge or production deployment is implied.
+The canonical integration branch is develop. Start every new implementation task from the exact current develop head and create a short-lived task branch with explicit file/schema ownership. The historical design source was a91815fffd0259341eccabc9c007e3706dfc2cb8; the first-work, recovery and native implementation inputs were 55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e, 0979e820eb7c64723a76a2dd3a3608054b3e7c1b and f78b14638467a62e90e4704050fd52095a8bbaba. All are integrated into develop. The published main history is also preserved in develop ancestry; main remains the release branch.
 
-Repository `AGENTS.md`, security guidance, data preservation and current endpoint authority continue to apply. The plan is an additive target and ordered implementation contract, not a permission expansion. Public repository text remains English; user-authored content retains its language.
+The old feature/design branch names are historical aliases, not current assignment bases. Their useful commits remain in Git history, and the refs are fast-forwarded to the consolidated develop commit so no unique work remains stranded. PRs #24 and #28 were merged; stacked PRs #25-#27 were closed after their commits were retained in develop. See [the integration checkpoint](INTEGRATION.md) for exact branch and workflow provenance.
+
+Repository AGENTS.md, security guidance, data preservation and current endpoint authority continue to apply. The plan is an additive target and ordered implementation contract, not a permission expansion. Public repository text remains English; user-authored content retains its language.
 
 ## Proposed next-scope extension
 
