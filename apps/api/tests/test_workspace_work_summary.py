@@ -4,7 +4,16 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from agentic_company.db import AgentProfileRow, MissionTaskRow, ProjectRow, ProjectTaskLinkRow
+from agentic_company.db import (
+    AgentProfileRow,
+    ConversationMessageRow,
+    ConversationRow,
+    ConversationTurnRow,
+    ModelRunRow,
+    MissionTaskRow,
+    ProjectRow,
+    ProjectTaskLinkRow,
+)
 from agentic_company.main import create_app
 from agentic_company.workspace_work_summary import work_column
 from test_security import grant, secured, signing_key, workspace  # noqa: F401
@@ -17,6 +26,10 @@ def test_summary_matches_filtered_work_and_preserves_recorded_outcomes(tmp_path)
         aid, idle, pid = str(uuid4()), str(uuid4()), str(uuid4())
         now = datetime.now(timezone.utc)
         reported, pending, foreign = str(uuid4()), str(uuid4()), str(uuid4())
+        current_conversation, other_conversation = str(uuid4()), str(uuid4())
+        current_message, other_message = str(uuid4()), str(uuid4())
+        current_turn, other_turn = str(uuid4()), str(uuid4())
+        current_run, other_run = str(uuid4()), str(uuid4())
         with client.app.state.security.factory.begin() as session:
             session.add_all([
                 AgentProfileRow(id=aid, workspace_id=wid, name="Assigned", role="Researcher", enabled=True),
@@ -37,6 +50,35 @@ def test_summary_matches_filtered_work_and_preserves_recorded_outcomes(tmp_path)
             ])
             session.flush()
             session.add(ProjectTaskLinkRow(workspace_id=wid, project_id=pid, task_id=pending))
+            session.flush()
+            session.add_all([
+                ConversationRow(id=current_conversation, workspace_id=wid, owner_principal_id="local-operator",
+                                request_key=str(uuid4()), title="My private run", agent_id=aid),
+                ConversationRow(id=other_conversation, workspace_id=wid, owner_principal_id="another-principal",
+                                request_key=str(uuid4()), title="Another private run", agent_id=aid),
+            ])
+            session.flush()
+            session.add_all([
+                ConversationMessageRow(id=current_message, workspace_id=wid, conversation_id=current_conversation,
+                                       request_key=str(uuid4()), sequence=1, author_principal_id="local-operator",
+                                       content="Private prompt"),
+                ConversationMessageRow(id=other_message, workspace_id=wid, conversation_id=other_conversation,
+                                       request_key=str(uuid4()), sequence=1, author_principal_id="another-principal",
+                                       content="Another private prompt"),
+                ModelRunRow(id=current_run, workspace_id=wid, request_key=str(uuid4()), agent_id=aid,
+                            budget_microusd=40, config_snapshot_json="{}", state="queued"),
+                ModelRunRow(id=other_run, workspace_id=wid, request_key=str(uuid4()), agent_id=aid,
+                            budget_microusd=40, config_snapshot_json="{}", state="dispatching"),
+            ])
+            session.flush()
+            session.add_all([
+                ConversationTurnRow(id=current_turn, workspace_id=wid, conversation_id=current_conversation,
+                                    message_id=current_message, request_key=str(uuid4()), state="queued",
+                                    blocked_reason="", run_id=current_run),
+                ConversationTurnRow(id=other_turn, workspace_id=wid, conversation_id=other_conversation,
+                                    message_id=other_message, request_key=str(uuid4()), state="queued",
+                                    blocked_reason="", run_id=other_run),
+            ])
         route = f"/api/workspaces/{wid}/work-inbox"
         default = client.get(route).json()
         assert "summary" not in default
@@ -50,9 +92,19 @@ def test_summary_matches_filtered_work_and_preserves_recorded_outcomes(tmp_path)
         assert summary["matched_count"] == 2
         assert summary["board_counts"] == {"todo": 1, "progress": 0, "review": 0, "attention": 0, "outcomes": 1}
         assert summary["recorded_outcomes"] == {"advice_reviewed": 0, "manual_completion_reported": 1}
-        assert summary["model_runs"]["available"] is False
+        assert summary["waiting_decisions"] == 0
+        assert summary["blocked_work"] == 0
+        assert summary["unverified_reports"] == 0
+        assert summary["model_runs"]["available"] is True
+        assert summary["model_runs"]["scope"] == "actor_owned_conversations_for_agents_in_filtered_work"
+        assert summary["model_runs"]["admitted"] == 1
+        assert summary["model_runs"]["running"] == 0
+        assert summary["model_runs"]["state_counts"]["queued"] == 1
+        assert summary["model_runs"]["state_counts"]["dispatching"] == 0
         assert [row["agent_id"] for row in summary["assigned_agent_profiles"]] == [aid]
         assert summary["assigned_agent_profiles"][0]["board_counts"]["todo"] == 1
+        assert summary["assigned_agent_profiles"][0]["model_run_counts"]["queued"] == 1
+        assert summary["assigned_agent_profiles"][0]["model_run_counts"]["dispatching"] == 0
         assert summary["assigned_agent_profiles"][0]["enabled"] is True
         assert idle not in response.text and foreign not in response.text
         scoped = client.get(route, params={"project_id": pid, "include_summary": True}).json()
@@ -85,6 +137,9 @@ def test_bounded_summary_is_not_a_workspace_total(tmp_path):
             assert summary["complete"] is False and summary["total"] is None
             assert summary["scanned_count"] == summary["matched_count"] == 200
             assert summary["board_counts"]["attention"] == 200
+            assert summary["blocked_work"] == 200
+            assert summary["waiting_decisions"] == 0
+            assert summary["unverified_reports"] == 0
 
 
 def test_summary_uses_existing_workspace_authorization(secured):

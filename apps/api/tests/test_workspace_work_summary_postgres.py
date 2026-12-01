@@ -1,0 +1,63 @@
+"""PostgreSQL acceptance for repeatable work-summary snapshots.
+
+Run against a disposable PostgreSQL database through AGENTIC_COMPANY_TEST_DB_URL.
+No external model provider is contacted.
+"""
+import os
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select, update
+
+from agentic_company.db import MissionTaskRow
+from agentic_company.main import create_app
+from agentic_company.workspace_work_summary import prepare_summary_snapshot
+
+
+@pytest.mark.skipif(not os.getenv("AGENTIC_COMPANY_TEST_DB_URL"),
+                    reason="Disposable PostgreSQL URL is required")
+def test_work_summary_uses_one_repeatable_read_snapshot(monkeypatch):
+    monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "true")
+    url = os.environ["AGENTIC_COMPANY_TEST_DB_URL"]
+    with TestClient(create_app(url)) as client:
+        wid = client.post("/api/workspaces", json={
+            "name": "PostgreSQL snapshot", "blueprint_id": "blank",
+        }).json()["id"]
+        task_id = str(uuid4())
+        factory = client.app.state.security.factory
+        with factory.begin() as writer:
+            writer.add(MissionTaskRow(
+                id=task_id, workspace_id=wid, task_key="snapshot",
+                title="Snapshot consistency", expected_result="One stable view",
+                state="pending", created_at=datetime.now(timezone.utc),
+            ))
+
+        reader = factory()
+        try:
+            prepare_summary_snapshot(reader)
+            first_state = reader.scalar(select(MissionTaskRow.state).where(
+                MissionTaskRow.workspace_id == wid, MissionTaskRow.id == task_id,
+            ))
+            assert first_state == "pending"
+
+            with factory.begin() as writer:
+                writer.execute(update(MissionTaskRow).where(
+                    MissionTaskRow.workspace_id == wid, MissionTaskRow.id == task_id,
+                ).values(state="blocked"))
+
+            # The first page and its summary share the same REPEATABLE READ snapshot.
+            summary_state = reader.scalar(select(MissionTaskRow.state).where(
+                MissionTaskRow.workspace_id == wid, MissionTaskRow.id == task_id,
+            ))
+            assert summary_state == "pending"
+            reader.commit()
+        finally:
+            reader.close()
+
+        with factory() as fresh_reader:
+            current_state = fresh_reader.scalar(select(MissionTaskRow.state).where(
+                MissionTaskRow.workspace_id == wid, MissionTaskRow.id == task_id,
+            ))
+            assert current_state == "blocked"

@@ -118,6 +118,16 @@ PYTHONPATH=apps/api .venv/bin/python -m pytest -q apps/api/tests/test_db_roles_p
 
 Provision an isolated migrated PostgreSQL fixture using existing role tooling. The suite expects `AGENTIC_COMPANY_TEST_DB_<ROLE>_URL` for API, MODEL, EXECUTOR, GIT, QA, SNAPSHOT, DISPATCHER, TASK_COORDINATOR, TASK_DELIVERY, INTERACTIONS, PLANNER, ADVISORY and PATCH_MODEL. Supply distinct restricted credentials privately; do not print connection strings. Missing URLs cause conditional skips, not proof of role isolation. SQLite tests do not substitute for PostgreSQL grants, checkpoint schemas or lock behavior.
 
+## PostgreSQL work-summary snapshot gate
+
+The API-02 summary uses one REPEATABLE READ snapshot for its filtered first page and derived counts. The CI job provisions a disposable PostgreSQL 17 service and runs:
+
+```bash
+python -m pytest -q apps/api/tests/test_workspace_work_summary_postgres.py
+```
+
+The test changes a task concurrently after the first read and proves the summary session continues to see the same state while a fresh session sees the committed transition. The test is conditional in the general SQLite/API suite and mandatory in the dedicated PostgreSQL CI job. A SQLite pass is not evidence for PostgreSQL snapshot semantics.
+
 ## Local keyless and disposable recovery
 
 ```bash
