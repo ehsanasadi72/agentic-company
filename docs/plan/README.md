@@ -52,6 +52,16 @@ The CLI validates structure, dependencies, paths, conflicting ownership and supp
 
 The initial audience is an owner or small team directing research, writing, software and operational work in one installation. The first full native scenario is a synthetic preview-release brief: two pinned source revisions, a researcher, a writer, an exact deliverable revision and a human review. A second scenario exercises existing code execution and QA. A third turns a reviewed process into a bounded recurring routine. These are acceptance scenarios, not a software-only restriction on the product.
 
+## M0 foundation briefs
+
+- [Authoritative resource and revision inventory](extension-briefs/E-FND-01.md)
+- [Typed resource/revision/commit contract](extension-briefs/E-FND-02.md)
+- [Identity and protocol security contract](extension-briefs/E-FND-03.md)
+- [Version-control design journeys](extension-briefs/E-FND-04.md)
+- [Extension freeze gate](extension-briefs/E-GATE-00.md)
+- [Mission contract and evidence semantics](assurance/A-01.md)
+- [Company constitution](assurance/A-02.md)
+
 ## Execution boundary
 
 The canonical integration branch is develop. Start every new implementation task from the exact current develop head and create a short-lived task branch with explicit file/schema ownership. The historical design source was a91815fffd0259341eccabc9c007e3706dfc2cb8; the first-work, recovery and native implementation inputs were 55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e, 0979e820eb7c64723a76a2dd3a3608054b3e7c1b and f78b14638467a62e90e4704050fd52095a8bbaba. All are integrated into develop. The published main history is also preserved in develop ancestry; main remains the release branch.

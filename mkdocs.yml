@@ -58,6 +58,15 @@ nav:
       - Validation: plan/VALIDATION.md
       - Release: plan/RELEASE.md
       - Ecosystem extension: plan/ECOSYSTEM_EXTENSION.md
+      - M0 extension briefs:
+          - Resource inventory: plan/extension-briefs/E-FND-01.md
+          - Version contract: plan/extension-briefs/E-FND-02.md
+          - Security contract: plan/extension-briefs/E-FND-03.md
+          - Version-control journeys: plan/extension-briefs/E-FND-04.md
+          - Extension freeze: plan/extension-briefs/E-GATE-00.md
+      - Assurance contracts:
+          - Mission contract and evidence: plan/assurance/A-01.md
+          - Company constitution: plan/assurance/A-02.md
       - Workspace version control: plan/WORKSPACE_VERSION_CONTROL.md
       - Registries and protocols: plan/INTEROPERABILITY.md
       - Keycloak identity: plan/KEYCLOAK_IDENTITY.md

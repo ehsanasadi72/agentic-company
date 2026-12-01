@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add exact M0 extension briefs for authoritative resource ownership, typed version-control contracts, identity/protocol security, version-control design journeys and the extension freeze gate. Freeze mission requirement/criterion/evidence semantics and the v1 company-constitution policy hierarchy without claiming later persistence or protocol features are implemented.
+
 - Fix the Home request composer at 320px so its textarea keeps a full-width row instead of shrinking beneath the primary action; extend the source-bound browser matrix to capture and assert the Work Board separately from List.
 
 - Reconcile the published alpha branch history into develop without changing the release branch; publish distinct alpha and development READMEs; establish develop as the sole integration base; fast-forward legacy feature/design refs after verifying that all their commits are already in the integrated history. Close superseded stacked reviews and keep the original branch ancestry.
