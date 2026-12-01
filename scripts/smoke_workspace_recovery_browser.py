@@ -398,78 +398,78 @@ def run(args):
                             report.passed()
 
                             report.begin(width, height, appearance, 'home-partial-failure')
-                        http_errors['reviews'] = 500
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                        expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_be_visible()
-                        expect(page.locator('.overview-focus')).to_be_visible()
-                        expect(page.get_by_text('Review the product and coordinate the team', exact=False)).to_be_visible()
-                        expect(page.get_by_text('0 decisions', exact=False)).to_have_count(0)
-                        capture('home-partial-failure')
-                        report.passed()
-                        http_errors.pop('reviews', None)
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                        expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_have_count(0)
+                            http_errors['reviews'] = 500
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_be_visible()
+                            expect(page.locator('.overview-focus')).to_be_visible()
+                            expect(page.get_by_text('Review the product and coordinate the team', exact=False)).to_be_visible()
+                            expect(page.get_by_text('0 decisions', exact=False)).to_have_count(0)
+                            capture('home-partial-failure')
+                            report.passed()
+                            http_errors.pop('reviews', None)
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_have_count(0)
 
-                        report.begin(width, height, appearance, 'home-empty')
-                        saved_missions = records['missions']
-                        saved_reviews = records['reviews']
-                        saved_work_inbox = records['work-inbox']
-                        saved_resources = records['overview/resources']
-                        saved_agents = records['organization/agents']
-                        records['missions'] = []
-                        records['reviews'] = {'items': [], 'total': 0, 'offset': 0, 'truncated': False, 'release_ready': False}
-                        records['work-inbox'] = {'items': [], 'next_cursor': None}
-                        records['overview/resources'] = {**saved_resources, 'work_projects': []}
-                        records['organization/agents'] = []
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                        expect(page.locator('.overview-empty-card')).to_be_visible()
-                        expect(page.get_by_text('Your next outcome starts here')).to_be_visible()
-                        expect(page.get_by_role('link', name='Create a task')).to_have_attribute(
-                            'href', f'/workspaces/{WORKSPACE}/tasks/new')
-                        capture('home-empty')
-                        report.passed()
-                        records['missions'] = saved_missions
-                        records['reviews'] = saved_reviews
-                        records['work-inbox'] = saved_work_inbox
-                        records['overview/resources'] = saved_resources
-                        records['organization/agents'] = saved_agents
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            report.begin(width, height, appearance, 'home-empty')
+                            saved_missions = records['missions']
+                            saved_reviews = records['reviews']
+                            saved_work_inbox = records['work-inbox']
+                            saved_resources = records['overview/resources']
+                            saved_agents = records['organization/agents']
+                            records['missions'] = []
+                            records['reviews'] = {'items': [], 'total': 0, 'offset': 0, 'truncated': False, 'release_ready': False}
+                            records['work-inbox'] = {'items': [], 'next_cursor': None}
+                            records['overview/resources'] = {**saved_resources, 'work_projects': []}
+                            records['organization/agents'] = []
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.locator('.overview-empty-card')).to_be_visible()
+                            expect(page.get_by_text('Your next outcome starts here')).to_be_visible()
+                            expect(page.get_by_role('link', name='Create a task')).to_have_attribute(
+                                'href', f'/workspaces/{WORKSPACE}/tasks/new')
+                            capture('home-empty')
+                            report.passed()
+                            records['missions'] = saved_missions
+                            records['reviews'] = saved_reviews
+                            records['work-inbox'] = saved_work_inbox
+                            records['overview/resources'] = saved_resources
+                            records['organization/agents'] = saved_agents
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
 
-                        report.begin(width, height, appearance, 'command-menu')
-                        page.keyboard.press('Control+k')
-                        command_dialog = page.get_by_role('dialog', name='Find a page or action')
-                        expect(command_dialog).to_be_visible()
-                        command_search = page.get_by_role('combobox', name='Find a page or action')
-                        command_search.fill('Create a task')
-                        expect(page.get_by_role('option')).to_contain_text('Create a task')
-                        command_search.fill('Secret project from another workspace')
-                        expect(page.get_by_role('option')).to_have_count(0)
-                        command_search.fill('Projects')
-                        expect(page.get_by_role('option')).to_contain_text('Projects')
-                        capture('command-menu')
-                        page.keyboard.press('ArrowDown')
-                        page.keyboard.press('Enter')
-                        expect(page.get_by_role('heading', name='Projects')).to_be_visible()
-                        page.keyboard.press('Control+k')
-                        expect(command_dialog).to_be_visible()
-                        command_search = page.get_by_role('combobox', name='Find a page or action')
-                        records['capabilities'] = {'mode': 'local', 'role': 'viewer', 'edit': False,
-                            'review': False, 'manage': False, 'operations': []}
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                        command_search.fill('Create a task')
-                        expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
-                        command_search.fill('Settings')
-                        expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
-                        command_search.fill('Review decisions')
-                        expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
-                        page.keyboard.press('Escape')
-                        expect(command_dialog).to_be_hidden()
-                        expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
-                        records['capabilities'] = {'mode': 'local', 'role': 'operator', 'edit': True,
-                            'review': True, 'manage': False, 'operations': []}
-                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
-                        report.passed()
-                        page.goto(base + 'overview', wait_until='networkidle')
+                            report.begin(width, height, appearance, 'command-menu')
+                            page.keyboard.press('Control+k')
+                            command_dialog = page.get_by_role('dialog', name='Find a page or action')
+                            expect(command_dialog).to_be_visible()
+                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            command_search.fill('Create a task')
+                            expect(page.get_by_role('option')).to_contain_text('Create a task')
+                            command_search.fill('Secret project from another workspace')
+                            expect(page.get_by_role('option')).to_have_count(0)
+                            command_search.fill('Projects')
+                            expect(page.get_by_role('option')).to_contain_text('Projects')
+                            capture('command-menu')
+                            page.keyboard.press('ArrowDown')
+                            page.keyboard.press('Enter')
+                            expect(page.get_by_role('heading', name='Projects')).to_be_visible()
+                            page.keyboard.press('Control+k')
+                            expect(command_dialog).to_be_visible()
+                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            records['capabilities'] = {'mode': 'local', 'role': 'viewer', 'edit': False,
+                                'review': False, 'manage': False, 'operations': []}
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            command_search.fill('Create a task')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            command_search.fill('Settings')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            command_search.fill('Review decisions')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            page.keyboard.press('Escape')
+                            expect(command_dialog).to_be_hidden()
+                            expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
+                            records['capabilities'] = {'mode': 'local', 'role': 'operator', 'edit': True,
+                                'review': True, 'manage': False, 'operations': []}
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            report.passed()
+                            page.goto(base + 'overview', wait_until='networkidle')
 
                             report.begin(width, height, appearance, 'handoff')
                             page.get_by_role('textbox', name='Ask the Assistant').fill('Prepare the release brief from the saved checks.')
