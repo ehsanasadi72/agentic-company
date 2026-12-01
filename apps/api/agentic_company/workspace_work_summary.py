@@ -4,6 +4,7 @@ from collections import Counter
 from sqlalchemy import func, select
 
 from agentic_company.db import AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.project_scope_models import ProjectConversationRow
 
 COLUMNS = ("todo", "progress", "review", "attention", "outcomes")
 PLAN_ATTENTION = {"earlier_plan", "plan_review", "attempts_exhausted"}
@@ -87,7 +88,7 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
             AgentProfileRow.workspace_id == wid, AgentProfileRow.id.in_(agent_counts),
         )).all())
         if actor_principal_id:
-            run_rows = session.execute(
+            run_query = (
                 select(ModelRunRow.agent_id, ModelRunRow.state, func.count(ModelRunRow.id))
                 .join(ConversationTurnRow, ConversationTurnRow.run_id == ModelRunRow.id)
                 .join(ConversationRow, ConversationRow.id == ConversationTurnRow.conversation_id)
@@ -99,7 +100,21 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
                     ConversationRow.agent_id == ModelRunRow.agent_id,
                     ModelRunRow.agent_id.in_(agent_counts),
                 )
-                .group_by(ModelRunRow.agent_id, ModelRunRow.state)
+            )
+            # Project-filtered work must not expose the same Agent's runs from
+            # another project. Private conversation ownership is still required.
+            project_id = filters.get("project_id")
+            if project_id:
+                run_query = run_query.join(
+                    ProjectConversationRow,
+                    (ProjectConversationRow.workspace_id == ConversationRow.workspace_id)
+                    & (ProjectConversationRow.conversation_id == ConversationRow.id),
+                ).where(
+                    ProjectConversationRow.workspace_id == wid,
+                    ProjectConversationRow.project_id == project_id,
+                )
+            run_rows = session.execute(
+                run_query.group_by(ModelRunRow.agent_id, ModelRunRow.state)
             ).all()
             for agent_id, state, count in run_rows:
                 key = state if state in run_states else "other"

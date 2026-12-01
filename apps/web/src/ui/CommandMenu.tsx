@@ -8,13 +8,14 @@ import './CommandMenu.css';
 type WorkspaceCommandMenuProps = {
     workspaceId: string;
     projects: Project[];
+    archived: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     triggerRef: RefObject<HTMLButtonElement | null>;
     navigate: (path: string) => void;
 };
 
-export default function WorkspaceCommandMenu({workspaceId, projects, open, onOpenChange, triggerRef, navigate}: WorkspaceCommandMenuProps) {
+export default function WorkspaceCommandMenu({workspaceId, projects, archived, open, onOpenChange, triggerRef, navigate}: WorkspaceCommandMenuProps) {
     const access = useAccess();
     const dialog = useRef<HTMLDialogElement>(null);
     const input = useRef<HTMLInputElement>(null);
@@ -38,7 +39,7 @@ export default function WorkspaceCommandMenu({workspaceId, projects, open, onOpe
         path: projectPath(workspaceId, project.id),
         kind: 'record' as const,
     }));
-    const actions = access?.edit ? [
+    const actions = access?.edit && !archived ? [
         {id: 'action:new-task', label: 'Create a task', detail: 'Start useful work without model setup',
             path: newManualTaskPath(workspaceId), kind: 'action' as const},
         {id: 'action:new-mission', label: 'Plan a mission', detail: 'Break an outcome into accountable work',

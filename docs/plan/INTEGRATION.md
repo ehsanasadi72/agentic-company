@@ -19,7 +19,6 @@ Reviewed on 2026-12-01 from GitHub branch refs, commit ancestry, tree identities
 | Workspace design recovery | [0979e82](https://github.com/ehsanasadi72/agentic-company/commit/0979e820eb7c64723a76a2dd3a3608054b3e7c1b) | Integrated in native history; PR #26 superseded and closed |
 | Native platform foundation | [f78b146](https://github.com/ehsanasadi72/agentic-company/commit/f78b14638467a62e90e4704050fd52095a8bbaba) | Promoted to develop after exact-tree CI and Documentation passed; PR #27 superseded and closed |
 | Consolidated develop | [e5321fc](https://github.com/ehsanasadi72/agentic-company/commit/e5321fcc3f597f282a9c1d1951c01a65f857c8dd) | Starting point for this final documentation and branch-hygiene commit |
-| M0/M1 implementation | [65222f0](https://github.com/ehsanasadi72/agentic-company/commit/65222f0ec62c35e647f159ed2b9b0318fcf92a26) | Merged through [PR #33](https://github.com/ehsanasadi72/agentic-company/pull/33) into develop at [66154d6](https://github.com/ehsanasadi72/agentic-company/commit/66154d61ad6029154d8712c01d1a2e7ce37afc2a); implementation integrated, acceptance gates remain pending |
 
 The main release commit has the same tree as its develop ancestor 880b5ca; it adds release-history ancestry rather than a code delta. The updated main documentation commit is retained as a parent of the final develop consolidation, while the develop README continues to describe the broader development candidate.
 
@@ -32,7 +31,6 @@ The main release commit has the same tree as its develop ancestor 880b5ca; it ad
 | [#25](https://github.com/ehsanasadi72/agentic-company/pull/25) | Closed, not merged | Design source retained through explicit merge ancestry and document reconciliation |
 | [#26](https://github.com/ehsanasadi72/agentic-company/pull/26) | Closed, not merged | Recovery changes retained in the cumulative native branch |
 | [#27](https://github.com/ehsanasadi72/agentic-company/pull/27) | Closed, not merged | Native changes promoted through PR #28 |
-| [#33](https://github.com/ehsanasadi72/agentic-company/pull/33) | Merged | M0 Foundation and M1 Workspace UX implementation; 56 commits and 64 files; validation deferred to Codex |
 
 No open PR remains from this branch stack. Closing a superseded PR is not a program-card acceptance or release decision.
 
@@ -43,34 +41,16 @@ The cumulative native candidate [f78b146](https://github.com/ehsanasadi72/agenti
 - [CI run 46585990415](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990415): production React browser fixture, API/script tests, clean Local installation, web tests and build all succeeded.
 - [Documentation run 46585990345](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990345): documentation workflow succeeded.
 
-No test, browser, build, CI/CD or PostgreSQL validation result is claimed for the M0/M1 merge [66154d6](https://github.com/ehsanasadi72/agentic-company/commit/66154d61ad6029154d8712c01d1a2e7ce37afc2a). Per the user's work split, Codex owns those runs and their evidence. PR #33 left the CI workflow file unchanged; the PostgreSQL 17 snapshot test and run instructions are available for Codex. Historical CI on f78b146 does not substitute for exact-head validation.
+The subsequent develop merge e5321fc and this documentation/branch-hygiene commit trigger their own workflows. Historical CI is not a substitute for the latest commit's status; use the [develop Actions page](https://github.com/ehsanasadi72/agentic-company/actions?query=branch%3Adevelop).
 
 ## Program status and product scope
 
-The canonical ledgers at 66154d6 record 8 accepted cards out of 171 (4.7%) and 16 in progress (8 in M0 and 8 in M1). M0 is 5/14 accepted (35.7%), M1 is 2/11 accepted (18.2%), and M2 is 1/36 accepted (2.8%). M0/M1 implementation is merged, but no acceptance status is promoted by the merge; GATE-00 and GATE-01 remain not started pending Codex evidence.
+The canonical ledgers at e5321fc record 8 accepted cards out of 171 (4.7%) and three in progress: FND-05, API-02 and A-01. M0 is 5/14 (35.7%), M1 is 2/11 (18.2%), and M2 is 1/36 (2.8%). This documentation and branch consolidation does not change task acceptance.
 
 - The 100 core cards remain in TASKS.md / progress.json.
 - The 54 ecosystem cards remain in ECOSYSTEM_EXTENSION.md.
 - The 17 execution-assurance cards remain in EXECUTION_ASSURANCE.md / program-progress.json.
 - The combined M0-M9 mapping is in program.json; P0-P6 and E0-E5 are source indexes, not extra work to count again.
-
-
-## Post-PR #33 branch cleanup
-
-After PR #33 merged, all historical non-release branches were confirmed to be ancestors of the consolidated develop history and fast-forwarded (without force) to the same final develop head:
-
-- `design/workspace-experience-v2`
-- `docs/ui-ux-guidance`
-- `feat/complete-m0-m1`
-- `feat/native-platform-foundation`
-- `feat/workspace-design-recovery`
-- `feat/workspace-first-work`
-- `fix/ux-home-320-prompt-overlap`
-- `fix/ux-home-320-prompt-overlap-final`
-- `fix/ux-home-320-prompt-overlap-reviewed`
-- `fix/ux-home-320-prompt-overlap-verified`
-
-`develop` is the sole active integration branch. `main` remains at the published alpha release commit and was not moved. No unique commits were discarded and no history was rewritten.
 
 ## Visual documentation assets
 
@@ -87,7 +67,7 @@ Keep the working SVG references until the exact PNG bytes can be uploaded. Do no
 
 1. Start every new task from the current develop head.
 2. Select dependency-ready cards, reserve exact paths/schema locks, and record in-progress ownership before implementation.
-3. Implement a bounded change; hand the exact source commit to Codex for test/build/CI and acceptance evidence. Preserve native authorization, work state and evidence semantics.
+3. Implement and test a bounded change; preserve native authorization, work state and evidence semantics.
 4. Update progress only with typed evidence on the resulting commit.
 5. Update README, architecture, feature inventory, roadmap and changelog when behavior changes.
 6. Merge only reviewed changes into develop. Keep main for published releases; do not merge develop wholesale into main before release gates pass.

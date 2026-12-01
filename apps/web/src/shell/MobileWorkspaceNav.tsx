@@ -15,6 +15,11 @@ export default function MobileWorkspaceNav({ workspaceId, active, navigate }: {
     const [isOpen, setIsOpen] = useState(false);
     const activeArea = workspaceSections.find(section => section.tab === active)?.area;
     useEffect(() => {
+        if (dialog.current?.open) dialog.current.close();
+        navigating.current = false;
+        setIsOpen(false);
+    }, [workspaceId]);
+    useEffect(() => {
         const desktop = window.matchMedia('(min-width: 960px)');
         function closeOnDesktop(event: MediaQueryListEvent) {
             if (event.matches) dialog.current?.close();

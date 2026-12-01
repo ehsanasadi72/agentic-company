@@ -4,6 +4,13 @@ import {workspacePath} from '../routes';
 import {Icon,operatingModelIcon} from '../ui/Icon';
 import {UiDialog,UiField} from '../ui/Primitives';
 
+function readRecentIds(key:string):string[] {
+  try {
+    const value:unknown=JSON.parse(sessionStorage.getItem(key)??'[]');
+    return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string').slice(0,5):[];
+  } catch { return []; }
+}
+
 export default function WorkspaceSwitcher({workspaces,blueprints,selected,identityId,onNavigate,workspaceType}:{
   workspaces:Workspace[];blueprints:Blueprint[];selected?:Workspace;identityId:string;onNavigate:(path:string)=>void;workspaceType?:string;
 }){
@@ -13,14 +20,14 @@ export default function WorkspaceSwitcher({workspaces,blueprints,selected,identi
   const input=useRef<HTMLInputElement>(null);
   const [query,setQuery]=useState('');
   const storageKey=`ux1-recent-workspaces:${identityId}`;
-  const [recentIds,setRecentIds]=useState<string[]>(()=>{
-    try{const value=JSON.parse(sessionStorage.getItem(storageKey)??'[]');return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string').slice(0,5):[];}catch{return [];}
-  });
+  const [recentIds,setRecentIds]=useState<string[]>(()=>readRecentIds(storageKey));
+  useEffect(()=>{setRecentIds(readRecentIds(storageKey));},[storageKey]);
   useEffect(()=>{if(!selected||selected.archived_at)return;
     setRecentIds(current=>{const next=[selected.id,...current.filter(id=>id!==selected.id)].slice(0,5);try{sessionStorage.setItem(storageKey,JSON.stringify(next));}catch{}return next;});
   },[selected?.id,selected?.archived_at,storageKey]);
-  const filtered=workspaces.filter(w=>w.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  const recent=recentIds.map(id=>workspaces.find(w=>w.id===id)).filter((item):item is Workspace=>!!item);
+  const activeWorkspaces=workspaces.filter(w=>!w.archived_at);
+  const filtered=activeWorkspaces.filter(w=>w.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const recent=recentIds.map(id=>activeWorkspaces.find(w=>w.id===id)).filter((item):item is Workspace=>!!item);
   const open=()=>{navigating.current=false;setQuery('');dialog.current?.showModal();requestAnimationFrame(()=>input.current?.focus());};
   const close=()=>dialog.current?.close();
   const navigate=(path:string,event:MouseEvent<HTMLAnchorElement>)=>{
