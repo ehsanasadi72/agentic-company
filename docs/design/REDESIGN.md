@@ -10,6 +10,7 @@ Status: proposed design direction for product evaluation and incremental impleme
 ## Contents
 
 - [Purpose and mental model](#purpose-and-mental-model)
+- [Ecosystem-informed priorities](#ecosystem-informed-priorities)
 - [Information architecture](#information-architecture)
 - [Screen composition](#screen-composition)
 - [Four complete journeys](#four-complete-journeys)
@@ -37,6 +38,18 @@ The design should serve three situations, often occupied by the same person: sta
 | Decision | An authorized judgment about a specific target | Show exact scope, revision, evidence and consequences |
 | Goal | A measurable target connected to work | Keep it discoverable without making it a universal prerequisite |
 | Knowledge | Versioned sources available under an access scope | Show provenance where the material is used |
+
+## Ecosystem-informed priorities
+
+Apply the following proposed priorities while preserving the state, scope and acceptance contracts in this document:
+
+- Connect a mission's brief, collaboration, assigned specialists, output versions, evidence and next decision in one working surface. Use the actual deliverable as the main review area.
+- Make Home and Inbox explain which items need the current user and why. These are views over existing records, not replacements for task, run, review or QA semantics.
+- Present each specialist by role, owner, capability and readiness; expose runtime and model configuration when needed. Keep project sessions and private context scoped.
+- Retain requests, attachments and selected sources through missing-prerequisite setup and recovery. Explain the last successful step and supported continuation when execution fails.
+- Keep technical graphs, traces, detailed runtime operations and cost breakdowns available in context. Preserve a useful daily workspace on laptop and narrow screens.
+
+Evaluate these priorities through the [shared scenario and proof criteria](ECOSYSTEM.md#priority-and-proof) before expanding the feature set. Optional protocol adapters and recurring execution need explicit backend contracts and their own validation. The native execution lifecycle remains authoritative; external agent runtimes are not required or scheduled by this research.
 
 ## Information architecture
 

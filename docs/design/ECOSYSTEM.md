@@ -8,6 +8,8 @@ This record incorporates the user's requested reference products into the [redes
 
 The user explicitly requires a complete platform with its own agents and execution lifecycle. Agentic Company owns agent identity, runtime, orchestration, permissions, context, delivery and review. The references below inform patterns; external agent runtimes are not implementation milestones or required dependencies. Optional model APIs and tool protocols can support the native platform. The [native implementation plan](../plan/README.md) supersedes the earlier adapter-first priority.
 
+The original design-side research is preserved at [a91815f](https://github.com/ehsanasadi72/agentic-company/blob/a91815fffd0259341eccabc9c007e3706dfc2cb8/docs/design/ECOSYSTEM.md). Its earlier optional-runtime-adapter priority is superseded, not an additional implementation requirement. Where a future reviewed protocol adapter is justified, declare supported operations, session and artifact references, normalized events, usage and errors; distinguish start, resume, cancel, streaming and tool approval. Unsupported operations must be explicit, and switching runtimes must not imply session migration. Evaluate existing queue recovery before choosing any new execution dependency.
+
 ## Evidence and identity
 
 The review used the primary repositories and documentation linked below. No referenced application was installed or exercised in this pass. Product descriptions, documented implementation and roadmap items are not interchangeable. Recheck version, deployment mode and supported capabilities before an implementation decision. Website appearance alone does not establish usability.

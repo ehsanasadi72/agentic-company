@@ -19,6 +19,8 @@ Source baseline reviewed: `3d65962a99948d625937e0b346e6c3de0ea47ba2` from `docs/
 
 ## Reference use
 
+The 2026-11-30 ecosystem research follow-up at [a91815f](https://github.com/ehsanasadi72/agentic-company/commit/a91815fffd0259341eccabc9c007e3706dfc2cb8) added source-backed product comparisons, ambiguous reference identities and design priorities. It repaired repository-source links for strict documentation navigation; it did not alter the reference prototype or production runtime. Preserve its historical evidence separately from subsequent production recovery. The integrated [ecosystem record](ECOSYSTEM.md) applies the later native-first product decision.
+
 Serve `docs/design/prototype/` as a static directory, then open its index page. The reference is independent of the application services. Its sample records and simulated actions must remain visibly identified as design-preview data. Do not enter credentials or installation-specific records.
 
 Use the reference to discuss hierarchy, composition, feature visibility and interaction. Use the production Local/fixture environment to validate authorization, dispatch, artifact identity, persistent records and external effects. A successful local demo action is not evidence of a backend operation.

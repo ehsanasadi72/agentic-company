@@ -7,7 +7,7 @@ Reviewed on 2026-12-01 through GitHub metadata, comparisons, file contents, PR r
 | Branch | Observed head | Comparison | Disposition |
 | --- | --- | --- | --- |
 | main | [135eb8e](https://github.com/ehsanasadi72/agentic-company/commit/135eb8edcb9242252d96975cc0ba32db0840b685) | Published alpha; one history commit ahead of original develop | Preserve release branch |
-| develop | [880b5ca](https://github.com/ehsanasadi72/agentic-company/commit/880b5ca27406ac1ea3d6b353f4c8e9d441aade87) | Original integration base | Advanced without force to the reviewed guidance head below |
+| develop | [f78b146](https://github.com/ehsanasadi72/agentic-company/commit/f78b14638467a62e90e4704050fd52095a8bbaba) | Promoted cumulative native candidate; original base 880b5ca | Canonical development branch; design-reference reconciliation is the final integration slice |
 | docs/ui-ux-guidance | [3d65962](https://github.com/ehsanasadi72/agentic-company/commit/3d65962a99948d625937e0b346e6c3de0ea47ba2) | 3 ahead, 0 behind original develop; 6 paths, documentation and Skills only | Integrated by fast-forward after checking scope and successful CI/Documentation; [PR 24](https://github.com/ehsanasadi72/agentic-company/pull/24) |
 | design/workspace-experience-v2 | [a91815f](https://github.com/ehsanasadi72/agentic-company/commit/a91815fffd0259341eccabc9c007e3706dfc2cb8) | 2 ahead of guidance; static reference; one design-only commit relative to native | Retain accepted design authority; reconcile content rather than overwriting production; [PR 25](https://github.com/ehsanasadi72/agentic-company/pull/25) |
 | feat/workspace-first-work | [55fdb1c](https://github.com/ehsanasadi72/agentic-company/commit/55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e) | 9 ahead, 0 behind original develop; 47 paths | Ancestor of recovery/native; no standalone workflow run found for this exact head |
@@ -29,6 +29,8 @@ PR 27 records a prior exact-tree browser checkpoint: [CI 46504186666](https://gi
 
 ## Integration sequence
 
+The cumulative application candidate was promoted by expected-head fast-forward to develop after [PR 28](https://github.com/ehsanasadi72/agentic-company/pull/28) passed [CI](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990415) and [Documentation](https://github.com/ehsanasadi72/agentic-company/actions/runs/46585990345). The generated merge tree and submitted candidate tree matched exactly (`d6f63f0d875d816befc437d227241b9b6213d171`). The subsequent design reconciliation is documentation-only and records both histories with an additional merge parent. It preserves current application behavior and the later native-first decision. Future work branches from develop; historical feature and reference branches are retained for provenance, not parallel implementation.
+
 1. Preserve main, tags and branch histories. The initial six-path guidance step advances develop to 3d65962 using an expected-head fast-forward. Do not separately merge ancestors of a later integrated commit just to close PRs.
 2. Keep the accepted design reference pinned; retain production recovery and native execution semantics. Reconcile design-only research without blindly applying older files.
 3. Review the cumulative first-work/recovery/native diff, verify the updated candidate's exact-head CI and documentation, and record required visual and service evidence. The active branch is a consolidation candidate, not a released product.
@@ -48,4 +50,4 @@ Once present, verify their hashes, link from README and the product/architecture
 
 ## Remaining verification
 
-No complete local Git checkout, real provider, real IdP, PostgreSQL isolation or representative-user review was executed in this documentation pass. Previous workflow results are historical evidence. The new documentation commit needs its own workflow result; FND-05, API-02 and A-01 remain open. See [Validation](VALIDATION.md), [Visual target](VISUAL_TARGET.md) and [Program roadmap](PROGRAM_ROADMAP.md).
+No complete local Git checkout, real provider, real IdP, PostgreSQL isolation or representative-user review was executed in this documentation pass. Previous workflow results are historical evidence. The cumulative candidate CI and Documentation passed; the subsequent design-only reconciliation needs its own workflow result; FND-05, API-02 and A-01 remain open. See [Validation](VALIDATION.md), [Visual target](VISUAL_TARGET.md) and [Program roadmap](PROGRAM_ROADMAP.md).

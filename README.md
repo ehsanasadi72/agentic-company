@@ -20,6 +20,8 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 ## Project status
 
+**Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace and native-platform work is consolidated here; `main` remains the release branch. Use develop for new implementation and local candidate builds.
+
 **Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`d5bacbc`](https://github.com/ehsanasadi72/agentic-company/commit/d5bacbcf916e86cb48e9b1c8a974fc55d616fa17) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 3 in progress.
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.

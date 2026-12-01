@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Consolidate the reviewed workspace and native platform branches into develop without rewriting history. Reconcile the remaining design-only ecosystem research and design priorities with the later native-first decisions; retain the historical design reference and current implementation evidence. No program-card acceptance is inferred from integration.
+
 - Refresh the product README and documentation entry points with a capability inventory, source-bound 171-card progress snapshot and current-versus-target architecture. Record branch ancestry, historical CI, the first non-force guidance integration and visual-asset provenance; preserve open acceptance gates and the editable target diagrams.
 
 - Reconcile design-reference attribution and ecosystem links without replacing the production recovery record or claiming that optional integrations ship.
