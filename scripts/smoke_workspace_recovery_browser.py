@@ -313,50 +313,6 @@ def run(args):
                 report.write()
                 for width, height in VIEWPORTS:
                     for appearance in APPEARANCES:
-                        report.begin(width, height, appearance, 'component-sheet')
-                        page.goto(args.base_url + '/__design/components', wait_until='networkidle')
-                        expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
-                        expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
-                        expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
-                        if width >= 1366:
-                            page.evaluate("document.documentElement.style.zoom = '2'")
-                            expect(page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")).to_be_truthy()
-                            page.evaluate("document.documentElement.style.zoom = '1'")
-                        capture('component-sheet')
-                        report.passed()
-                        page.goto(args.base_url + f'/workspaces/{WORKSPACE}/overview', wait_until='networkidle')
-
-                        report.begin(width, height, appearance, 'navigation')
-                        overview_url = args.base_url + f'/workspaces/{WORKSPACE}/overview'
-                        if width >= 960:
-                            area_nav = page.get_by_role('navigation', name='Workspace areas')
-                            expect(area_nav.get_by_role('link')).to_have_count(7)
-                            for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
-                                expect(area_nav.get_by_role('link', name=area, exact=True)).to_be_visible()
-                            capture('navigation')
-                            page.goto(args.base_url + f'/workspaces/{WORKSPACE}/knowledge', wait_until='networkidle')
-                            expect(page.get_by_role('heading', name='Knowledge')).to_be_visible()
-                            page.go_back()
-                            expect(page).to_have_url(overview_url)
-                        else:
-                            page.get_by_role('button', name='Open workspace navigation').click()
-                            drawer = page.get_by_role('dialog', name='Workspace sections')
-                            expect(drawer).to_be_visible()
-                            primary = drawer.locator('.workspace-mobile-links a')
-                            expect(primary).to_have_count(7)
-                            for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
-                                expect(drawer.get_by_role('link', name=area, exact=True)).to_be_visible()
-                            related = drawer.locator('.workspace-mobile-related')
-                            for section in ('Projects', 'Missions', 'Goals'):
-                                expect(related.get_by_role('link', name=section, exact=True)).to_be_visible()
-                            capture('navigation')
-                            drawer.get_by_role('link', name='Team', exact=True).click()
-                            expect(drawer).to_be_hidden()
-                            expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
-                            expect(page.get_by_role('heading', name='Team')).to_be_visible()
-                        page.goto(overview_url, wait_until='networkidle')
-
-                        report.begin(width, height, appearance, 'home')
                         context = browser.new_context(viewport={'width': width, 'height': height},
                             color_scheme=appearance, service_workers='block')
                         page = context.new_page()
@@ -387,6 +343,50 @@ def run(args):
                             report.screenshot(page, width, height, appearance, state)
 
                         try:
+                            report.begin(width, height, appearance, 'component-sheet')
+                            page.goto(args.base_url + '/__design/components', wait_until='networkidle')
+                            expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
+                            expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
+                            expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
+                            if width >= 1366:
+                                page.evaluate("document.documentElement.style.zoom = '2'")
+                                expect(page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")).to_be_truthy()
+                                page.evaluate("document.documentElement.style.zoom = '1'")
+                            capture('component-sheet')
+                            report.passed()
+                            page.goto(args.base_url + f'/workspaces/{WORKSPACE}/overview', wait_until='networkidle')
+
+                            report.begin(width, height, appearance, 'navigation')
+                            overview_url = args.base_url + f'/workspaces/{WORKSPACE}/overview'
+                            if width >= 960:
+                                area_nav = page.get_by_role('navigation', name='Workspace areas')
+                                expect(area_nav.get_by_role('link')).to_have_count(7)
+                                for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                    expect(area_nav.get_by_role('link', name=area, exact=True)).to_be_visible()
+                                capture('navigation')
+                                page.goto(args.base_url + f'/workspaces/{WORKSPACE}/knowledge', wait_until='networkidle')
+                                expect(page.get_by_role('heading', name='Knowledge')).to_be_visible()
+                                page.go_back()
+                                expect(page).to_have_url(overview_url)
+                            else:
+                                page.get_by_role('button', name='Open workspace navigation').click()
+                                drawer = page.get_by_role('dialog', name='Workspace sections')
+                                expect(drawer).to_be_visible()
+                                primary = drawer.locator('.workspace-mobile-links a')
+                                expect(primary).to_have_count(7)
+                                for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                    expect(drawer.get_by_role('link', name=area, exact=True)).to_be_visible()
+                                related = drawer.locator('.workspace-mobile-related')
+                                for section in ('Projects', 'Missions', 'Goals'):
+                                    expect(related.get_by_role('link', name=section, exact=True)).to_be_visible()
+                                capture('navigation')
+                                drawer.get_by_role('link', name='Team', exact=True).click()
+                                expect(drawer).to_be_hidden()
+                                expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
+                                expect(page.get_by_role('heading', name='Team')).to_be_visible()
+                            page.goto(overview_url, wait_until='networkidle')
+
+                            report.begin(width, height, appearance, 'home')
                             base = args.base_url.rstrip('/') + f'/workspaces/{WORKSPACE}/'
                             page.goto(base + 'overview', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Let’s move work forward.')).to_be_visible()
