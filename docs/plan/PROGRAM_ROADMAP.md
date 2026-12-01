@@ -25,7 +25,7 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at `f66b88063e4286f0350fed3513b01330fec1f317` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is consolidated in PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at `66154d61ad6029154d8712c01d1a2e7ce37afc2a` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is merged into develop through PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
 
 | Milestone | Area | Cards | Done | In progress | Completion |
 | --- | --- | ---: | ---: | ---: | ---: |

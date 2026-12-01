@@ -22,11 +22,11 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 **Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace, native-platform and design-reference histories are consolidated here. The published main release line is also preserved in this branch's ancestry; main remains the release branch. Use develop for all new implementation and local candidate builds.
 
-**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`f66b880`](https://github.com/ehsanasadi72/agentic-company/commit/f66b88063e4286f0350fed3513b01330fec1f317) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 16 in progress (8 in M0 and 8 in M1).
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`66154d6`](https://github.com/ehsanasadi72/agentic-company/commit/66154d61ad6029154d8712c01d1a2e7ce37afc2a) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 16 in progress (8 in M0 and 8 in M1).
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
 - **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.
-- **Development candidate:** recovered Home/Work/Mission experience, native run inspection, evidence accounting, a shared Home/Work/Team Work summary, the shared Home/Assistant request composer, a workspace command menu and short-lived action readiness with next-step guidance. M0/M1 implementation is consolidated in [PR #33](https://github.com/ehsanasadi72/agentic-company/pull/33); acceptance gates remain pending Codex validation and visual review.
+- **Development candidate:** recovered Home/Work/Mission experience, native run inspection, evidence accounting, a shared Home/Work/Team Work summary, the shared Home/Assistant request composer, a workspace command menu and short-lived action readiness with next-step guidance. M0/M1 implementation is merged into `develop` through [PR #33](https://github.com/ehsanasadi72/agentic-company/pull/33); acceptance gates remain pending Codex validation and visual review.
 - **Experimental:** network/OIDC deployment, workspace administration and approved MCP catalog discovery. Live identity/provider and production acceptance require separate evidence.
 - **Planned:** generic mission contracts and immutable reviewed delivery, full native registries, Workspace GitOps, protocol adapters, controlled automation and evaluation.
 
