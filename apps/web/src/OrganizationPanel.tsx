@@ -52,11 +52,21 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
         setAgentWorkLoading(true);
         setAgentWorkSummary(null);
         try {
-            const [nextTemplates, nextAgents, nextTeams, nextRelations, nextRequests, nextMissions, nextSkills, agentWorkPage] = await Promise.all([
+            void api.workInbox(workspaceId, undefined, {owner: 'agent'}, true).then(page => {
+                if (sequence === refreshSequence.current) {
+                    setAgentWorkSummary(page.summary ?? null);
+                    setAgentWorkLoading(false);
+                }
+            }).catch(() => {
+                if (sequence === refreshSequence.current) {
+                    setAgentWorkSummary(null);
+                    setAgentWorkLoading(false);
+                }
+            });
+            const [nextTemplates, nextAgents, nextTeams, nextRelations, nextRequests, nextMissions, nextSkills] = await Promise.all([
                 api.orgTemplates(workspaceId), api.orgAgents(workspaceId), api.orgTeams(workspaceId),
                 api.orgRelations(workspaceId), api.orgCollaborations(workspaceId), api.missions(workspaceId),
                 api.skills(workspaceId),
-                api.workInbox(workspaceId, undefined, {owner: 'agent'}, true).catch(() => null),
             ]);
             if (sequence !== refreshSequence.current)
                 return;
@@ -67,8 +77,6 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
             setRequests(nextRequests);
             setMissions(nextMissions);
             setAvailableSkills(nextSkills);
-            setAgentWorkSummary(agentWorkPage?.summary ?? null);
-            setAgentWorkLoading(false);
             setLoaded(true);
             setError(null);
         }
@@ -81,6 +89,7 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
     }
     useEffect(() => {
         void refresh();
+        return () => { refreshSequence.current++; };
     }, [workspaceId]);
     useEffect(() => {
         if (templatePreview) previewHeading.current?.focus();

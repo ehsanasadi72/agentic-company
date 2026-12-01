@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Team profile loading independent from the Agent-owned Work summary request. Slow or unavailable activity data no longer blocks the profile directory; stale summary responses are discarded after a newer refresh or workspace change.
+
 - Harden the Company Constitution evaluator against malformed policy records and recheck live Workspace membership together with Project executor grants at every Project execution boundary. Removing or downgrading an OIDC Workspace member now invalidates an otherwise stale enabled Project executor record; the reserved local-operator exception remains local-only.
 
 - Show server-authoritative `save_task` readiness in the native manual-task form as well as Setup. Keep the readiness snapshot informational and short-lived; the create endpoint remains responsible for rechecking authorization and prerequisites.

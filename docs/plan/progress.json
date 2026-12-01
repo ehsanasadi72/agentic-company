@@ -5919,7 +5919,7 @@
       "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
       "local_reason": null,
       "evidence": [],
-      "notes": "Bounded first-page Work summaries now flow through the Work inbox and are consumed consistently by Home and Team. Home requests the unfiltered visible-work snapshot; Team requests the agent-owned slice and shows per-profile task/board counts separately from actor-private conversation run states. The UI labels truncated scans and unknown/private activity explicitly. Remaining acceptance gates (API unit, API scope and PostgreSQL snapshot) are intentionally left for the user's Codex run; this card is not marked done."
+      "notes": "Bounded first-page Work summaries now flow through the Work inbox and are consumed consistently by Home and Team. Home requests the unfiltered visible-work snapshot; Team requests the agent-owned slice and shows per-profile task/board counts separately from actor-private conversation run states. Team profile loading is independent of the summary request, so a slow/unavailable summary cannot hold up the directory. Truncated scans and unknown/private activity are explicit. Remaining API-unit, API-scope and PostgreSQL snapshot gates are intentionally left for the user's Codex run; not marked done."
     },
     "GATE-01": {
       "status": "not_started",
