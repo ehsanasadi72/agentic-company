@@ -1,10 +1,12 @@
 # Agentic Company
 
-**Build a company staffed by AI agents.**
+**Build, run, govern and evolve an agentic organization.**
 
-Agentic Company is a self-hosted workspace for organizing agents into company roles, assigning work toward shared goals, and reviewing what gets delivered.
+Agentic Company is a self-hosted, native-first operating system for AI-assisted organizations. Describe an outcome, approve a scoped plan, delegate bounded work, inspect actual evidence and review the exact result. The goal is reliable execution of the requested work, not an agent's unsupported claim of completion.
 
-A company owner sets goals and defines how work gets approved. Agents can be configured for roles such as planning, research, implementation, and review. Work stays connected to its owner, current status, and evidence.
+![Agentic Company target architecture](docs/assets/program-architecture.svg)
+
+The platform owns its Agent identities, lifecycle, execution harness, collaboration, tools, context, memory, deliverables and approval decisions. The following architecture and roadmap describe the target; see Alpha scope below for current behavior.
 
 ## Project status
 
@@ -36,6 +38,25 @@ For a software example, seed a preview release project with `python3 scripts/dem
 - [Alpha roadmap](docs/ROADMAP.md)
 
 
-## Development direction
+## Development roadmap
 
-The [native-platform implementation plan](docs/plan/README.md) contains the source baseline, architecture contracts, seven-wave roadmap and 100 bounded task cards. The [workspace recovery contract](docs/design/RECOVERY.md) fixes the current visual reference and tracks production corrections separately from the synthetic design. The platform owns its agents and execution lifecycle.
+![Agentic Company product roadmap](docs/assets/program-roadmap.svg)
+
+| Milestone | Product area |
+| --- | --- |
+| M0 | Foundation |
+| M1 | Workspace UX |
+| M2 | Verified Execution |
+| M3 | Team & Identity |
+| M4 | Automation |
+| M5 | Workspace GitOps |
+| M6 | Protocols & Ecosystem |
+| M7 | Evaluation & Memory |
+| M8 | Production Readiness |
+| M9 | Release & Adoption |
+
+The [unified program roadmap](docs/plan/PROGRAM_ROADMAP.md) covers 171 planned and existing implementation/acceptance cards. It preserves the [100-card core ledger](docs/plan/TASKS.md), [ecosystem extension](docs/plan/ECOSYSTEM_EXTENSION.md) and [execution-assurance requirements](docs/plan/EXECUTION_ASSURANCE.md). Run `python3 scripts/program_plan.py status` for current accepted-card counts. Counts are not production readiness or estimated delivery time.
+
+Target capability areas: mission contracts and evidence-bound delivery, native Agent Harness and durable recovery, versioned registries, Workspace GitOps, private MCP gateway/server, A2A and ACP adapters, Keycloak identity, bounded automation, AgentOps, evaluation and memory. Optional adapters do not replace the native runtime. See the [implementation plan](docs/plan/README.md), [architecture](docs/plan/ARCHITECTURE.md), [Workspace GitOps](docs/plan/WORKSPACE_VERSION_CONTROL.md), [interoperability](docs/plan/INTEROPERABILITY.md), [identity](docs/plan/KEYCLOAK_IDENTITY.md), [validation](docs/plan/VALIDATION.md) and [design recovery](docs/design/RECOVERY.md).
+
+Repository-authored content is English. User-authored content within the application retains its language.

@@ -1,0 +1,67 @@
+# Unified product roadmap
+
+**Product promise:** delegate an outcome and receive the requested result, with a traceable contract, controlled execution, objective evidence and an exact review. A fluent completion report is not completion.
+
+This is the program-level execution index, not a rewrite of the original backlog. It combines the [100 core cards](TASKS.md), [54 ecosystem cards](ECOSYSTEM_EXTENSION.md) and 17 [execution-assurance cards](EXECUTION_ASSURANCE.md). Each ID occurs in one milestone. The original task specs, evidence and dependency graph remain authoritative; [program.json](program.json) is the mapping and additional assurance specification. New cards use [program-progress.json](program-progress.json), with typed evidence before any completion claim. The previous P0-P6 and E0-E5 views remain useful source-level indexes, not additional work to count twice.
+
+![Target program roadmap, M0 through M9](../assets/program-roadmap.svg)
+
+## Milestones
+
+| Milestone | Target outcome | Exit evidence |
+| --- | --- | --- |
+| M0 - Foundation | Source, contracts, accepted design, evidence and authority. | Original GATE-00, E-GATE-00 and the constitution/assurance foundation. |
+| M1 - Workspace UX | Faithful Home, Assistant, Work and readiness. | Original GATE-01. |
+| M2 - Verified Execution | Contract-bound native execution, task waves, evidence, recovery and delivery. | Original GATE-02 and assurance checks for requirements, review and recovery. |
+| M3 - Team & Identity | Team, Agent Studio, knowledge, collaboration and Keycloak access. | Original GATE-03 and scoped real-IdP evidence. |
+| M4 - Automation | Reviewed routines, triggers, tools and isolated Workbench. | Original GATE-04 and visual verification. |
+| M5 - Workspace GitOps | Immutable revisions, branches, reviews, dependency locks and releases. | E-GATE-01, E-GATE-02 and portable config bridge. |
+| M6 - Protocols & Ecosystem | Native registries, MCP, A2A, ACP and safe interaction adapters. | E-GATE-03, scoped MCP Apps and Protocol Studio. Optional standards require a decision, not automatic implementation. |
+| M7 - Evaluation & Memory | Versioned evaluations, simulation, memory, knowledge and controlled improvement. | E-GATE-04 and scoped Arena/Memory evidence. |
+| M8 - Production Readiness | Isolation, identity, quota, security, telemetry, restore and release provenance. | Original GATE-05 and extension operations checks. |
+| M9 - Release & Adoption | Integrated exact candidate, tested upgrade, docs and full acceptance. | Original GATE-06, E-GATE-05 and A-17. |
+
+Milestones describe product outcomes and reporting groups, not a serial scheduling dependency. Run a card only when its explicit dependencies are done and a coordinator has assigned its paths/locks and acceptance checks. For example, Keycloak acceptance and isolated evaluation environments require some M8 service work early; the M4 exit needs the M7 skill-evaluation slice. Do not move those dependencies merely to make a chart look sequential. Keep the early native research-to-reviewed-document scenario ahead of broad ecosystem integrations.
+
+## Source checkpoint
+
+Observed at `adc97082b846919f7d88b317b47c02d799e61336` (2026-12-01). These are count-based accepted-card percentages, not elapsed time or product readiness.
+
+| Milestone | Area | Cards | Done | Completion |
+| --- | --- | ---: | ---: | ---: |
+| M0 | Foundation | 14 | 5 | 35.7% |
+| M1 | Workspace UX | 11 | 2 | 18.2% |
+| M2 | Verified Execution | 36 | 1 | 2.8% |
+| M3 | Team & Identity | 19 | 0 | 0.0% |
+| M4 | Automation | 15 | 0 | 0.0% |
+| M5 | Workspace GitOps | 18 | 0 | 0.0% |
+| M6 | Protocols & Ecosystem | 18 | 0 | 0.0% |
+| M7 | Evaluation & Memory | 12 | 0 | 0.0% |
+| M8 | Production Readiness | 23 | 0 | 0.0% |
+| M9 | Release & Adoption | 5 | 0 | 0.0% |
+| Total | Program | 171 | 8 | 4.7% |
+
+Recompute rather than editing this dated snapshot:
+
+```bash
+python3 scripts/program_plan.py validate
+python3 scripts/program_plan.py status
+python3 scripts/program_plan.py next --limit 8
+python3 scripts/implementation_plan.py validate
+```
+
+The program validator checks coverage, unique IDs, cross-catalog dependency integrity and new typed progress records. The existing native validator continues to own full core-card checks. Ready means dependency-ready for coordinator review, not a reservation or permission to execute. The extension cards need exact file ownership, detailed gates and reviewed implementation briefs before assignment; the program-level gates are minimums, not protocol or production acceptance on their own. No new card is accepted from a documentation change alone. Neither diagram nor fixture can establish live operation.
+
+## Delivery sequence
+
+- Keep the approved workspace reference and complete FND-05 before wider UI migration. Preserve actual native run and readiness behavior.
+- Start the assurance contract freeze and the original dependency-ready native cards. Use one reviewed mission contract, two native specialists, pinned sources, an immutable Markdown output, interruption and exact revision review as the first vertical result.
+- Add native configuration history, reviewed changes, atomic releases and scoped activation. Keep live grants, credentials, cost, work history and irreversible effects outside rollback.
+- Expose selected native capabilities via MCP/A2A/ACP and the other reviewed adapters. Keycloak is an optional supported identity provider, not a replacement for native authorization. Protocols and model endpoints do not own the native work state.
+- Complete simulation/evaluation, security, actual service recovery, supported live model and final user acceptance. Preserve evidence and changelog after each accepted change.
+
+## Scope and language
+
+All repository-authored code, comments, documentation, examples, diagrams, image text, default prompts, UI labels, test descriptions and commit messages are English. User-authored content at runtime may use its own language; do not corrupt it. No generated screenshot or conceptual image is product acceptance evidence. The visual assets in this guide are editable target diagrams, not current product screenshots.
+
+Read [execution assurance](EXECUTION_ASSURANCE.md), [target architecture](ARCHITECTURE.md), [Workspace Version Control](WORKSPACE_VERSION_CONTROL.md), [interoperability](INTEROPERABILITY.md), [Keycloak identity](KEYCLOAK_IDENTITY.md), [validation](VALIDATION.md) and [handoff](HANDOFF.md) before assigning work.

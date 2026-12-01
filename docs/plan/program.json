@@ -1,0 +1,838 @@
+{
+  "schema_version": 1,
+  "baseline": "adc97082b846919f7d88b317b47c02d799e61336",
+  "description": "Unified delivery view. Original task IDs and typed core progress remain authoritative. New cards are separately tracked until full card briefs and evidence are recorded.",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Foundation",
+      "outcome": "Source, contracts, accepted design, evidence and authority.",
+      "exit": "Original GATE-00, E-GATE-00 and the constitution/assurance foundation.",
+      "tasks": [
+        "FND-01",
+        "FND-02",
+        "FND-03",
+        "FND-04",
+        "FND-05",
+        "GATE-00",
+        "QA-01",
+        "E-FND-01",
+        "E-FND-02",
+        "E-FND-03",
+        "E-FND-04",
+        "E-GATE-00",
+        "A-01",
+        "A-02"
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Workspace UX",
+      "outcome": "Faithful Home, Assistant, Work and readiness.",
+      "exit": "Original GATE-01.",
+      "tasks": [
+        "API-01",
+        "API-02",
+        "GATE-01",
+        "UX-01",
+        "UX-02",
+        "UX-03",
+        "UX-05",
+        "UX-06",
+        "UX-07",
+        "UX-09",
+        "UX-04"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Verified Execution",
+      "outcome": "Contract-bound native execution, task waves, evidence, recovery and delivery.",
+      "exit": "Original GATE-02 and assurance checks for requirements, review and recovery.",
+      "tasks": [
+        "API-03",
+        "CTX-01",
+        "DEL-01",
+        "GATE-02",
+        "RUN-01",
+        "RUN-02",
+        "TOOL-01",
+        "UX-08",
+        "UX-10",
+        "UX-11",
+        "UX-12",
+        "UX-14",
+        "UX-15",
+        "UX-16",
+        "DEL-02",
+        "DEL-03",
+        "DEL-04",
+        "DEL-05",
+        "DEL-06",
+        "ORG-01",
+        "RUN-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06",
+        "RUN-07",
+        "TOOL-02",
+        "UX-13",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07",
+        "A-08",
+        "A-09",
+        "A-10",
+        "A-11"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Team & Identity",
+      "outcome": "Team, Agent Studio, knowledge, collaboration and Keycloak access.",
+      "exit": "Original GATE-03 and scoped real-IdP evidence.",
+      "tasks": [
+        "GATE-03",
+        "UX-18",
+        "UX-22",
+        "KNW-01",
+        "KNW-02",
+        "KNW-03",
+        "ORG-02",
+        "ORG-03",
+        "ORG-04",
+        "ORG-05",
+        "ORG-06",
+        "UX-17",
+        "UX-19",
+        "UX-20",
+        "UX-21",
+        "E-IDN-01",
+        "E-IDN-02",
+        "E-IDN-03",
+        "E-IDN-04"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Automation",
+      "outcome": "Reviewed routines, triggers, tools and isolated Workbench.",
+      "exit": "Original GATE-04 and visual verification.",
+      "tasks": [
+        "GATE-04",
+        "AUTO-01",
+        "AUTO-02",
+        "AUTO-03",
+        "AUTO-04",
+        "AUTO-05",
+        "AUTO-06",
+        "CAP-01",
+        "CAP-02",
+        "CAP-03",
+        "CAP-04",
+        "TOOL-03",
+        "TOOL-04",
+        "TOOL-05",
+        "A-12"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Workspace GitOps",
+      "outcome": "Immutable revisions, branches, reviews, dependency locks and releases.",
+      "exit": "E-GATE-01, E-GATE-02 and portable config bridge.",
+      "tasks": [
+        "E-VER-01",
+        "E-VER-02",
+        "E-VER-03",
+        "E-VER-04",
+        "E-GATE-01",
+        "E-VER-05",
+        "E-VER-06",
+        "E-VER-07",
+        "E-VER-08",
+        "E-MR-01",
+        "E-MR-02",
+        "E-REL-01",
+        "E-REL-02",
+        "E-UX-01",
+        "E-UX-02",
+        "E-GATE-02",
+        "E-GIT-01",
+        "E-GIT-02"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Protocols & Ecosystem",
+      "outcome": "Native registries, MCP, A2A, ACP and safe interaction adapters.",
+      "exit": "E-GATE-03, scoped MCP Apps and Protocol Studio. Optional standards require a decision, not automatic implementation.",
+      "tasks": [
+        "E-REG-01",
+        "E-REG-02",
+        "E-REG-03",
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-INT-01",
+        "E-INT-02",
+        "E-INT-03",
+        "E-INT-04",
+        "E-INT-05",
+        "E-INT-06",
+        "E-GATE-03",
+        "E-OPT-01",
+        "E-OPT-02",
+        "A-13",
+        "A-14"
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "Evaluation & Memory",
+      "outcome": "Versioned evaluations, simulation, memory, knowledge and controlled improvement.",
+      "exit": "E-GATE-04 and scoped Arena/Memory evidence.",
+      "tasks": [
+        "CTX-02",
+        "CTX-03",
+        "CTX-04",
+        "E-CI-01",
+        "E-CI-02",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05",
+        "E-UX-03",
+        "E-GATE-04",
+        "A-15",
+        "A-16"
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "Production Readiness",
+      "outcome": "Isolation, identity, quota, security, telemetry, restore and release provenance.",
+      "exit": "Original GATE-05 and extension operations checks.",
+      "tasks": [
+        "GATE-05",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "OPS-04",
+        "OPS-08",
+        "QA-02",
+        "QA-03",
+        "QA-04",
+        "QA-05",
+        "QA-06",
+        "QA-07",
+        "REL-01",
+        "REL-02",
+        "OPS-05",
+        "OPS-06",
+        "OPS-07",
+        "OPS-09",
+        "OPS-10",
+        "QA-08",
+        "E-OPS-01",
+        "E-OPS-02",
+        "E-OPS-03"
+      ]
+    },
+    {
+      "id": "M9",
+      "title": "Release & Adoption",
+      "outcome": "Integrated exact candidate, tested upgrade, docs and full acceptance.",
+      "exit": "Original GATE-06, E-GATE-05 and A-17.",
+      "tasks": [
+        "GATE-06",
+        "REL-03",
+        "REL-04",
+        "E-GATE-05",
+        "A-17"
+      ]
+    }
+  ],
+  "ecosystem_gates": {
+    "E-FND-01": [
+      "plan",
+      "docs"
+    ],
+    "E-FND-02": [
+      "plan",
+      "docs"
+    ],
+    "E-FND-03": [
+      "plan",
+      "docs"
+    ],
+    "E-FND-04": [
+      "plan",
+      "docs"
+    ],
+    "E-GATE-00": [
+      "plan",
+      "docs"
+    ],
+    "E-VER-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-03": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-04": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-IDN-01": [
+      "api-unit",
+      "api-scope",
+      "browser",
+      "docker"
+    ],
+    "E-IDN-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-IDN-03": [
+      "api-unit",
+      "api-scope",
+      "browser",
+      "docker"
+    ],
+    "E-GATE-01": [
+      "plan",
+      "docs",
+      "api-unit",
+      "api-scope",
+      "browser",
+      "postgres"
+    ],
+    "E-VER-05": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-06": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-07": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-VER-08": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MR-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MR-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-REL-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-REL-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-UX-01": [
+      "web",
+      "browser"
+    ],
+    "E-UX-02": [
+      "web",
+      "browser"
+    ],
+    "E-GATE-02": [
+      "plan",
+      "docs",
+      "api-unit",
+      "api-scope",
+      "browser",
+      "postgres"
+    ],
+    "E-REG-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-REG-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-REG-03": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-IDN-04": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MCP-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MCP-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MCP-03": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-MCP-04": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-03": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-04": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-05": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-INT-06": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-GATE-03": [
+      "plan",
+      "docs",
+      "api-unit",
+      "api-scope",
+      "browser",
+      "postgres"
+    ],
+    "E-CI-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-CI-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-CI-03": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-CI-04": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-CI-05": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-GIT-01": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-GIT-02": [
+      "api-unit",
+      "api-scope"
+    ],
+    "E-UX-03": [
+      "web",
+      "browser"
+    ],
+    "E-GATE-04": [
+      "plan",
+      "docs",
+      "api-unit",
+      "api-scope",
+      "browser",
+      "postgres"
+    ],
+    "E-OPS-01": [
+      "api-unit",
+      "api-scope",
+      "postgres"
+    ],
+    "E-OPS-02": [
+      "api-unit",
+      "api-scope",
+      "postgres"
+    ],
+    "E-OPS-03": [
+      "api-unit",
+      "api-scope",
+      "postgres"
+    ],
+    "E-OPT-01": [
+      "plan",
+      "docs"
+    ],
+    "E-OPT-02": [
+      "plan",
+      "docs"
+    ],
+    "E-GATE-05": [
+      "plan",
+      "docs",
+      "api-unit",
+      "api-scope",
+      "browser",
+      "postgres"
+    ]
+  },
+  "assurance": [
+    {
+      "id": "A-01",
+      "phase": "M0",
+      "title": "Freeze mission contract and evidence semantics",
+      "depends_on": [
+        "FND-02",
+        "FND-04",
+        "QA-01"
+      ],
+      "owner": "docs/plan/EXECUTION_ASSURANCE.md",
+      "scope": "Specify stable requirement/criterion IDs, decision and constraint precedence, coverage, exact revisions, review and fail-closed completion. No second executor.",
+      "acceptance": "A contract revision identifies every requirement and measurable acceptance check; distinguish stated requirement, assumption, proposal, approved decision, executed evidence and final acceptance.",
+      "failure_cases": "Unverifiable criteria; implicit scope change; policy overrides; invented execution evidence.",
+      "gates": [
+        "plan",
+        "docs"
+      ]
+    },
+    {
+      "id": "A-02",
+      "phase": "M0",
+      "title": "Define enforceable company constitution",
+      "depends_on": [
+        "A-01",
+        "E-FND-03"
+      ],
+      "owner": "Existing work policy and native authorization",
+      "scope": "Typed policy hierarchy and reviewed non-secret versions; effective authority intersects live grants, scope, limits and current denies. Do not equate instructions with permission.",
+      "acceptance": "Conflict precedence is deterministic; a lower-level instruction cannot widen authority or relax mandatory approval.",
+      "failure_cases": "Contradictory policies; stale approval; rollback after revocation.",
+      "gates": [
+        "api-unit",
+        "api-scope"
+      ]
+    },
+    {
+      "id": "A-03",
+      "phase": "M2",
+      "title": "Persist immutable mission contract revisions",
+      "depends_on": [
+        "A-01",
+        "A-02",
+        "FND-02"
+      ],
+      "owner": "Existing mission plan and review services",
+      "scope": "Add stable requirement/criterion identities and immutable approved contract revisions alongside existing Mission/plan revision; link exact evidence and scoped input references.",
+      "acceptance": "Original request and approved changes survive rework; stale expected generation conflicts; no fictitious historical requirements.",
+      "failure_cases": "Concurrent edit; inaccessible source; replaced contract; archived mission.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "postgres"
+      ]
+    },
+    {
+      "id": "A-04",
+      "phase": "M2",
+      "title": "Validate plan coverage before admission",
+      "depends_on": [
+        "A-03",
+        "RUN-02"
+      ],
+      "owner": "Existing planner and mission admission",
+      "scope": "Map every mandatory requirement/decision to bounded tasks and acceptance checks, detect missing or invalid coverage and cycles, preserve explicit assumptions for review.",
+      "acceptance": "Uncovered mandatory criteria block admission; task references resolve within scope; contradictory requirements require clarification or change approval.",
+      "failure_cases": "Fabricated requirement ID; duplicate/missing coverage; circular dependency; false success from prose.",
+      "gates": [
+        "api-unit",
+        "api-scope"
+      ]
+    },
+    {
+      "id": "A-05",
+      "phase": "M2",
+      "title": "Prevent unapproved execution drift",
+      "depends_on": [
+        "A-04",
+        "RUN-05"
+      ],
+      "owner": "Existing native mission review and dispatch",
+      "scope": "Use a revision-bound change proposal for changes to accepted scope, design, constraints, tools or budget. Revalidate contract at dispatch and on resume.",
+      "acceptance": "An approved exact change creates a new revision; existing work remains attributable; outdated actions cannot continue with expanded authority.",
+      "failure_cases": "Stale request; agent proposes and self-approves; revoked grant; hidden scope expansion.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "postgres"
+      ]
+    },
+    {
+      "id": "A-06",
+      "phase": "M2",
+      "title": "Create fresh task context and durable handoff",
+      "depends_on": [
+        "CTX-01",
+        "RUN-06",
+        "A-03"
+      ],
+      "owner": "Existing context and checkpoint services",
+      "scope": "Pin a bounded task packet with objective, requirements, dependencies, approved decisions, source refs, output contract and restart boundary. Carry evidence, not all chat history.",
+      "acceptance": "A second worker resumes the verified boundary from the packet; unauthorized sources and expired grants remain inaccessible.",
+      "failure_cases": "Context rot; missing checkpoint; stale source; private conversation leakage.",
+      "gates": [
+        "api-unit",
+        "api-scope"
+      ]
+    },
+    {
+      "id": "A-07",
+      "phase": "M2",
+      "title": "Schedule dependency-ready execution waves",
+      "depends_on": [
+        "A-04",
+        "DEL-04",
+        "RUN-05"
+      ],
+      "owner": "Existing DB-backed mission scheduler",
+      "scope": "Reuse native task dependency predicates and durable claims; add bounded concurrency, exclusive resource locks and generation fencing for parallel execution.",
+      "acceptance": "Independent tasks may run together; dependencies and conflicting resource writes are serialized; worker loss releases/reconciles the claim safely.",
+      "failure_cases": "Dependency failure; duplicate dispatch; deadlock; late completion; conflicting file writes.",
+      "gates": [
+        "api-unit",
+        "postgres"
+      ]
+    },
+    {
+      "id": "A-08",
+      "phase": "M2",
+      "title": "Require criterion-linked delivery evidence",
+      "depends_on": [
+        "A-03",
+        "A-04",
+        "DEL-03",
+        "API-03"
+      ],
+      "owner": "Existing delivery and review service",
+      "scope": "Distinguish agent report, artifact, check result, criterion verdict, independent review and acceptance; require exact revision/hash and authorized evidence for mandatory criteria.",
+      "acceptance": "Missing, failed, skipped or stale required evidence blocks verified completion; accepted output has complete requirement-to-evidence traceability.",
+      "failure_cases": "Zero-exit without execution; old artifact; unsupported checker; changed contract; inaccessible evidence.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "postgres"
+      ]
+    },
+    {
+      "id": "A-09",
+      "phase": "M2",
+      "title": "Add run flight recorder and safe recovery inspection",
+      "depends_on": [
+        "RUN-01",
+        "RUN-06",
+        "A-06"
+      ],
+      "owner": "Existing run inspection and receipt services",
+      "scope": "Project authorized ordered events, release/config pins, checkpoints, inputs, output and costs; separate replay of history from sandbox reproduction and fork.",
+      "acceptance": "Read-only replay never sends an effect; expired/withdrawn inputs and uncertain effects block reproduction; actual prior attempts remain inspectable.",
+      "failure_cases": "Stale cursor; cross-scope event; hidden reasoning exposure; duplicate external effect.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-10",
+      "phase": "M2",
+      "title": "Add independent evidence review and rework",
+      "depends_on": [
+        "A-08",
+        "DEL-05",
+        "DEL-06"
+      ],
+      "owner": "Existing exact review and QA services",
+      "scope": "Reviewer sees requirements, candidate diff and scoped evidence; failed criteria create bounded rework linked to exact revision. Human protected approvals remain distinct from agent advice.",
+      "acceptance": "New revision does not inherit approval; rework has explicit unresolved criteria; reviewers cannot approve their own protected change where separation is required.",
+      "failure_cases": "Rubric leakage; reviewer bias; stale approval; fabricated QA; bypassed human decision.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-11",
+      "phase": "M2",
+      "title": "Version bounded harness profiles",
+      "depends_on": [
+        "RUN-02",
+        "RUN-07",
+        "CTX-01",
+        "A-02"
+      ],
+      "owner": "Existing native admission and model policy",
+      "scope": "Define typed presets for fast, research, engineering and high-assurance execution with bounded steps, context, tools, review and budget. Pin configuration at admission.",
+      "acceptance": "Preset selection changes only permitted runtime behavior; profiles cannot bypass budget, grants or mandatory checks.",
+      "failure_cases": "Unsupported model; prompt-based escalation; unlimited steps; incompatible profile change.",
+      "gates": [
+        "api-unit",
+        "api-scope"
+      ]
+    },
+    {
+      "id": "A-12",
+      "phase": "M4",
+      "title": "Capture scoped visual verification and browser snapshot identity",
+      "depends_on": [
+        "CAP-03",
+        "QA-01",
+        "FND-05"
+      ],
+      "owner": "Existing browser Workbench and QA evidence",
+      "scope": "Pin browser snapshot refs to page/context generation; invalidate stale elements, collect screenshots and actual viewport/result evidence; support authorized human handoff.",
+      "acceptance": "Changing document invalidates stale references; screenshot links exact test and source; no private data/credential export.",
+      "failure_cases": "Navigation race; stale snapshot; untrusted page instruction; screenshot-only claim of functional correctness.",
+      "gates": [
+        "api-unit",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-13",
+      "phase": "M6",
+      "title": "Add optional MCP Apps with sandboxed UI",
+      "depends_on": [
+        "E-MCP-02",
+        "E-INT-05",
+        "E-IDN-04"
+      ],
+      "owner": "Native MCP server and safe UI boundary",
+      "scope": "Negotiate supported interactive resource rendering; sandbox untrusted UI; validate message/action schema and recheck normal native authorization. No arbitrary HTML/JS in the main UI.",
+      "acceptance": "One reviewed read-only interactive resource and explicit action proposal work in a supported client; denied action cannot be smuggled through UI messages.",
+      "failure_cases": "Unsupported extension; cross-origin leak; spoofed approval; unsafe content; stale session.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-14",
+      "phase": "M6",
+      "title": "Build Protocol Studio and conformance playground",
+      "depends_on": [
+        "E-MCP-03",
+        "E-INT-02",
+        "E-INT-03",
+        "E-INT-04"
+      ],
+      "owner": "Existing registry, gateway, readiness and audit views",
+      "scope": "Show supported transport/version matrix, catalog diff, endpoint publish status, redacted request/response and effective permissions. Test requests are bounded and non-effectful by default.",
+      "acceptance": "Actual interoperability evidence and explicit unsupported states; playground cannot bypass grants or leak tokens.",
+      "failure_cases": "False supported badge; stale schema; write executed as probe; cross-tenant trace.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-15",
+      "phase": "M7",
+      "title": "Build scoped Memory Studio and knowledge relationships",
+      "depends_on": [
+        "CTX-03",
+        "KNW-03",
+        "UX-20",
+        "E-VER-07"
+      ],
+      "owner": "Existing knowledge, memory and retrieval owners",
+      "scope": "Expose provenance, timeline, diff, expiry, contradiction and approved consolidation; derive access-filtered relationship graph from existing records. No extra storage engine without measured need.",
+      "acceptance": "Revocation/forgetting invalidates retrieval and derived graph; a proposal does not automatically become trusted memory.",
+      "failure_cases": "Private relationship leakage; stale index; conflicting memory; invented provenance.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser"
+      ]
+    },
+    {
+      "id": "A-16",
+      "phase": "M7",
+      "title": "Build Agent Arena and company simulation",
+      "depends_on": [
+        "E-CI-01",
+        "E-CI-03",
+        "CTX-04",
+        "A-11"
+      ],
+      "owner": "Existing evaluation suites and isolated preview environment",
+      "scope": "Compare exact Agent/Skill/Prompt/Model/Harness releases on pinned cases and bounded synthetic mission scenarios; record quality, cost, latency and policy failures.",
+      "acceptance": "Matched evaluation conditions, independent criteria and required regression gates; simulation cannot call live effectful tools or self-promote.",
+      "failure_cases": "Incomparable models; missing results; aggregate hides security regression; production data leak.",
+      "gates": [
+        "api-unit",
+        "api-scope",
+        "browser",
+        "live-model"
+      ]
+    },
+    {
+      "id": "A-17",
+      "phase": "M9",
+      "title": "Prove reliable mission delivery and English-only publication",
+      "depends_on": [
+        "A-05",
+        "A-07",
+        "A-08",
+        "A-09",
+        "A-10",
+        "A-12",
+        "A-13",
+        "A-14",
+        "A-15",
+        "A-16",
+        "E-GATE-05",
+        "GATE-06"
+      ],
+      "owner": "Existing integrated release gates and repository checks",
+      "scope": "Exercise user request through approved contract, parallel tasks, interruption, evidence, independent rework, final decision and release; check repository-authored text and reviewed image labels are English. User-authored runtime content is not repository copy.",
+      "acceptance": "Exact integrated candidate passes every required check with distinct real model, browser, service and human acceptance evidence; documented limits; no unreviewed locale changes.",
+      "failure_cases": "Skipped checks; wrong revision; agent claims success without evidence; arbitrary design drift; non-English repository copy.",
+      "gates": [
+        "plan",
+        "docs",
+        "api-unit",
+        "api-scope",
+        "postgres",
+        "browser",
+        "docker",
+        "live-model"
+      ]
+    }
+  ]
+}

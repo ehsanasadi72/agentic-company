@@ -30,3 +30,9 @@ Open a draft invitation, record a review, and watch the follow-up become availab
 - **Planned.** Invoking remote MCP tools from an agent run and installing third-party plugins. [Public readiness](PUBLIC_READINESS.md)
 
 The application and its database run on your host. This site serves the installation and operating guides.
+
+## Product direction
+
+![Target platform architecture](assets/program-architecture.svg)
+
+The [unified roadmap](plan/PROGRAM_ROADMAP.md) describes the native-first target, including contract-bound delivery, versioned workspaces, registries, governance, and optional protocol interoperability. These planned capabilities are distinct from the alpha scope above.

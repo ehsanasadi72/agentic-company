@@ -66,3 +66,7 @@ The roadmap is complete for the declared release scope. New product ideas enter 
 ## Proposed additional product scope
 
 The requested GitLab-like workspace version control, registry distribution, native protocol gateways and Keycloak identity integration are specified in the [extension roadmap](ECOSYSTEM_EXTENSION.md). Its new work is not included in the original progress denominator until reviewed rebaselining. Start the foundational contract design in parallel; preserve the first native delivery and current gates.
+
+## Unified delivery view
+
+The [M0-M9 program roadmap](PROGRAM_ROADMAP.md) now indexes every original and additional card once, including execution assurance. The original waves and gates remain source contracts. Use the combined program report for whole-product progress; do not double count the old wave views.

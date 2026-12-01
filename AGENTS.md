@@ -10,3 +10,7 @@ Preserve existing data through Alembic revisions. Test failures, duplicates and 
 
 
 For native-platform implementation, select a dependency-ready card from [the execution plan](docs/plan/README.md). Reserve its declared file/schema locks and record actual evidence. Agent identity and execution remain native to this platform; external agent runtimes are not prerequisites. A test-only local handoff follows [LOCAL_ACCEPTANCE.md](docs/design/LOCAL_ACCEPTANCE.md) and does not authorize redesign or implementation changes.
+
+## Program and repository language
+
+Use [the unified roadmap](docs/plan/PROGRAM_ROADMAP.md) to coordinate the original core, ecosystem and execution-assurance cards. Preserve existing ledger evidence; the program view is not an executor or a substitute for the original validator. Before assigning an additional card, freeze its exact write paths, locks and acceptance checks. Every repository-authored word, including code comments, UI labels, default prompts, documentation, tests, diagrams and commit messages, is English. User-authored runtime content retains its language. No unapproved design change, fabricated evidence, or completion based only on documentation.

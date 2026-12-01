@@ -9,3 +9,9 @@ The browser talks to the FastAPI service over the same origin. PostgreSQL stores
 - **Operations:** OIDC membership changes and authorization events are auditable. Durable model diagnostics expose current queue counts, age of the oldest queue entry, and bounded reason counts. Provider usage and budget settlements remain separate from work outcomes.
 
 The [deployment guide](DEPLOYMENT.md) describes the Local and OIDC profiles. [Public readiness](PUBLIC_READINESS.md) tracks the intended extension and production paths.
+
+## Target architecture
+
+![Native-first target architecture](assets/program-architecture.svg)
+
+The target extends the current implementation with [mission contracts and verified delivery](plan/EXECUTION_ASSURANCE.md), [workspace version control](plan/WORKSPACE_VERSION_CONTROL.md), [registries and protocol gateways](plan/INTEROPERABILITY.md) and [Keycloak integration](plan/KEYCLOAK_IDENTITY.md). See the [unified roadmap](plan/PROGRAM_ROADMAP.md). This diagram is a target, not a deployment topology or claim of current capability.

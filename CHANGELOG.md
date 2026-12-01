@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Unify the delivery program into M0-M9 without discarding the original task ledger; specify 17 execution-assurance requirements, add an evidence-aware program status and dependency checker, and publish English target architecture and roadmap diagrams. The FND-05 visual checklist is prepared but not accepted.
+
 - Document the proposed workspace GitOps, immutable releases, native registries and protocol gateways, and Keycloak identity roadmap; preserve the original implementation ledger and distinguish planned scope from implemented capabilities.
 
 - Expose scoped, action-specific readiness without starting work or reserving budget; preserve private conversations, current Project authority, active Skill checks and exact mutation preflights.

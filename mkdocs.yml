@@ -32,6 +32,9 @@ nav:
       - Ecosystem decisions: design/ECOSYSTEM.md
   - Native platform plan:
       - Start here: plan/README.md
+      - Unified program roadmap: plan/PROGRAM_ROADMAP.md
+      - Execution assurance: plan/EXECUTION_ASSURANCE.md
+      - Visual target checkpoint: plan/VISUAL_TARGET.md
       - Source baseline: plan/BASELINE.md
       - Execution baseline: plan/BASELINE_DELTA.md
       - Native action paths: plan/ACTION_PATHS.md
