@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('component-sheet', 'navigation', 'home', 'home-partial-failure', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('component-sheet', 'navigation', 'home', 'home-partial-failure', 'home-empty', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -408,6 +408,31 @@ def run(args):
                         http_errors.pop('reviews', None)
                         page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
                         expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_have_count(0)
+
+                        report.begin(width, height, appearance, 'home-empty')
+                        saved_missions = records['missions']
+                        saved_reviews = records['reviews']
+                        saved_work_inbox = records['work-inbox']
+                        saved_resources = records['overview/resources']
+                        saved_agents = records['organization/agents']
+                        records['missions'] = []
+                        records['reviews'] = {'items': [], 'total': 0, 'offset': 0, 'truncated': False, 'release_ready': False}
+                        records['work-inbox'] = {'items': [], 'next_cursor': None}
+                        records['overview/resources'] = {**saved_resources, 'work_projects': []}
+                        records['organization/agents'] = []
+                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                        expect(page.locator('.overview-empty-card')).to_be_visible()
+                        expect(page.get_by_text('Your next outcome starts here')).to_be_visible()
+                        expect(page.get_by_role('link', name='Create a task')).to_have_attribute(
+                            'href', f'/workspaces/{WORKSPACE}/tasks/new')
+                        capture('home-empty')
+                        report.passed()
+                        records['missions'] = saved_missions
+                        records['reviews'] = saved_reviews
+                        records['work-inbox'] = saved_work_inbox
+                        records['overview/resources'] = saved_resources
+                        records['organization/agents'] = saved_agents
+                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
 
                         report.begin(width, height, appearance, 'command-menu')
                             page.keyboard.press('Control+k')

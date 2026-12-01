@@ -50,3 +50,6 @@ The responsive navigation matrix now asserts all seven primary workspace areas a
 
 
 The Home partial-failure fixture deliberately returns HTTP 500 for the review queue while keeping the current workspace tasks/projects available. Acceptance verifies that Home explains the review count is unknown, continues to show recorded work, and never substitutes a false zero. The normal review source is restored before the next check.
+
+
+The Home empty-state fixture clears the scoped synthetic missions, review queue, inbox and project preview, then verifies that Home presents the first-outcome empty card and a manual Create a task destination. The separate Local journey exercises the persisted create/read path; this visual fixture remains read-only and does not fabricate a saved task.

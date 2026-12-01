@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a first-use Home empty-state browser fixture and verify the model-independent manual task destination while preserving a read-only visual test boundary.
+
 - Add a Home partial-source failure browser check: an unavailable review queue is shown as unknown while independent workspace work remains visible, never as a false zero.
 
 - Add a navigable design-system contrast record and repair strict documentation navigation for the visual-acceptance evidence.

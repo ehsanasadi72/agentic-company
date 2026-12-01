@@ -254,7 +254,7 @@ class CaptureReportTests(unittest.TestCase):
     def test_initial_manifest_is_not_run_with_every_named_check_unexecuted(self):
         browser_fixture.CaptureReport(self.root, BASE)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, 96))
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, 104))
         self.assertIn('Configured native conversation', result['not_run'])
         self.assertIn('Human visual comparison', result['not_run'])
         self.assertIn('work-board', browser_fixture.CHECKS)
@@ -262,6 +262,7 @@ class CaptureReportTests(unittest.TestCase):
         self.assertIn('component-sheet', browser_fixture.CHECKS)
         self.assertIn('navigation', browser_fixture.CHECKS)
         self.assertIn('home-partial-failure', browser_fixture.CHECKS)
+        self.assertIn('home-empty', browser_fixture.CHECKS)
 
     def test_partial_failure_retains_passed_checks_and_never_becomes_pass(self):
         report = browser_fixture.CaptureReport(self.root, BASE)
@@ -272,7 +273,7 @@ class CaptureReportTests(unittest.TestCase):
         report.fail(AssertionError('Draft changed'))
         result = self.read()
         self.assertEqual((result['status'], result['passed'], result['failed'], result['executed'], result['skipped']),
-            ('FAIL', 1, 1, 2, 94))
+            ('FAIL', 1, 1, 2, 102))
         with self.assertRaises(ValueError):
             report.complete()
 
@@ -318,7 +319,7 @@ class CaptureReportTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()), self.assertRaisesRegex(RuntimeError, 'Context unavailable'):
             browser_fixture.run(self.args)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 95))
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 103))
         browser.close.assert_called_once()
 
 
