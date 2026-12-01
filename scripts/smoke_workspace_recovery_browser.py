@@ -71,7 +71,8 @@ def request_kind(method, url, base_url, records):
             'projects': ({'include_archived': ['false']},),
             'reviews': ({'offset': ['0']},),
             'conversations': ({'assistant': ['true']},),
-            'work-inbox': ({}, {'owner': ['mine']}),
+            'work-inbox': ({}, {'owner': ['mine']}, {'include_summary': ['true']},
+                           {'owner': ['mine'], 'include_summary': ['true']}),
         }.get(key, ({},))
         if query not in allowed:
             raise ValueError('API query is outside the configured scenario.')
@@ -90,6 +91,55 @@ def reject_route(route, unexpected, reason):
     route.abort('blockedbyclient')
 
 
+def work_summary_fixture(items, owner):
+    """Return a bounded summary for the exact synthetic Work fixture selection."""
+    columns = {'todo': 0, 'progress': 0, 'review': 0, 'attention': 0, 'outcomes': 0}
+    states, agents = {}, {}
+    for item in items:
+        state = item.get('state', 'unknown')
+        states[state] = states.get(state, 0) + 1
+        column = {'pending': 'todo', 'active': 'progress', 'human_in_progress': 'progress',
+                  'review_ready': 'review', 'reviewed': 'outcomes', 'human_reported_done': 'outcomes',
+                  'needs_changes': 'attention', 'blocked': 'attention'}.get(state, 'attention')
+        qa = item.get('functional_qa') or {}
+        if qa.get('state') in ('functional_qa_ready_for_independent_review', 'functional_qa_failed'):
+            column = 'review'
+        elif qa.get('state') and qa.get('state') not in ('review_accepted', 'queued', 'leased'):
+            column = 'attention'
+        columns[column] += 1
+        agent_id = item.get('owner_agent_id') if item.get('owner_type') == 'agent' else None
+        if agent_id:
+            entry = agents.setdefault(agent_id, {'task_count': 0, 'board_counts': dict.fromkeys(columns, 0)})
+            entry['task_count'] += 1
+            entry['board_counts'][column] += 1
+    zero_runs = {'queued': 0, 'dispatching': 0, 'unknown': 0, 'completed': 0,
+                 'cancelled': 0, 'other': 0, 'admitted': 0, 'running': 0}
+    agent_rows = [{'agent_id': agent_id, 'enabled': True, **values, 'model_run_counts': dict(zero_runs)}
+                  for agent_id, values in sorted(agents.items())]
+    qa_states = {}
+    for item in items:
+        qa_state = (item.get('functional_qa') or {}).get('state')
+        if qa_state:
+            qa_states[qa_state] = qa_states.get(qa_state, 0) + 1
+    run_states = {'queued': 0, 'dispatching': 0, 'unknown': 0, 'completed': 0, 'cancelled': 0, 'other': 0}
+    return {
+        'schema_version': 1,
+        'scope': {'workspace_id': WORKSPACE, 'filters': {'kind': None, 'owner': owner, 'attention': None,
+                  'project_id': None, 'tag': None, 'q': None}, 'kind': 'filtered_first_page_scan'},
+        'observed_at': '2026-01-01T00:00:00Z', 'scan_limit': 200, 'scanned_count': len(items),
+        'matched_count': len(items), 'complete': True, 'total': len(items),
+        'board_counts': columns, 'business_state_counts': dict(sorted(states.items())),
+        'qa_state_counts': dict(sorted(qa_states.items())), 'waiting_decisions': columns['review'],
+        'blocked_work': states.get('blocked', 0) + states.get('needs_changes', 0),
+        'unverified_reports': qa_states.get('functional_qa_ready_for_independent_review', 0) + qa_states.get('functional_qa_failed', 0),
+        'recorded_outcomes': {'advice_reviewed': states.get('reviewed', 0),
+                              'manual_completion_reported': states.get('human_reported_done', 0)},
+        'assigned_agent_profiles': agent_rows,
+        'model_runs': {'available': True, 'scope': 'actor_owned_conversations_for_agents_in_filtered_work',
+                       'state_counts': run_states, 'admitted': 0, 'running': 0},
+    }
+
+
 def guard_route(route, base_url, records, unexpected):
     try:
         kind = request_kind(route.request.method, route.request.url, base_url, records)
@@ -97,10 +147,15 @@ def guard_route(route, base_url, records, unexpected):
         reject_route(route, unexpected, str(cause))
         return
     if kind == 'work-inbox':
+        query = parse_qs(urlparse(route.request.url).query)
         values = records['work-inbox']['items']
-        if parse_qs(urlparse(route.request.url).query).get('owner') == ['mine']:
+        owner = 'mine' if query.get('owner') == ['mine'] else None
+        if owner == 'mine':
             values = [item for item in values if item['owner_is_current_user']]
-        route.fulfill(json={'items': values, 'next_cursor': None})
+        payload = {'items': values, 'next_cursor': None}
+        if query.get('include_summary') == ['true']:
+            payload['summary'] = work_summary_fixture(values, owner)
+        route.fulfill(json=payload)
     elif kind == 'api':
         route.fallback()  # The existing strict API fixture answers the allowed read.
     else:
@@ -313,6 +368,7 @@ def run(args):
                 report.write()
                 for width, height in VIEWPORTS:
                     for appearance in APPEARANCES:
+                        report.begin(width, height, appearance, 'component-sheet')
                         context = browser.new_context(viewport={'width': width, 'height': height},
                             color_scheme=appearance, service_workers='block')
                         page = context.new_page()
@@ -343,7 +399,6 @@ def run(args):
                             report.screenshot(page, width, height, appearance, state)
 
                         try:
-                            report.begin(width, height, appearance, 'component-sheet')
                             page.goto(args.base_url + '/__design/components', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
                             expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
@@ -491,16 +546,21 @@ def run(args):
                             report.begin(width, height, appearance, 'work-filter')
                             page.goto(base + 'tasks', wait_until='networkidle')
                             expect(page.get_by_role('button', name='Filters', exact=False)).to_be_visible()
-                            mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine'
+                            mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine&include_summary=true'
                             with page.expect_request(lambda request: request.method == 'GET' and request.url == mine_url):
                                 page.get_by_role('button', name='My tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(1)
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 matching task in this view')
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('No agent profiles are assigned in this view.')
                             expect(page.locator('.work-inbox')).to_contain_text('Write the preview release notes')
                             page.get_by_role('button', name='All tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(3)
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('3 matching tasks in this view')
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
                             assert not unexpected and not failures, (unexpected, failures)
                             report.passed()
                             report.begin(width, height, appearance, 'work')
+                            expect(page.locator('.work-inbox-overview')).to_be_visible()
                             capture('work')
                             report.passed()
 

@@ -105,7 +105,7 @@ class JourneyGuard:
             key = path[len(prefix) + 1:]
             reads = {'capabilities': ({},), 'missions': ({},), 'overview/resources': ({},),
                      'organization/agents': ({},), 'organization/teams': ({},), 'organization/relations': ({},),
-                     'work-inbox': ({},), 'work-tags': ({},), 'assistant/settings': ({},),
+                     'work-inbox': ({}, {'include_summary': ['true']}), 'work-tags': ({},), 'assistant/settings': ({},),
                      'projects': ({'include_archived': ['false']},), 'reviews': ({'offset': ['0']},),
                      'conversations': ({'assistant': ['true']},)}
             if self.task_id:

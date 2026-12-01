@@ -50,6 +50,8 @@ class FixtureRequestTests(unittest.TestCase):
         self.assertEqual(self.kind(PREFIX + 'reviews?offset=0'), 'api')
         self.assertEqual(self.kind(PREFIX + 'conversations?assistant=true'), 'api')
         self.assertEqual(self.kind(PREFIX + 'work-inbox?owner=mine'), 'work-inbox')
+        self.assertEqual(self.kind(PREFIX + 'work-inbox?include_summary=true'), 'work-inbox')
+        self.assertEqual(self.kind(PREFIX + 'work-inbox?owner=mine&include_summary=true'), 'work-inbox')
         self.assertEqual(self.kind(BASE + '/assets/WorkspaceView-Ab12.js'), 'static')
         self.assertEqual(self.kind(BASE + '/assets/inter-latin-Ab12.woff2'), 'static')
         self.assertEqual(self.kind(BASE + f'/workspaces/{browser_fixture.WORKSPACE}/overview'), 'static')
@@ -113,7 +115,8 @@ class FixtureRequestTests(unittest.TestCase):
     def test_query_scope_cannot_be_dropped_duplicated_or_widened(self):
         for path in ('work-inbox?owner=mine&workspace_id=foreign', 'work-inbox?owner=mine&owner=agent',
                      'work-inbox?owner=', 'work-inbox?owner=agent', 'work-inbox?after=cursor',
-                     'work-inbox?q=unconfigured', 'work-inbox?owner', 'projects?include_archived=true',
+                     'work-inbox?q=unconfigured', 'work-inbox?owner', 'work-inbox?include_summary=false',
+                     'work-inbox?include_summary=true&after=cursor', 'projects?include_archived=true',
                      'reviews?offset=1', 'conversations?assistant=false', 'missions?project_id=foreign'):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 self.kind(PREFIX + path)
@@ -137,11 +140,14 @@ class FixtureRequestTests(unittest.TestCase):
         route.continue_.assert_not_called()
 
     def test_mine_query_returns_only_current_human_work_and_cannot_mask_foreign_scope(self):
-        route = Mock(request=SimpleNamespace(method='GET', url=PREFIX + 'work-inbox?owner=mine'))
+        route = Mock(request=SimpleNamespace(method='GET', url=PREFIX + 'work-inbox?owner=mine&include_summary=true'))
         unexpected = []
         browser_fixture.guard_route(route, BASE, self.records, unexpected)
         result = route.fulfill.call_args.kwargs['json']
         self.assertEqual([item['id'] for item in result['items']], [browser_fixture.MANUAL_TASK])
+        self.assertEqual(result['summary']['total'], 1)
+        self.assertEqual(result['summary']['board_counts']['todo'], 1)
+        self.assertEqual(result['summary']['assigned_agent_profiles'], [])
         self.assertEqual(unexpected, [])
         route.request.url = PREFIX.replace(browser_fixture.WORKSPACE, 'foreign') + 'work-inbox?owner=mine'
         route.reset_mock()
@@ -254,7 +260,8 @@ class CaptureReportTests(unittest.TestCase):
     def test_initial_manifest_is_not_run_with_every_named_check_unexecuted(self):
         browser_fixture.CaptureReport(self.root, BASE)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, 104))
+        expected = len(browser_fixture.VIEWPORTS) * len(browser_fixture.APPEARANCES) * len(browser_fixture.CHECKS)
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, expected))
         self.assertIn('Configured native conversation', result['not_run'])
         self.assertIn('Human visual comparison', result['not_run'])
         self.assertIn('work-board', browser_fixture.CHECKS)
@@ -272,8 +279,9 @@ class CaptureReportTests(unittest.TestCase):
         report.begin(1366, 768, 'dark', 'handoff')
         report.fail(AssertionError('Draft changed'))
         result = self.read()
+        expected = len(browser_fixture.VIEWPORTS) * len(browser_fixture.APPEARANCES) * len(browser_fixture.CHECKS)
         self.assertEqual((result['status'], result['passed'], result['failed'], result['executed'], result['skipped']),
-            ('FAIL', 1, 1, 2, 102))
+            ('FAIL', 1, 1, 2, expected - 2))
         with self.assertRaises(ValueError):
             report.complete()
 
@@ -319,7 +327,8 @@ class CaptureReportTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()), self.assertRaisesRegex(RuntimeError, 'Context unavailable'):
             browser_fixture.run(self.args)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 103))
+        expected = len(browser_fixture.VIEWPORTS) * len(browser_fixture.APPEARANCES) * len(browser_fixture.CHECKS)
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, expected - 1))
         browser.close.assert_called_once()
 
 
