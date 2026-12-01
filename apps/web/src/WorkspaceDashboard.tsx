@@ -98,7 +98,7 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             observer?.disconnect();
             window.removeEventListener('resize', resize);
         };
-    }, [assistantDraft, canStartWork]);
+    }, [assistantDraft, access?.edit, archived, sessionExpired]);
     const open = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
             event.preventDefault(); navigate(path);
