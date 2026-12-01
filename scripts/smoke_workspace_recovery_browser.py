@@ -345,7 +345,7 @@ def run(args):
                             primary = drawer.locator('.workspace-mobile-links a')
                             expect(primary).to_have_count(7)
                             for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
-                                expect(primary.get_by_role('link', name=area, exact=True)).to_be_visible()
+                                expect(drawer.get_by_role('link', name=area, exact=True)).to_be_visible()
                             related = drawer.locator('.workspace-mobile-related')
                             for section in ('Projects', 'Missions', 'Goals'):
                                 expect(related.get_by_role('link', name=section, exact=True)).to_be_visible()
