@@ -1,12 +1,12 @@
 # Capability inventory
 
-This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [e5321fc](https://github.com/ehsanasadi72/agentic-company/commit/e5321fcc3f597f282a9c1d1951c01a65f857c8dd) (2026-12-01). A current capability does not mean all installation profiles or production gates have passed.
+This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [f66b880](https://github.com/ehsanasadi72/agentic-company/commit/f66b88063e4286f0350fed3513b01330fec1f317) (2026-12-01). A current capability does not mean all installation profiles or production gates have passed.
 
 | Area | Alpha / development behavior | Target and remaining acceptance |
 | --- | --- | --- |
-| Workspace and work | Workspaces, Projects, Goals, owners, Tasks, prerequisites, Missions, List/Board and review queues. Development recovery improves Home, Work and Mission composition. | Same-fixture visual review, scoped Work summaries and Workspace UX gates (M0/M1). |
+| Workspace and work | Workspaces, Projects, Goals, owners, Tasks, prerequisites, Missions, List/Board and review queues. Development recovery improves Home, Work and Mission composition. The same bounded Work summary is surfaced across Home, Work and Team. | Codex API/scope/PostgreSQL checks, same-fixture visual review and the Workspace UX acceptance gate (M0/M1). |
 | Assistant and Agent profiles | Private intake, configured replies, consultations, assigned model and Skills. Project background is not a grant or guaranteed execution scope. | Contract-bound delegation, stable context, controlled task waves and explicit continuation (M2). |
-| Native execution | Existing planning, advisory, code proposal/application and QA families; separate worker and admission paths. Development adds scoped native run inspection and read-only action readiness. | Converge remaining family controls and admission gaps, durable interruption/recovery and verification (M2/M8). |
+| Native execution | Existing planning, advisory, code proposal/application and QA families; separate worker and admission paths. Development adds scoped native run inspection and read-only action readiness with server-authored next-step guidance. | Converge remaining family controls and admission gaps, durable interruption/recovery and verification (M2/M8). |
 | Deliverables and review | Managed artifacts, work reports, research Markdown export, exact task versions and effect-specific review. | Generic immutable delivery revisions and exact evidence-bound decisions (M2). |
 | Knowledge and Skills | Versioned sources and Skills, scoped reads and provenance, citation-checked export. | Broader versioned memory, retrieval and forgetting evaluation, safe registry workflows (M3/M7). |
 | Identity and Team | Native workspace roles, experimental OIDC, browser session inventory/revocation, audit history and export. | Team journeys, Keycloak-compatible directory/group mappings and real IdP/scope acceptance (M3/M8). |

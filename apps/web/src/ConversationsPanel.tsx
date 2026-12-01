@@ -5,6 +5,7 @@ import { formatModelAmount } from './budgetAmounts';
 import './ConversationsPanel.css';
 import ConversationReadiness from './ConversationReadiness';
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
+import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
 import { responseRequestStatus } from './conversationTurnStatus';
 import { manualTaskPath, newManualTaskPath, projectPath, workspacePath } from './routes';
@@ -756,12 +757,12 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
           <span>Following up on <bdi>{selectedRepair.title}</bdi></span>
           <button type="button" disabled={awaitingWrite} onClick={() => {setRepairTarget(null);saveDraft(selected?.id,{target:null});}}>Clear selection</button>
         </div>}
-        <div className="assistant-message-label"><label htmlFor="assistant-message">Message the Assistant</label>
+        <div className="assistant-message-label"><RequestComposerLabel htmlFor="assistant-message">Message the Assistant</RequestComposerLabel>
           {latestTurn?.response_available && <button type="button" onClick={() => jumpToTurn(latestTurn.id, true)}>View latest reply ↑</button>}
         </div>
-        <textarea dir="auto" id="assistant-message" ref={composer} value={content} maxLength={messageLimit} required
+        <RequestComposerInput dir="auto" id="assistant-message" textareaRef={composer} value={content} maxLength={messageLimit} required
           placeholder="What do you need help with?" disabled={pendingMessage || !!assistantDesk?.archived}
-          onChange={event=>updateAssistantDraft(event.target.value)}/>
+          onChange={updateAssistantDraft}/>
         {newAssistantDraft && onNewAssistantProjectChange && canEdit &&
           <AssistantProjectContext workspaceId={workspaceId} project={newAssistantProject ?? null}
             onChange={onNewAssistantProjectChange} disabled={awaitingWrite}/>}
@@ -900,7 +901,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       {pendingTurn && !busy && <p>Refresh response requests before starting a new request. <button type="button" onClick={() => void loadTurns(selected)}>Refresh requests</button> <button type="button" onClick={() => { turnId.current = crypto.randomUUID(); setPendingTurn(null); }}>Start a new request</button></p>}
       </div>
       {assistantDesk ? assistantComposer : <ActionForm permission="edit" className="conversation-form conversation-composer" onPaste={pasteAttachments} onSubmit={event => { event.preventDefault(); void send(); }}>
-        <label htmlFor="conversation-message-input">{drafting ? 'Describe the task' : 'Your message'}</label><textarea ref={composer} id="conversation-message-input" dir="auto" required maxLength={messageLimit} value={content} disabled={pendingMessage} placeholder={drafting ? 'Describe the work and the expected result…' : 'Describe a goal, question, or decision…'} onChange={event => setContent(event.target.value)}/>
+        <RequestComposerLabel htmlFor="conversation-message-input">{drafting ? 'Describe the task' : 'Your message'}</RequestComposerLabel><RequestComposerInput textareaRef={composer} id="conversation-message-input" dir="auto" required maxLength={messageLimit} value={content} disabled={pendingMessage} placeholder={drafting ? 'Describe the work and the expected result…' : 'Describe a goal, question, or decision…'} onChange={setContent}/>
         {drafting && <details className="conversation-task-format"><summary>Task draft instructions</summary><p>These instructions are appended to this saved message and will be sent if you confirm a model response.</p><pre>{taskDraftInstructions.trim()}</pre></details>}
         {attachmentPicker}
         <div className="conversation-composer-footer"><small>{selected.agent_id ? 'Save your message, then confirm the model response.' : 'Only you can read this conversation.'}</small><ActionButton permission="edit" type="submit" disabled={busy || messageLoading || pendingCreate || !!pendingTurn || content.trim().length > messageLimit}>{pendingMessage ? 'Retry same message' : drafting ? 'Save task request' : 'Save message'}</ActionButton></div>

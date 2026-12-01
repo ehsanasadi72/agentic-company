@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useAccess } from '../Access';
+import type { Project } from '../api';
+import { newManualTaskPath, projectPath, workspaceAssistantPath, workspacePath } from '../routes';
+import { workspaceAreas, workspaceSections } from '../workspaceNavigation';
+import './CommandMenu.css';
+
+type WorkspaceCommandMenuProps = {
+    workspaceId: string;
+    projects: Project[];
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    triggerRef: RefObject<HTMLButtonElement | null>;
+    navigate: (path: string) => void;
+};
+
+export default function WorkspaceCommandMenu({workspaceId, projects, open, onOpenChange, triggerRef, navigate}: WorkspaceCommandMenuProps) {
+    const access = useAccess();
+    const dialog = useRef<HTMLDialogElement>(null);
+    const input = useRef<HTMLInputElement>(null);
+    const [query, setQuery] = useState('');
+    const [activeIndex, setActiveIndex] = useState(0);
+    const pages = access ? workspaceSections.filter(section => {
+        if (section.tab === 'settings') return access.manage;
+        if (section.tab === 'reviews') return access.review;
+        return true;
+    }).map(section => ({
+        id: `page:${section.tab}`,
+        label: section.label,
+        detail: section.area === 'tasks' ? 'Work' : workspaceAreas.find(area => area.area === section.area)?.label ?? 'Workspace',
+        path: workspacePath(workspaceId, section.tab),
+        kind: 'page' as const,
+    })) : [];
+    const secondary = projects.filter(project => project.workspace_id === workspaceId).map(project => ({
+        id: `project:${project.id}`,
+        label: project.name,
+        detail: 'Project',
+        path: projectPath(workspaceId, project.id),
+        kind: 'record' as const,
+    }));
+    const actions = access?.edit ? [
+        {id: 'action:new-task', label: 'Create a task', detail: 'Start useful work without model setup',
+            path: newManualTaskPath(workspaceId), kind: 'action' as const},
+        {id: 'action:new-mission', label: 'Plan a mission', detail: 'Break an outcome into accountable work',
+            path: workspacePath(workspaceId, 'missions', 'new'), kind: 'action' as const},
+        {id: 'action:new-assistant', label: 'Start an Assistant conversation', detail: 'Prepare a request for an Agent',
+            path: workspaceAssistantPath(workspaceId), kind: 'action' as const},
+    ] : [];
+    const commands = [...pages, ...secondary, ...actions];
+    const normalized = query.trim().toLocaleLowerCase();
+    const filtered = commands.filter(command => !normalized ||
+        `${command.label} ${command.detail}`.toLocaleLowerCase().includes(normalized));
+    const choose = (path: string) => {
+        onOpenChange(false);
+        navigate(path);
+    };
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || open) return;
+            const target = event.target as HTMLElement | null;
+            if (target?.isContentEditable || target?.closest('input,textarea,select,[contenteditable="true"]')) return;
+            event.preventDefault();
+            onOpenChange(true);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open, onOpenChange]);
+    useEffect(() => {
+        const element = dialog.current;
+        if (!element) return;
+        if (open && !element.open) {
+            setQuery('');
+            setActiveIndex(0);
+            element.showModal();
+            window.requestAnimationFrame(() => input.current?.focus());
+        } else if (!open && element.open) {
+            element.close();
+        }
+    }, [open]);
+    useEffect(() => {
+        if (activeIndex >= filtered.length) setActiveIndex(Math.max(0, filtered.length - 1));
+    }, [activeIndex, filtered.length]);
+    return <dialog ref={dialog} className="workspace-command-dialog" id="workspace-command-dialog"
+        aria-labelledby="workspace-command-title"
+        onCancel={event => {event.preventDefault(); onOpenChange(false);}}
+        onClose={() => {onOpenChange(false); window.requestAnimationFrame(() => triggerRef.current?.focus());}}>
+        <div className="workspace-command-content">
+            <header>
+                <p className="eyebrow">WORKSPACE COMMAND</p>
+                <h2 id="workspace-command-title">Find a page or action</h2>
+                <p>Search only the pages, projects and actions available in this workspace.</p>
+            </header>
+            <label className="visually-hidden" htmlFor="workspace-command-search">Find a page or action</label>
+            <input ref={input} id="workspace-command-search" type="search" role="combobox" aria-expanded="true"
+                aria-controls="workspace-command-results" aria-autocomplete="list"
+                aria-activedescendant={filtered[activeIndex] ? `workspace-command-${filtered[activeIndex].id}` : undefined}
+                value={query} onChange={event => {setQuery(event.target.value); setActiveIndex(0);}}
+                onKeyDown={event => {
+                    if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
+                    else if (event.key === 'ArrowUp') {event.preventDefault(); setActiveIndex(index => Math.max(0, index - 1));}
+                    else if (event.key === 'Enter' && filtered[activeIndex]) {event.preventDefault(); choose(filtered[activeIndex].path);}
+                }}
+                placeholder="Find a page or action…" autoComplete="off"/>
+            <div id="workspace-command-results" className="workspace-command-results" role="listbox" aria-label="Available pages and actions">
+                {!access ? <p role="status">Checking workspace access…</p> :
+                    filtered.length ? filtered.map((command, index) => <button key={command.id} type="button"
+                        id={`workspace-command-${command.id}`} role="option" aria-selected={activeIndex === index}
+                        onMouseMove={() => setActiveIndex(index)} onClick={() => choose(command.path)}>
+                        <span><strong>{command.label}</strong><small>{command.detail}</small></span>
+                        <small className="workspace-command-kind">{command.kind === 'action' ? 'Action' : command.kind === 'record' ? 'Project' : 'Page'}</small>
+                    </button>) : <p role="status">No matching pages or actions.</p>}
+            </div>
+            <footer><span>Use ↑ ↓ and Enter to navigate</span><button type="button" className="text-button" onClick={() => onOpenChange(false)}>Close · Esc</button></footer>
+        </div>
+    </dialog>;
+}

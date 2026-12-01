@@ -14,13 +14,18 @@ import BrandMark from './ui/BrandMark';
 import AppearanceMenu from './ui/AppearanceMenu';
 import LocalSample from './ui/LocalSample';
 import ReleaseDetails from './ui/ReleaseDetails';
+import WorkspaceCommandMenu from './ui/CommandMenu';
+import ComponentSheet from './ui/ComponentSheet';
 import ChunkBoundary from './ui/ChunkBoundary';
 import './WorkspaceDirectory.css';
 import { invalidateReadContext, readContextVersion } from './pendingReads';
 const modelNames: Record<OperatingModel, string> = { company: 'Company', team: 'Team', project: 'Project', mission: 'Mission', custom: 'Custom' };
 const WorkspaceView = lazy(() => import('./WorkspaceView'));
+
 export default function App() {
     const { route, navigate } = useRoute();
+    const [commandOpen, setCommandOpen] = useState(false);
+    const commandTrigger = useRef<HTMLButtonElement>(null);
     const [compactNavigation, setCompactNavigation] = useState(() => {
         try { return localStorage.getItem('agentic-company:compact-navigation') === 'true'; }
         catch { return false; }
@@ -108,6 +113,7 @@ export default function App() {
     const selected = route.screen === 'workspace' ? workspaces.find(w => w.id === route.workspaceId) : undefined;
     const currentTab = route.screen === 'workspace' ? route.tab : undefined;
     const selectedId = selected?.id;
+    useEffect(() => { setCommandOpen(false); }, [selectedId]);
     useEffect(() => {
         setProjectLinks(null);
         if (!selectedId) return;
@@ -244,6 +250,11 @@ export default function App() {
           </div>}
           {auth?.authenticated && <div className="app-header-controls">
             {selected ? <ReleaseDetails/> : workspaceSwitcher}
+            {selected && <button ref={commandTrigger} type="button" className="app-rail-toggle"
+                aria-label="Find a page or action" title="Find a page or action · Ctrl K" aria-haspopup="dialog"
+                aria-expanded={commandOpen} aria-controls="workspace-command-dialog" onClick={() => setCommandOpen(true)}>
+                <Icon name="search" size={18}/>
+            </button>}
             <AppearanceMenu/>
             {selected && <button type="button" className="app-rail-toggle" aria-controls="workspace-area-navigation"
               aria-label={compactNavigation ? 'Expand workspace navigation' : 'Compact workspace navigation'}
@@ -318,6 +329,9 @@ export default function App() {
               actionLabel="Reload workspace" onFallback={() => window.location.reload()}>
               <Suspense fallback={<p className="quiet" role="status">Opening workspace…</p>}>
                 <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}>
+                  <WorkspaceCommandMenu workspaceId={selected.id}
+                    projects={selected.id === projectLinks?.workspaceId ? projectLinks.items : []}
+                    open={commandOpen} onOpenChange={setCommandOpen} triggerRef={commandTrigger} navigate={navigate}/>
                   <WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)}
                     identityId={auth.identity_id ?? 'local'} route={route} navigate={navigate}
                     onWorkspaceChange={workspace => setWorkspaces(rows => rows.map(row =>
@@ -327,7 +341,9 @@ export default function App() {
               </Suspense>
             </ChunkBoundary> :
             <section className="empty-state"><h1>Workspace unavailable</h1><p>This workspace is not in your accessible list. It may have been removed, or you may need access.</p><a href="/" onClick={link('/')}>Return to your workspaces</a></section>)}
-        {!loading && route.screen === 'not-found' && <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
+        {!loading && route.screen === 'not-found' && window.location.pathname === '/__design/components' && <ComponentSheet/>}
+        {!loading && route.screen === 'not-found' && window.location.pathname !== '/__design/components' &&
+          <section className="empty-state"><h1>Page not found</h1><a href="/" onClick={link('/')}>Return to workspaces</a></section>}
       </div>
     </main>
       </div>

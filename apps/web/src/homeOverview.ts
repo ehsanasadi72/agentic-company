@@ -1,11 +1,11 @@
-import type {Mission, OrgAgent, OverviewResources, ReviewInbox, WorkInboxItem} from './api';
+import type {Mission, OrgAgent, OverviewResources, ReviewInbox, WorkInboxItem, WorkInboxSummary} from './api';
 import {missionStatus} from './missionStatus';
 import {manualTaskPath, projectPath, taskPath, workspacePath} from './routes';
 import {workItemStatus} from './workBoard';
 
 export type HomeSourceState = 'loading' | 'ready' | 'error' | 'forbidden' | 'stale';
 export type HomeSource<T> = {workspaceId: string; context: string; state: HomeSourceState; value: T | null};
-export type HomeTaskPage = {items: WorkInboxItem[]; next_cursor: string | null};
+export type HomeTaskPage = {items: WorkInboxItem[]; next_cursor: string | null; summary?: WorkInboxSummary};
 export type HomeParticipant = {id: string; name: string};
 export type HomeFocusCard = {
   id: string; kind: 'mission' | 'project' | 'task'; path: string; title: string;
@@ -114,5 +114,5 @@ export function projectHomeOverview(workspaceId: string, input: HomeOverviewInpu
     subtitle = 'Your review queue could not be confirmed. You can still explore the work below.';
   return {subtitle, reviewCount, cards, personalTasks: personalTasks.slice(0, 4), personalTaskCount: personalTasks.length,
     taskPagePartial: !!taskPage?.next_cursor, projectPreviewPartial: !!resources?.project_preview_truncated,
-    agents, missions, tasks: taskPage?.items ?? null, resources};
+    agents, missions, tasks: taskPage?.items ?? null, resources, workSummary: taskPage?.summary ?? null};
 }

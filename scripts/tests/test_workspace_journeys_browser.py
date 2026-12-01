@@ -40,11 +40,13 @@ class JourneyGuardTests(unittest.TestCase):
     def test_only_generated_scope_and_exact_read_queries_are_admitted(self):
         for path in ('/capabilities', '/manual-tasks/' + TASK, '/manual-tasks/' + TASK + '/relationships',
                      '/projects?include_archived=false', '/reviews?offset=0', '/conversations?assistant=true',
-                     '/conversations/' + CONVERSATION + '/readiness?turn_id=' + TURN):
+                     '/conversations/' + CONVERSATION + '/readiness?turn_id=' + TURN,
+                      '/work-inbox?include_summary=true'):
             with self.subTest(path=path):
                 self.assertEqual(self.guard.classify('GET', self.prefix + path), 'api')
         for url in (self.prefix.replace(WORKSPACE, str(uuid4())) + '/capabilities',
                     self.prefix + '/manual-tasks/' + str(uuid4()),
+                     self.prefix + '/work-inbox?include_summary=false',
                     self.prefix + '/projects?include_archived=true', self.prefix + '/work-inbox?project_id=foreign',
                     self.prefix + '/conversations/' + CONVERSATION + '/readiness?turn_id=' + str(uuid4()),
                     self.prefix + '/reviews?offset=0&offset=0',

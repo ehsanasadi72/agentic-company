@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type SetupStatus } from './api';
 import {useAccess} from './Access';
 import { workspacePath } from './routes';
+import ActionReadiness from './ui/ActionReadiness';
 export default function SetupGuide({workspaceId}: {workspaceId:string}) {
   const canManage = useAccess()?.manage === true;
   const [data,setData]=useState<SetupStatus|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
@@ -16,6 +17,7 @@ export default function SetupGuide({workspaceId}: {workspaceId:string}) {
     : data && !data.ready_checkouts ? {text: 'Code work needs a repository checkout.', href: settings + '#repository-setup', label: 'Open repository setup'}
     : null;
   return <section className="setup-guide" aria-label="Workspace setup guide"><div className="section-heading"><h3>Prepare for the work you need</h3><button onClick={()=>setRevision(v=>v+1)}>Refresh setup</button></div>
+    <ActionReadiness workspaceId={workspaceId} action="save_task" title="Manual task readiness"/>
     {error&&<p role="alert">Setup could not be refreshed: {error}. Previous observations may be stale; readiness is not assumed.</p>}
     {!data&&!error&&<p role="status">Loading recorded setup…</p>}
     {data&&!error&&next&&<p><strong>{next.text}</strong>{' '}{canManage

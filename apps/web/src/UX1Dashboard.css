@@ -292,7 +292,7 @@
   .overview-console { gap: 18px; }
   .overview-prompt { flex-wrap: wrap; justify-content: end; }
   .overview-prompt .ux-button-primary { max-width: 100%; white-space: normal; }
-  .overview-prompt textarea { flex-basis: 100%; }
+  .overview-prompt textarea { flex: 0 0 100%; min-height: 62px; }
   .overview-context { flex-basis: 100%; }
   .overview-project-grid { grid-template-columns: minmax(0, 1fr); }
   .overview-focus { grid-template-columns: auto minmax(0, 1fr); }

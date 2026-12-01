@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
 import {api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ProjectContext, type ReviewInbox} from './api';
 import {addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles} from './ConversationAttachments';
 import {useAccess} from './Access';
@@ -12,6 +12,9 @@ import OverviewSites from './OverviewSites';
 import {Icon} from './ui/Icon';
 import AssistantProjectContext from './AssistantProjectContext';
 import {UiBadge, UiButton, UiPanel, UiSectionState} from './ui/Primitives';
+import {WorkSummaryBody} from './ui/WorkSummary';
+import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
+import {workSummaryScopeLabel} from './workInboxPresentation';
 import './WorkspaceDashboard.css';
 import './UX1Dashboard.css';
 
@@ -62,7 +65,7 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             }
         }
         await Promise.all([load('reviews', () => api.reviews(workspaceId, 0)),
-            load('tasks', () => api.workInbox(workspaceId)), load('resources', () => api.overviewResources(workspaceId)),
+            load('tasks', () => api.workInbox(workspaceId, undefined, {}, true)), load('resources', () => api.overviewResources(workspaceId)),
             load('agents', () => api.orgAgents(workspaceId)),
             onRefreshMissions().then(() => {if (current()) setMissionContext(context);})]);
     }
@@ -77,10 +80,28 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             window.removeEventListener('agentic_company:session-expired', expire);};
     }, [workspaceId, access]);
     // Keep a new request compact, then grow only as its actual text needs more room.
-    useEffect(() => {
+    // Measure before paint and on responsive width changes so a desktop-sized initial
+    // layout cannot leave the mobile placeholder clipped after the viewport narrows.
+    useLayoutEffect(() => {
         const field = promptField.current;
-        if (field) {field.style.height = 'auto'; field.style.height = `${Math.min(154, Math.max(38, field.scrollHeight))}px`;}
-    }, [assistantDraft]);
+        const prompt = field?.closest('.overview-prompt');
+        if (!field || !prompt) return;
+        const resize = () => {
+            const promptWidth = prompt.getBoundingClientRect().width;
+            const minHeight = promptWidth <= 260 ? 62 : 38;
+            field.style.minHeight = `${minHeight}px`;
+            field.style.height = 'auto';
+            field.style.height = `${Math.min(154, Math.max(minHeight, field.scrollHeight))}px`;
+        };
+        resize();
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+        observer?.observe(prompt);
+        window.addEventListener('resize', resize);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', resize);
+        };
+    }, [assistantDraft, access?.edit, archived, sessionExpired]);
     const open = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
             event.preventDefault(); navigate(path);
@@ -134,12 +155,12 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             }} onSubmit={event => {event.preventDefault(); navigate(workspaceAssistantPath(workspaceId));}}>
               <header><h2>What would you like to get done?</h2>
                 <p id="ux-overview-draft-help">Bring an outcome. Shape the request with your Assistant.</p></header>
-              <label className="visually-hidden" htmlFor="ux-overview-draft">Ask the Assistant</label>
+              <RequestComposerLabel className="visually-hidden" htmlFor="ux-overview-draft">Ask the Assistant</RequestComposerLabel>
               <div className="overview-prompt">
-                <textarea id="ux-overview-draft" ref={promptField} dir="auto" rows={1} maxLength={5000} value={assistantDraft}
-                  onChange={event => onAssistantDraftChange(event.target.value)}
-                  placeholder="Prepare a brief, plan a project…" aria-describedby="ux-overview-draft-help"/>
-                <UiButton variant="primary" type="submit">Open Assistant<Icon name="chevronRight" size={16}/></UiButton>
+                <RequestComposerInput id="ux-overview-draft" textareaRef={promptField} dir="auto" rows={1} maxLength={5000}
+                  value={assistantDraft} onChange={onAssistantDraftChange}
+                  placeholder="Prepare a brief, plan a project…" describedBy="ux-overview-draft-help"/>
+                <UiButton variant="primary" type="submit">{assistantDraft.trim() || assistantProject || draftFiles.attachments.length ? 'Continue in Assistant' : 'Open Assistant'}<Icon name="chevronRight" size={16}/></UiButton>
               </div>
               <div className="overview-composer-footer">
               <div className="overview-prompt-examples" aria-label="Example requests" role="group">
@@ -237,6 +258,10 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
               <li><a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}><Icon name="tasks" size={16}/><span>Standalone tasks</span><strong>{resources.standalone_tasks}</strong></a></li>
             </ul> : <UiSectionState state={state('resources')} onRetry={state('resources') === 'forbidden' ? undefined : refreshAll}/>}
           </section>
+          {model.workSummary && <details className="overview-work-summary">
+            <summary><span>Work at a glance</span><small>{workSummaryScopeLabel(model.workSummary)}</small></summary>
+            <WorkSummaryBody summary={model.workSummary}/>
+          </details>}
           {needsYou.length > 0 && <details className="overview-activity"><summary>More to check · {needsYou.length}</summary>
             <UiPanel className="ux-dashboard-attention" aria-label="More to check"><ul>{needsYou.map(item => <li key={item.path}>
               <a href={item.path} onClick={open(item.path)}><strong>{item.title}</strong><small dir="auto">{item.description}</small><small>{item.action}</small></a>

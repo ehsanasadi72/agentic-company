@@ -1,4 +1,21 @@
-import type { WorkInboxFilters } from './api';
+import type { WorkInboxFilters, WorkInboxSummary } from './api';
+
+/** Never label a bounded scan as the workspace-wide total. */
+export function workSummaryScopeLabel(summary: WorkInboxSummary): string {
+    if (summary.complete && summary.total !== null) {
+        return `${summary.total} matching ${summary.total === 1 ? 'task' : 'tasks'} in this view`;
+    }
+    return `Checked ${summary.scanned_count} tasks; ${summary.matched_count} match this view. More may exist; counts are not workspace totals.`;
+}
+
+/** Report observed run states only; an assigned or enabled profile is not a running Agent. */
+export function workSummaryAgentActivity(summary: WorkInboxSummary): string {
+    if (!summary.model_runs.available) return 'Private model-run counts are unavailable for this identity.';
+    const assigned = summary.assigned_agent_profiles.length;
+    if (!assigned) return 'No agent profiles are assigned in this view.';
+    const {queued, dispatching, unknown} = summary.model_runs.state_counts;
+    return `${assigned} assigned agent ${assigned === 1 ? 'profile' : 'profiles'} · ${queued} queued · ${dispatching} dispatching · ${unknown} unknown ${unknown === 1 ? 'outcome' : 'outcomes'}`;
+}
 
 export type WorkQuickView = 'all' | 'mine' | 'attention';
 export type WorkFilterKey = keyof WorkInboxFilters;

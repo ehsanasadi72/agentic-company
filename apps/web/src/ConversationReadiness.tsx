@@ -5,6 +5,7 @@ import { readContextVersion } from './pendingReads';
 import { createReadinessGuard, type ReadinessScope, type ReadinessSnapshot } from './readinessSnapshot';
 import { workspacePath } from './routes';
 import {formatModelAmount} from './budgetAmounts';
+import ActionReadiness from './ui/ActionReadiness';
 
 export default function ConversationReadiness({workspaceId, conversationId}: {workspaceId:string; conversationId:string}) {
   const access = useAccess();
@@ -49,6 +50,7 @@ export default function ConversationReadiness({workspaceId, conversationId}: {wo
   const reservation = data?.max_reservation_microcredits ?? data?.max_reservation_microusd;
   if (!access) return <p role="status">Setup is unavailable while workspace access is being checked.</p>;
   return <div>
+    <ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{conversation_id: conversationId}} title="Assistant action readiness"/>
     {error && <p role="alert">{error}</p>}
     {!data ? <p role="status">{error ? 'Setup is unavailable.' : 'Checking setup…'}</p> : !data.details_available ?
       <p>{data.ready&&reservation!=null?`A response can be queued with up to ${formatModelAmount(reservation, data.reservation_currency)} reserved. Limits and rates are operator declared.`:'Agent responses are unavailable. Ask a workspace administrator to review model setup.'}</p> : <>

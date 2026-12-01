@@ -4,6 +4,9 @@ Status: target contract and additional implementation cards, not a claim that ru
 
 ## Contract boundary
 
+The detailed M0 contracts are [A-01 mission/evidence semantics](assurance/A-01.md) and [A-02 company constitution](assurance/A-02.md). A-01 freezes the vocabulary and precedence; A-03 onward owns persistence and enforcement beyond the current static v1 policy boundary.
+
+
 A mission contract is an immutable approved revision with stable requirement and acceptance criterion IDs, objective, explicit non-goals, constraints, approved decisions, input revision references, requested output contract, work-policy references and accountable owner. Keep the original user request; identify assumptions as assumptions. The approved plan maps each required criterion and decision to tasks and check definitions. A missing, contradictory or unverifiable mandatory criterion blocks approval or admission. A new approved revision must never silently widen current permission. Reuse existing Mission, plan revision, task, delivery, scoped review and evidence services rather than adding a second execution state machine.
 
 Authoritative lifecycle: draft contract -> exact approval -> coverage-checked plan -> bounded admission -> dependency-ready task execution -> exact output revision -> criterion-linked evidence -> independent review or rework -> accepted decision. A change to approved scope requires a typed proposal, diff, exact approval and revalidation. A plan or model report is not a test result. Current authorization, budget, retention, revocation and stop rules always apply.

@@ -24,9 +24,9 @@ SECOND_MISSION = '00000000-0000-4000-8000-000000005122'
 SECOND_TASK = '00000000-0000-4000-8000-000000005123'
 REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
-VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
+VIEWPORTS = ((1366, 768), (1440, 900), (1024, 768), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('home', 'handoff', 'work-filter', 'work', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('component-sheet', 'navigation', 'home', 'home-partial-failure', 'home-empty', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -71,13 +71,15 @@ def request_kind(method, url, base_url, records):
             'projects': ({'include_archived': ['false']},),
             'reviews': ({'offset': ['0']},),
             'conversations': ({'assistant': ['true']},),
-            'work-inbox': ({}, {'owner': ['mine']}),
+            'work-inbox': ({}, {'owner': ['mine']}, {'include_summary': ['true']},
+                           {'owner': ['mine'], 'include_summary': ['true']}),
         }.get(key, ({},))
         if query not in allowed:
             raise ValueError('API query is outside the configured scenario.')
         return 'work-inbox' if key == 'work-inbox' else 'api'
-    navigation = {'/', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
-        f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
+    navigation = {'/', '/__design/components', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
+        f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/team', f'/workspaces/{WORKSPACE}/knowledge',
+        f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
     asset = re.fullmatch(r'/assets/[A-Za-z0-9_.-]+\.(?:js|css|woff2|svg|png|webp|ico)', path)
     if query or not (path in navigation or asset or path in ('/agentic-company.svg', '/favicon.ico')):
         raise ValueError('Request is not a configured page or production asset.')
@@ -89,6 +91,55 @@ def reject_route(route, unexpected, reason):
     route.abort('blockedbyclient')
 
 
+def work_summary_fixture(items, owner):
+    """Return a bounded summary for the exact synthetic Work fixture selection."""
+    columns = {'todo': 0, 'progress': 0, 'review': 0, 'attention': 0, 'outcomes': 0}
+    states, agents = {}, {}
+    for item in items:
+        state = item.get('state', 'unknown')
+        states[state] = states.get(state, 0) + 1
+        column = {'pending': 'todo', 'active': 'progress', 'human_in_progress': 'progress',
+                  'review_ready': 'review', 'reviewed': 'outcomes', 'human_reported_done': 'outcomes',
+                  'needs_changes': 'attention', 'blocked': 'attention'}.get(state, 'attention')
+        qa = item.get('functional_qa') or {}
+        if qa.get('state') in ('functional_qa_ready_for_independent_review', 'functional_qa_failed'):
+            column = 'review'
+        elif qa.get('state') and qa.get('state') not in ('review_accepted', 'queued', 'leased'):
+            column = 'attention'
+        columns[column] += 1
+        agent_id = item.get('owner_agent_id') if item.get('owner_type') == 'agent' else None
+        if agent_id:
+            entry = agents.setdefault(agent_id, {'task_count': 0, 'board_counts': dict.fromkeys(columns, 0)})
+            entry['task_count'] += 1
+            entry['board_counts'][column] += 1
+    zero_runs = {'queued': 0, 'dispatching': 0, 'unknown': 0, 'completed': 0,
+                 'cancelled': 0, 'other': 0, 'admitted': 0, 'running': 0}
+    agent_rows = [{'agent_id': agent_id, 'enabled': True, **values, 'model_run_counts': dict(zero_runs)}
+                  for agent_id, values in sorted(agents.items())]
+    qa_states = {}
+    for item in items:
+        qa_state = (item.get('functional_qa') or {}).get('state')
+        if qa_state:
+            qa_states[qa_state] = qa_states.get(qa_state, 0) + 1
+    run_states = {'queued': 0, 'dispatching': 0, 'unknown': 0, 'completed': 0, 'cancelled': 0, 'other': 0}
+    return {
+        'schema_version': 1,
+        'scope': {'workspace_id': WORKSPACE, 'filters': {'kind': None, 'owner': owner, 'attention': None,
+                  'project_id': None, 'tag': None, 'q': None}, 'kind': 'filtered_first_page_scan'},
+        'observed_at': '2026-01-01T00:00:00Z', 'scan_limit': 200, 'scanned_count': len(items),
+        'matched_count': len(items), 'complete': True, 'total': len(items),
+        'board_counts': columns, 'business_state_counts': dict(sorted(states.items())),
+        'qa_state_counts': dict(sorted(qa_states.items())), 'waiting_decisions': columns['review'],
+        'blocked_work': states.get('blocked', 0) + states.get('needs_changes', 0),
+        'unverified_reports': qa_states.get('functional_qa_ready_for_independent_review', 0) + qa_states.get('functional_qa_failed', 0),
+        'recorded_outcomes': {'advice_reviewed': states.get('reviewed', 0),
+                              'manual_completion_reported': states.get('human_reported_done', 0)},
+        'assigned_agent_profiles': agent_rows,
+        'model_runs': {'available': True, 'scope': 'actor_owned_conversations_for_agents_in_filtered_work',
+                       'state_counts': run_states, 'admitted': 0, 'running': 0},
+    }
+
+
 def guard_route(route, base_url, records, unexpected):
     try:
         kind = request_kind(route.request.method, route.request.url, base_url, records)
@@ -96,10 +147,15 @@ def guard_route(route, base_url, records, unexpected):
         reject_route(route, unexpected, str(cause))
         return
     if kind == 'work-inbox':
+        query = parse_qs(urlparse(route.request.url).query)
         values = records['work-inbox']['items']
-        if parse_qs(urlparse(route.request.url).query).get('owner') == ['mine']:
+        owner = 'mine' if query.get('owner') == ['mine'] else None
+        if owner == 'mine':
             values = [item for item in values if item['owner_is_current_user']]
-        route.fulfill(json={'items': values, 'next_cursor': None})
+        payload = {'items': values, 'next_cursor': None}
+        if query.get('include_summary') == ['true']:
+            payload['summary'] = work_summary_fixture(values, owner)
+        route.fulfill(json=payload)
     elif kind == 'api':
         route.fallback()  # The existing strict API fixture answers the allowed read.
     else:
@@ -133,6 +189,33 @@ def source_provenance(root=REPOSITORY, environment=None):
         'event_sha': expected, 'parents': parents, 'tracked_source_clean': True,
         'repository': environment.get('GITHUB_REPOSITORY'), 'event': environment.get('GITHUB_EVENT_NAME'),
         'run_id': environment.get('GITHUB_RUN_ID'), 'run_attempt': environment.get('GITHUB_RUN_ATTEMPT')}
+
+
+def assert_mobile_prompt_layout(page, width):
+    """Keep the Home request field full-width and separate from its submit action on narrow screens."""
+    if width > 360:
+        return
+    geometry = page.locator('.overview-prompt').evaluate("""root => {
+        const field = root.querySelector('textarea');
+        const button = root.querySelector('button[type="submit"]');
+        const fieldBox = field.getBoundingClientRect();
+        const buttonBox = button.getBoundingClientRect();
+        return {
+            field_bottom: fieldBox.bottom,
+            button_top: buttonBox.top,
+            field_width: fieldBox.width,
+            field_height: fieldBox.height,
+            field_min_height: getComputedStyle(field).minHeight,
+            inline_min_height: field.style.minHeight,
+            root_width: root.getBoundingClientRect().width
+        };
+    }""")
+    if geometry['button_top'] < geometry['field_bottom'] - 1:
+        raise AssertionError(('Home request field overlaps its submit button', width, geometry))
+    if geometry['field_height'] < 60 or geometry['field_min_height'] != '62px' or geometry['inline_min_height'] != '62px':
+        raise AssertionError(('Home request placeholder is clipped on a narrow screen', width, geometry))
+    if geometry['field_width'] < geometry['root_width'] - 24:
+        raise AssertionError(('Home request field is not full-width on a narrow screen', width, geometry))
 
 
 class CaptureReport:
@@ -285,12 +368,13 @@ def run(args):
                 report.write()
                 for width, height in VIEWPORTS:
                     for appearance in APPEARANCES:
-                        report.begin(width, height, appearance, 'home')
+                        report.begin(width, height, appearance, 'component-sheet')
                         context = browser.new_context(viewport={'width': width, 'height': height},
                             color_scheme=appearance, service_workers='block')
                         page = context.new_page()
                         page.set_default_timeout(10000)
                         records, failures, requests, http_errors = recovery_records(), [], [], {}
+                        records['projects']['items'].append({'id': 'foreign-project', 'workspace_id': 'another-workspace', 'name': 'Secret project from another workspace', 'status': 'active'})
                         unexpected = install(page, WORKSPACE, records=records, http_errors=http_errors,
                             workspace_name='Sample studio', operating_model='team')
                         # Popups and worker traffic without the main page's fixture routes stay blocked.
@@ -315,14 +399,132 @@ def run(args):
                             report.screenshot(page, width, height, appearance, state)
 
                         try:
+                            page.goto(args.base_url + '/__design/components', wait_until='networkidle')
+                            expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
+                            expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
+                            expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
+                            if width >= 1366:
+                                page.evaluate("document.documentElement.style.zoom = '2'")
+                                assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+                                page.evaluate("document.documentElement.style.zoom = '1'")
+                            capture('component-sheet')
+                            report.passed()
+                            page.goto(args.base_url + f'/workspaces/{WORKSPACE}/overview', wait_until='networkidle')
+
+                            report.begin(width, height, appearance, 'navigation')
+                            overview_url = args.base_url + f'/workspaces/{WORKSPACE}/overview'
+                            if width >= 960:
+                                area_nav = page.get_by_role('navigation', name='Workspace areas')
+                                expect(area_nav.get_by_role('link')).to_have_count(7)
+                                for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                    expect(area_nav.get_by_role('link', name=area, exact=True)).to_be_visible()
+                                capture('navigation')
+                                page.goto(args.base_url + f'/workspaces/{WORKSPACE}/knowledge', wait_until='networkidle')
+                                expect(page.get_by_role('heading', name='Knowledge')).to_be_visible()
+                                page.go_back()
+                                expect(page).to_have_url(overview_url)
+                            else:
+                                page.get_by_role('button', name='Open workspace navigation').click()
+                                drawer = page.get_by_role('dialog', name='Workspace sections')
+                                expect(drawer).to_be_visible()
+                                primary = drawer.locator('.workspace-mobile-links a')
+                                expect(primary).to_have_count(7)
+                                for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                    expect(drawer.get_by_role('link', name=area, exact=True)).to_be_visible()
+                                related = drawer.locator('.workspace-mobile-related')
+                                for section in ('Projects', 'Missions', 'Goals'):
+                                    expect(related.get_by_role('link', name=section, exact=True)).to_be_visible()
+                                capture('navigation')
+                                drawer.get_by_role('link', name='Team', exact=True).click()
+                                expect(drawer).to_be_hidden()
+                                expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
+                                expect(page.get_by_role('heading', name='Team')).to_be_visible()
+                            page.goto(overview_url, wait_until='networkidle')
+
+                            report.begin(width, height, appearance, 'home')
                             base = args.base_url.rstrip('/') + f'/workspaces/{WORKSPACE}/'
                             page.goto(base + 'overview', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Let’s move work forward.')).to_be_visible()
                             expect(page.locator('.overview-project-card')).to_have_count(2)
                             expect(page.locator('.overview-focus')).to_contain_text('2 decisions')
+                            assert_mobile_prompt_layout(page, width)
                             assert page.locator('.overview-context').get_attribute('open') is None
                             capture('home')
                             report.passed()
+
+                            report.begin(width, height, appearance, 'home-partial-failure')
+                            http_errors['reviews'] = 500
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_be_visible()
+                            expect(page.locator('.overview-focus')).to_be_visible()
+                            expect(page.locator('.overview-focus')).to_contain_text('Write the preview release notes')
+                            expect(page.get_by_text('0 decisions', exact=False)).to_have_count(0)
+                            capture('home-partial-failure')
+                            report.passed()
+                            http_errors.pop('reviews', None)
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_have_count(0)
+
+                            report.begin(width, height, appearance, 'home-empty')
+                            saved_missions = records['missions']
+                            saved_reviews = records['reviews']
+                            saved_work_inbox = records['work-inbox']
+                            saved_resources = records['overview/resources']
+                            saved_agents = records['organization/agents']
+                            records['missions'] = []
+                            records['reviews'] = {'items': [], 'total': 0, 'offset': 0, 'truncated': False, 'release_ready': False}
+                            records['work-inbox'] = {'items': [], 'next_cursor': None}
+                            records['overview/resources'] = {**saved_resources, 'work_projects': []}
+                            records['organization/agents'] = []
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            expect(page.locator('.overview-empty-card')).to_be_visible()
+                            expect(page.get_by_text('Your next outcome starts here')).to_be_visible()
+                            expect(page.get_by_role('link', name='Create a task')).to_have_attribute(
+                                'href', f'/workspaces/{WORKSPACE}/tasks/new')
+                            capture('home-empty')
+                            report.passed()
+                            records['missions'] = saved_missions
+                            records['reviews'] = saved_reviews
+                            records['work-inbox'] = saved_work_inbox
+                            records['overview/resources'] = saved_resources
+                            records['organization/agents'] = saved_agents
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+
+                            report.begin(width, height, appearance, 'command-menu')
+                            page.keyboard.press('Control+k')
+                            command_dialog = page.get_by_role('dialog', name='Find a page or action')
+                            expect(command_dialog).to_be_visible()
+                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            command_search.fill('Create a task')
+                            expect(page.get_by_role('option')).to_contain_text('Create a task')
+                            command_search.fill('Secret project from another workspace')
+                            expect(page.get_by_role('option')).to_have_count(0)
+                            command_search.fill('Projects')
+                            expect(page.get_by_role('option')).to_contain_text('Projects')
+                            capture('command-menu')
+                            page.keyboard.press('ArrowDown')
+                            page.keyboard.press('Enter')
+                            expect(page.get_by_role('heading', name='Projects')).to_be_visible()
+                            page.keyboard.press('Control+k')
+                            expect(command_dialog).to_be_visible()
+                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            records['capabilities'] = {'mode': 'local', 'role': 'viewer', 'edit': False,
+                                'review': False, 'manage': False, 'operations': []}
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            command_search.fill('Create a task')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            command_search.fill('Settings')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            command_search.fill('Review decisions')
+                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            page.keyboard.press('Escape')
+                            expect(command_dialog).to_be_hidden()
+                            expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
+                            records['capabilities'] = {'mode': 'local', 'role': 'operator', 'edit': True,
+                                'review': True, 'manage': False, 'operations': []}
+                            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                            report.passed()
+                            page.goto(base + 'overview', wait_until='networkidle')
 
                             report.begin(width, height, appearance, 'handoff')
                             page.get_by_role('textbox', name='Ask the Assistant').fill('Prepare the release brief from the saved checks.')
@@ -344,17 +546,30 @@ def run(args):
                             report.begin(width, height, appearance, 'work-filter')
                             page.goto(base + 'tasks', wait_until='networkidle')
                             expect(page.get_by_role('button', name='Filters', exact=False)).to_be_visible()
-                            mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine'
+                            mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine&include_summary=true'
                             with page.expect_request(lambda request: request.method == 'GET' and request.url == mine_url):
                                 page.get_by_role('button', name='My tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(1)
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 matching task in this view')
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('No agent profiles are assigned in this view.')
                             expect(page.locator('.work-inbox')).to_contain_text('Write the preview release notes')
                             page.get_by_role('button', name='All tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(3)
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('3 matching tasks in this view')
+                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
                             assert not unexpected and not failures, (unexpected, failures)
                             report.passed()
                             report.begin(width, height, appearance, 'work')
+                            expect(page.locator('.work-inbox-overview')).to_be_visible()
                             capture('work')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'work-board')
+                            page.get_by_role('button', name='Board', exact=True).click()
+                            expect(page.get_by_role('region', name='Task board')).to_be_visible()
+                            expect(page.locator('.work-board-column')).to_have_count(5)
+                            expect(page.locator('.work-board')).to_contain_text('Recorded outcomes')
+                            capture('work-board')
                             report.passed()
 
                             report.begin(width, height, appearance, 'mission-results')

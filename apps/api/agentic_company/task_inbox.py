@@ -215,7 +215,7 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                 matched = [row for row in checked if not attention or all_cues[row.id]]
                 summary = summarize_work(
                     session, workspace_id, matched, readiness_by_task, counts, assignments, qa,
-                    scanned_count=len(checked), complete=len(rows) <= SCAN_SIZE,
+                    actor_principal_id=actor, scanned_count=len(checked), complete=len(rows) <= SCAN_SIZE,
                     scan_limit=SCAN_SIZE, observed_at=observed_at,
                     filters={"kind": kind, "owner": owner, "attention": attention,
                              "project_id": str(project_id) if project_id else None,

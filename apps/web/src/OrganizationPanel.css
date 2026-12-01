@@ -57,6 +57,11 @@
 .organization-agent-state{font-size:11px;border:1px solid light-dark(var(--ux-control),#7180a0);border-radius:20px;padding:3px 7px;white-space:nowrap}
 .organization-agent-card dl{margin:16px 0 0;font-size:12px}.organization-agent-card dl>div{margin:10px 0}.organization-agent-card dt{color:light-dark(var(--ux-muted),#a1aec6)}.organization-agent-card dd{margin:4px 0 0;color:light-dark(var(--ux-text),#e5e9ff)}.organization-agent-card dd ul{padding-left:18px;margin:4px 0}
 .organization-agent-card{display:flex;flex-direction:column;gap:13px}
+.organization-agent-work-overview{margin:14px 0;padding:12px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-panel);background:var(--ux-surface)}
+.organization-agent-work-overview>summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;cursor:pointer;font-size:12px;font-weight:700;color:var(--ux-text)}
+.organization-agent-work-overview>summary small{font-size:11px;font-weight:400;color:var(--ux-muted)}
+.organization-agent-work-overview .work-summary-body{margin-top:10px}
+.organization-agent-card .work-summary-agent-activity{padding:8px 9px}
 .organization-agent-card-top{display:flex;justify-content:space-between;align-items:start;gap:10px}
 .organization-agent-card-top>span:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
 .organization-agent-card-top strong{font-size:13px;overflow-wrap:anywhere}

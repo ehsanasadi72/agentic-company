@@ -25,21 +25,21 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at `e5321fcc3f597f282a9c1d1951c01a65f857c8dd` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Three cards are in progress (FND-05, API-02 and A-01); 160 are neither accepted nor in progress. See [integration](INTEGRATION.md) for branch and CI status and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at `f66b88063e4286f0350fed3513b01330fec1f317` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is consolidated in PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
 
-| Milestone | Area | Cards | Done | Completion |
-| --- | --- | ---: | ---: | ---: |
-| M0 | Foundation | 14 | 5 | 35.7% |
-| M1 | Workspace UX | 11 | 2 | 18.2% |
-| M2 | Verified Execution | 36 | 1 | 2.8% |
-| M3 | Team & Identity | 19 | 0 | 0.0% |
-| M4 | Automation | 15 | 0 | 0.0% |
-| M5 | Workspace GitOps | 18 | 0 | 0.0% |
-| M6 | Protocols & Ecosystem | 18 | 0 | 0.0% |
-| M7 | Evaluation & Memory | 12 | 0 | 0.0% |
-| M8 | Production Readiness | 23 | 0 | 0.0% |
-| M9 | Release & Adoption | 5 | 0 | 0.0% |
-| Total | Program | 171 | 8 | 4.7% |
+| Milestone | Area | Cards | Done | In progress | Completion |
+| --- | --- | ---: | ---: | ---: | ---: |
+| M0 | Foundation | 14 | 5 | 8 | 35.7% |
+| M1 | Workspace UX | 11 | 2 | 8 | 18.2% |
+| M2 | Verified Execution | 36 | 1 | 0 | 2.8% |
+| M3 | Team & Identity | 19 | 0 | 0 | 0.0% |
+| M4 | Automation | 15 | 0 | 0 | 0.0% |
+| M5 | Workspace GitOps | 18 | 0 | 0 | 0.0% |
+| M6 | Protocols & Ecosystem | 18 | 0 | 0 | 0.0% |
+| M7 | Evaluation & Memory | 12 | 0 | 0 | 0.0% |
+| M8 | Production Readiness | 23 | 0 | 0 | 0.0% |
+| M9 | Release & Adoption | 5 | 0 | 0 | 0.0% |
+| Total | Program | 171 | 8 | 16 | 4.7% |
 
 Recompute rather than editing this dated snapshot:
 

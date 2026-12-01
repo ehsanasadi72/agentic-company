@@ -310,3 +310,27 @@
 @media (prefers-reduced-motion: reduce) {
   .work-inbox *, .work-inbox *::before { transition: none; }
 }
+
+.work-inbox-overview {
+  margin: 0 0 var(--ux-space-3);
+  padding: 10px 12px;
+  border: 1px solid var(--ux-line);
+  border-radius: var(--ux-radius-panel);
+  background: var(--ux-surface);
+}
+.work-inbox-overview > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: var(--ux-text);
+  cursor: pointer;
+  font-size: var(--ux-type-label);
+  font-weight: 600;
+}
+.work-inbox-overview > summary small {
+  color: var(--ux-muted);
+  font-size: var(--ux-type-meta);
+  font-weight: 400;
+}

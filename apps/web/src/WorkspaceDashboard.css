@@ -1,2 +1,6 @@
 .workspace-dashboard{color:var(--ink)}
+.overview-work-summary{margin-top:14px;padding:12px;border:1px solid var(--ux-line);border-radius:var(--ux-radius-panel);background:var(--ux-surface)}
+.overview-work-summary>summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;cursor:pointer;color:var(--ux-text);font-size:12px;font-weight:700}
+.overview-work-summary>summary small{color:var(--ux-muted);font-size:11px;font-weight:400}
+.overview-work-summary .work-summary-body{margin-top:10px}
 .dashboard-warning{color:var(--ux-text);background:var(--ux-danger-surface);border:1px solid var(--ux-danger-border);border-radius:9px;padding:10px 13px;font-size:12px}

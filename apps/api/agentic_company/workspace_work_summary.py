@@ -1,9 +1,9 @@
 """Scoped, bounded business-work counts; never infer running agents from task state."""
 from collections import Counter
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from agentic_company.db import AgentProfileRow
+from agentic_company.db import AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow
 
 COLUMNS = ("todo", "progress", "review", "attention", "outcomes")
 PLAN_ATTENTION = {"earlier_plan", "plan_review", "attempts_exhausted"}
@@ -53,12 +53,12 @@ def work_column(state, readiness, waits, assignment, qa):
 
 
 def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
-                   scanned_count, complete, scan_limit, observed_at, filters):
-    """Count only rows already selected by the authorized inbox query.
+                   actor_principal_id, scanned_count, complete, scan_limit, observed_at, filters):
+    """Count only filtered work and actor-owned model runs in one read snapshot.
 
     The extra row used to detect truncation must never enter these counts.
-    Private model runs are intentionally excluded: active business tasks and
-    configured profiles do not establish that inference is running.
+    Model-run counts are joined through private conversations owned by the
+    current principal; no other actor's private run state is exposed.
     """
     raw_states = Counter()
     columns = dict.fromkeys(COLUMNS, 0)
@@ -80,10 +80,35 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
             entry["board_counts"][column] += 1
 
     profiles = {}
+    run_counts = {}
+    run_states = {"queued": 0, "dispatching": 0, "unknown": 0, "completed": 0, "cancelled": 0, "other": 0}
     if agent_counts:
         profiles = dict(session.execute(select(AgentProfileRow.id, AgentProfileRow.enabled).where(
             AgentProfileRow.workspace_id == wid, AgentProfileRow.id.in_(agent_counts),
         )).all())
+        if actor_principal_id:
+            run_rows = session.execute(
+                select(ModelRunRow.agent_id, ModelRunRow.state, func.count(ModelRunRow.id))
+                .join(ConversationTurnRow, ConversationTurnRow.run_id == ModelRunRow.id)
+                .join(ConversationRow, ConversationRow.id == ConversationTurnRow.conversation_id)
+                .where(
+                    ModelRunRow.workspace_id == wid,
+                    ConversationTurnRow.workspace_id == wid,
+                    ConversationRow.workspace_id == wid,
+                    ConversationRow.owner_principal_id == actor_principal_id,
+                    ConversationRow.agent_id == ModelRunRow.agent_id,
+                    ModelRunRow.agent_id.in_(agent_counts),
+                )
+                .group_by(ModelRunRow.agent_id, ModelRunRow.state)
+            ).all()
+            for agent_id, state, count in run_rows:
+                key = state if state in run_states else "other"
+                run_states[key] += count
+                counts = run_counts.setdefault(agent_id, dict.fromkeys(run_states, 0))
+                counts[key] += count
+    for counts in run_counts.values():
+        counts["admitted"] = counts["queued"] + counts["dispatching"]
+        counts["running"] = counts["dispatching"]
     return {
         "schema_version": 1,
         "scope": {"workspace_id": wid, "filters": filters, "kind": "filtered_first_page_scan"},
@@ -96,13 +121,26 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
         "board_counts": columns,
         "business_state_counts": dict(sorted(raw_states.items())),
         "qa_state_counts": dict(sorted(qa_states.items())),
+        "waiting_decisions": columns["review"],
+        "blocked_work": raw_states["blocked"] + raw_states["needs_changes"],
+        "unverified_reports": qa_states["functional_qa_ready_for_independent_review"] + qa_states["functional_qa_failed"],
         "recorded_outcomes": {
             "advice_reviewed": raw_states["reviewed"],
             "manual_completion_reported": raw_states["human_reported_done"],
         },
         "assigned_agent_profiles": [
-            {"agent_id": agent_id, "enabled": profiles.get(agent_id), **agent_counts[agent_id]}
+            {"agent_id": agent_id, "enabled": profiles.get(agent_id),
+             "model_run_counts": run_counts.get(agent_id, {
+                 "queued": 0, "dispatching": 0, "unknown": 0, "completed": 0,
+                 "cancelled": 0, "other": 0, "admitted": 0, "running": 0,
+             }), **agent_counts[agent_id]}
             for agent_id in sorted(agent_counts)
         ],
-        "model_runs": {"available": False, "reason": "owner_private_run_projection_required"},
+        "model_runs": {
+            "available": bool(actor_principal_id),
+            "scope": "actor_owned_conversations_for_agents_in_filtered_work",
+            "state_counts": run_states,
+            "admitted": run_states["queued"] + run_states["dispatching"],
+            "running": run_states["dispatching"],
+        },
     }

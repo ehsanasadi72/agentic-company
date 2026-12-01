@@ -91,6 +91,21 @@ export type WorkInboxItem = {work_readiness?: string | null; owner_issue?: TaskO
   unfinished_prerequisites?: number; projects?: {id: string; name: string}[]};
 export type WorkInboxFilters = {kind?:'standalone'|'mission';owner?:'mine'|'agent'|'unassigned';
   project_id?:string;tag?:string;q?:string;attention?:'true'};
+export type WorkInboxBoardCounts = Record<'todo' | 'progress' | 'review' | 'attention' | 'outcomes', number>;
+export type WorkInboxRunStateCounts = {queued: number; dispatching: number; unknown: number; completed: number; cancelled: number; other: number};
+export type WorkInboxSummary = {
+  schema_version: 1;
+  scope: {workspace_id: string; filters: WorkInboxFilters; kind: 'filtered_first_page_scan'};
+  observed_at: string; scan_limit: number; scanned_count: number; matched_count: number;
+  complete: boolean; total: number | null; board_counts: WorkInboxBoardCounts;
+  business_state_counts: Record<string, number>; qa_state_counts: Record<string, number>;
+  waiting_decisions: number; blocked_work: number; unverified_reports: number;
+  recorded_outcomes: {advice_reviewed: number; manual_completion_reported: number};
+  assigned_agent_profiles: {agent_id: string; enabled: boolean | null; task_count: number;
+    board_counts: WorkInboxBoardCounts; model_run_counts: WorkInboxRunStateCounts & {admitted: number; running: number}}[];
+  model_runs: {available: boolean; scope: string; state_counts: WorkInboxRunStateCounts; admitted: number; running: number};
+};
+export type WorkInboxPage = {items: WorkInboxItem[]; next_cursor: string | null; summary?: WorkInboxSummary};
 export type ManualTaskProgress = {id: string; action: string; note: string; from_state: string; to_state: string; task_version: number; actor_is_current_user: boolean; created_at: string};
 export type ModelConnection = {id: string; workspace_id: string; name: string; provider_kind: string;
   transport: string; base_url: string; enabled: boolean; version: number; credential_saved: boolean;
@@ -206,6 +221,21 @@ export type UnknownModelRun = {run_id:string;run_version:number;created_at:strin
   receipt_call_limit?:number;receipt_has_call_fences?:boolean;
   reviewed_receipt?:{evidence_sha256:string;currency:BudgetCurrency;calls:ReceiptModelCall[]};
 } & ReservationAmounts & ChargeAmounts;
+export type ActionReadinessAction = 'save_task' | 'assistant_reply' | 'plan_mission' | 'consult_specialist' | 'execute_task' | 'review_delivery';
+export type ActionReadinessScope = {
+  agent_id?: string; conversation_id?: string; turn_id?: string; mission_id?: string; task_id?: string;
+  tool_grant_id?: string; delivery_id?: string; revision?: number; execution_kind?: 'advisory' | 'code' | 'functional_qa';
+};
+export type ActionReadinessCheck = {
+  code: string; status: 'passed' | 'blocked' | 'unknown'; label_key: string;
+  remediation?: {kind: 'ask_admin' | 'select_agent' | 'open_route'; route_key?: string; scope?: Record<string, string>};
+};
+export type ActionReadinessView = {
+  schema_version: 1; action: ActionReadinessAction; scope: {workspace_id: string; [key: string]: string};
+  supported: boolean; authorization: 'allowed' | 'denied' | 'unknown'; readiness: 'ready' | 'blocked' | 'unknown';
+  observed_at: string; stale_after: string; checks: ActionReadinessCheck[]; preflight_kind: string | null;
+  execution_kind?: 'advisory' | 'code' | 'functional_qa';
+};
 export type ConversationReadiness = {
   details_available: boolean; recipient_name?: string; agent?: string; model?: string; connection?: string; connection_verified?: boolean;
   declared_pricing?: boolean; budget?: string; operator_attested_limits?: boolean; token_bound_verified?: boolean;
@@ -612,6 +642,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (sessionPaused && path !== '/auth/session') throw new ApiError(401, 'Requests are paused until you sign in again. No action was retried.');
   const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(init?.method ?? 'GET');
+  if (mutating && typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated'));
   if (mutating && /^\/workspaces\/[^/]+\//.test(path) && !permitsRequest(init?.method ?? 'GET', '/api' + path)) throw new ApiError(403, 'This action is unavailable for your current access. Refresh access before trying again.');
   const contextVersion = readContextVersion();
   let response: Response;
@@ -621,8 +652,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json',
       ...(mutating && csrfToken ? { 'X-CSRF-Token': csrfToken } : {}), ...(init?.headers ?? {}) },
   });
-  } catch { if(mutating) forgetPendingReads(); throw new ApiError(0, mutating ? 'Connection lost. The operation outcome may be unknown. Refresh saved state before retrying; unsaved text remains in this tab.' : 'Connection unavailable. Refresh to retrieve current state.'); }
-  if (mutating) forgetPendingReads();
+  } catch { if(mutating) { forgetPendingReads(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated')); } throw new ApiError(0, mutating ? 'Connection lost. The operation outcome may be unknown. Refresh saved state before retrying; unsaved text remains in this tab.' : 'Connection unavailable. Refresh to retrieve current state.'); }
+  if (mutating) { forgetPendingReads(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated')); }
   if (!mutating && contextVersion !== readContextVersion()) {
     throw new ApiError(0, 'Access context changed. Refresh to retrieve current state.');
   }
@@ -807,6 +838,11 @@ export const api = {
       {method: 'PUT', body: JSON.stringify(body)}),
   manualTaskProgress: (wid: string, tid: string, after?: number) => request<{items:ManualTaskProgress[];next_cursor:number|null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress${after ? '?after='+after : ''}`),
   reportManualTaskProgress: (wid: string, tid: string, body: {request_id:string;expected_version:number;action:string;note:string}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress`, {method:'POST',body:JSON.stringify(body)}),
+  actionReadiness: (wid: string, action: ActionReadinessAction, scope: ActionReadinessScope = {}) => {
+    const params = new URLSearchParams({action});
+    for (const [key, value] of Object.entries(scope)) if (value !== undefined && value !== null) params.set(key, String(value));
+    return request<ActionReadinessView>(`/workspaces/${encodeURIComponent(wid)}/action-readiness?${params}`);
+  },
   conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number) => {
     const params = new URLSearchParams();
     if (toolGrantId) params.set('tool_grant_id', toolGrantId);
@@ -955,12 +991,13 @@ export const api = {
     const query = params.toString();
     return request<{items: ManualTask[]; next_cursor: string | null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks${query ? '?' + query : ''}`);
   },
-  workInbox: (wid:string, after?:string, filters:WorkInboxFilters = {}) => {
+  workInbox: (wid:string, after?:string, filters:WorkInboxFilters = {}, includeSummary = false) => {
     const params = new URLSearchParams();
     if (after) params.set('after', after);
     for (const [key,value] of Object.entries(filters)) if (value) params.set(key,value);
+    if (includeSummary && !after) params.set('include_summary', 'true');
     const query = params.toString();
-    return metadataRead<{items:WorkInboxItem[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/work-inbox${query?'?'+query:''}`);
+    return metadataRead<WorkInboxPage>(`/workspaces/${encodeURIComponent(wid)}/work-inbox${query?'?'+query:''}`);
   },
   workTags: (wid:string) => request<{items:string[]}>(`/workspaces/${encodeURIComponent(wid)}/work-tags`),
   markTaskAttentionRead: (wid:string, tid:string, cue:string) => request<{cue:string;read:boolean}>(

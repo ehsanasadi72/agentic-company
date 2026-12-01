@@ -1,8 +1,8 @@
 import type {ComponentPropsWithRef,HTMLAttributes,ReactNode,RefObject} from 'react';
 import {Icon,type IconName} from './Icon';
 
-export function UiButton({children,variant='secondary',type='button',className='',...props}:ComponentPropsWithRef<'button'>&{variant?:'primary'|'secondary'|'quiet'}){
-  return <button {...props} type={type} className={`ux-button ux-button-${variant} ${className}`}>{children}</button>;
+export function UiButton({children,variant='secondary',type='button',className='',pending=false,disabled,...props}:ComponentPropsWithRef<'button'>&{variant?:'primary'|'secondary'|'quiet';pending?:boolean}){
+  return <button {...props} type={type} disabled={disabled||pending} aria-busy={pending||undefined} className={`ux-button ux-button-${variant} ${className}`}>{children}</button>;
 }
 export function UiBadge({children,tone='neutral',domain}:{children:ReactNode;tone?:'neutral'|'success'|'warning'|'danger'|'info';domain?:'profile'|'task'|'run'|'operation'|'review'}){
   return <span className={`ux-badge ux-badge-${tone}`} data-domain={domain}>{children}</span>;

@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+- Normalize accepted policy action, deny and approval sets to immutable frozensets inside the frozen Company Constitution layer, preventing retained mutable set references from changing authority after construction.
+
+- Keep Team profile loading independent from the Agent-owned Work summary request. Slow or unavailable activity data no longer blocks the profile directory; stale summary responses are discarded after a newer refresh or workspace change.
+
+- Harden the Company Constitution evaluator against malformed policy records and recheck live Workspace membership together with Project executor grants at every Project execution boundary. Removing or downgrading an OIDC Workspace member now invalidates an otherwise stale enabled Project executor record; the reserved local-operator exception remains local-only.
+
+- Show server-authoritative `save_task` readiness in the native manual-task form as well as Setup. Keep the readiness snapshot informational and short-lived; the create endpoint remains responsible for rechecking authorization and prerequisites.
+
+- Extend the shared UI button primitive with an explicit pending state (`aria-busy`, disabled interaction and progress cursor); add pending/error examples to the component sheet so the visual language documents these states.
+
+- Extract shared request label/input primitives for Home and Assistant without moving draft ownership. Keep private text, Project context and attachment request IDs in the existing identity/workspace-scoped draft owners; Home now labels an existing draft as Continue in Assistant.
+
+- Consume the same bounded Work summary on Home, Work and Team. Home shows visible-work board counts; Team shows Agent-owned task counts and actor-private conversation run states per profile, without treating an enabled profile as a running Agent. Truncated scans and unavailable private activity remain explicit.
+
+- Add a first-use Home empty-state browser fixture and verify the model-independent manual task destination while preserving a read-only visual test boundary.
+
+- Add a Home partial-source failure browser check: an unavailable review queue is shown as unknown while independent workspace work remains visible, never as a false zero.
+
+- Add a navigable design-system contrast record and repair strict documentation navigation for the visual-acceptance evidence.
+
+- Extend responsive navigation acceptance across the seven primary areas and secondary Projects/Missions/Goals destinations, including desktop direct-route/back navigation and mobile drawer selection/focus behavior.
+
+- Expose the synthetic design-system sheet at `/__design/components` for local visual review; add light/dark token contrast checks, mixed-direction content and 200% zoom coverage to the design-system acceptance matrix.
+
+- Add a workspace-scoped Ctrl/Cmd+K command menu for accessible pages, current-workspace Projects and capability-gated task/mission/Assistant/review actions; include keyboard search, selection, Escape and focus-return coverage in the production browser matrix.
+
+- Set the Home request field's responsive minimum height before paint and remeasure on composer/viewport resize; assert the computed and inline 62px minimum height at 320px.
+
+- Extend the filtered Work summary with actor-owned admitted/running model-run counts, separate waiting decisions, blocked work and unverified QA reports. Private runs from other principals are excluded. Add a PostgreSQL 17 snapshot test for Codex-owned validation, proving the summary uses one repeatable-read snapshot under concurrent task transitions.
+
+- Add a typed v1 company-constitution evaluator that intersects the platform route registry, live workspace role and project executor scope. Denies, scopes, minimum limits and mandatory approvals compose monotonically; unknown routes, schema versions and missing parent allow-sets fail closed. Add unit coverage for precedence and negative cases.
+
+- Add exact M0 extension briefs for authoritative resource ownership, typed version-control contracts, identity/protocol security, version-control design journeys and the extension freeze gate. Freeze mission requirement/criterion/evidence semantics and the v1 company-constitution policy hierarchy without claiming later persistence or protocol features are implemented.
+
+- Fix the Home request composer at 320px so its textarea keeps a full-width row instead of shrinking beneath the primary action; extend the source-bound browser matrix to capture and assert the Work Board separately from List.
+
 - Reconcile the published alpha branch history into develop without changing the release branch; publish distinct alpha and development READMEs; establish develop as the sole integration base; fast-forward legacy feature/design refs after verifying that all their commits are already in the integrated history. Close superseded stacked reviews and keep the original branch ancestry.
 
 - Consolidate the reviewed workspace and native platform branches into develop without rewriting history. Reconcile the remaining design-only ecosystem research and design priorities with the later native-first decisions; retain the historical design reference and current implementation evidence. No program-card acceptance is inferred from integration.

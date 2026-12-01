@@ -118,6 +118,17 @@ PYTHONPATH=apps/api .venv/bin/python -m pytest -q apps/api/tests/test_db_roles_p
 
 Provision an isolated migrated PostgreSQL fixture using existing role tooling. The suite expects `AGENTIC_COMPANY_TEST_DB_<ROLE>_URL` for API, MODEL, EXECUTOR, GIT, QA, SNAPSHOT, DISPATCHER, TASK_COORDINATOR, TASK_DELIVERY, INTERACTIONS, PLANNER, ADVISORY and PATCH_MODEL. Supply distinct restricted credentials privately; do not print connection strings. Missing URLs cause conditional skips, not proof of role isolation. SQLite tests do not substitute for PostgreSQL grants, checkpoint schemas or lock behavior.
 
+## PostgreSQL work-summary snapshot check
+
+The API-02 summary uses one REPEATABLE READ snapshot for its filtered first page and derived counts. Codex can validate the PostgreSQL 17 behavior against a disposable database with:
+
+```bash
+AGENTIC_COMPANY_TEST_DB_URL='postgresql+psycopg://...' \
+  python -m pytest -q apps/api/tests/test_workspace_work_summary_postgres.py
+```
+
+The test changes a task concurrently after the first read and proves the summary session continues to see the same state while a fresh session sees the committed transition. This PostgreSQL check is intentionally not wired into the CI workflow; the user delegates its execution to Codex. A SQLite pass is not evidence for PostgreSQL snapshot semantics.
+
 ## Local keyless and disposable recovery
 
 ```bash

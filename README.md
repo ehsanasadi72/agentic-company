@@ -22,11 +22,11 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 **Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace, native-platform and design-reference histories are consolidated here. The published main release line is also preserved in this branch's ancestry; main remains the release branch. Use develop for all new implementation and local candidate builds.
 
-**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`e5321fc`](https://github.com/ehsanasadi72/agentic-company/commit/e5321fcc3f597f282a9c1d1951c01a65f857c8dd) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 3 in progress.
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`f66b880`](https://github.com/ehsanasadi72/agentic-company/commit/f66b88063e4286f0350fed3513b01330fec1f317) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 16 in progress (8 in M0 and 8 in M1).
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
 - **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.
-- **Development candidate:** recovered Home/Work/Mission experience, scoped action readiness, native run inspection, evidence accounting and initial Work summary. Some slices remain under review.
+- **Development candidate:** recovered Home/Work/Mission experience, native run inspection, evidence accounting, a shared Home/Work/Team Work summary, the shared Home/Assistant request composer, a workspace command menu and short-lived action readiness with next-step guidance. M0/M1 implementation is consolidated in [PR #33](https://github.com/ehsanasadi72/agentic-company/pull/33); acceptance gates remain pending Codex validation and visual review.
 - **Experimental:** network/OIDC deployment, workspace administration and approved MCP catalog discovery. Live identity/provider and production acceptance require separate evidence.
 - **Planned:** generic mission contracts and immutable reviewed delivery, full native registries, Workspace GitOps, protocol adapters, controlled automation and evaluation.
 
@@ -69,8 +69,8 @@ The target connects a **Mission Contract → Native Agent Harness → Verified D
 
 | Milestone | Outcome | Accepted | In progress | Completion |
 | --- | --- | ---: | ---: | ---: |
-| M0 | Foundation | 5/14 | 2 | 35.7% |
-| M1 | Workspace UX | 2/11 | 1 | 18.2% |
+| M0 | Foundation | 5/14 | 8 | 35.7% |
+| M1 | Workspace UX | 2/11 | 8 | 18.2% |
 | M2 | Verified Execution | 1/36 | 0 | 2.8% |
 | M3 | Team & Identity | 0/19 | 0 | 0.0% |
 | M4 | Automation | 0/15 | 0 | 0.0% |
@@ -79,7 +79,7 @@ The target connects a **Mission Contract → Native Agent Harness → Verified D
 | M7 | Evaluation & Memory | 0/12 | 0 | 0.0% |
 | M8 | Production Readiness | 0/23 | 0 | 0.0% |
 | M9 | Release & Adoption | 0/5 | 0 | 0.0% |
-| **Total** | **Program** | **8/171** | **3** | **4.7%** |
+| **Total** | **Program** | **8/171** | **16** | **4.7%** |
 
 The program combines **100 core cards + 54 ecosystem cards + 17 execution-assurance cards**. No historical card is counted twice. The snapshot above counts accepted cards, not elapsed time or product readiness.
 
@@ -90,7 +90,7 @@ python3 scripts/program_plan.py next --limit 8
 python3 scripts/implementation_plan.py validate
 ```
 
-Priority: complete Foundation and Workspace UX acceptance while bringing forward the first native research-to-reviewed-document scenario. FND-05, API-02 and A-01 are in progress, not complete. Run only dependency-ready work with agreed file ownership and exact gates.
+Priority: hand the M0/M1 implementation candidate to Codex for API, scope, PostgreSQL, browser and visual acceptance. The implementation cards remain in progress and GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
 
 ## Documentation and development
 

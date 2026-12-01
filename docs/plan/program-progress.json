@@ -3,12 +3,66 @@
   "tasks": {
     "A-01": {
       "status": "in_progress",
-      "branch": "feat/native-platform-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
-      "local_reason": null,
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
-      "notes": "Target mission contract and evidence semantics specified in EXECUTION_ASSURANCE.md. Detailed contract review and required plan/docs evidence remain open."
+      "notes": "Expanded into a stable requirement/criterion/decision/assumption/change vocabulary, explicit authority precedence, coverage and fail-closed evidence rules. Awaiting plan/docs validation and exact receipt."
+    },
+    "A-02": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "edc44f351658e93ada8c16cbbd0901bdcd50e699",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "The v1 evaluator now rejects malformed/empty actions, invalid scope tuples, duplicate keys, boolean-as-integer limits and untrusted layer inputs. Route authorization intersects platform and live Workspace role; Project execution now intersects platform, current Workspace membership and the live Project executor grant, so an OIDC membership removal/downgrade invalidates a stale Project grant before continuation. The reserved local-operator path remains explicit for local mode. API-unit and API-scope gates are intentionally left for the user's Codex run; not marked done. Policy action/deny/approval sets are normalized to immutable frozensets at construction so a frozen layer cannot be mutated through a retained set reference."
+    },
+    "E-FND-01": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Inventoried current resource owners, revision semantics and migration lineage. Awaiting source-map review and plan/docs validation."
+    },
+    "E-FND-02": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified typed resource/revision/commit/ref/MR/pipeline/release schemas, canonical digest, scoped dependency locks and legacy compatibility. Awaiting plan/docs validation."
+    },
+    "E-FND-03": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified principal, live grants, scope, budgets, approval, revocation and protocol ingress/egress boundaries. Awaiting plan/docs validation."
+    },
+    "E-FND-04": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified Version Control and Agent Studio History/Diff journeys and populated/empty/conflict/forbidden states. Depends on FND-05 visual acceptance."
+    },
+    "E-GATE-00": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
+      "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Defined M0 extension scope, card ownership, dependencies and ledger exit checks. Depends on accepted E-FND-02/03/04 and GATE-00."
     }
   }
 }
