@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extend responsive navigation acceptance across the seven primary areas and secondary Projects/Missions/Goals destinations, including desktop direct-route/back navigation and mobile drawer selection/focus behavior.
+
 - Expose the synthetic design-system sheet at `/__design/components` for local visual review; add light/dark token contrast checks, mixed-direction content and 200% zoom coverage to the design-system acceptance matrix.
 
 - Add a workspace-scoped Ctrl/Cmd+K command menu for accessible pages, current-workspace Projects and capability-gated task/mission/Assistant/review actions; include keyboard search, selection, Escape and focus-return coverage in the production browser matrix.

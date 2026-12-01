@@ -44,3 +44,6 @@ The M1 local command menu is part of the production navigation acceptance: it op
 
 
 The shared design-system evidence includes a synthetic component sheet at `/__design/components`, captured at the browser viewport/theme matrix. The same browser check verifies mixed-direction Persian/Latin content and a 200% zoom layout. Semantic text/status token contrast is computed from the actual light/dark `light-dark()` source pairs by the appearance test; the current measured pairs are recorded in [DESIGN.md](../../DESIGN.md). These checks do not replace manual focus/keyboard inspection.
+
+
+The responsive navigation matrix now asserts all seven primary workspace areas and the Projects/Missions/Goals secondary destinations. Desktop checks the persistent area rail and direct Knowledge route/back navigation; narrow widths open the modal workspace drawer, select Team, verify it closes, and preserve the active workspace URL.

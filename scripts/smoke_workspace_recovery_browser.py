@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('component-sheet', 'home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('component-sheet', 'navigation', 'home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -77,7 +77,8 @@ def request_kind(method, url, base_url, records):
             raise ValueError('API query is outside the configured scenario.')
         return 'work-inbox' if key == 'work-inbox' else 'api'
     navigation = {'/', '/__design/components', f'/workspaces/{WORKSPACE}/overview', f'/workspaces/{WORKSPACE}/assistant',
-        f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
+        f'/workspaces/{WORKSPACE}/tasks', f'/workspaces/{WORKSPACE}/team', f'/workspaces/{WORKSPACE}/knowledge',
+        f'/workspaces/{WORKSPACE}/missions/{MISSION}'}
     asset = re.fullmatch(r'/assets/[A-Za-z0-9_.-]+\.(?:js|css|woff2|svg|png|webp|ico)', path)
     if query or not (path in navigation or asset or path in ('/agentic-company.svg', '/favicon.ico')):
         raise ValueError('Request is not a configured page or production asset.')
@@ -324,6 +325,36 @@ def run(args):
                         capture('component-sheet')
                         report.passed()
                         page.goto(args.base_url + f'/workspaces/{WORKSPACE}/overview', wait_until='networkidle')
+
+                        report.begin(width, height, appearance, 'navigation')
+                        overview_url = args.base_url + f'/workspaces/{WORKSPACE}/overview'
+                        if width >= 960:
+                            area_nav = page.get_by_role('navigation', name='Workspace areas')
+                            expect(area_nav.get_by_role('link')).to_have_count(7)
+                            for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                expect(area_nav.get_by_role('link', name=area, exact=True)).to_be_visible()
+                            capture('navigation')
+                            page.goto(args.base_url + f'/workspaces/{WORKSPACE}/knowledge', wait_until='networkidle')
+                            expect(page.get_by_role('heading', name='Knowledge')).to_be_visible()
+                            page.go_back()
+                            expect(page).to_have_url(overview_url)
+                        else:
+                            page.get_by_role('button', name='Open workspace navigation').click()
+                            drawer = page.get_by_role('dialog', name='Workspace sections')
+                            expect(drawer).to_be_visible()
+                            primary = drawer.locator('.workspace-mobile-links a')
+                            expect(primary).to_have_count(7)
+                            for area in ('Home', 'Assistant', 'Work', 'Inbox', 'Team', 'Knowledge', 'Settings'):
+                                expect(primary.get_by_role('link', name=area, exact=True)).to_be_visible()
+                            related = drawer.locator('.workspace-mobile-related')
+                            for section in ('Projects', 'Missions', 'Goals'):
+                                expect(related.get_by_role('link', name=section, exact=True)).to_be_visible()
+                            capture('navigation')
+                            drawer.get_by_role('link', name='Team', exact=True).click()
+                            expect(drawer).to_be_hidden()
+                            expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
+                            expect(page.get_by_role('heading', name='Team')).to_be_visible()
+                        page.goto(overview_url, wait_until='networkidle')
 
                         report.begin(width, height, appearance, 'home')
                         context = browser.new_context(viewport={'width': width, 'height': height},
