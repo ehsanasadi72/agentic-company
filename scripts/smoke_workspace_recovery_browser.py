@@ -401,7 +401,7 @@ def run(args):
                         page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
                         expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_be_visible()
                         expect(page.locator('.overview-focus')).to_be_visible()
-                        expect(page.get_by_text('Preview service release', exact=True)).to_be_visible()
+                        expect(page.get_by_text('Review the product and coordinate the team', exact=False)).to_be_visible()
                         expect(page.get_by_text('0 decisions', exact=False)).to_have_count(0)
                         capture('home-partial-failure')
                         report.passed()
