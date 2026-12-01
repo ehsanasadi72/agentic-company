@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react';
-import { api, ApiError, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem } from './api';
+import { api, ApiError, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem, type WorkInboxSummary } from './api';
 import { manualTaskPath, newManualTaskPath, workspacePath } from './routes';
 import { taskEvidencePath } from './reviewLinks';
 import { ActionButton, useAccess } from './Access';
@@ -8,7 +8,7 @@ import './WorkInbox.css';
 import { Icon } from './ui/Icon';
 import { UiButton } from './ui/Primitives';
 import { boardColumns, workItemStatus, workOwnerLabel } from './workBoard';
-import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
+import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, workSummaryAgentActivity, workSummaryScopeLabel, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
 const inboxFilterCache = new Map<string, WorkInboxFilters>();
 type WorkView = 'list' | 'board';
 export type WorkPosition = {scope: string; id: string; pages: number; scrollY: number; rowTop: number; listTop: number};
@@ -51,7 +51,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const searchInput = useRef<HTMLInputElement>(null);
     const filterToggle = useRef<HTMLButtonElement>(null);
     const allTasksButton = useRef<HTMLButtonElement>(null);
-    const [workSnapshot, setWorkSnapshot] = useState<WorkSnapshot<{items: WorkInboxItem[]; cursor: string | null}> | null>(null);
+    const [workSnapshot, setWorkSnapshot] = useState<WorkSnapshot<{items: WorkInboxItem[]; cursor: string | null; summary: WorkInboxSummary | null}> | null>(null);
     const [agentSnapshot, setAgentSnapshot] = useState<WorkSnapshot<OrgAgent[]> | null>(null);
     const [projectSnapshot, setProjectSnapshot] = useState<WorkSnapshot<{items: Project[]; cursor: string | null}> | null>(null);
     const [projectLoading, setProjectLoading] = useState(false);
@@ -60,6 +60,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const work = currentWorkSnapshot(workSnapshot, readScope);
     const items = work?.items ?? [];
     const cursor = work?.cursor ?? null;
+    const summary = work?.summary ?? null;
     const agents = currentWorkSnapshot(agentSnapshot, readScope) ?? [];
     const projectChoices = currentWorkSnapshot(projectSnapshot, readScope);
     const projects = projectChoices?.items ?? [];
@@ -122,7 +123,8 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         setForbidden(false);
         try {
             const applied = filters.current;
-            let page = await api.workInbox(workspaceId, after, applied);
+            let page = await api.workInbox(workspaceId, after, applied, !after);
+            const firstSummary = page.summary ?? null;
             const loaded = [...page.items];
             let count = 1;
             while (count < pages && page.next_cursor && current()) {
@@ -133,8 +135,12 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
             if (!current()) return;
             setWorkSnapshot(previous => {
                 if (!current()) return previous;
-                const existing = currentWorkSnapshot(previous, scope)?.items ?? [];
-                return {scope, value: {items: Array.from(new Map((after ? [...existing, ...loaded] : loaded).map(item => [item.id, item])).values()), cursor: page.next_cursor}};
+                const existing = currentWorkSnapshot(previous, scope);
+                return {scope, value: {
+                    items: Array.from(new Map((after ? [...(existing?.items ?? []), ...loaded] : loaded).map(item => [item.id, item])).values()),
+                    cursor: page.next_cursor,
+                    summary: after ? existing?.summary ?? null : firstSummary,
+                }};
             });
             loadedPages.current = after ? loadedPages.current + count : count;
         }
@@ -445,6 +451,14 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         <UiButton variant="quiet" className="work-inbox-clear" onClick={clearFilters}>Clear filters</UiButton>
       </div>}
     </form>}
+    {summary && <details className="work-inbox-overview">
+      <summary><span>Summary for this view</span><small>{workSummaryScopeLabel(summary)}</small></summary>
+      <div className="work-inbox-overview-counts">{boardColumns.map(([key, label]) =>
+        <div key={key}><span>{label}</span><strong>{summary.board_counts[key as keyof WorkInboxSummary['board_counts']]}</strong></div>)}</div>
+      <p>{summary.waiting_decisions} waiting for review · {summary.blocked_work} blocked · {summary.unverified_reports} unverified reports</p>
+      <p>{summary.recorded_outcomes.advice_reviewed} advice reviews recorded · {summary.recorded_outcomes.manual_completion_reported} human completion reports (not verified)</p>
+      <p>{workSummaryAgentActivity(summary)}</p>
+    </details>}
     {error && <div className="work-inbox-notice work-inbox-error" role="alert">
       <div><strong>Tasks could not be refreshed.</strong>
         <p>{error}</p>

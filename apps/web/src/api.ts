@@ -91,6 +91,21 @@ export type WorkInboxItem = {work_readiness?: string | null; owner_issue?: TaskO
   unfinished_prerequisites?: number; projects?: {id: string; name: string}[]};
 export type WorkInboxFilters = {kind?:'standalone'|'mission';owner?:'mine'|'agent'|'unassigned';
   project_id?:string;tag?:string;q?:string;attention?:'true'};
+export type WorkInboxBoardCounts = Record<'todo' | 'progress' | 'review' | 'attention' | 'outcomes', number>;
+export type WorkInboxRunStateCounts = {queued: number; dispatching: number; unknown: number; completed: number; cancelled: number; other: number};
+export type WorkInboxSummary = {
+  schema_version: 1;
+  scope: {workspace_id: string; filters: WorkInboxFilters; kind: 'filtered_first_page_scan'};
+  observed_at: string; scan_limit: number; scanned_count: number; matched_count: number;
+  complete: boolean; total: number | null; board_counts: WorkInboxBoardCounts;
+  business_state_counts: Record<string, number>; qa_state_counts: Record<string, number>;
+  waiting_decisions: number; blocked_work: number; unverified_reports: number;
+  recorded_outcomes: {advice_reviewed: number; manual_completion_reported: number};
+  assigned_agent_profiles: {agent_id: string; enabled: boolean | null; task_count: number;
+    board_counts: WorkInboxBoardCounts; model_run_counts: WorkInboxRunStateCounts & {admitted: number; running: number}}[];
+  model_runs: {available: boolean; scope: string; state_counts: WorkInboxRunStateCounts; admitted: number; running: number};
+};
+export type WorkInboxPage = {items: WorkInboxItem[]; next_cursor: string | null; summary?: WorkInboxSummary};
 export type ManualTaskProgress = {id: string; action: string; note: string; from_state: string; to_state: string; task_version: number; actor_is_current_user: boolean; created_at: string};
 export type ModelConnection = {id: string; workspace_id: string; name: string; provider_kind: string;
   transport: string; base_url: string; enabled: boolean; version: number; credential_saved: boolean;
@@ -976,12 +991,13 @@ export const api = {
     const query = params.toString();
     return request<{items: ManualTask[]; next_cursor: string | null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks${query ? '?' + query : ''}`);
   },
-  workInbox: (wid:string, after?:string, filters:WorkInboxFilters = {}) => {
+  workInbox: (wid:string, after?:string, filters:WorkInboxFilters = {}, includeSummary = false) => {
     const params = new URLSearchParams();
     if (after) params.set('after', after);
     for (const [key,value] of Object.entries(filters)) if (value) params.set(key,value);
+    if (includeSummary && !after) params.set('include_summary', 'true');
     const query = params.toString();
-    return metadataRead<{items:WorkInboxItem[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/work-inbox${query?'?'+query:''}`);
+    return metadataRead<WorkInboxPage>(`/workspaces/${encodeURIComponent(wid)}/work-inbox${query?'?'+query:''}`);
   },
   workTags: (wid:string) => request<{items:string[]}>(`/workspaces/${encodeURIComponent(wid)}/work-tags`),
   markTaskAttentionRead: (wid:string, tid:string, cue:string) => request<{cue:string;read:boolean}>(

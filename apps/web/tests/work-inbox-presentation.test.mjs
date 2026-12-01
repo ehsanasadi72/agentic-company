@@ -15,6 +15,7 @@ const {
   normalizeWorkFilters, selectWorkQuickView, workQuickView,
   removeWorkFilter, workFilterChips, workInboxResultState,
   currentWorkSnapshot, workReadScopeMatches, retainWorkAfterFailure,
+  workSummaryScopeLabel, workSummaryAgentActivity,
 } = helperModule.exports;
 
 test('quick views replace ownership and attention without dropping the applied search or project', () => {
@@ -162,4 +163,43 @@ test('only same-context HTTP server failures may retain previously loaded Work d
     { ...scope, access: null }, { ...scope, access: { ...access } },
     { ...scope, epoch: 2 }, { ...scope, context: 4 }, { ...scope, key: 'another-scope' },
   ]) assert.equal(retainWorkAfterFailure(503, scope, current), false);
+});
+
+const summaryFixture = (overrides = {}) => ({
+  complete: false,
+  total: null,
+  scanned_count: 200,
+  assigned_agent_profiles: [{agent_id: 'idle-agent', enabled: true, task_count: 2}],
+  model_runs: {available: true, state_counts: {
+    queued: 2, dispatching: 1, unknown: 1, completed: 3, cancelled: 0, other: 0,
+  }},
+  ...overrides,
+});
+
+test('bounded Work summaries never claim a workspace-wide total', () => {
+  assert.equal(workSummaryScopeLabel(summaryFixture()),
+    'Checked 200 matching tasks; more may exist. Counts are not workspace totals.');
+  assert.equal(workSummaryScopeLabel(summaryFixture({complete: true, total: 1, scanned_count: 1})),
+    '1 matching task in this view');
+  assert.equal(workSummaryScopeLabel(summaryFixture({complete: true, total: 3, scanned_count: 3})),
+    '3 matching tasks in this view');
+});
+
+test('Agent activity counts only recorded runs and does not call an idle profile running', () => {
+  assert.equal(workSummaryAgentActivity(summaryFixture()),
+    '1 assigned agent profile · 2 queued · 1 dispatching · 1 unknown outcome');
+  assert.doesNotMatch(workSummaryAgentActivity(summaryFixture()), /running/i);
+  assert.equal(workSummaryAgentActivity(summaryFixture({
+    assigned_agent_profiles: [{agent_id: 'idle-agent', enabled: true, task_count: 0}],
+    model_runs: {available: true, state_counts: {
+      queued: 0, dispatching: 0, unknown: 0, completed: 0, cancelled: 0, other: 0,
+    }},
+  })), '1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes');
+  assert.equal(workSummaryAgentActivity(summaryFixture({assigned_agent_profiles: []})),
+    'No agent profiles are assigned in this view.');
+  assert.equal(workSummaryAgentActivity(summaryFixture({
+    model_runs: {available: false, state_counts: {
+      queued: 0, dispatching: 0, unknown: 0, completed: 0, cancelled: 0, other: 0,
+    }},
+  })), 'Private model-run counts are unavailable for this identity.');
 });
