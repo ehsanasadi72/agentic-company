@@ -2445,8 +2445,8 @@
     },
     "FND-05": {
       "status": "in_progress",
-      "branch": "feat/native-platform-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
+      "branch": "feat/complete-m0-m1",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
       "local_reason": null,
       "evidence": [],
@@ -5915,7 +5915,7 @@
     "API-02": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "a60e6db80fe70f964a6d32a4e7ce54e777af1360",
       "local_reason": null,
       "evidence": [],
@@ -11543,7 +11543,7 @@
     "UX-02": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "85822f79a095cad6e4dacc91fafbe32ed642cf15",
       "local_reason": null,
       "evidence": [],
@@ -11552,7 +11552,7 @@
     "UX-03": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "880b5ca27406ac1ea3d6b353f4c8e9d441aade87",
       "local_reason": null,
       "evidence": [],
@@ -11561,7 +11561,7 @@
     "UX-05": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
       "local_reason": null,
       "evidence": [],
@@ -11570,7 +11570,7 @@
     "UX-06": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
       "local_reason": null,
       "evidence": [],
@@ -11579,7 +11579,7 @@
     "UX-07": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "5536b59cc87fb8c71eb094580a20fa2a0078dcec",
       "local_reason": null,
       "evidence": [],
@@ -11588,7 +11588,7 @@
     "UX-09": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "94860ba48b220237b506981e34a4db4e7aedbe7d",
       "local_reason": null,
       "evidence": [],
@@ -11597,7 +11597,7 @@
     "UX-04": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
       "local_reason": null,
       "evidence": [],

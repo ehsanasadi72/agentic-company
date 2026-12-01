@@ -4,7 +4,7 @@
     "A-01": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -13,7 +13,7 @@
     "A-02": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "edc44f351658e93ada8c16cbbd0901bdcd50e699",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -22,7 +22,7 @@
     "E-FND-01": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -31,7 +31,7 @@
     "E-FND-02": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -40,7 +40,7 @@
     "E-FND-03": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -49,7 +49,7 @@
     "E-FND-04": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
@@ -58,7 +58,7 @@
     "E-GATE-00": {
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
       "commit": "65487d0fd2bcff945f4015463e2048971b98682e",
       "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],

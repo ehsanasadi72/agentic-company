@@ -34,16 +34,16 @@ const PREFLIGHT_NEXT_STEPS: Record<string, string> = {
 };
 
 function remediationMessage(check: ActionReadinessView['checks'][number]): string | null {
-  switch (check.remediation?.kind) {
+  const remediation = check.remediation;
+  if (!remediation) return null;
+  switch (remediation.kind) {
     case 'ask_admin':
       return 'Ask a workspace administrator to resolve this prerequisite, then refresh readiness.';
     case 'select_agent':
       return 'Choose an enabled Agent for this scope, then refresh readiness.';
     case 'open_route':
-      return PREFLIGHT_NEXT_STEPS[check.remediation.route_key ?? '']
+      return PREFLIGHT_NEXT_STEPS[remediation.route_key ?? '']
         ?? 'Open the related workspace item and refresh its exact preflight.';
-    default:
-      return null;
   }
 }
 
