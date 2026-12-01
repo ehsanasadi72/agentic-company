@@ -79,7 +79,11 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
     // Keep a new request compact, then grow only as its actual text needs more room.
     useEffect(() => {
         const field = promptField.current;
-        if (field) {field.style.height = 'auto'; field.style.height = `${Math.min(154, Math.max(38, field.scrollHeight))}px`;}
+        if (field) {
+            const minHeight = window.matchMedia('(max-width: 360px)').matches ? 62 : 38;
+            field.style.height = 'auto';
+            field.style.height = `${Math.min(154, Math.max(minHeight, field.scrollHeight))}px`;
+        }
     }, [assistantDraft]);
     const open = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
