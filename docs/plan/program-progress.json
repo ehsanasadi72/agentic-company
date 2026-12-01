@@ -1,4 +1,14 @@
 {
   "schema_version": 1,
-  "tasks": {}
+  "tasks": {
+    "A-01": {
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
+      "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Target mission contract and evidence semantics specified in EXECUTION_ASSURANCE.md. Detailed contract review and required plan/docs evidence remain open."
+    }
+  }
 }

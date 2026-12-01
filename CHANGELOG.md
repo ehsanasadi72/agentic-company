@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Begin API-02 with opt-in first-page scoped Work summaries: explicit scan bounds and nullable totals, current business/QA classifications, recorded outcomes and assigned-profile counts without treating them as running agents. Record FND-05 and A-01 as in progress, not accepted.
+
 - Unify the delivery program into M0-M9 without discarding the original task ledger; specify 17 execution-assurance requirements, add an evidence-aware program status and dependency checker, and publish English target architecture and roadmap diagrams. The FND-05 visual checklist is prepared but not accepted.
 
 - Document the proposed workspace GitOps, immutable releases, native registries and protocol gateways, and Keycloak identity roadmap; preserve the original implementation ledger and distinguish planned scope from implemented capabilities.

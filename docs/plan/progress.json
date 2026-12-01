@@ -2444,13 +2444,13 @@
       "notes": "FND-04 source inventory complete. Catalog + 17 focused tests; strict docs and submitted-file public-text/whitespace scans. Five blobs verified against remote source commit. Root reviewed action/scope/budget distinctions and checked named direct-model predicates. Live/provider/runtime acceptance remains separate."
     },
     "FND-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
+      "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Visual target source checklist prepared in VISUAL_TARGET.md. Same-fixture image review and required plan/docs evidence remain open."
     },
     "GATE-00": {
       "status": "not_started",
@@ -5913,13 +5913,13 @@
       "notes": "Finite C5 action-readiness route reuses current pure admission and exact family predicates. Private/Project scope, keyless manual save, no-write snapshots, stale-start rejection, active prompt Skills, no-store and redacted scoped remedies are verified. Root and independent source review resolved false-ready and over-restrictive task predicates; final root54cases passed. No migration/new execution authority."
     },
     "API-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/native-platform-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "First bounded Work inbox summary slice submitted: optional first-page snapshot, explicit truncation, board and recorded outcome counts, scoped assignments. Owner-private run counts, full consumer integration and required PostgreSQL evidence remain open. No completion claimed."
     },
     "GATE-01": {
       "status": "not_started",

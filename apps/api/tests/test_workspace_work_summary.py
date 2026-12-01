@@ -1,0 +1,121 @@
+"""The inbox summary is scoped business-work evidence, not an execution metric."""
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+
+from agentic_company.db import AgentProfileRow, MissionTaskRow, ProjectRow, ProjectTaskLinkRow
+from agentic_company.main import create_app
+from agentic_company.workspace_work_summary import work_column
+from test_security import grant, secured, signing_key, workspace  # noqa: F401
+
+
+def test_summary_matches_filtered_work_and_preserves_recorded_outcomes(tmp_path):
+    with TestClient(create_app(f"sqlite:///{tmp_path / 'work-summary.db'}")) as client:
+        wid = client.post("/api/workspaces", json={"name": "First", "blueprint_id": "blank"}).json()["id"]
+        other = client.post("/api/workspaces", json={"name": "Other", "blueprint_id": "blank"}).json()["id"]
+        aid, idle, pid = str(uuid4()), str(uuid4()), str(uuid4())
+        now = datetime.now(timezone.utc)
+        reported, pending, foreign = str(uuid4()), str(uuid4()), str(uuid4())
+        with client.app.state.security.factory.begin() as session:
+            session.add_all([
+                AgentProfileRow(id=aid, workspace_id=wid, name="Assigned", role="Researcher", enabled=True),
+                AgentProfileRow(id=idle, workspace_id=wid, name="Idle", role="Writer", enabled=True),
+                ProjectRow(id=pid, workspace_id=wid, name="Scoped project",
+                           request_key=str(uuid4()), request_digest="a" * 64),
+            ])
+            session.flush()
+            session.add_all([
+                MissionTaskRow(id=reported, workspace_id=wid, task_key="reported", title="Reported work",
+                               expected_result="Result", state="human_reported_done",
+                               owner_principal_id="local-operator", created_at=now),
+                MissionTaskRow(id=pending, workspace_id=wid, task_key="pending", title="Pending work",
+                               expected_result="Result", owner_agent_id=aid,
+                               created_at=now - timedelta(seconds=1)),
+                MissionTaskRow(id=foreign, workspace_id=other, task_key="foreign", title="Other work",
+                               expected_result="Result", state="blocked", created_at=now),
+            ])
+            session.flush()
+            session.add(ProjectTaskLinkRow(workspace_id=wid, project_id=pid, task_id=pending))
+        route = f"/api/workspaces/{wid}/work-inbox"
+        default = client.get(route).json()
+        assert "summary" not in default
+        response = client.get(route, params={"include_summary": True, "limit": 1})
+        assert response.is_success, response.text
+        assert response.headers["cache-control"] == "no-store"
+        body = response.json()
+        assert len(body["items"]) == 1 and body["next_cursor"] == reported
+        summary = body["summary"]
+        assert summary["total"] == 2 and summary["complete"] is True
+        assert summary["matched_count"] == 2
+        assert summary["board_counts"] == {"todo": 1, "progress": 0, "review": 0, "attention": 0, "outcomes": 1}
+        assert summary["recorded_outcomes"] == {"advice_reviewed": 0, "manual_completion_reported": 1}
+        assert summary["model_runs"]["available"] is False
+        assert [row["agent_id"] for row in summary["assigned_agent_profiles"]] == [aid]
+        assert summary["assigned_agent_profiles"][0]["board_counts"]["todo"] == 1
+        assert summary["assigned_agent_profiles"][0]["enabled"] is True
+        assert idle not in response.text and foreign not in response.text
+        scoped = client.get(route, params={"project_id": pid, "include_summary": True}).json()
+        assert scoped["summary"]["total"] == 1
+        assert [row["id"] for row in scoped["items"]] == [pending]
+        mine = client.get(route, params={"owner": "mine", "include_summary": True}).json()
+        assert mine["summary"]["total"] == 1
+        assert mine["summary"]["assigned_agent_profiles"] == []
+        assert client.get(route, params={"after": reported, "include_summary": True}).status_code == 422
+        assert client.get(route, params={"after": reported}).json()["items"][0]["id"] == pending
+        assert client.get(route, params={"q": "Other", "include_summary": True}).json()["summary"]["total"] == 0
+
+
+def test_bounded_summary_is_not_a_workspace_total(tmp_path):
+    with TestClient(create_app(f"sqlite:///{tmp_path / 'bounded.db'}")) as client:
+        wid = client.post("/api/workspaces", json={"name": "Bounded", "blueprint_id": "blank"}).json()["id"]
+        now = datetime.now(timezone.utc)
+        with client.app.state.security.factory.begin() as session:
+            session.add_all([MissionTaskRow(workspace_id=wid, task_key=f"task-{i}", title=f"Task {i}",
+                                            expected_result="Result", state="blocked",
+                                            created_at=now + timedelta(seconds=i))
+                             for i in range(205)])
+        route = f"/api/workspaces/{wid}/work-inbox"
+        for attention in (False, True):
+            response = client.get(route, params={"include_summary": True, "limit": 3, "attention": attention})
+            assert response.is_success, response.text
+            body = response.json()
+            assert len(body["items"]) == 3 and body["next_cursor"]
+            summary = body["summary"]
+            assert summary["complete"] is False and summary["total"] is None
+            assert summary["scanned_count"] == summary["matched_count"] == 200
+            assert summary["board_counts"]["attention"] == 200
+
+
+def test_summary_uses_existing_workspace_authorization(secured):
+    client, app, token, _ = secured
+    first = workspace(client, token)
+    other = workspace(client, token, "Separate")
+    grant(client, token, first, "reader", "viewer")
+    reader = {"Authorization": "Bearer " + token("reader")}
+    with app.state.security.factory.begin() as session:
+        session.add_all([
+            MissionTaskRow(workspace_id=first, task_key="visible", title="Visible",
+                           expected_result="Result"),
+            MissionTaskRow(workspace_id=other, task_key="private", title="Separate secret",
+                           expected_result="Result", state="blocked"),
+        ])
+    route = f"/api/workspaces/{first}/work-inbox"
+    assert client.get(route, params={"include_summary": True}).status_code == 401
+    result = client.get(route, params={"include_summary": True}, headers=reader)
+    assert result.is_success, result.text
+    assert result.json()["summary"]["total"] == 1
+    assert "Separate secret" not in result.text
+    denied = client.get(route.replace(first, other), params={"include_summary": True}, headers=reader)
+    assert denied.status_code in {403, 404}
+    assert "summary" not in denied.json()
+
+
+def test_projection_precedence_matches_current_work_board():
+    assert work_column("reviewed", "earlier_plan", 0, None, None) == "attention"
+    assert work_column("pending", None, 1, None, None) == "attention"
+    assert work_column("pending", None, 0, {"code": "missing_capability"}, None) == "attention"
+    assert work_column("human_reported_done", None, 0, None, None) == "outcomes"
+    assert work_column("active", None, 0, None, {"state": "functional_qa_failed"}) == "review"
+    assert work_column("active", None, 0, None, {"state": "review_accepted"}) == "progress"
+    assert work_column("active", None, 0, None, {"state": "future_unknown"}) == "attention"

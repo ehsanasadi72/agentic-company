@@ -7,7 +7,7 @@ import json
 from typing import Literal
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -19,6 +19,7 @@ from agentic_company.manual_task_relationships import count_unfinished_prerequis
 from agentic_company.mission_tasks import MAX_ATTEMPTS, pending_dependencies
 from agentic_company.task_work_status import QA_REVIEW_STATES, approved_plans, assignment_issues, qa_summaries, work_readiness
 from agentic_company.task_tags import register_task_tag_routes, tags_by_task, task_tag
+from agentic_company.workspace_work_summary import prepare_summary_snapshot, summarize_work
 
 
 ATTENTION_STATES = {"blocked", "needs_changes"}
@@ -107,7 +108,7 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
             return {"cue": cue, "read": True}
 
     @app.get("/api/workspaces/{workspace_id}/work-inbox")
-    def list_work(workspace_id: str, request: Request,
+    def list_work(workspace_id: str, request: Request, response: Response,
                   limit: int = Query(default=25, ge=1, le=100),
                   after: UUID | None = None,
                   kind: Literal["standalone", "mission"] | None = None,
@@ -115,9 +116,16 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                   attention: bool = False,
                   project_id: UUID | None = None,
                   tag: str | None = Query(default=None, min_length=1, max_length=80),
-                  q: str | None = Query(default=None, min_length=1, max_length=120)):
+                  q: str | None = Query(default=None, min_length=1, max_length=120),
+                  include_summary: bool = False):
         actor = principal(request)
+        if include_summary and after is not None:
+            raise HTTPException(422, "Request the work summary on the first page.")
         with factory() as session:
+            if include_summary:
+                prepare_summary_snapshot(session)
+                response.headers["Cache-Control"] = "no-store"
+            observed_at = datetime.now(timezone.utc)
             if session.get(WorkspaceRow, workspace_id) is None:
                 raise HTTPException(404, "Workspace not found")
             statement = select(MissionTaskRow).where(MissionTaskRow.workspace_id == workspace_id)
@@ -173,10 +181,16 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                 assignments = assignment_issues(session, workspace_id, checked)
                 qa = qa_summaries(session, workspace_id, checked)
                 plans = approved_plans(session, workspace_id, checked)
+                readiness_by_task = {row.id: work_readiness(
+                    row, plans, assignments.get(row.id), counts.get(row.id, 0), MAX_ATTEMPTS
+                ) for row in checked}
+                all_cues = {row.id: attention_cue(
+                    row, readiness_by_task[row.id], counts.get(row.id, 0),
+                    assignments.get(row.id), qa.get(row.id)
+                ) for row in checked}
                 page, cues, next_cursor = [], {}, None
-                for index, row in enumerate(rows[:SCAN_SIZE]):
-                    readiness = work_readiness(row, plans, assignments.get(row.id), counts.get(row.id, 0), MAX_ATTEMPTS)
-                    cue = attention_cue(row, readiness, counts.get(row.id, 0), assignments.get(row.id), qa.get(row.id))
+                for index, row in enumerate(checked):
+                    cue = all_cues[row.id]
                     if cue:
                         page.append(row)
                         cues[row.id] = cue
@@ -184,13 +198,29 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                         next_cursor = row.id if index + 1 < len(rows) else None
                         break
             else:
-                rows = list(session.scalars(statement.limit(limit + 1)))
-                page = rows[:limit]
-                counts = inbox_waits(session, workspace_id, page)
-                assignments = assignment_issues(session, workspace_id, page)
-                qa = qa_summaries(session, workspace_id, page)
+                scan_limit = SCAN_SIZE if include_summary else limit
+                rows = list(session.scalars(statement.limit(scan_limit + 1)))
+                checked = rows[:scan_limit]
+                page = checked[:limit]
+                counts = inbox_waits(session, workspace_id, checked)
+                assignments = assignment_issues(session, workspace_id, checked)
+                qa = qa_summaries(session, workspace_id, checked)
                 next_cursor = page[-1].id if len(rows) > limit else None
-                plans = approved_plans(session, workspace_id, page)
+                plans = approved_plans(session, workspace_id, checked)
+                readiness_by_task = {row.id: work_readiness(
+                    row, plans, assignments.get(row.id), counts.get(row.id, 0), MAX_ATTEMPTS
+                ) for row in checked}
+            summary = None
+            if include_summary:
+                matched = [row for row in checked if not attention or all_cues[row.id]]
+                summary = summarize_work(
+                    session, workspace_id, matched, readiness_by_task, counts, assignments, qa,
+                    scanned_count=len(checked), complete=len(rows) <= SCAN_SIZE,
+                    scan_limit=SCAN_SIZE, observed_at=observed_at,
+                    filters={"kind": kind, "owner": owner, "attention": attention,
+                             "project_id": str(project_id) if project_id else None,
+                             "tag": tag, "q": q.strip() if q and q.strip() else None},
+                )
             projects = inbox_projects(session, workspace_id, page)
             labels = tags_by_task(session, workspace_id, [row.id for row in page])
             if attention and cues:
@@ -205,7 +235,7 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                 "mission_id": row.mission_id, "title": row.title,
                 "expected_result": row.expected_result, "state": row.state,
                 "unfinished_prerequisites": counts.get(row.id, 0),
-                "work_readiness": work_readiness(row, plans, assignments.get(row.id), counts.get(row.id, 0), MAX_ATTEMPTS),
+                "work_readiness": readiness_by_task[row.id],
                 "tags": labels.get(row.id, []), "owner_issue": assignments.get(row.id), "functional_qa": qa.get(row.id),
                 "projects": projects[row.id],
                 "owner_agent_id": row.owner_agent_id,
@@ -217,4 +247,5 @@ def register_task_inbox_routes(app: FastAPI, factory: sessionmaker) -> None:
                 "created_at": row.created_at,
                 **({"attention": {"cue": cues[row.id], "read": receipts.get(row.id) == cues[row.id]}} if attention else {}),
             } for row in page],
-                "next_cursor": next_cursor}
+                "next_cursor": next_cursor,
+                **({"summary": summary} if include_summary else {})}
