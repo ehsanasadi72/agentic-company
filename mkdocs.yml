@@ -15,6 +15,7 @@ extra_css:
   - assets/product.css
 nav:
   - Home: index.md
+  - Capabilities: FEATURES.md
   - Quickstart: DEPLOYMENT.md
   - First workspace: WORKSPACE.md
   - Connect a model: MODEL_CONNECTIONS.md
@@ -33,6 +34,7 @@ nav:
   - Native platform plan:
       - Start here: plan/README.md
       - Unified program roadmap: plan/PROGRAM_ROADMAP.md
+      - Branch integration: plan/INTEGRATION.md
       - Execution assurance: plan/EXECUTION_ASSURANCE.md
       - Visual target checkpoint: plan/VISUAL_TARGET.md
       - Source baseline: plan/BASELINE.md

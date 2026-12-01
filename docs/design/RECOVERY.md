@@ -11,7 +11,7 @@ The current task is to restore the supplied workspace-experience-v2 design faith
 | Shared ancestor | `751d8cc1719d55b449da1f874969a9931533a3e7` |
 | Recovery branch | `feat/workspace-design-recovery`, based on the production implementation |
 
-The branches diverged: the feature is five commits ahead and one behind the design reference. The missing ecosystem document belongs to the unmerged design-only commit. Preserve the useful feature work rather than resetting the branch or assuming every difference is a regression.
+The branches diverged: the feature is five commits ahead and one behind the design reference. At the original fork, the missing ecosystem document belonged to the unmerged design-only commit. The native candidate now retains the [ecosystem research](ECOSYSTEM.md) and its later implementation records; the [integration checkpoint](../plan/INTEGRATION.md) records this reconciliation without claiming the design PR was merged. Preserve the useful feature work rather than resetting the branch or assuming every difference is a regression.
 
 The latest supplied target screenshot governs composition. The [reference](prototype/index.html), [redesign specification](REDESIGN.md), current semantic tokens and shared UI primitives supply the implementation details. Backend records and authorization govern content, states and available actions. If a reference assumes data the API does not expose, document the substitution; do not invent a finished output, active agent, activity event, count or permission.
 

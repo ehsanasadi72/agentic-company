@@ -6,6 +6,8 @@ Keep one integration owner for the repository. That owner freezes C1–C9, selec
 
 The recovery integration branch is `feat/workspace-design-recovery`, based on Codex feature commit `55fdb1c4629b6f0fc5b1eb37fd926e4d67e6d10e`. Its implementation and planning package are reviewed together against `feat/workspace-first-work`; the design authority remains `design/workspace-experience-v2` at `a91815fffd0259341eccabc9c007e3706dfc2cb8`. While the recovery draft PR is pending, a dependent implementation branch can start from its exact reviewed head. The coordinator must state the intended PR base in the assignment. After integration into the normal development branch, update the execution base; do not keep building on an obsolete stacked branch. No merge or production deployment is implied by this planning package.
 
+For branch promotion and exact-head evidence, read the [integration checkpoint](INTEGRATION.md). Historical base references above remain evidence; verify the live expected head before assigning or pushing work.
+
 ## Selecting work
 
 ```bash

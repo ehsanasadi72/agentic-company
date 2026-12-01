@@ -1,5 +1,7 @@
 # Workspace redesign specification
 
+The [ecosystem reference record](ECOSYSTEM.md) retains the design-only research and proposed adaptations. Use it as inspiration tied to an observable journey, not evidence that third-party runtimes or adapters are implemented.
+
 **Current implementation authority:** the supplied workspace-experience-v2 target is fixed for this recovery. Follow [RECOVERY.md](RECOVERY.md) before applying the general redesign options below. Production content and permissions remain authoritative.
 
 

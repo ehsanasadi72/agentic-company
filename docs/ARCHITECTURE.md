@@ -1,5 +1,7 @@
 # Architecture
 
+## Current application
+
 The browser talks to the FastAPI service over the same origin. PostgreSQL stores application state, provenance, authorization and queue records. Agents are workspace business identities. They have separately configured models, Skills and tool grants. Humans authenticate with OIDC in the server profile and receive workspace grants.
 
 - **Work and execution:** a Project can group Goals, Tasks and Missions. A Mission can generate a versioned task plan. Dependencies, ownership, model run state and external effects have their own records. A task's business status is distinct from the status of a model response.
@@ -10,8 +12,12 @@ The browser talks to the FastAPI service over the same origin. PostgreSQL stores
 
 The [deployment guide](DEPLOYMENT.md) describes the Local and OIDC profiles. [Public readiness](PUBLIC_READINESS.md) tracks the intended extension and production paths.
 
+## Native authority boundary
+
+The work domain, native admission, scoped context, run state, external effects and exact decisions remain under application authority. Model endpoints supply inference, and external protocols expose reviewed capabilities. The development candidate adds scoped run inspection and action readiness; this does not establish a universal executor or full budget coverage for every retained direct path. See the [current action-path map](plan/ACTION_PATHS.md) and [capability inventory](FEATURES.md).
+
 ## Target architecture
 
 ![Native-first target architecture](assets/program-architecture.svg)
 
-The target extends the current implementation with [mission contracts and verified delivery](plan/EXECUTION_ASSURANCE.md), [workspace version control](plan/WORKSPACE_VERSION_CONTROL.md), [registries and protocol gateways](plan/INTEROPERABILITY.md) and [Keycloak integration](plan/KEYCLOAK_IDENTITY.md). See the [unified roadmap](plan/PROGRAM_ROADMAP.md). This diagram is a target, not a deployment topology or claim of current capability.
+The target extends the current implementation with [mission contracts and verified delivery](plan/EXECUTION_ASSURANCE.md), [workspace version control](plan/WORKSPACE_VERSION_CONTROL.md), [registries and protocol gateways](plan/INTEROPERABILITY.md) and [Keycloak integration](plan/KEYCLOAK_IDENTITY.md). See the [unified roadmap](plan/PROGRAM_ROADMAP.md). This diagram is a target, not a deployment topology or claim of current capability. The mission contract, native harness and verified delivery define the core flow; Workspace GitOps, native registries, AgentOps and identity/policy govern it. Protocol adapters are optional and do not own the work state.

@@ -1,16 +1,34 @@
 # Agentic Company
 
-**Build, run, govern and evolve an agentic organization.**
+**Build. Run. Govern. Evolve.**
 
-Agentic Company is a self-hosted, native-first operating system for AI-assisted organizations. Describe an outcome, approve a scoped plan, delegate bounded work, inspect actual evidence and review the exact result. The goal is reliable execution of the requested work, not an agent's unsupported claim of completion.
+A self-hosted, native-first workspace for building and operating an agentic organization. Define an outcome, organize specialists, delegate scoped work, inspect evidence and review the exact result. A fluent completion report is not proof of completion.
+
+[Quickstart](#try-the-candidate-locally) · [Capabilities](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/plan/PROGRAM_ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ![Agentic Company target architecture](docs/assets/program-architecture.svg)
 
-The platform owns its Agent identities, lifecycle, execution harness, collaboration, tools, context, memory, deliverables and approval decisions. The following architecture and roadmap describe the target; see Alpha scope below for current behavior.
+*Target architecture, not a deployed topology or a claim that every capability is available.*
+
+## Product at a glance
+
+| Build | Run | Govern | Evolve |
+| --- | --- | --- | --- |
+| Workspaces, Projects, Goals, Agent profiles and Skills | Assistant conversations, Tasks, Missions and bounded native execution | Scope, model budgets, exact reviews, provenance and audit | Target: versioned workspace configuration, evaluation, memory and controlled releases |
+
+Agentic Company owns the work lifecycle and authority. Models provide inference; tools provide explicitly authorized capabilities. Neither an external agent framework nor a protocol adapter owns the native work state.
 
 ## Project status
 
-This branch contains the first self-hosted alpha candidate. Its source is staged for review and clean-install verification.
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`d5bacbc`](https://github.com/ehsanasadi72/agentic-company/commit/d5bacbcf916e86cb48e9b1c8a974fc55d616fa17) on 2026-12-01, the canonical program records **8/171 accepted cards (4.7%)**, with 3 in progress.
+
+- **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
+- **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.
+- **Development candidate:** recovered Home/Work/Mission experience, scoped action readiness, native run inspection, evidence accounting and initial Work summary. Some slices remain under review.
+- **Experimental:** network/OIDC deployment, workspace administration and approved MCP catalog discovery. Live identity/provider and production acceptance require separate evidence.
+- **Planned:** generic mission contracts and immutable reviewed delivery, full native registries, Workspace GitOps, protocol adapters, controlled automation and evaluation.
+
+See the [capability inventory](docs/FEATURES.md), [public readiness](docs/PUBLIC_READINESS.md) and [branch integration record](docs/plan/INTEGRATION.md). CI and Documentation passed on the cited source; skipped service checks are not acceptance.
 
 ## Try the candidate locally
 
@@ -24,39 +42,65 @@ make local-smoke
 python3 scripts/demo_workspace.py
 ```
 
-Open the printed **Sample tasks** link. The fictional workshop project includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for your review. Run `make local-down` to stop the services and keep the data. [Deployment and troubleshooting](docs/DEPLOYMENT.md)
+Open the printed **Sample tasks** link. The fictional workshop project includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for your review. Run `make local-down` to stop the services and keep the data.
 
-For a software example, seed a preview release project with `python3 scripts/demo_workspace.py --scenario software`. Its release notes task waits for recorded API health evidence. Both examples can share the same Local workspace. [Walk through the examples](docs/WORKSPACE.md)
+For a software example, seed a preview release project with `python3 scripts/demo_workspace.py --scenario software`. Its release notes task waits for recorded API health evidence. Both examples can share the same Local workspace.
 
-## Alpha scope
+[Deployment and troubleshooting](docs/DEPLOYMENT.md) · [Workspace walkthrough](docs/WORKSPACE.md)
 
-- **Available in Local.** Workspaces, Projects, tasks with owners and prerequisites, and versioned Knowledge. The sample runs without a model key.
-- **Requires configuration.** Assistant replies and agent consultations use an assigned model profile with capacity, pricing, and workspace budget.
-- **Experimental.** Network installations with OIDC and workspace administration, and discovery of approved MCP servers.
-- **Planned.** Invoking remote MCP tools from an agent run and installing third-party plugins. [Public readiness](docs/PUBLIC_READINESS.md)
+## Architecture
 
-- [Alpha roadmap](docs/ROADMAP.md)
+The current application uses a React/Vite workspace, FastAPI service, PostgreSQL and explicit worker roles. Business task status, model execution, authorization, cost, QA and external effects retain distinct authoritative records.
 
+The target connects a **Mission Contract → Native Agent Harness → Verified Delivery**. Workspace context, native registries, versioned configuration, AgentOps and identity/policy govern that path. The protocol gateway is an optional interoperability boundary for MCP, A2A, ACP and reviewed interaction/event adapters, not a replacement for the harness.
 
-## Development roadmap
+- [Current and target architecture](docs/ARCHITECTURE.md)
+- [Native architecture and ownership](docs/plan/ARCHITECTURE.md) and [execution assurance](docs/plan/EXECUTION_ASSURANCE.md)
+- [Workspace version control](docs/plan/WORKSPACE_VERSION_CONTROL.md)
+- [Protocol interoperability](docs/plan/INTEROPERABILITY.md) and [Keycloak identity](docs/plan/KEYCLOAK_IDENTITY.md)
+
+## Product roadmap
 
 ![Agentic Company product roadmap](docs/assets/program-roadmap.svg)
 
-| Milestone | Product area |
+*Target program milestones; scheduling follows explicit task dependencies.*
+
+| Milestone | Outcome | Accepted | In progress | Completion |
+| --- | --- | ---: | ---: | ---: |
+| M0 | Foundation | 5/14 | 2 | 35.7% |
+| M1 | Workspace UX | 2/11 | 1 | 18.2% |
+| M2 | Verified Execution | 1/36 | 0 | 2.8% |
+| M3 | Team & Identity | 0/19 | 0 | 0.0% |
+| M4 | Automation | 0/15 | 0 | 0.0% |
+| M5 | Workspace GitOps | 0/18 | 0 | 0.0% |
+| M6 | Protocols & Ecosystem | 0/18 | 0 | 0.0% |
+| M7 | Evaluation & Memory | 0/12 | 0 | 0.0% |
+| M8 | Production Readiness | 0/23 | 0 | 0.0% |
+| M9 | Release & Adoption | 0/5 | 0 | 0.0% |
+| **Total** | **Program** | **8/171** | **3** | **4.7%** |
+
+The program combines **100 core cards + 54 ecosystem cards + 17 execution-assurance cards**. No historical card is counted twice. The snapshot above counts accepted cards, not elapsed time or product readiness.
+
+```bash
+python3 scripts/program_plan.py validate
+python3 scripts/program_plan.py status
+python3 scripts/program_plan.py next --limit 8
+python3 scripts/implementation_plan.py validate
+```
+
+Priority: complete Foundation and Workspace UX acceptance while bringing forward the first native research-to-reviewed-document scenario. FND-05, API-02 and A-01 are in progress, not complete. Run only dependency-ready work with agreed file ownership and exact gates.
+
+## Documentation and development
+
+| Topic | Guide |
 | --- | --- |
-| M0 | Foundation |
-| M1 | Workspace UX |
-| M2 | Verified Execution |
-| M3 | Team & Identity |
-| M4 | Automation |
-| M5 | Workspace GitOps |
-| M6 | Protocols & Ecosystem |
-| M7 | Evaluation & Memory |
-| M8 | Production Readiness |
-| M9 | Release & Adoption |
+| Installation and sample | [Deployment](docs/DEPLOYMENT.md), [Workspace walkthrough](docs/WORKSPACE.md) |
+| Configure model and tools | [Model connections](docs/MODEL_CONNECTIONS.md), [MCP catalog](docs/MCP_CATALOG.md) |
+| Security and operations | [Operations](docs/OPERATIONS.md), [Security](SECURITY.md), [Public readiness](docs/PUBLIC_READINESS.md) |
+| Design and evidence | [Design guide](DESIGN.md), [Recovery](docs/design/RECOVERY.md), [Visual acceptance](docs/plan/VISUAL_TARGET.md) |
+| Development plan | [Unified roadmap](docs/plan/PROGRAM_ROADMAP.md), [Task index](docs/plan/TASKS.md), [Validation](docs/plan/VALIDATION.md), [Handoff](docs/plan/HANDOFF.md) |
+| Repository and releases | [Integration record](docs/plan/INTEGRATION.md), [Changelog](CHANGELOG.md), [Releasing](docs/RELEASING.md) |
 
-The [unified program roadmap](docs/plan/PROGRAM_ROADMAP.md) covers 171 planned and existing implementation/acceptance cards. It preserves the [100-card core ledger](docs/plan/TASKS.md), [ecosystem extension](docs/plan/ECOSYSTEM_EXTENSION.md) and [execution-assurance requirements](docs/plan/EXECUTION_ASSURANCE.md). Run `python3 scripts/program_plan.py status` for current accepted-card counts. Counts are not production readiness or estimated delivery time.
+Keep public repository-authored text English, preserve user-authored runtime language and distinguish actual checks from planned or skipped acceptance. See [Contributing](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
-Target capability areas: mission contracts and evidence-bound delivery, native Agent Harness and durable recovery, versioned registries, Workspace GitOps, private MCP gateway/server, A2A and ACP adapters, Keycloak identity, bounded automation, AgentOps, evaluation and memory. Optional adapters do not replace the native runtime. See the [implementation plan](docs/plan/README.md), [architecture](docs/plan/ARCHITECTURE.md), [Workspace GitOps](docs/plan/WORKSPACE_VERSION_CONTROL.md), [interoperability](docs/plan/INTEROPERABILITY.md), [identity](docs/plan/KEYCLOAK_IDENTITY.md), [validation](docs/plan/VALIDATION.md) and [design recovery](docs/design/RECOVERY.md).
-
-Repository-authored content is English. User-authored content within the application retains its language.
+Licensed under [Apache-2.0](LICENSE).

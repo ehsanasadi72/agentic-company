@@ -33,6 +33,12 @@ The application and its database run on your host. This site serves the installa
 
 ## Product direction
 
+[Explore the capability inventory](FEATURES.md) for the distinction between the published alpha, active development and planned product.
+
 ![Target platform architecture](assets/program-architecture.svg)
 
 The [unified roadmap](plan/PROGRAM_ROADMAP.md) describes the native-first target, including contract-bound delivery, versioned workspaces, registries, governance, and optional protocol interoperability. These planned capabilities are distinct from the alpha scope above.
+
+![Target product roadmap](assets/program-roadmap.svg)
+
+[Architecture](ARCHITECTURE.md) · [Program roadmap](plan/PROGRAM_ROADMAP.md) · [Development integration](plan/INTEGRATION.md)

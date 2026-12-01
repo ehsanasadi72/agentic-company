@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Refresh the product README and documentation entry points with a capability inventory, source-bound 171-card progress snapshot and current-versus-target architecture. Record branch ancestry, historical CI, the first non-force guidance integration and visual-asset provenance; preserve open acceptance gates and the editable target diagrams.
+
+- Reconcile design-reference attribution and ecosystem links without replacing the production recovery record or claiming that optional integrations ship.
+
 - Begin API-02 with opt-in first-page scoped Work summaries: explicit scan bounds and nullable totals, current business/QA classifications, recorded outcomes and assigned-profile counts without treating them as running agents. Record FND-05 and A-01 as in progress, not accepted.
 
 - Unify the delivery program into M0-M9 without discarding the original task ledger; specify 17 execution-assurance requirements, add an evidence-aware program status and dependency checker, and publish English target architecture and roadmap diagrams. The FND-05 visual checklist is prepared but not accepted.
