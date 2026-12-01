@@ -11577,13 +11577,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "UX-07": {
-      "status": "not_started",
+      "status": "in_progress",
       "branch": null,
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Home and Assistant now share the same presentation-only request label/input primitives while draft ownership remains in WorkspaceView and identity/workspace-scoped assistantThreadDrafts. The existing private ConversationAttachments component continues to own file selection/preview; Home-to-Assistant carries text, Project context and request IDs without moving private state into shared storage. Setup detours and ambiguous upload/request recovery remain acceptance items for the user's Codex run."
     },
     "UX-09": {
       "status": "not_started",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extract shared request label/input primitives for Home and Assistant without moving draft ownership. Keep private text, Project context and attachment request IDs in the existing identity/workspace-scoped draft owners; Home now labels an existing draft as Continue in Assistant.
+
 - Consume the same bounded Work summary on Home, Work and Team. Home shows visible-work board counts; Team shows Agent-owned task counts and actor-private conversation run states per profile, without treating an enabled profile as a running Agent. Truncated scans and unavailable private activity remain explicit.
 
 - Add a first-use Home empty-state browser fixture and verify the model-independent manual task destination while preserving a read-only visual test boundary.

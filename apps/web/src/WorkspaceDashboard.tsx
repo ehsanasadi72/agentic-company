@@ -13,6 +13,7 @@ import {Icon} from './ui/Icon';
 import AssistantProjectContext from './AssistantProjectContext';
 import {UiBadge, UiButton, UiPanel, UiSectionState} from './ui/Primitives';
 import {WorkSummaryBody} from './ui/WorkSummary';
+import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import {workSummaryScopeLabel} from './workInboxPresentation';
 import './WorkspaceDashboard.css';
 import './UX1Dashboard.css';
@@ -154,12 +155,12 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             }} onSubmit={event => {event.preventDefault(); navigate(workspaceAssistantPath(workspaceId));}}>
               <header><h2>What would you like to get done?</h2>
                 <p id="ux-overview-draft-help">Bring an outcome. Shape the request with your Assistant.</p></header>
-              <label className="visually-hidden" htmlFor="ux-overview-draft">Ask the Assistant</label>
+              <RequestComposerLabel className="visually-hidden" htmlFor="ux-overview-draft">Ask the Assistant</RequestComposerLabel>
               <div className="overview-prompt">
-                <textarea id="ux-overview-draft" ref={promptField} dir="auto" rows={1} maxLength={5000} value={assistantDraft}
-                  onChange={event => onAssistantDraftChange(event.target.value)}
-                  placeholder="Prepare a brief, plan a project…" aria-describedby="ux-overview-draft-help"/>
-                <UiButton variant="primary" type="submit">Open Assistant<Icon name="chevronRight" size={16}/></UiButton>
+                <RequestComposerInput id="ux-overview-draft" textareaRef={promptField} dir="auto" rows={1} maxLength={5000}
+                  value={assistantDraft} onChange={onAssistantDraftChange}
+                  placeholder="Prepare a brief, plan a project…" describedBy="ux-overview-draft-help"/>
+                <UiButton variant="primary" type="submit">{assistantDraft.trim() || assistantProject || draftFiles.attachments.length ? 'Continue in Assistant' : 'Open Assistant'}<Icon name="chevronRight" size={16}/></UiButton>
               </div>
               <div className="overview-composer-footer">
               <div className="overview-prompt-examples" aria-label="Example requests" role="group">
