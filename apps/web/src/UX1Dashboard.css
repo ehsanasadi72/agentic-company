@@ -292,16 +292,13 @@
   .overview-console { gap: 18px; }
   .overview-prompt { flex-wrap: wrap; justify-content: end; }
   .overview-prompt .ux-button-primary { max-width: 100%; white-space: normal; }
-  .overview-prompt textarea { flex: 0 0 100%; }
+  .overview-prompt textarea { flex: 0 0 100%; min-height: 62px; }
   .overview-context { flex-basis: 100%; }
   .overview-project-grid { grid-template-columns: minmax(0, 1fr); }
   .overview-focus { grid-template-columns: auto minmax(0, 1fr); }
   .overview-focus .ux-dashboard-primary { grid-column: 2; }
   .ux-dashboard-work-list a { grid-template-columns: auto minmax(0, 1fr); }
   .ux-dashboard-work-list .ux-badge { grid-column: 2; justify-self: start; }
-}
-@media (max-width: 360px) {
-  .overview-prompt textarea { min-height: 62px; }
 }
 .overview-sites h2 { display: inline-flex; align-items: center; gap: 8px; }
 .overview-sites h2 svg { color: var(--ux-accent); }

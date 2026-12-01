@@ -80,7 +80,8 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
     useEffect(() => {
         const field = promptField.current;
         if (field) {
-            const minHeight = window.matchMedia('(max-width: 360px)').matches ? 62 : 38;
+            const promptWidth = field.closest('.overview-prompt')?.getBoundingClientRect().width ?? window.innerWidth;
+            const minHeight = promptWidth <= 260 ? 62 : 38;
             field.style.height = 'auto';
             field.style.height = `${Math.min(154, Math.max(minHeight, field.scrollHeight))}px`;
         }
