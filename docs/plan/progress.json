@@ -2446,8 +2446,8 @@
     "FND-05": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation mapping is complete in VISUAL_TARGET.md, including exact production source ownership and current correction notes. The Home 320px textarea has a source-level 62px pre-paint/resize fix; Work Board, navigation, component sheet and command-menu implementations are mapped. Same-fixture reference/production review, keyboard/zoom and human visual acceptance remain open for Codex/user; do not mark accepted from source inspection."
@@ -5915,8 +5915,8 @@
     "API-02": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "a60e6db80fe70f964a6d32a4e7ce54e777af1360",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: bounded filtered Work summaries feed Home, Work and Team; actor-private run counts are explicit; a Project filter now joins ProjectConversationRow before model-run aggregation so other-Project runs for the same Agent are excluded. Partial scans remain explicit. API-unit, API-scope and PostgreSQL repeatable-read evidence are Codex-owned and pending."
@@ -11543,8 +11543,8 @@
     "UX-02": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "85822f79a095cad6e4dacc91fafbe32ed642cf15",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: semantic light/dark palette and shared primitives; component sheet now exposes the complete semantic token set plus normal, focused, disabled, pending, error, empty, ready, loading, forbidden and stale states. Exact contrast/keyboard/zoom/browser evidence remains Codex-owned."
@@ -11552,8 +11552,8 @@
     "UX-03": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "880b5ca27406ac1ea3d6b353f4c8e9d441aade87",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: expanded/compact shell, route-preserving areas, identity-keyed workspace switcher recents, active-only workspace choices and automatic mobile drawer close on workspace change. Route/Back/new-tab/keyboard/identity acceptance remains Codex-owned."
@@ -11561,8 +11561,8 @@
     "UX-05": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: outcome-first Home composer, optional Project/files context, keyless manual task path and empty-state task creation. Mission-source refresh now settles its generation on success or failure so Home can show the parent-owned error state instead of loading indefinitely. No-model Local/browser acceptance remains Codex-owned."
@@ -11570,8 +11570,8 @@
     "UX-06": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: returning Home prioritizes recorded decisions, next action, work in focus and personal open tasks; partial/forbidden sources remain unknown rather than false zero. Mission-source failure no longer leaves the focus section in a permanent loading state. Populated/partial-failure/return-route evidence remains Codex-owned."
@@ -11579,8 +11579,8 @@
     "UX-07": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "5536b59cc87fb8c71eb094580a20fa2a0078dcec",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: shared Home/Assistant composer presentation retains existing private draft ownership and request IDs. Drafts now survive same-identity session/permission refreshes while AccessProvider remounts on identity/workspace changes; multi-file failure, setup detour, ambiguous request and session-expiry evidence remains Codex-owned."
@@ -11588,8 +11588,8 @@
     "UX-09": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "94860ba48b220237b506981e34a4db4e7aedbe7d",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: short-lived server-authoritative readiness across Assistant, Agent configuration, setup and manual task creation; remediation links are derived only from server route keys and validated workspace object IDs for conversations, missions and tasks. API-unit/API-scope and ready/blocked/forbidden/stale browser evidence remains Codex-owned."
@@ -11597,8 +11597,8 @@
     "UX-04": {
       "status": "in_progress",
       "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/33",
-      "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
+      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: workspace-scoped command menu with keyboard search and live capability filtering; create actions are suppressed for archived workspaces, project records are restricted to the current workspace and route authorization is rechecked server-side. Keyboard/permission/archive browser evidence remains Codex-owned."

@@ -45,3 +45,8 @@ The official ledger remains unchanged in meaning:
 - GATE-00 and GATE-01 remain `not_started`; neither gate is accepted by implementation or merge alone.
 
 The implementation owner has not run tests, builds, CI/CD, browser suites, PostgreSQL checks or plan validators. Codex must run them against the exact integrated source commit and record executed/failed/skipped/not-run counts and source-bound artifacts before the canonical task statuses change.
+
+
+## Generated task view handoff
+
+`docs/plan/TASKS.md` is a generated view of `backlog.json` and `progress.json`; it is not edited by hand. Its last rendered status snapshot predates this implementation pass. Codex should run `python scripts/implementation_plan.py render` when updating the evidence/status handoff so the generated P0/P1 index matches the canonical JSON ledger.
