@@ -28,8 +28,23 @@ def require_project_executor(session, workspace_id: str, project_id: str, actor:
 
 
 def require_project_member(session, workspace_id: str, project_id: str, actor: str) -> ProjectExecutorRow:
+    from agentic_company.company_constitution import POLICY_VERSION, PolicyLayer, evaluate_policy
+
     membership = session.get(ProjectExecutorRow, (workspace_id, project_id, actor), populate_existing=True)
-    if not membership or not membership.enabled:
+    platform = PolicyLayer(
+        level="platform", version=POLICY_VERSION,
+        allow_actions=frozenset({"project.execute"}),
+    )
+    project = PolicyLayer(
+        level="project", version="project-executor-live/v1",
+        allow_actions=frozenset({"project.execute"}) if membership and membership.enabled else frozenset(),
+        scope_constraints=(("workspace_id", workspace_id), ("project_id", project_id)),
+    )
+    decision = evaluate_policy(
+        (platform, project), "project.execute",
+        scope={"workspace_id": workspace_id, "project_id": project_id},
+    )
+    if not membership or not decision.allowed:
         raise ProjectScopeError("PROJECT_EXECUTION_DENIED")
     return membership
 

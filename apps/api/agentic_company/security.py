@@ -82,9 +82,25 @@ class BrowserSessionPage(BaseModel):
 
 
 def allowed(role: str | None, method: str, route: str) -> bool:
-    """Authorize only the registered method/path's explicitly assigned role set."""
-    policy = WORKSPACE_ROUTE_POLICY.get(workspace_route_key(method, route))
-    return policy is not None and role in ROLES[policy]
+    """Intersect the platform route registry with the live workspace role."""
+    from agentic_company.company_constitution import POLICY_VERSION, PolicyLayer, evaluate_policy
+
+    key = workspace_route_key(method, route)
+    if key not in WORKSPACE_ROUTE_POLICY:
+        return False
+    action = f"{key[0]} {key[1]}"
+    platform = PolicyLayer(
+        level="platform", version=POLICY_VERSION,
+        allow_actions=frozenset(f"{verb} {path}" for verb, path in WORKSPACE_ROUTE_POLICY),
+    )
+    workspace = PolicyLayer(
+        level="workspace", version="workspace-role-map/v1",
+        allow_actions=frozenset(
+            f"{verb} {path}" for (verb, path), required in WORKSPACE_ROUTE_POLICY.items()
+            if role in ROLES[required]
+        ),
+    )
+    return evaluate_policy((platform, workspace), action).allowed
 
 
 def serialize_audit_event(row: SecurityAuditRow) -> dict:

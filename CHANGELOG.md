@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a typed v1 company-constitution evaluator that intersects the platform route registry, live workspace role and project executor scope. Denies, scopes, minimum limits and mandatory approvals compose monotonically; unknown routes, schema versions and missing parent allow-sets fail closed. Add unit coverage for precedence and negative cases.
+
 - Add exact M0 extension briefs for authoritative resource ownership, typed version-control contracts, identity/protocol security, version-control design journeys and the extension freeze gate. Freeze mission requirement/criterion/evidence semantics and the v1 company-constitution policy hierarchy without claiming later persistence or protocol features are implemented.
 
 - Fix the Home request composer at 320px so its textarea keeps a full-width row instead of shrinking beneath the primary action; extend the source-bound browser matrix to capture and assert the Work Board separately from List.
