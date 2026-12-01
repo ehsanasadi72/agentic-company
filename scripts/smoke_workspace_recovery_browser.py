@@ -24,7 +24,7 @@ SECOND_MISSION = '00000000-0000-4000-8000-000000005122'
 SECOND_TASK = '00000000-0000-4000-8000-000000005123'
 REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
-VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
+VIEWPORTS = ((1366, 768), (1440, 900), (1024, 768), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
 CHECKS = ('component-sheet', 'navigation', 'home', 'home-partial-failure', 'home-empty', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
@@ -350,7 +350,7 @@ def run(args):
                             expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
                             if width >= 1366:
                                 page.evaluate("document.documentElement.style.zoom = '2'")
-                                expect(page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")).to_be_truthy()
+                                assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
                                 page.evaluate("document.documentElement.style.zoom = '1'")
                             capture('component-sheet')
                             report.passed()
