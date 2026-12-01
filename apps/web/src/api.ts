@@ -627,6 +627,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (sessionPaused && path !== '/auth/session') throw new ApiError(401, 'Requests are paused until you sign in again. No action was retried.');
   const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(init?.method ?? 'GET');
+  if (mutating && typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated'));
   if (mutating && /^\/workspaces\/[^/]+\//.test(path) && !permitsRequest(init?.method ?? 'GET', '/api' + path)) throw new ApiError(403, 'This action is unavailable for your current access. Refresh access before trying again.');
   const contextVersion = readContextVersion();
   let response: Response;
@@ -636,8 +637,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json',
       ...(mutating && csrfToken ? { 'X-CSRF-Token': csrfToken } : {}), ...(init?.headers ?? {}) },
   });
-  } catch { if(mutating) forgetPendingReads(); throw new ApiError(0, mutating ? 'Connection lost. The operation outcome may be unknown. Refresh saved state before retrying; unsaved text remains in this tab.' : 'Connection unavailable. Refresh to retrieve current state.'); }
-  if (mutating) forgetPendingReads();
+  } catch { if(mutating) { forgetPendingReads(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated')); } throw new ApiError(0, mutating ? 'Connection lost. The operation outcome may be unknown. Refresh saved state before retrying; unsaved text remains in this tab.' : 'Connection unavailable. Refresh to retrieve current state.'); }
+  if (mutating) { forgetPendingReads(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('agentic_company:action-readiness-invalidated')); }
   if (!mutating && contextVersion !== readContextVersion()) {
     throw new ApiError(0, 'Access context changed. Refresh to retrieve current state.');
   }

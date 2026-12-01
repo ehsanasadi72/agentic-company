@@ -39,11 +39,29 @@ export function useActionReadiness(workspaceId: string, action: ActionReadinessA
     const invalidate = () => { setSnapshot(null); setRevision(value => value + 1); };
     window.addEventListener('agentic_company:permissions-refresh', invalidate);
     window.addEventListener('agentic_company:session-expired', invalidate);
+    window.addEventListener('agentic_company:action-readiness-invalidated', invalidate);
     return () => {
       window.removeEventListener('agentic_company:permissions-refresh', invalidate);
       window.removeEventListener('agentic_company:session-expired', invalidate);
+      window.removeEventListener('agentic_company:action-readiness-invalidated', invalidate);
     };
   }, []);
+
+  useEffect(() => {
+    const expiresAt = snapshot?.data?.stale_after;
+    if (!expiresAt || snapshot?.key !== key) return;
+    const delay = Date.parse(expiresAt) - Date.now();
+    if (delay <= 0) {
+      setSnapshot(null);
+      setRevision(value => value + 1);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSnapshot(null);
+      setRevision(value => value + 1);
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [snapshot?.data?.stale_after, snapshot?.key, key]);
 
   const current = snapshot?.key === key ? snapshot : null;
   const expired = !!current?.data && Date.parse(current.data.stale_after) <= Date.now();
