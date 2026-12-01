@@ -8,3 +8,7 @@ The first alpha focuses on a company owner's path from a new workspace to a revi
 4. **Prepare the public alpha.** Verify the clean install, scope boundaries, recovery, documentation, and release artifacts on the published revision.
 
 Further releases will expand bounded tool execution, team administration, and automation across the full delivery cycle.
+
+## Full product development program
+
+The published alpha roadmap above describes this release line. The active [develop branch](https://github.com/ehsanasadi72/agentic-company/tree/develop) tracks the broader native-first product direction in its [M0-M9 unified roadmap](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/PROGRAM_ROADMAP.md). Planned development milestones are not claims about capabilities shipped in this alpha.
