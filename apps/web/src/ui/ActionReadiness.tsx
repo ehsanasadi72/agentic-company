@@ -28,7 +28,7 @@ export default function ActionReadiness({workspaceId, action, scope = EMPTY_SCOP
 }) {
   const {data, error, loading, stale, refresh} = useActionReadiness(workspaceId, action, scope);
   if (!data) return <section className="action-readiness" aria-live="polite" aria-label={title}>
-    <p role={error ? 'alert' : 'status'}>{error || (stale ? 'This readiness snapshot expired. Refresh before relying on it.' :
+    <p role={error ? 'alert' : 'status'}>{(error ? 'Readiness could not be checked. Refresh or ask a workspace administrator.' : stale ? 'This readiness snapshot expired. Refresh before relying on it.' :
       loading ? 'Checking current action readiness…' : 'Action readiness is unavailable.')}</p>
     <button type="button" onClick={refresh} disabled={loading}>Refresh readiness</button>
   </section>;
