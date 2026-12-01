@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show server-authoritative `save_task` readiness in the native manual-task form as well as Setup. Keep the readiness snapshot informational and short-lived; the create endpoint remains responsible for rechecking authorization and prerequisites.
+
 - Extend the shared UI button primitive with an explicit pending state (`aria-busy`, disabled interaction and progress cursor); add pending/error examples to the component sheet so the visual language documents these states.
 
 - Extract shared request label/input primitives for Home and Assistant without moving draft ownership. Keep private text, Project context and attachment request IDs in the existing identity/workspace-scoped draft owners; Home now labels an existing draft as Continue in Assistant.

@@ -5914,9 +5914,9 @@
     },
     "API-02": {
       "status": "in_progress",
-      "branch": "feat/native-platform-foundation",
+      "branch": "feat/complete-m0-m1",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": null,
+      "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
       "local_reason": null,
       "evidence": [],
       "notes": "Bounded first-page Work summaries now flow through the Work inbox and are consumed consistently by Home and Team. Home requests the unfiltered visible-work snapshot; Team requests the agent-owned slice and shows per-profile task/board counts separately from actor-private conversation run states. The UI labels truncated scans and unknown/private activity explicitly. Remaining acceptance gates (API unit, API scope and PostgreSQL snapshot) are intentionally left for the user's Codex run; this card is not marked done."
@@ -11542,66 +11542,66 @@
     },
     "UX-02": {
       "status": "in_progress",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "85822f79a095cad6e4dacc91fafbe32ed642cf15",
       "local_reason": null,
       "evidence": [],
       "notes": "Semantic light/dark tokens and shared UI primitives are present; the component sheet now exposes pending and explicit error action states alongside normal, disabled, empty, loading, forbidden, stale and keyboard-focus states. Exact visual/accessibility evidence remains pending the user's Codex run and review; not marked done."
     },
     "UX-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
-      "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
-    },
-    "UX-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
-      "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
-    },
-    "UX-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
-      "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
-    },
-    "UX-07": {
       "status": "in_progress",
       "branch": null,
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
+      "notes": "The App shell persists expanded/compact navigation preference, keeps the readable workspace navigation and exposes the mobile drawer/secondary destinations. Visual and keyboard acceptance remains pending the user's Codex run."
+    },
+    "UX-05": {
+      "status": "in_progress",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Home presents the outcome-first request composer, optional Project/files context, example prompts, a next-action/work focus and a direct Create a task destination for the empty state. Persisted Local journey and visual acceptance remain separate."
+    },
+    "UX-06": {
+      "status": "in_progress",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Returning Home prioritizes the review queue, next action, work in focus and personal open tasks; the scoped Work snapshot now provides secondary board/run context. Review failures remain unknown rather than false zero. Visual/user acceptance remains pending."
+    },
+    "UX-07": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "5536b59cc87fb8c71eb094580a20fa2a0078dcec",
+      "local_reason": null,
+      "evidence": [],
       "notes": "Home and Assistant now share the same presentation-only request label/input primitives while draft ownership remains in WorkspaceView and identity/workspace-scoped assistantThreadDrafts. The existing private ConversationAttachments component continues to own file selection/preview; Home-to-Assistant carries text, Project context and request IDs without moving private state into shared storage. Setup detours and ambiguous upload/request recovery remain acceptance items for the user's Codex run."
     },
     "UX-09": {
-      "status": "not_started",
+      "status": "in_progress",
       "branch": null,
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "The shared server-authoritative ActionReadiness component is used for Assistant replies, Agent configuration and setup; manual task creation now also shows save_task readiness. Snapshots remain short-lived and the server rechecks permission/prerequisites at action time. Exact API/browser acceptance remains pending."
     },
     "UX-04": {
-      "status": "not_started",
+      "status": "in_progress",
       "branch": null,
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "WorkspaceCommandMenu is wired into App with a visible page/action trigger, Ctrl/Cmd+K shortcut, current-workspace page/project scope and capability-gated actions. Browser keyboard/focus acceptance remains pending the user's Codex run."
     },
     "API-03": {
       "status": "not_started",
