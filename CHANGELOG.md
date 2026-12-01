@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extend the shared UI button primitive with an explicit pending state (`aria-busy`, disabled interaction and progress cursor); add pending/error examples to the component sheet so the visual language documents these states.
+
 - Extract shared request label/input primitives for Home and Assistant without moving draft ownership. Keep private text, Project context and attachment request IDs in the existing identity/workspace-scoped draft owners; Home now labels an existing draft as Continue in Assistant.
 
 - Consume the same bounded Work summary on Home, Work and Team. Home shows visible-work board counts; Team shows Agent-owned task counts and actor-private conversation run states per profile, without treating an enabled profile as a running Agent. Truncated scans and unavailable private activity remain explicit.

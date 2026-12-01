@@ -5,3 +5,6 @@
 .ux-sheet-measures{display:flex;flex-wrap:wrap;gap:12px}.ux-sheet-measures>div{display:flex;align-items:center;gap:7px;border:1px solid var(--ux-line);padding:8px;border-radius:6px}.ux-sheet-measures span{height:24px;background:var(--ux-accent);display:block;min-width:4px}.ux-sheet-measures code{font-size:10px;color:var(--ux-muted)}.ux-sheet-radii{display:flex;gap:12px;margin-top:15px}.ux-sheet-radii span{padding:12px;border:1px solid var(--ux-control);font-size:12px}.ux-sheet-type{display:grid;gap:5px;margin-top:18px}.ux-sheet-type .heading{font-size:var(--ux-type-heading);font-weight:700}.ux-sheet-type .body{font-size:var(--ux-type-body)}.ux-sheet-type .label{font-size:var(--ux-type-label);font-weight:700}.ux-sheet-type .meta{font-size:var(--ux-type-meta);color:var(--ux-muted)}
 .ux-sheet-mono{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ux-control);border-radius:8px}.ux-sheet-mono.light{background:#fff;color:#111}.ux-sheet-mono.dark{background:#111;color:#fff}
 .ux-sheet-submit-count{margin-left:12px;font-size:12px;color:var(--ux-muted)}
+
+.ux-sheet-error{margin:10px 0 0;padding:9px 11px;border:1px solid var(--ux-danger-border);border-radius:var(--ux-radius-control);background:var(--ux-danger-surface);color:var(--ux-danger-text);font-size:12px}
+.ux-sheet-focus-hint{margin:8px 0 0;color:var(--ux-muted);font-size:12px}

@@ -11541,13 +11541,13 @@
       "notes": "Production journey baseline captured on source 49bda7f in CI run 46504186666: 56 intercepted read-only checks and 14 real Local API/SQLite/native-worker checks passed, with 54 hashed captures. The Local provider transport is deterministic. The 54 browser receipts group checks by captured context; the web/doc receipts identify their actual checkout and command counts. Source and tested-merge trees match. Six new Local frames were inspected by the implementing agent; this is baseline evidence, not human design approval or completion of other UX cards. Live provider, PostgreSQL, real OIDC, host recovery, real zoom and representative-user acceptance remain outside this result."
     },
     "UX-02": {
-      "status": "not_started",
+      "status": "in_progress",
       "branch": null,
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Semantic light/dark tokens and shared UI primitives are present; the component sheet now exposes pending and explicit error action states alongside normal, disabled, empty, loading, forbidden, stale and keyboard-focus states. Exact visual/accessibility evidence remains pending the user's Codex run and review; not marked done."
     },
     "UX-03": {
       "status": "not_started",

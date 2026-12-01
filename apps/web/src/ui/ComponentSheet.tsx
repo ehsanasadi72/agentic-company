@@ -40,7 +40,10 @@ export default function ComponentSheet(){
       <UiField id="ux-sheet-search" className="ux-sheet-field" label="Search or describe work"><input id="ux-sheet-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search workspaces"/></UiField></UiPanel>
     <UiPanel><h2>Page header</h2><UiPageHeader kicker="WORKSPACE" title="A clear page title" description="Context first, then one primary action." action={<UiButton variant="primary">Open work</UiButton>}/></UiPanel>
     <UiPanel><h2>Buttons and states</h2><div className="ux-sheet-actions"><UiButton variant="primary">Continue</UiButton><UiButton>Open details</UiButton><UiButton variant="quiet">Cancel</UiButton><UiButton disabled>Unavailable</UiButton>
+      <UiButton pending>Saving…</UiButton><UiButton className="ux-button-error">Action failed</UiButton>
       <UiButton ref={trigger} onClick={()=>dialog.current?.showModal()}>Open dialog</UiButton></div>
+      <p className="ux-sheet-error" role="alert">Example error state: the requested action could not be completed.</p>
+      <p className="ux-sheet-focus-hint">Use Tab to inspect the visible keyboard focus state.</p>
       <form onSubmit={event=>{event.preventDefault();setExampleSubmits(value=>value+1);}}><UiButton>Inspect without submit</UiButton><span className="ux-sheet-submit-count">Form submissions: {exampleSubmits}</span></form>
       <div className="ux-sheet-badges"><UiBadge domain="profile">Configured</UiBadge><UiBadge domain="task" tone="success">Ready</UiBadge><UiBadge domain="review" tone="warning">Needs review</UiBadge><UiBadge domain="run" tone="danger">Failed</UiBadge><UiBadge domain="operation" tone="info">Recorded</UiBadge></div>
       <UiDialog ref={dialog} returnFocusRef={trigger} aria-labelledby="ux-sheet-dialog-title"><h3 id="ux-sheet-dialog-title">Example dialog</h3><p>Escape closes this example and returns focus.</p><UiButton onClick={()=>dialog.current?.close()}>Close</UiButton></UiDialog></UiPanel>
