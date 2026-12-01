@@ -31,7 +31,7 @@ export default function WorkspaceCommandMenu({workspaceId, projects, open, onOpe
         path: workspacePath(workspaceId, section.tab),
         kind: 'page' as const,
     })) : [];
-    const secondary = projects.map(project => ({
+    const secondary = projects.filter(project => project.workspace_id === workspaceId).map(project => ({
         id: `project:${project.id}`,
         label: project.name,
         detail: 'Project',

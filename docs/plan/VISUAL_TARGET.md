@@ -53,3 +53,6 @@ The Home partial-failure fixture deliberately returns HTTP 500 for the review qu
 
 
 The Home empty-state fixture clears the scoped synthetic missions, review queue, inbox and project preview, then verifies that Home presents the first-outcome empty card and a manual Create a task destination. The separate Local journey exercises the persisted create/read path; this visual fixture remains read-only and does not fabricate a saved task.
+
+
+The command-menu browser scenario injects a synthetic foreign-workspace Project into the read fixture and verifies it never appears in search. It then changes the fixture principal to a read-only viewer and verifies Create task, Settings and Review decisions are absent; restoring editor capabilities restores the permitted action set. No command in the menu bypasses the route's own server authorization.
