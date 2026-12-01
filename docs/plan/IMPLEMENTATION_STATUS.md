@@ -1,0 +1,47 @@
+# M0/M1 implementation status
+
+**Source candidate:** `eac338aecd831322da29cca4bcfe77c968e29977` on `feat/m0-m1-code-completion`  
+**Scope:** M0 Foundation and M1 Workspace UX  
+**Implementation status:** 100% of the scoped coding and contract-documentation deliverables are implemented on this candidate.  
+**Acceptance status:** not yet accepted. Codex owns the required test, build, CI/CD, PostgreSQL, browser and evidence runs.
+
+This document intentionally separates implementation completion from the canonical acceptance ledgers. It does not change the 171-card denominator or claim that a gate passed.
+
+## M0 — Foundation
+
+| Deliverable | Implementation state | Acceptance still pending |
+| --- | --- | --- |
+| FND-01 through FND-04, QA-01 | Complete in the accepted baseline | Existing recorded evidence remains authoritative |
+| FND-05 visual-target mapping | Complete: target-to-production source map and discrepancy checklist are recorded in [VISUAL_TARGET.md](VISUAL_TARGET.md) | Same-fixture reference/production comparison, keyboard/zoom review and human visual acceptance |
+| A-01 mission contract | Complete: stable requirement/criterion/decision/assumption/change vocabulary and fail-closed evidence semantics | Plan/docs validation and exact receipt |
+| A-02 company constitution | Complete: typed policy intersection, immutable policy sets, mandatory platform root allow-set, live Workspace role and Project executor enforcement | API-unit and API-scope evidence |
+| E-FND-01 through E-FND-04 | Complete: resource ownership, typed version-control contracts, security boundary and Version Control/Agent Studio journeys specified | Plan/docs review and FND-05 dependent visual review |
+| E-GATE-00 | Complete: extension scope, ownership, dependency and exit contract documented | Plan/docs evidence and dependency acceptance |
+| GATE-00 | No additional product code is owned by this gate | Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance |
+
+## M1 — Workspace UX
+
+| Deliverable | Implementation state | Acceptance still pending |
+| --- | --- | --- |
+| API-01, UX-01 | Complete in the accepted baseline | Existing recorded evidence remains authoritative |
+| API-02 | Complete: bounded Work summary across Home/Work/Team; actor-private run aggregation; Project filter applied before run aggregation; explicit partial-scan semantics | API-unit, API-scope and PostgreSQL repeatable-read evidence |
+| UX-02 | Complete: semantic light/dark tokens, shared primitives and expanded component-state sheet | Web/browser, contrast, keyboard, zoom and same-fixture visual evidence |
+| UX-03 | Complete: readable/compact shell, route-preserving areas, identity-scoped workspace recents and drawer close on workspace switch | Browser route, Back/new-tab, identity and mobile focus evidence |
+| UX-04 | Complete: scoped command menu, live capability filtering and archived-workspace action suppression | Browser keyboard/focus, permission-change and foreign-project evidence |
+| UX-05 | Complete: first-use outcome composer, model-independent manual task path, optional context/files and mission-source failure recovery | No-model Local journey and browser evidence |
+| UX-06 | Complete: returning-user next-action priority, truthful partial-source states and bounded summary | Populated/partial-failure browser evidence |
+| UX-07 | Complete: shared composer presentation, identity/workspace-scoped draft ownership and same-identity session/permission-refresh continuity | Multi-file failure, setup detour, ambiguous request and session-expiry browser evidence |
+| UX-09 | Complete: short-lived server-authoritative readiness and actionable in-workspace remediation links | API-unit/API-scope and ready/blocked/forbidden/stale browser evidence |
+| GATE-01 | No additional product code is owned by this gate | Codex plan/API/scope/web/browser evidence and integrated user-journey review |
+
+## Canonical acceptance ledger
+
+The official ledger remains unchanged in meaning:
+
+- Accepted: **8/171 (4.7%)**.
+- M0 accepted: **5/14 (35.7%)**.
+- M1 accepted: **2/11 (18.2%)**.
+- Sixteen M0/M1 implementation cards remain `in_progress` because their required evidence has not yet been recorded.
+- GATE-00 and GATE-01 remain `not_started`; neither gate is accepted by implementation or merge alone.
+
+The implementation owner has not run tests, builds, CI/CD, browser suites, PostgreSQL checks or plan validators. Codex must run them against the exact integrated source commit and record executed/failed/skipped/not-run counts and source-bound artifacts before the canonical task statuses change.

@@ -113,7 +113,7 @@ Give empty, no-results, loading, stale, forbidden, failed and unknown states dif
 - [Primitives.tsx](apps/web/src/ui/Primitives.tsx): shared buttons, badges, panels, notices, forms, dialogs and drawers. Extend these rather than creating a second UI system.
 - [Access.tsx](apps/web/src/Access.tsx): permission-aware controls; retain server authorization.
 - [workspaceNavigation.ts](apps/web/src/workspaceNavigation.ts) and [routes.ts](apps/web/src/routes.ts): route and workspace semantics, even when presentation changes.
-- `/?ux1-sheet` and [ComponentSheet.tsx](apps/web/src/ui/ComponentSheet.tsx): component states. Use real journeys as well as the sheet.
+- `/__design/components` and [ComponentSheet.tsx](apps/web/src/ui/ComponentSheet.tsx): component states. Use real journeys as well as the sheet.
 
 ## Verification
 

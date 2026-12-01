@@ -1,6 +1,6 @@
 # Redesign implementation record
 
-**Current integration status:** the workspace recovery batch is integrated into develop. The recovery branch is no longer an active implementation base. The remaining same-fixture visual review and evidence required by FND-05 are still open; branch integration and successful CI do not close that gate.
+**Current integration status:** the workspace recovery and M0/M1 implementation batches are integrated into develop. The implementation branch is not an active base. The M0/M1 code-completion pass now closes the remaining project-scoped Work summary, session-safe draft, archived command-action and readiness-remediation gaps. The same-fixture visual review and evidence required by FND-05 remain open; source integration does not close that gate.
 
 The [ecosystem reference record](ECOSYSTEM.md) and [branch integration checkpoint](../plan/INTEGRATION.md) preserve the design-only research alongside the subsequent recovery evidence. These records are distinct from production runtime and same-fixture visual acceptance.
 
