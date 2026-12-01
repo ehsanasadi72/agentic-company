@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('home', 'handoff', 'work-filter', 'work', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('home', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -133,6 +133,28 @@ def source_provenance(root=REPOSITORY, environment=None):
         'event_sha': expected, 'parents': parents, 'tracked_source_clean': True,
         'repository': environment.get('GITHUB_REPOSITORY'), 'event': environment.get('GITHUB_EVENT_NAME'),
         'run_id': environment.get('GITHUB_RUN_ID'), 'run_attempt': environment.get('GITHUB_RUN_ATTEMPT')}
+
+
+def assert_mobile_prompt_layout(page, width):
+    """Keep the Home request field full-width and separate from its submit action on narrow screens."""
+    if width > 360:
+        return
+    geometry = page.locator('.overview-prompt').evaluate("""root => {
+        const field = root.querySelector('textarea');
+        const button = root.querySelector('button[type="submit"]');
+        const fieldBox = field.getBoundingClientRect();
+        const buttonBox = button.getBoundingClientRect();
+        return {
+            field_bottom: fieldBox.bottom,
+            button_top: buttonBox.top,
+            field_width: fieldBox.width,
+            root_width: root.getBoundingClientRect().width
+        };
+    }""")
+    if geometry['button_top'] < geometry['field_bottom'] - 1:
+        raise AssertionError(('Home request field overlaps its submit button', width, geometry))
+    if geometry['field_width'] < geometry['root_width'] - 24:
+        raise AssertionError(('Home request field is not full-width on a narrow screen', width, geometry))
 
 
 class CaptureReport:
@@ -320,6 +342,7 @@ def run(args):
                             expect(page.get_by_role('heading', name='Let’s move work forward.')).to_be_visible()
                             expect(page.locator('.overview-project-card')).to_have_count(2)
                             expect(page.locator('.overview-focus')).to_contain_text('2 decisions')
+                            assert_mobile_prompt_layout(page, width)
                             assert page.locator('.overview-context').get_attribute('open') is None
                             capture('home')
                             report.passed()
@@ -355,6 +378,14 @@ def run(args):
                             report.passed()
                             report.begin(width, height, appearance, 'work')
                             capture('work')
+                            report.passed()
+
+                            report.begin(width, height, appearance, 'work-board')
+                            page.get_by_role('button', name='Board', exact=True).click()
+                            expect(page.get_by_role('region', name='Task board')).to_be_visible()
+                            expect(page.locator('.work-board-column')).to_have_count(5)
+                            expect(page.locator('.work-board')).to_contain_text('Recorded outcomes')
+                            capture('work-board')
                             report.passed()
 
                             report.begin(width, height, appearance, 'mission-results')

@@ -17,6 +17,17 @@ The [recovery contract](../design/RECOVERY.md) identifies the accepted `design/w
 | Mission | Lead with actual result and exact task/report/plan revision, or the real blocker/next step. No synthetic deliverable or generic approval. |
 | Inbox, Team, Knowledge, Settings | Keep ordinary navigation, readable evidence and actual permission/readiness. Unimplemented functionality remains unavailable. |
 
+## Production capture review
+
+A visual inspection of the retained production browser artifacts from [CI run 46504186666](https://github.com/ehsanasadi72/agentic-company/actions/runs/46504186666) was performed against the accepted reference screenshots at design commit a91815ff.
+
+- **Home:** the production composition retains the outcome heading, compact request composer, next-action strip, work focus and workspace/team context. At 390px it remains readable. At 320px in both light and dark themes, the request textarea can shrink beside the primary action and its placeholder is clipped; the fix and a geometry assertion are included in the current review.
+- **Work:** the production List view is readable at 320px, with filters and status labels contained. The earlier browser matrix did not capture the production Board view even though the accepted reference includes it; the current review adds a separate Board capture and column assertion.
+- **Mission:** the production surface presents the actual recorded advice, task-version reference and work report. It does not claim a generic immutable document or a universal approval action; this is an intentional current-data substitution pending the native delivery milestones.
+- **Access failure:** the protected result is hidden after access is revoked and the operator is offered an explicit retry-access action.
+
+These observations are model-assisted visual inspection of synthetic browser evidence, not human or representative-user acceptance. The same-fixture reference/production comparison, keyboard and zoom review, and user acceptance remain open. FND-05 must not be marked done from the screenshots alone.
+
 ## Required acceptance matrix
 
 Compare the same populated fixture on reference and production, recording exact capture/source IDs. Include 1366x768, 1440 desktop, 1024 medium, 390 and 320 CSS pixels, both themes, keyboard and 200% zoom where applicable. Record populated, empty, loading, error, stale and forbidden states. Document a necessary real-data substitution separately from a layout mismatch. Reject clipped primary actions, lost focus, misleading success, broken contrast and whole-page horizontal overflow. A matching palette is not enough.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix the Home request composer at 320px so its textarea keeps a full-width row instead of shrinking beneath the primary action; extend the source-bound browser matrix to capture and assert the Work Board separately from List.
+
 - Reconcile the published alpha branch history into develop without changing the release branch; publish distinct alpha and development READMEs; establish develop as the sole integration base; fast-forward legacy feature/design refs after verifying that all their commits are already in the integrated history. Close superseded stacked reviews and keep the original branch ancestry.
 
 - Consolidate the reviewed workspace and native platform branches into develop without rewriting history. Reconcile the remaining design-only ecosystem research and design priorities with the later native-first decisions; retain the historical design reference and current implementation evidence. No program-card acceptance is inferred from integration.

@@ -217,6 +217,25 @@ class ProvenanceTests(unittest.TestCase):
         self.assertIn(submitted, result['parents'])
 
 
+class PromptLayoutTests(unittest.TestCase):
+    def test_mobile_prompt_field_stays_full_width_and_does_not_overlap_submit(self):
+        page = Mock()
+        page.locator.return_value.evaluate.return_value = {
+            'field_bottom': 100, 'button_top': 101, 'field_width': 260, 'root_width': 270,
+        }
+        browser_fixture.assert_mobile_prompt_layout(page, 320)
+        page.locator.return_value.evaluate.return_value = {
+            'field_bottom': 100, 'button_top': 80, 'field_width': 260, 'root_width': 270,
+        }
+        with self.assertRaisesRegex(AssertionError, 'overlaps'):
+            browser_fixture.assert_mobile_prompt_layout(page, 320)
+
+    def test_desktop_prompt_layout_does_not_apply_mobile_stacking_rule(self):
+        page = Mock()
+        browser_fixture.assert_mobile_prompt_layout(page, 390)
+        page.locator.assert_not_called()
+
+
 class CaptureReportTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -230,9 +249,10 @@ class CaptureReportTests(unittest.TestCase):
     def test_initial_manifest_is_not_run_with_every_named_check_unexecuted(self):
         browser_fixture.CaptureReport(self.root, BASE)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, 56))
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('NOT_RUN', 0, 0, 64))
         self.assertIn('Configured native conversation', result['not_run'])
         self.assertIn('Human visual comparison', result['not_run'])
+        self.assertIn('work-board', browser_fixture.CHECKS)
 
     def test_partial_failure_retains_passed_checks_and_never_becomes_pass(self):
         report = browser_fixture.CaptureReport(self.root, BASE)
@@ -243,7 +263,7 @@ class CaptureReportTests(unittest.TestCase):
         report.fail(AssertionError('Draft changed'))
         result = self.read()
         self.assertEqual((result['status'], result['passed'], result['failed'], result['executed'], result['skipped']),
-            ('FAIL', 1, 1, 2, 54))
+            ('FAIL', 1, 1, 2, 62))
         with self.assertRaises(ValueError):
             report.complete()
 
@@ -289,7 +309,7 @@ class CaptureReportTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()), self.assertRaisesRegex(RuntimeError, 'Context unavailable'):
             browser_fixture.run(self.args)
         result = self.read()
-        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 55))
+        self.assertEqual((result['status'], result['executed'], result['failed'], result['skipped']), ('FAIL', 1, 1, 63))
         browser.close.assert_called_once()
 
 
