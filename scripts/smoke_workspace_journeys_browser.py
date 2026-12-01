@@ -118,7 +118,8 @@ class JourneyGuard:
                               conversation + '/turns': ({},),
                               conversation + '/readiness': ({'turn_id': [self.turn_id]},),
                               f'assistant/conversations/{self.conversation_id}/activity': ({},),
-                              f'assistant/turns/{self.turn_id}/actions': ({},)})
+                              f'assistant/turns/{self.turn_id}/actions': ({},),
+                              'action-readiness': ({'action': ['assistant_reply'], 'conversation_id': [self.conversation_id]},)})
             if key in reads and query in reads[key]:
                 return 'api'
         if path.startswith('/api'):
@@ -555,6 +556,7 @@ def browser_scenario(browser, expect, report, api, origin, width, height, theme)
         expect(page.get_by_role('textbox', name='Message the Assistant', exact=True)).to_have_value(PROMPT)
         page.get_by_role('button', name='Save request', exact=True).click()
         expect(page.get_by_role('button', name='Confirm model request', exact=True)).to_be_visible()
+        expect(page.get_by_role('region', name='Assistant action readiness')).to_contain_text('Ready to continue')
         assert guard.conversation_id and guard.turn_id
         conversation = base + '/conversations/' + guard.conversation_id
         conversation_url = origin + f'/workspaces/{guard.workspace_id}/assistant/{guard.conversation_id}'
