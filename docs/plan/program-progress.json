@@ -3,12 +3,66 @@
   "tasks": {
     "A-01": {
       "status": "in_progress",
-      "branch": "feat/native-platform-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/27",
-      "commit": "a542455c209c618ad30029cbf14f9921662d53b3",
-      "local_reason": null,
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
       "evidence": [],
-      "notes": "Target mission contract and evidence semantics specified in EXECUTION_ASSURANCE.md. Detailed contract review and required plan/docs evidence remain open."
+      "notes": "Expanded into a stable requirement/criterion/decision/assumption/change vocabulary, explicit authority precedence, coverage and fail-closed evidence rules. Awaiting plan/docs validation and exact receipt."
+    },
+    "A-02": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Defined typed platform-to-mission policy intersection and negative acceptance. Trusted runtime evaluator and API unit/scope tests remain to implement."
+    },
+    "E-FND-01": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Inventoried current resource owners, revision semantics and migration lineage. Awaiting source-map review and plan/docs validation."
+    },
+    "E-FND-02": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified typed resource/revision/commit/ref/MR/pipeline/release schemas, canonical digest, scoped dependency locks and legacy compatibility. Awaiting plan/docs validation."
+    },
+    "E-FND-03": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified principal, live grants, scope, budgets, approval, revocation and protocol ingress/egress boundaries. Awaiting plan/docs validation."
+    },
+    "E-FND-04": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Specified Version Control and Agent Studio History/Diff journeys and populated/empty/conflict/forbidden states. Depends on FND-05 visual acceptance."
+    },
+    "E-GATE-00": {
+      "status": "in_progress",
+      "branch": "feat/complete-m0-m1",
+      "pr": null,
+      "commit": "7535b907fa60fb8581886a9bd5da14872ff033de",
+      "local_reason": "Implementation is being coordinated on a focused branch; no completion claim until required gates pass.",
+      "evidence": [],
+      "notes": "Defined M0 extension scope, card ownership, dependencies and ledger exit checks. Depends on accepted E-FND-02/03/04 and GATE-00."
     }
   }
 }
