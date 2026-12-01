@@ -2454,12 +2454,12 @@
     },
     "GATE-00": {
       "status": "not_started",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "M0 implementation and contract documentation are now present on this candidate, including the live Company Constitution enforcement and scoped Work projections. This acceptance gate remains not_started because the API-unit, API-scope, PostgreSQL snapshot and same-fixture visual evidence have not been executed/reviewed. The user will run the checks with Codex; do not mark this gate done without exact source-bound receipts."
     },
     "QA-01": {
       "status": "done",
@@ -5923,12 +5923,12 @@
     },
     "GATE-01": {
       "status": "not_started",
-      "branch": null,
+      "branch": "feat/complete-m0-m1",
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "M1 implementation surfaces are present on this candidate: Home, Work, Team summaries, shared request composer, action readiness, persistent shell and command menu. Usability, keyboard/focus and browser acceptance have not been executed/reviewed. The user will run the checks with Codex; do not mark this gate done from source inspection."
     },
     "UX-01": {
       "status": "done",
