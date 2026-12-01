@@ -47,3 +47,6 @@ The shared design-system evidence includes a synthetic component sheet at `/__de
 
 
 The responsive navigation matrix now asserts all seven primary workspace areas and the Projects/Missions/Goals secondary destinations. Desktop checks the persistent area rail and direct Knowledge route/back navigation; narrow widths open the modal workspace drawer, select Team, verify it closes, and preserve the active workspace URL.
+
+
+The Home partial-failure fixture deliberately returns HTTP 500 for the review queue while keeping the current workspace tasks/projects available. Acceptance verifies that Home explains the review count is unknown, continues to show recorded work, and never substitutes a false zero. The normal review source is restored before the next check.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Home partial-source failure browser check: an unavailable review queue is shown as unknown while independent workspace work remains visible, never as a false zero.
+
 - Add a navigable design-system contrast record and repair strict documentation navigation for the visual-acceptance evidence.
 
 - Extend responsive navigation acceptance across the seven primary areas and secondary Projects/Missions/Goals destinations, including desktop direct-route/back navigation and mobile drawer selection/focus behavior.

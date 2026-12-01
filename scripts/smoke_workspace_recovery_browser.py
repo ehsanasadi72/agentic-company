@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('component-sheet', 'navigation', 'home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('component-sheet', 'navigation', 'home', 'home-partial-failure', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -396,7 +396,20 @@ def run(args):
                             capture('home')
                             report.passed()
 
-                            report.begin(width, height, appearance, 'command-menu')
+                            report.begin(width, height, appearance, 'home-partial-failure')
+                        http_errors['reviews'] = 500
+                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                        expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_be_visible()
+                        expect(page.locator('.overview-focus')).to_be_visible()
+                        expect(page.get_by_text('Preview service release', exact=True)).to_be_visible()
+                        expect(page.get_by_text('0 decisions', exact=False)).to_have_count(0)
+                        capture('home-partial-failure')
+                        report.passed()
+                        http_errors.pop('reviews', None)
+                        page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+                        expect(page.get_by_text('Your review queue could not be confirmed. You can still explore the work below.')).to_have_count(0)
+
+                        report.begin(width, height, appearance, 'command-menu')
                             page.keyboard.press('Control+k')
                             command_dialog = page.get_by_role('dialog', name='Find a page or action')
                             expect(command_dialog).to_be_visible()
