@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a workspace-scoped Ctrl/Cmd+K command menu for accessible pages, current-workspace Projects and capability-gated task/mission/Assistant/review actions; include keyboard search, selection, Escape and focus-return coverage in the production browser matrix.
+
 - Set the Home request field's responsive minimum height before paint and remeasure on composer/viewport resize; assert the computed and inline 62px minimum height at 320px.
 
 - Extend the filtered Work summary with actor-owned admitted/running model-run counts, separate waiting decisions, blocked work and unverified QA reports. Private runs from other principals are excluded. Add a dedicated PostgreSQL 17 CI gate proving the summary uses one repeatable-read snapshot under concurrent task transitions.

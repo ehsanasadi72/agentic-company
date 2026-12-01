@@ -26,7 +26,7 @@ REPORT = '00000000-0000-4000-8000-000000005124'
 PLAN = 'a' * 64
 VIEWPORTS = ((1366, 768), (1440, 900), (390, 900), (320, 900))
 APPEARANCES = ('dark', 'light')
-CHECKS = ('home', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
+CHECKS = ('home', 'command-menu', 'handoff', 'work-filter', 'work', 'work-board', 'mission-results', 'mission', 'access-failure')
 FIXTURE_ID = 'workspace-recovery-v2'
 REPOSITORY = Path(__file__).resolve().parents[1]
 NOT_RUN = ['Persisted manual task creation', 'Configured native conversation', 'Live API mutations',
@@ -351,6 +351,25 @@ def run(args):
                             assert page.locator('.overview-context').get_attribute('open') is None
                             capture('home')
                             report.passed()
+
+                            report.begin(width, height, appearance, 'command-menu')
+                            page.keyboard.press('Control+k')
+                            command_dialog = page.get_by_role('dialog', name='Find a page or action')
+                            expect(command_dialog).to_be_visible()
+                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            command_search.fill('Projects')
+                            expect(page.get_by_role('option')).to_contain_text('Projects')
+                            capture('command-menu')
+                            page.keyboard.press('ArrowDown')
+                            page.keyboard.press('Enter')
+                            expect(page.get_by_role('heading', name='Projects')).to_be_visible()
+                            page.keyboard.press('Control+k')
+                            expect(command_dialog).to_be_visible()
+                            page.keyboard.press('Escape')
+                            expect(command_dialog).to_be_hidden()
+                            expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
+                            report.passed()
+                            page.goto(base + 'overview', wait_until='networkidle')
 
                             report.begin(width, height, appearance, 'handoff')
                             page.get_by_role('textbox', name='Ask the Assistant').fill('Prepare the release brief from the saved checks.')

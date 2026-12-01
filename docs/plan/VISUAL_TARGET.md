@@ -38,3 +38,6 @@ The latest 320px correction applies a top-level max-width 360px rule with a 62px
 
 
 The 320px browser failure on the exact candidate measured a 44px textarea despite the narrow CSS rule. The current correction uses a layout effect to set the responsive minimum height before paint and observes subsequent composer resizes; the browser check asserts computed and inline 62px minimum height as well as actual geometry. Re-run the exact browser matrix before accepting FND-05.
+
+
+The M1 local command menu is part of the production navigation acceptance: it opens with Ctrl/Cmd+K, searches only current-workspace pages and accessible project records, filters actions by live workspace capabilities, supports arrow/Enter navigation and Escape focus return, and is exercised at the existing viewport/theme matrix. The command menu is a local route/action index; it does not search arbitrary private records or bypass page authorization.
