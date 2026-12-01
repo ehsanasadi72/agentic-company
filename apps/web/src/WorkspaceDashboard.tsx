@@ -67,7 +67,13 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
         await Promise.all([load('reviews', () => api.reviews(workspaceId, 0)),
             load('tasks', () => api.workInbox(workspaceId, undefined, {}, true)), load('resources', () => api.overviewResources(workspaceId)),
             load('agents', () => api.orgAgents(workspaceId)),
-            onRefreshMissions().then(() => {if (current()) setMissionContext(context);})]);
+            onRefreshMissions().then(() => {
+                if (current()) setMissionContext(context);
+            }).catch(() => {
+                // The parent owns the mission error state. Mark this generation as
+                // settled so Home can show that failure instead of staying in loading.
+                if (current()) setMissionContext(context);
+            })]);
     }
     useEffect(() => {
         const reload = () => {generation.current++; setSessionExpired(false); setMissionContext(null); setData(emptyData(workspaceId, context));};

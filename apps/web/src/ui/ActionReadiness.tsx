@@ -24,16 +24,6 @@ const MESSAGES: Record<string, string> = {
   CAPABILITY_NOT_IMPLEMENTED: 'This action is not currently supported.',
 };
 
-const PREFLIGHT_NEXT_STEPS: Record<string, string> = {
-  conversation: 'Open the saved conversation and refresh its reply preflight.',
-  mission_plan: 'Open the mission and review its current plan.',
-  task_consultation: 'Open the task and review its consultation preflight.',
-  document_review: 'Open the delivery review and confirm the exact revision.',
-  task_dispatch: 'Open the task and review its dispatch preflight.',
-  task_development: 'Open the task and review its development preflight.',
-  task_functional_qa: 'Open the task and review its functional-QA preflight.',
-};
-
 function remediationPath(workspaceId: string, check: ActionReadinessView['checks'][number]): string | null {
   const remediation = check.remediation;
   if (!remediation) return null;
