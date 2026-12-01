@@ -11553,7 +11553,7 @@
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "880b5ca27406ac1ea3d6b353f4c8e9d441aade87",
       "local_reason": null,
       "evidence": [],
       "notes": "The App shell persists expanded/compact navigation preference, keeps the readable workspace navigation and exposes the mobile drawer/secondary destinations. Visual and keyboard acceptance remains pending the user's Codex run."
@@ -11562,7 +11562,7 @@
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
       "local_reason": null,
       "evidence": [],
       "notes": "Home presents the outcome-first request composer, optional Project/files context, example prompts, a next-action/work focus and a direct Create a task destination for the empty state. Persisted Local journey and visual acceptance remain separate."
@@ -11571,7 +11571,7 @@
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "3eb70f3b6e5952c19c24360d488e3c364739ad24",
       "local_reason": null,
       "evidence": [],
       "notes": "Returning Home prioritizes the review queue, next action, work in focus and personal open tasks; the scoped Work snapshot now provides secondary board/run context. Review failures remain unknown rather than false zero. Visual/user acceptance remains pending."
@@ -11598,7 +11598,7 @@
       "status": "in_progress",
       "branch": "feat/complete-m0-m1",
       "pr": null,
-      "commit": null,
+      "commit": "0cd3bf34a1249b41e8cfa0776d0180fdc8e4f65e",
       "local_reason": null,
       "evidence": [],
       "notes": "WorkspaceCommandMenu is wired into App with a visible page/action trigger, Ctrl/Cmd+K shortcut, current-workspace page/project scope and capability-gated actions. Browser keyboard/focus acceptance remains pending the user's Codex run."
