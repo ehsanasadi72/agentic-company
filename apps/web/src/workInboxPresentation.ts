@@ -5,7 +5,7 @@ export function workSummaryScopeLabel(summary: WorkInboxSummary): string {
     if (summary.complete && summary.total !== null) {
         return `${summary.total} matching ${summary.total === 1 ? 'task' : 'tasks'} in this view`;
     }
-    return `Checked ${summary.scanned_count} matching tasks; more may exist. Counts are not workspace totals.`;
+    return `Checked ${summary.scanned_count} tasks; ${summary.matched_count} match this view. More may exist; counts are not workspace totals.`;
 }
 
 /** Report observed run states only; an assigned or enabled profile is not a running Agent. */

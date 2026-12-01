@@ -7,3 +7,6 @@
 .action-readiness ul { margin:0; padding-inline-start:20px; color:var(--ux-muted); font-size:12px; }
 .action-readiness .action-readiness-note { font-size:11px; }
 .action-readiness button { justify-self:start; min-height:32px; border:0; padding:3px 8px; color:var(--ux-accent); background:transparent; font-size:12px; }
+
+.action-readiness .action-readiness-next { margin:0; padding:8px 10px; border-inline-start:2px solid var(--ux-accent); border-radius:6px; background:var(--ux-page); color:var(--ux-text); }
+.action-readiness .action-readiness-next strong { display:inline; font-size:12px; }

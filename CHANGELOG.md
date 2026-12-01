@@ -30,7 +30,7 @@
 
 - Set the Home request field's responsive minimum height before paint and remeasure on composer/viewport resize; assert the computed and inline 62px minimum height at 320px.
 
-- Extend the filtered Work summary with actor-owned admitted/running model-run counts, separate waiting decisions, blocked work and unverified QA reports. Private runs from other principals are excluded. Add a dedicated PostgreSQL 17 CI gate proving the summary uses one repeatable-read snapshot under concurrent task transitions.
+- Extend the filtered Work summary with actor-owned admitted/running model-run counts, separate waiting decisions, blocked work and unverified QA reports. Private runs from other principals are excluded. Add a PostgreSQL 17 snapshot test for Codex-owned validation, proving the summary uses one repeatable-read snapshot under concurrent task transitions.
 
 - Add a typed v1 company-constitution evaluator that intersects the platform route registry, live workspace role and project executor scope. Denies, scopes, minimum limits and mandatory approvals compose monotonically; unknown routes, schema versions and missing parent allow-sets fail closed. Add unit coverage for precedence and negative cases.
 

@@ -23,6 +23,30 @@ const MESSAGES: Record<string, string> = {
   CAPABILITY_NOT_IMPLEMENTED: 'This action is not currently supported.',
 };
 
+const PREFLIGHT_NEXT_STEPS: Record<string, string> = {
+  conversation: 'Open the saved conversation and refresh its reply preflight.',
+  mission_plan: 'Open the mission and review its current plan.',
+  task_consultation: 'Open the task and review its consultation preflight.',
+  document_review: 'Open the delivery review and confirm the exact revision.',
+  task_dispatch: 'Open the task and review its dispatch preflight.',
+  task_development: 'Open the task and review its development preflight.',
+  task_functional_qa: 'Open the task and review its functional-QA preflight.',
+};
+
+function remediationMessage(check: ActionReadinessView['checks'][number]): string | null {
+  switch (check.remediation?.kind) {
+    case 'ask_admin':
+      return 'Ask a workspace administrator to resolve this prerequisite, then refresh readiness.';
+    case 'select_agent':
+      return 'Choose an enabled Agent for this scope, then refresh readiness.';
+    case 'open_route':
+      return PREFLIGHT_NEXT_STEPS[check.remediation.route_key ?? '']
+        ?? 'Open the related workspace item and refresh its exact preflight.';
+    default:
+      return null;
+  }
+}
+
 export default function ActionReadiness({workspaceId, action, scope = EMPTY_SCOPE, title = 'Action readiness'}: {
   workspaceId: string; action: ActionReadinessAction; scope?: ActionReadinessScope; title?: string;
 }) {
@@ -44,6 +68,7 @@ export default function ActionReadiness({workspaceId, action, scope = EMPTY_SCOP
     <div><strong>{ready ? 'Ready to continue' : data.readiness === 'unknown' ? 'Readiness unknown' : 'Action blocked'}</strong>
       <p>{message}</p></div>
     {!ready && outstanding.length > 1 && <ul>{outstanding.slice(1, 4).map(check => <li key={check.code}>{MESSAGES[check.code] ?? 'A prerequisite needs attention.'}</li>)}</ul>}
+    {outstanding[0] && remediationMessage(outstanding[0]) && <p className="action-readiness-next"><strong>Next step:</strong> {remediationMessage(outstanding[0])}</p>}
     <p className="action-readiness-note">This is a short-lived status snapshot, not an execution token. The server rechecks permission and prerequisites when an action starts.</p>
     <button type="button" onClick={refresh}>Refresh readiness</button>
   </section>;

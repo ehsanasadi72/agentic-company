@@ -113,6 +113,7 @@ export default function App() {
     const selected = route.screen === 'workspace' ? workspaces.find(w => w.id === route.workspaceId) : undefined;
     const currentTab = route.screen === 'workspace' ? route.tab : undefined;
     const selectedId = selected?.id;
+    useEffect(() => { setCommandOpen(false); }, [selectedId]);
     useEffect(() => {
         setProjectLinks(null);
         if (!selectedId) return;
