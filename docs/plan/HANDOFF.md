@@ -1,5 +1,15 @@
 # Execution guide for lower-cost models
 
+## Current owner split
+
+For the active Agentic Company M0/M1 completion workflow, responsibilities are deliberately separated:
+
+- **Implementation owner:** inspect contracts, write and review production code, update documentation and ledgers, commit/push and merge the implementation.
+- **Codex:** own test-source changes where needed, execute API/unit/scope/PostgreSQL/browser checks, build and CI/CD, capture exact results, and update typed evidence after the implementation commit.
+- **Implementation owner does not run** tests, builds, CI/CD, browser suites, PostgreSQL validation or plan validators in this workflow. Do not mark a task accepted from static inspection or a successful merge. Keep acceptance gates open until Codex evidence exists.
+
+Implementation completion and acceptance completion are separate. A coding deliverable may be complete while its ledger status remains `in_progress` pending required evidence.
+
 ## Coordinator responsibilities
 
 Keep one integration owner for the repository. That owner freezes C1–C9, selects dependency-ready tasks, reserves shared-file/schema ownership, reviews risky changes and maintains progress. Implementers receive one card and the relevant source, not the entire roadmap or every audit transcript. A cheaper model is appropriate for a bounded change with explicit contracts; it should not independently redesign the runtime, authorization or storage.
@@ -43,8 +53,7 @@ Implement this card completely using existing services and conventions.
 The product owns its native agents/runtime. Do not add a mandatory external
 agent platform, a parallel UI stack or a second budget/permission system.
 Preserve scope, exact revisions, recorded outcomes and effect-specific review.
-Follow the card's acceptance and failure cases. Add meaningful regression
-coverage for changed behavior. Do not fabricate capabilities or test results.
+Follow the card's implementation, acceptance and failure cases. Do not add or run tests in this workflow; leave test-source and execution work to Codex. Do not fabricate capabilities or test results.
 
 Work autonomously on reversible in-scope changes. If a contract must change,
 produce the smallest concrete proposed change and explain the blocker;
@@ -60,8 +69,8 @@ A passing build or fixture cannot substitute for the required live/visual gate.
 1. **Inspect.** Confirm the base SHA, clean/isolated worktree, applicable instructions, dependency commits and actual current paths. Summarize the card's invariant in a few lines.
 2. **Bound the patch.** Identify current reuse points, exact changed behavior and the meaningful failure cases. Add no unrelated formatting, framework migration or cleanup.
 3. **Implement.** Keep server authority, typed client boundaries and version checks. Serialize shared migrations/route registry updates. A backend contract lands before UI code relying on it.
-4. **Verify.** Run the smallest meaningful checks and the card's required gates. Use [Validation](VALIDATION.md) for prerequisites. If a command reports skipped tests, inspect which required cases did not run.
-5. **Review.** Inspect the diff and actual evidence. Risky cards get independent semantic review. UI cards need normal-route rendered inspection, not just generated markup or a build.
+4. **Prepare validation handoff.** Do not run tests, builds, browser checks, CI/CD, PostgreSQL validation or plan validators in this workflow. Map every acceptance/failure criterion to the exact Codex gate and command, and leave evidence pending.
+5. **Review.** Inspect the source diff, scope/version/idempotency boundaries and code-level invariants. Do not infer acceptance from source inspection. Codex supplies the executed evidence; UI acceptance additionally needs rendered inspection and visual review.
 6. **Hand off.** Record exact source/result SHA, changed files, evidence, limitations and next dependencies. Create a focused draft PR if authorized in the assignment. Never state pushed/merged/deployed without verifying it.
 
 If two substantive implementation attempts fail on the same invariant, stop repeating broad patches. Produce a narrow reproduction and ask the coordinator for a targeted review. This is an escalation of a concrete technical blocker, not a request to reapprove ordinary work.
@@ -74,7 +83,7 @@ Give the implementer the selected card, related contract sections, current files
 
 ## Definition of done
 
-A task is done only when its acceptance behavior exists on an identified commit, dependencies are satisfied, required checks actually ran, independent review is recorded where required, and documentation/evidence match the resulting behavior. A local-only implementation may use `local_reason` instead of a PR reference, but must state why and cannot claim remote integration. Missing environment evidence keeps the task in review/blocked until the required gate is obtained or an explicit scoped release decision removes that requirement.
+A task is accepted only when its behavior exists on an identified commit, dependencies are satisfied, required checks actually ran, independent review is recorded where required, and documentation/evidence match the resulting behavior. In the current owner split, implementation may be code-complete while its acceptance status remains in progress until Codex records the required receipts. A local-only implementation may use `local_reason` instead of a PR reference, but must state why and cannot claim remote integration. Missing environment evidence keeps the task in review/blocked until the required gate is obtained or an explicit scoped release decision removes that requirement.
 
 `progress.json` is not a marketing dashboard. Each entry stores status, branch, PR or local reason, commit, evidence records and notes. Its task/status/card API remains unchanged. Evidence objects follow the [version 1 evidence schema](evidence-schema.json) and the [machine-checked receipt rules](VALIDATION.md#machine-checked-completion-receipts). The existing `gate`, `status`, `commit`, `command` or `artifact`, `executed`, `failed` and `skipped` fields remain; source binding, class, environment, selected checks and `not_run` make their meaning explicit. `status` is the verdict, not a field named `verdict`.
 

@@ -24,6 +24,7 @@ Build Agentic Company into a complete, self-hosted workspace where an owner desc
 | [Roadmap](ROADMAP.md) | Seven dependency-driven waves and milestone exit conditions |
 | [Task index](TASKS.md) | 100 bounded implementation and gate cards, generated from the canonical catalog |
 | [Execution guide](HANDOFF.md) | Assign one card, reserve paths, review the patch and record actual evidence |
+| [Implementation status](IMPLEMENTATION_STATUS.md) | Separate M0/M1 code completion from Codex-owned acceptance evidence |
 | [Validation](VALIDATION.md) | Unit, DB-role, browser, provider, isolation and operational checks, with honest skips |
 | [Release](RELEASE.md) | Integration, migration, recovery, candidate evidence and acceptance boundaries |
 

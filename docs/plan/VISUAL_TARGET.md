@@ -1,6 +1,6 @@
 # FND-05 visual target checkpoint
 
-Status: source mapping prepared; acceptance remains open pending same-fixture visual review and required plan/docs evidence. This document does not approve an alternate visual design or mark FND-05 done.
+Status: implementation mapping is complete on the M0/M1 candidate; acceptance remains open pending same-fixture visual review and required plan/docs evidence. This document does not approve an alternate visual design or mark FND-05 done.
 
 ## Authority
 
@@ -21,12 +21,34 @@ The [recovery contract](../design/RECOVERY.md) identifies the accepted `design/w
 
 A visual inspection of the retained production browser artifacts from [CI run 46504186666](https://github.com/ehsanasadi72/agentic-company/actions/runs/46504186666) was performed against the accepted reference screenshots at design commit a91815ff.
 
-- **Home:** the production composition retains the outcome heading, compact request composer, next-action strip, work focus and workspace/team context. At 390px it remains readable. At 320px in both light and dark themes, the request textarea can shrink beside the primary action and its placeholder is clipped; the current review adds a full-width rule and geometry assertion; the first CI run caught that the placeholder still needed a larger minimum height, so that correction is included in the latest revision.
+- **Home:** the production composition retains the outcome heading, compact request composer, next-action strip, work focus and workspace/team context. The 320px source correction now applies a 62px minimum textarea height before paint and remeasures on responsive container changes. This is an implemented correction; the exact M0/M1 candidate still needs a fresh Codex browser capture before visual acceptance.
 - **Work:** the production List view is readable at 320px, with filters and status labels contained. The earlier browser matrix did not capture the production Board view even though the accepted reference includes it; the current review adds a separate Board capture and column assertion.
 - **Mission:** the production surface presents the actual recorded advice, task-version reference and work report. It does not claim a generic immutable document or a universal approval action; this is an intentional current-data substitution pending the native delivery milestones.
 - **Access failure:** the protected result is hidden after access is revoked and the operator is offered an explicit retry-access action.
 
 These observations are model-assisted visual inspection of synthetic browser evidence, not human or representative-user acceptance. The same-fixture reference/production comparison, keyboard and zoom review, and user acceptance remain open. FND-05 must not be marked done from the screenshots alone.
+
+
+## Current implementation mapping
+
+Source checkpoint: `eac338aecd831322da29cca4bcfe77c968e29977` on `feat/m0-m1-code-completion`. This table records implemented production ownership; it does not claim that a browser, API or human-visual gate ran on this exact source.
+
+| Target surface | Production implementation |
+| --- | --- |
+| Shell and workspace navigation | `apps/web/src/App.tsx`, `apps/web/src/shell/WorkspaceShell.css`, `apps/web/src/shell/MobileWorkspaceNav.tsx`, `apps/web/src/shell/WorkspaceSwitcher.tsx` |
+| Home and first-use/returning focus | `apps/web/src/WorkspaceDashboard.tsx`, `apps/web/src/overviewModel.ts`, `apps/web/src/homeOverview.ts`, `apps/web/src/ui/WorkSummary.tsx` |
+| Assistant request and private draft continuity | `apps/web/src/WorkspaceView.tsx`, `apps/web/src/ConversationsPanel.tsx`, `apps/web/src/ConversationAttachments.tsx`, `apps/web/src/assistantThreadDrafts.ts`, `apps/web/src/ui/RequestComposer.tsx` |
+| Work List/Board and scoped summary | `apps/web/src/WorkInbox.tsx`, `apps/web/src/workInboxPresentation.ts`, `apps/api/agentic_company/task_inbox.py`, `apps/api/agentic_company/workspace_work_summary.py` |
+| Team and per-Agent work | `apps/web/src/OrganizationPanel.tsx`, `apps/web/src/ui/WorkSummary.tsx` |
+| Server-authoritative readiness and remediation | `apps/api/agentic_company/action_readiness.py`, `apps/web/src/ui/ActionReadiness.tsx`, `apps/web/src/useActionReadiness.ts` |
+| Shared visual system | `apps/web/src/ui/tokens.css`, `apps/web/src/ui/Primitives.tsx`, `apps/web/src/ui/ComponentSheet.tsx`, `DESIGN.md` |
+| Company authority foundation | `apps/api/agentic_company/company_constitution.py`, `apps/api/agentic_company/security.py`, `apps/api/agentic_company/project_scope.py` |
+
+The Work summary applies the active actor's private-conversation boundary and, when a Project filter is selected, joins project-conversation membership before aggregating model-run states. Home now settles the mission source generation on both success and failure, allowing a real error state to appear instead of an indefinite loading state. Assistant drafts survive same-identity session/permission refreshes but remain scoped to identity and workspace. Action readiness remediation uses server-provided route keys and validated object IDs to link to a known in-workspace destination; it never embeds an arbitrary server URL.
+
+## Implementation versus acceptance
+
+The M0/M1 coding and contract deliverables are implemented. The following remain acceptance work and must not be inferred from this source map: FND-05 same-fixture comparison and human visual review; GATE-00 plan/API/scope evidence; GATE-01 integrated usability evidence; API-02 API/scope/PostgreSQL evidence; and UX-02/03/04/05/06/07/09 browser, keyboard, role, archive and narrow-layout checks. Codex owns those runs in the current workflow.
 
 ## Required acceptance matrix
 
@@ -40,7 +62,7 @@ The latest 320px correction applies a top-level max-width 360px rule with a 62px
 The 320px browser failure on the exact candidate measured a 44px textarea despite the narrow CSS rule. The current correction uses a layout effect to set the responsive minimum height before paint and observes subsequent composer resizes; the browser check asserts computed and inline 62px minimum height as well as actual geometry. Re-run the exact browser matrix before accepting FND-05.
 
 
-The M1 local command menu is part of the production navigation acceptance: it opens with Ctrl/Cmd+K, searches only current-workspace pages and accessible project records, filters actions by live workspace capabilities, supports arrow/Enter navigation and Escape focus return, and is exercised at the existing viewport/theme matrix. The command menu is a local route/action index; it does not search arbitrary private records or bypass page authorization.
+The M1 local command menu is part of the production navigation acceptance: it opens with Ctrl/Cmd+K, searches only current-workspace pages and active project records, filters create actions by live workspace capabilities and suppresses them for archived workspaces, supports arrow/Enter navigation and Escape focus return, and is exercised at the existing viewport/theme matrix. The command menu is a local route/action index; it does not search arbitrary private records or bypass page authorization.
 
 
 The shared design-system evidence includes a synthetic component sheet at `/__design/components`, captured at the browser viewport/theme matrix. The same browser check verifies mixed-direction Persian/Latin content and a 200% zoom layout. Semantic text/status token contrast is computed from the actual light/dark `light-dark()` source pairs by the appearance test; the current measured pairs are recorded in [design-system contrast record](../design/DESIGN_SYSTEM.md). These checks do not replace manual focus/keyboard inspection.

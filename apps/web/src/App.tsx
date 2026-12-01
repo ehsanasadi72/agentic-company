@@ -329,7 +329,7 @@ export default function App() {
               actionLabel="Reload workspace" onFallback={() => window.location.reload()}>
               <Suspense fallback={<p className="quiet" role="status">Opening workspace…</p>}>
                 <AccessProvider key={`${auth.identity_id ?? 'local'}:${selected.id}`} workspaceId={selected.id}>
-                  <WorkspaceCommandMenu workspaceId={selected.id}
+                  <WorkspaceCommandMenu workspaceId={selected.id} archived={!!selected.archived_at}
                     projects={selected.id === projectLinks?.workspaceId ? projectLinks.items : []}
                     open={commandOpen} onOpenChange={setCommandOpen} triggerRef={commandTrigger} navigate={navigate}/>
                   <WorkspaceView workspace={selected} blueprint={blueprints.find(b => b.id === selected.blueprint_id)}

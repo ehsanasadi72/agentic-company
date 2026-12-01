@@ -1,10 +1,10 @@
 # Capability inventory
 
-This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [66154d6](https://github.com/ehsanasadi72/agentic-company/commit/66154d61ad6029154d8712c01d1a2e7ce37afc2a) (2026-12-01). A current capability does not mean all installation profiles or production gates have passed.
+This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [f66b880](https://github.com/ehsanasadi72/agentic-company/commit/f66b88063e4286f0350fed3513b01330fec1f317) (2026-12-01). A current capability does not mean all installation profiles or production gates have passed.
 
 | Area | Alpha / development behavior | Target and remaining acceptance |
 | --- | --- | --- |
-| Workspace and work | Workspaces, Projects, Goals, owners, Tasks, prerequisites, Missions, List/Board and review queues. Development recovery improves Home, Work and Mission composition. The same bounded Work summary is surfaced across Home, Work and Team. | Codex API/scope/PostgreSQL checks, same-fixture visual review and the Workspace UX acceptance gate (M0/M1). |
+| Workspace and work | Workspaces, Projects, Goals, owners, Tasks, prerequisites, Missions, List/Board and review queues. Development recovery improves Home, Work and Mission composition. The same bounded Work summary is surfaced across Home, Work and Team, with actor-private run counts restricted to the selected Project when project-filtered. The workspace command menu suppresses create actions for archived workspaces; private Assistant drafts survive same-identity session/permission refreshes; readiness blockers link only to known in-workspace destinations. | Codex API/scope/PostgreSQL checks, same-fixture visual review and the Workspace UX acceptance gate (M0/M1). |
 | Assistant and Agent profiles | Private intake, configured replies, consultations, assigned model and Skills. Project background is not a grant or guaranteed execution scope. | Contract-bound delegation, stable context, controlled task waves and explicit continuation (M2). |
 | Native execution | Existing planning, advisory, code proposal/application and QA families; separate worker and admission paths. Development adds scoped native run inspection and read-only action readiness with server-authored next-step guidance. | Converge remaining family controls and admission gaps, durable interruption/recovery and verification (M2/M8). |
 | Deliverables and review | Managed artifacts, work reports, research Markdown export, exact task versions and effect-specific review. | Generic immutable delivery revisions and exact evidence-bound decisions (M2). |
@@ -21,6 +21,6 @@ This inventory separates the published alpha, active development candidate and t
 
 The platform owns Agent identity, authorization, durable work state and review decisions. Model endpoints and optional adapters do not take over these responsibilities. Registry-backed chat and advisory admission do not prove workspace spend enforcement for every retained direct planner or patch path. The [action-path inventory](plan/ACTION_PATHS.md) records those exceptions.
 
-See [Architecture](ARCHITECTURE.md), [Public readiness](PUBLIC_READINESS.md), [Program roadmap](plan/PROGRAM_ROADMAP.md), [Execution assurance](plan/EXECUTION_ASSURANCE.md), [Integration](plan/INTEGRATION.md) and [Validation](plan/VALIDATION.md).
+See [M0/M1 implementation status](plan/IMPLEMENTATION_STATUS.md), [Architecture](ARCHITECTURE.md), [Public readiness](PUBLIC_READINESS.md), [Program roadmap](plan/PROGRAM_ROADMAP.md), [Execution assurance](plan/EXECUTION_ASSURANCE.md), [Integration](plan/INTEGRATION.md) and [Validation](plan/VALIDATION.md).
 
 Progress comes from accepted card records, not this inventory. A feature may exist without its entire acceptance milestone being complete.

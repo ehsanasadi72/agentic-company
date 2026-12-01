@@ -25,7 +25,7 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at `66154d61ad6029154d8712c01d1a2e7ce37afc2a` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is merged into develop through PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at `f66b88063e4286f0350fed3513b01330fec1f317` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is consolidated in PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
 
 | Milestone | Area | Cards | Done | In progress | Completion |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -54,7 +54,7 @@ The program validator checks coverage, unique IDs, cross-catalog dependency inte
 
 ## Delivery sequence
 
-- Keep the approved workspace reference and complete FND-05 before wider UI migration. Preserve actual native run and readiness behavior.
+- Keep the approved workspace reference. FND-05 source mapping is implemented; complete the same-fixture visual review before accepting the design gate. Preserve actual native run and readiness behavior.
 - Start the assurance contract freeze and the original dependency-ready native cards. Use one reviewed mission contract, two native specialists, pinned sources, an immutable Markdown output, interruption and exact revision review as the first vertical result.
 - Add native configuration history, reviewed changes, atomic releases and scoped activation. Keep live grants, credentials, cost, work history and irreversible effects outside rollback.
 - Expose selected native capabilities via MCP/A2A/ACP and the other reviewed adapters. Keycloak is an optional supported identity provider, not a replacement for native authorization. Protocols and model endpoints do not own the native work state.
