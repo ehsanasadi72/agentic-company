@@ -7,8 +7,9 @@ import { readContextVersion } from './pendingReads';
 import './WorkInbox.css';
 import { Icon } from './ui/Icon';
 import { UiButton } from './ui/Primitives';
+import {WorkSummaryBody} from './ui/WorkSummary';
 import { boardColumns, workItemStatus, workOwnerLabel } from './workBoard';
-import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, workSummaryAgentActivity, workSummaryScopeLabel, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
+import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, workSummaryScopeLabel, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
 const inboxFilterCache = new Map<string, WorkInboxFilters>();
 type WorkView = 'list' | 'board';
 export type WorkPosition = {scope: string; id: string; pages: number; scrollY: number; rowTop: number; listTop: number};
@@ -453,11 +454,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     </form>}
     {summary && <details className="work-inbox-overview">
       <summary><span>Summary for this view</span><small>{workSummaryScopeLabel(summary)}</small></summary>
-      <div className="work-inbox-overview-counts">{boardColumns.map(([key, label]) =>
-        <div key={key}><span>{label}</span><strong>{summary.board_counts[key as keyof WorkInboxSummary['board_counts']]}</strong></div>)}</div>
-      <p>{summary.waiting_decisions} waiting for review · {summary.blocked_work} blocked · {summary.unverified_reports} unverified reports</p>
-      <p>{summary.recorded_outcomes.advice_reviewed} advice reviews recorded · {summary.recorded_outcomes.manual_completion_reported} human completion reports (not verified)</p>
-      <p>{workSummaryAgentActivity(summary)}</p>
+      <WorkSummaryBody summary={summary}/>
     </details>}
     {error && <div className="work-inbox-notice work-inbox-error" role="alert">
       <div><strong>Tasks could not be refreshed.</strong>

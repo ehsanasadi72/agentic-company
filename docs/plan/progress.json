@@ -5919,7 +5919,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "First bounded Work inbox summary slice submitted: optional first-page snapshot, explicit truncation, board and recorded outcome counts, scoped assignments. Owner-private run counts, full consumer integration and required PostgreSQL evidence remain open. No completion claimed."
+      "notes": "Bounded first-page Work summaries now flow through the Work inbox and are consumed consistently by Home and Team. Home requests the unfiltered visible-work snapshot; Team requests the agent-owned slice and shows per-profile task/board counts separately from actor-private conversation run states. The UI labels truncated scans and unknown/private activity explicitly. Remaining acceptance gates (API unit, API scope and PostgreSQL snapshot) are intentionally left for the user's Codex run; this card is not marked done."
     },
     "GATE-01": {
       "status": "not_started",

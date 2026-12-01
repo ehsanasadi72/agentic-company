@@ -1,6 +1,6 @@
 import { ActionButton, ActionForm, useAccess } from './Access';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, type OrgAgent, type OrgTeam, type OrgTemplate, type OrgTemplatePreview, type OrgRelation, type OrgCollaboration, type Mission, type SkillSummary } from './api';
+import { api, type OrgAgent, type OrgTeam, type OrgTemplate, type OrgTemplatePreview, type OrgRelation, type OrgCollaboration, type Mission, type SkillSummary, type WorkInboxSummary } from './api';
 import SkillBuilderPanel from './SkillBuilderPanel';
 import ToolGrantsPanel from './ToolGrantsPanel';
 import { agentConfigurationPath, agentPath, newAgentConversationPath } from './routes';
@@ -8,6 +8,8 @@ import TeamStructureExplorer from './TeamStructureExplorer';
 import TeamCollaboration from './TeamCollaboration';
 import TeamTemplateFiles from './TeamTemplateFiles';
 import TeamTemplateUpgrade from './TeamTemplateUpgrade';
+import {AgentWorkSummary, WorkSummaryBody} from './ui/WorkSummary';
+import {workSummaryScopeLabel} from './workInboxPresentation';
 import './OrganizationPanel.css';
 export default function OrganizationPanel({ workspaceId, navigate }: {
     workspaceId: string;
@@ -24,6 +26,8 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
     const [requests, setRequests] = useState<OrgCollaboration[]>([]);
     const [missions, setMissions] = useState<Mission[]>([]);
     const [availableSkills, setAvailableSkills] = useState<SkillSummary[]>([]);
+    const [agentWorkSummary, setAgentWorkSummary] = useState<WorkInboxSummary | null>(null);
+    const [agentWorkLoading, setAgentWorkLoading] = useState(true);
     const [loaded, setLoaded] = useState(false);
     const [agentSkill, setAgentSkill] = useState('');
     const [advanced, setAdvanced] = useState(false);
@@ -45,11 +49,14 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
     const refreshSequence = useRef(0);
     async function refresh() {
         const sequence = ++refreshSequence.current;
+        setAgentWorkLoading(true);
+        setAgentWorkSummary(null);
         try {
-            const [nextTemplates, nextAgents, nextTeams, nextRelations, nextRequests, nextMissions, nextSkills] = await Promise.all([
+            const [nextTemplates, nextAgents, nextTeams, nextRelations, nextRequests, nextMissions, nextSkills, agentWorkPage] = await Promise.all([
                 api.orgTemplates(workspaceId), api.orgAgents(workspaceId), api.orgTeams(workspaceId),
                 api.orgRelations(workspaceId), api.orgCollaborations(workspaceId), api.missions(workspaceId),
                 api.skills(workspaceId),
+                api.workInbox(workspaceId, undefined, {owner: 'agent'}, true).catch(() => null),
             ]);
             if (sequence !== refreshSequence.current)
                 return;
@@ -60,12 +67,15 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
             setRequests(nextRequests);
             setMissions(nextMissions);
             setAvailableSkills(nextSkills);
+            setAgentWorkSummary(agentWorkPage?.summary ?? null);
+            setAgentWorkLoading(false);
             setLoaded(true);
             setError(null);
         }
         catch (err) {
             if (sequence !== refreshSequence.current)
                 return;
+            setAgentWorkLoading(false);
             setError(err instanceof Error ? err.message : 'Could not load organization');
         }
     }
@@ -131,6 +141,11 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
         <div className="organization-directory-heading"><div><h3 id="agent-directory-heading">Agent profiles</h3>
           <p>See every profile, including disabled profiles and profiles not assigned to a team.</p></div>
           {loaded && <span>{agents.length} profiles</span>}</div>
+        {agentWorkSummary && <details className="organization-agent-work-overview">
+          <summary><span>Agent-owned work</span><small>{workSummaryScopeLabel(agentWorkSummary)}</small></summary>
+          <WorkSummaryBody summary={agentWorkSummary}/>
+        </details>}
+        {!agentWorkSummary && !agentWorkLoading && <p className="organization-note">Agent-owned work activity could not be confirmed for this identity.</p>}
         {!loaded && !error && <p role="status">Loading profiles…</p>}
         {!loaded && error && <p>Profiles are unavailable. Refresh activity to try again.</p>}
         {loaded && error && <p role="status">Showing the last loaded profiles; information may be out of date.</p>}
@@ -144,6 +159,7 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
                     navigate(agentPath(workspaceId, agent.id));
                 } }}>{agent.name}</a></strong><small>{agent.role}</small></span>
               <span className="organization-agent-state">{agent.enabled ? 'Profile enabled' : 'Profile disabled'}</span></div>
+            <AgentWorkSummary summary={agentWorkSummary} agentId={agent.id} loading={agentWorkLoading}/>
             <div className="organization-agent-actions">{agent.enabled && <a href={chatPath} onClick={event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                     event.preventDefault();
                     navigate(chatPath);

@@ -12,6 +12,8 @@ import OverviewSites from './OverviewSites';
 import {Icon} from './ui/Icon';
 import AssistantProjectContext from './AssistantProjectContext';
 import {UiBadge, UiButton, UiPanel, UiSectionState} from './ui/Primitives';
+import {WorkSummaryBody} from './ui/WorkSummary';
+import {workSummaryScopeLabel} from './workInboxPresentation';
 import './WorkspaceDashboard.css';
 import './UX1Dashboard.css';
 
@@ -62,7 +64,7 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             }
         }
         await Promise.all([load('reviews', () => api.reviews(workspaceId, 0)),
-            load('tasks', () => api.workInbox(workspaceId)), load('resources', () => api.overviewResources(workspaceId)),
+            load('tasks', () => api.workInbox(workspaceId, undefined, {}, true)), load('resources', () => api.overviewResources(workspaceId)),
             load('agents', () => api.orgAgents(workspaceId)),
             onRefreshMissions().then(() => {if (current()) setMissionContext(context);})]);
     }
@@ -255,6 +257,10 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
               <li><a href={workspacePath(workspaceId, 'tasks')} onClick={open(workspacePath(workspaceId, 'tasks'))}><Icon name="tasks" size={16}/><span>Standalone tasks</span><strong>{resources.standalone_tasks}</strong></a></li>
             </ul> : <UiSectionState state={state('resources')} onRetry={state('resources') === 'forbidden' ? undefined : refreshAll}/>}
           </section>
+          {model.workSummary && <details className="overview-work-summary">
+            <summary><span>Work at a glance</span><small>{workSummaryScopeLabel(model.workSummary)}</small></summary>
+            <WorkSummaryBody summary={model.workSummary}/>
+          </details>}
           {needsYou.length > 0 && <details className="overview-activity"><summary>More to check · {needsYou.length}</summary>
             <UiPanel className="ux-dashboard-attention" aria-label="More to check"><ul>{needsYou.map(item => <li key={item.path}>
               <a href={item.path} onClick={open(item.path)}><strong>{item.title}</strong><small dir="auto">{item.description}</small><small>{item.action}</small></a>
