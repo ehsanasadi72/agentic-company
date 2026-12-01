@@ -27,6 +27,8 @@ jobs:
       - run: python -m pytest -q scripts/tests
         env:
           PYTHONPATH: apps/api
+      - run: python scripts/implementation_plan.py validate
+      - run: python scripts/program_plan.py validate
       - run: make check
   web:
     name: Web tests and build

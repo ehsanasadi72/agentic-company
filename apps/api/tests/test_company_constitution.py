@@ -100,6 +100,17 @@ def test_layers_must_be_parent_to_child():
         intersect_policy_layers((layer("project"), layer("platform")))
 
 
+def test_policy_requires_one_platform_root_and_unique_hierarchy_levels():
+    with pytest.raises(ValueError, match="platform policy layer must be first"):
+        intersect_policy_layers((layer("workspace", allow={"read"}),))
+    with pytest.raises(ValueError, match="Policy levels must not repeat"):
+        intersect_policy_layers((
+            layer("platform", allow={"read"}),
+            layer("workspace", allow={"read"}),
+            layer("workspace", allow={"read"}),
+        ))
+
+
 def test_policy_without_explicit_parent_allow_set_fails_closed():
     with pytest.raises(ValueError, match="explicit parent allow-set"):
         intersect_policy_layers((layer("platform"),))

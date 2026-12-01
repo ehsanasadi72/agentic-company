@@ -63,6 +63,10 @@ def intersect_policy_layers(layers: tuple[PolicyLayer, ...] | list[PolicyLayer])
     if not layers:
         raise ValueError("At least one trusted policy layer is required")
     positions = [POLICY_LEVELS.index(layer.level) for layer in layers]
+    if positions[0] != 0:
+        raise ValueError("The platform policy layer must be first")
+    if len(set(positions)) != len(positions):
+        raise ValueError("Policy levels must not repeat")
     if positions != sorted(positions):
         raise ValueError("Policy layers must be supplied from parent to child")
 
