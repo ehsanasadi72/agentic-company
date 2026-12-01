@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
 import {api, ApiError, type Mission, type OperatingModel, type OrgAgent, type OverviewResources, type ProjectContext, type ReviewInbox} from './api';
 import {addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles} from './ConversationAttachments';
 import {useAccess} from './Access';
@@ -77,14 +77,27 @@ export default function WorkspaceDashboard({heading, workspaceId, blueprintId, o
             window.removeEventListener('agentic_company:session-expired', expire);};
     }, [workspaceId, access]);
     // Keep a new request compact, then grow only as its actual text needs more room.
-    useEffect(() => {
+    // Measure before paint and on responsive width changes so a desktop-sized initial
+    // layout cannot leave the mobile placeholder clipped after the viewport narrows.
+    useLayoutEffect(() => {
         const field = promptField.current;
-        if (field) {
-            const promptWidth = field.closest('.overview-prompt')?.getBoundingClientRect().width ?? window.innerWidth;
+        const prompt = field?.closest('.overview-prompt');
+        if (!field || !prompt) return;
+        const resize = () => {
+            const promptWidth = prompt.getBoundingClientRect().width;
             const minHeight = promptWidth <= 260 ? 62 : 38;
+            field.style.minHeight = `${minHeight}px`;
             field.style.height = 'auto';
             field.style.height = `${Math.min(154, Math.max(minHeight, field.scrollHeight))}px`;
-        }
+        };
+        resize();
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+        observer?.observe(prompt);
+        window.addEventListener('resize', resize);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', resize);
+        };
     }, [assistantDraft]);
     const open = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {

@@ -35,3 +35,6 @@ Compare the same populated fixture on reference and production, recording exact 
 Review the historical production captures from [CI run 46506749565](https://github.com/ehsanasadi72/agentic-company/actions/runs/46506749565), including its read-only and Local journey artifacts, against the accepted reference. Those tests are source-bound historical evidence, not a new screenshot review of this commit. No live model, real IdP or representative-user acceptance is implied. Record exact observed discrepancies, relevant screenshots, correction decisions and current check results before completing FND-05. Do not invent a new screenshot or claim the matrix passed from a source-only checklist.
 
 The latest 320px correction applies a top-level max-width 360px rule with a 62px minimum textarea height; the browser assertion verifies at least 60px of rendered field height as well as a non-overlapping submit action.
+
+
+The 320px browser failure on the exact candidate measured a 44px textarea despite the narrow CSS rule. The current correction uses a layout effect to set the responsive minimum height before paint and observes subsequent composer resizes; the browser check asserts computed and inline 62px minimum height as well as actual geometry. Re-run the exact browser matrix before accepting FND-05.

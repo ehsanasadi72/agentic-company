@@ -221,7 +221,7 @@ class PromptLayoutTests(unittest.TestCase):
     def test_mobile_prompt_field_stays_full_width_and_does_not_overlap_submit(self):
         page = Mock()
         page.locator.return_value.evaluate.return_value = {
-            'field_bottom': 162, 'button_top': 163, 'field_width': 260, 'field_height': 62, 'root_width': 270,
+            'field_bottom': 162, 'button_top': 163, 'field_width': 260, 'field_height': 62, 'field_min_height': '62px', 'inline_min_height': '62px', 'root_width': 270,
         }
         browser_fixture.assert_mobile_prompt_layout(page, 320)
         page.locator.return_value.evaluate.return_value = {
@@ -230,7 +230,7 @@ class PromptLayoutTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'overlaps'):
             browser_fixture.assert_mobile_prompt_layout(page, 320)
         page.locator.return_value.evaluate.return_value = {
-            'field_bottom': 100, 'button_top': 101, 'field_width': 260, 'field_height': 48, 'root_width': 270,
+            'field_bottom': 100, 'button_top': 101, 'field_width': 260, 'field_height': 48, 'field_min_height': '62px', 'inline_min_height': '62px', 'root_width': 270,
         }
         with self.assertRaisesRegex(AssertionError, 'placeholder is clipped'):
             browser_fixture.assert_mobile_prompt_layout(page, 320)
