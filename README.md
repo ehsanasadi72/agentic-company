@@ -1,18 +1,25 @@
 # Agentic Company
 
-**Build a company staffed by AI agents.**
+**A self-hosted workspace for a company of human and AI specialists.**
 
-Agentic Company is a self-hosted workspace for organizing agents into company roles, assigning work toward shared goals, and reviewing what gets delivered.
+Agentic Company brings people, AI specialists, projects and durable work into one workspace. Define an outcome, assign accountable owners, follow execution and review the evidence behind a result.
 
-A company owner sets goals and defines how work gets approved. Agents can be configured for roles such as planning, research, implementation, and review. Work stays connected to its owner, current status, and evidence.
+The platform keeps business work, model execution, authorization, cost, QA and external effects as distinct records. Models provide inference; the product owns agent identity, work state, permissions and review decisions.
 
 ## Project status
 
-This branch contains the first self-hosted alpha candidate. Its source is staged for review and clean-install verification.
+This branch is the published **0.3.0-alpha.1** line. It is an early self-hosted alpha, not a production-readiness claim.
 
-## Try the candidate locally
+- **Stable local path:** a single trusted operator can explore a keyless sample workspace, Projects, Tasks, ownership, prerequisites and versioned Knowledge.
+- **Configured model path:** Assistant replies and agent consultations require an assigned model profile and its capacity, pricing and workspace budget configuration.
+- **Experimental:** network/OIDC installation, workspace administration and approved MCP catalog discovery. Validate these paths against the documented limitations before using real team data.
+- **Not included as a shipped promise:** general remote MCP tool invocation from an agent run, a complete autonomous company lifecycle, or production-grade multi-tenant operations.
 
-Start on Linux x86-64 with Git, Docker Engine with Compose 2.24 or later, Python 3.12 or later, and Make.
+For the active development candidate, see the [develop branch](https://github.com/ehsanasadi72/agentic-company/tree/develop). Its expanded architecture, capability inventory and 171-card M0-M9 program are development scope and must not be confused with this published alpha.
+
+## Try it locally
+
+The supported exploration path targets Linux x86-64 with Git, Docker Engine and Compose 2.24 or later, Python 3.12 or later, and Make.
 
 ```bash
 make local-init
@@ -22,15 +29,49 @@ make local-smoke
 python3 scripts/demo_workspace.py
 ```
 
-Open the printed **Sample tasks** link. The fictional workshop project includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for your review. Run `make local-down` to stop the services and keep the data. [Deployment and troubleshooting](docs/DEPLOYMENT.md)
+Open the printed **Sample tasks** link. The fictional workshop includes an invitation draft in Knowledge, a review task assigned to you, and a follow-up that waits for the review. Stop the services with `make local-down`; database volumes are preserved.
 
-For a software example, seed a preview release project with `python3 scripts/demo_workspace.py --scenario software`. Its release notes task waits for recorded API health evidence. Both examples can share the same Local workspace. [Walk through the examples](docs/WORKSPACE.md)
+For a software-oriented example:
 
-## Alpha scope
+```bash
+python3 scripts/demo_workspace.py --scenario software
+```
 
-- **Available in Local.** Workspaces, Projects, tasks with owners and prerequisites, and versioned Knowledge. The sample runs without a model key.
-- **Requires configuration.** Assistant replies and agent consultations use an assigned model profile with capacity, pricing, and workspace budget.
-- **Experimental.** Network installations with OIDC and workspace administration, and discovery of approved MCP servers.
-- **Planned.** Invoking remote MCP tools from an agent run and installing third-party plugins. [Public readiness](docs/PUBLIC_READINESS.md)
+The preview-release project includes a release-notes task that waits for recorded API-health evidence. Both examples can share the same Local workspace.
 
-- [Alpha roadmap](docs/ROADMAP.md)
+- [Deployment and troubleshooting](docs/DEPLOYMENT.md)
+- [First workspace walkthrough](docs/WORKSPACE.md)
+
+## Product architecture
+
+The current application uses a React/Vite workspace, a FastAPI service, PostgreSQL and explicit worker roles. Agents are business identities with separately configured models, Skills and tool grants. Project, task, mission, run and external-effect state retain their own authority and provenance.
+
+The wider product direction is a native-first execution lifecycle: a scoped request becomes an approved plan, bounded native work produces an inspectable result, and a human reviews the exact evidence. Optional model providers and protocols do not replace the native work domain.
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Public readiness and limitations](docs/PUBLIC_READINESS.md)
+- [Model connections](docs/MODEL_CONNECTIONS.md)
+- [MCP catalog management](docs/MCP_CATALOG.md)
+- [Operations](docs/OPERATIONS.md)
+
+## Alpha roadmap
+
+The published alpha focuses on four operator journeys:
+
+1. Set up and explore a workspace without a model key.
+2. Organize Projects, Goals, Tasks, owners and prerequisites.
+3. Configure an Assistant and follow work through its actual recorded state.
+4. Review the available result and prepare a reproducible installation/release.
+
+The full product roadmap is maintained on the [develop branch](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/PROGRAM_ROADMAP.md). It is a target plan, not a list of capabilities shipped in this alpha.
+
+## Contributing and security
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Release and upgrade guide](docs/RELEASING.md)
+
+Public repository-authored content is English. User-authored workspace content retains its own language. Examples use fictional data and reserved domains; never commit credentials, private workspace records or installation-specific secrets.
+
+Licensed under [Apache-2.0](LICENSE).
