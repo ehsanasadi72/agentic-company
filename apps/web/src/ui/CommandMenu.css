@@ -1,0 +1,45 @@
+.workspace-command-dialog {
+  width: min(620px, calc(100vw - 28px));
+  max-width: 620px;
+  max-height: min(82vh, 680px);
+  padding: 0;
+  border: 1px solid var(--ux-line);
+  border-radius: 14px;
+  color: var(--ux-text);
+  background: var(--ux-surface);
+  box-shadow: 0 24px 80px #0005;
+}
+.workspace-command-dialog::backdrop { background: #07120dcc; backdrop-filter: blur(3px); }
+.workspace-command-content { display: grid; gap: 14px; padding: 20px; }
+.workspace-command-content header h2 { margin: 4px 0; font-size: 21px; }
+.workspace-command-content header p:last-child { margin: 0; color: var(--ux-muted); font-size: 13px; }
+.workspace-command-content > input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--ux-control);
+  border-radius: 8px;
+  color: var(--ux-text);
+  background: var(--ux-page);
+}
+.workspace-command-results { display: grid; gap: 4px; max-height: min(52vh, 420px); overflow-y: auto; }
+.workspace-command-results > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--ux-line);
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  text-align: start;
+}
+.workspace-command-results > button[aria-selected="true"],
+.workspace-command-results > button:hover { background: var(--ux-raised); border-color: var(--ux-control); }
+.workspace-command-results > button strong { display: block; overflow-wrap: anywhere; }
+.workspace-command-results > button small { display: block; margin-top: 2px; color: var(--ux-muted); }
+.workspace-command-results > button .workspace-command-kind { margin: 0; white-space: nowrap; }
+.workspace-command-content footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; color: var(--ux-muted); font-size: 12px; }
+@media (max-width: 390px) { .workspace-command-content { padding: 15px; } }
