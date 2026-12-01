@@ -3,6 +3,7 @@
 **Source candidate:** `eac338aecd831322da29cca4bcfe77c968e29977` on `feat/m0-m1-code-completion`  
 **Scope:** M0 Foundation and M1 Workspace UX  
 **Implementation status:** 100% of the scoped coding and contract-documentation deliverables are implemented on this candidate.  
+**Merged into develop:** [PR #34](https://github.com/ehsanasadi72/agentic-company/pull/34), merge commit [a5dcfc3](https://github.com/ehsanasadi72/agentic-company/commit/a5dcfc393da530caf2a282f6e4ad72bb12ee69ac).  
 **Acceptance status:** not yet accepted. Codex owns the required test, build, CI/CD, PostgreSQL, browser and evidence runs.
 
 This document intentionally separates implementation completion from the canonical acceptance ledgers. It does not change the 171-card denominator or claim that a gate passed.

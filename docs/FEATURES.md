@@ -1,6 +1,6 @@
 # Capability inventory
 
-This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [f66b880](https://github.com/ehsanasadi72/agentic-company/commit/f66b88063e4286f0350fed3513b01330fec1f317) (2026-12-01). A current capability does not mean all installation profiles or production gates have passed.
+This inventory separates the published alpha, active development candidate and target product. Source checkpoint: [eac338a](https://github.com/ehsanasadi72/agentic-company/commit/eac338aecd831322da29cca4bcfe77c968e29977) (2026-12-02). A current capability does not mean all installation profiles or production gates have passed.
 
 | Area | Alpha / development behavior | Target and remaining acceptance |
 | --- | --- | --- |

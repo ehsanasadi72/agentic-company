@@ -25,7 +25,7 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at `f66b88063e4286f0350fed3513b01330fec1f317` (2026-12-01), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. Sixteen cards are in progress (8 in M0 and 8 in M1); 147 are neither accepted nor in progress. M0/M1 implementation is consolidated in PR #33, while GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at code candidate `eac338aecd831322da29cca4bcfe77c968e29977` (2026-12-02), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. M0/M1 coding and contract-documentation deliverables are 100% implemented and merged into develop through [PR #34](https://github.com/ehsanasadi72/agentic-company/pull/34). Sixteen cards remain in progress (8 in M0 and 8 in M1) because acceptance evidence is pending; 147 are neither accepted nor in progress. GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [M0/M1 implementation status](IMPLEMENTATION_STATUS.md) for the separate code-completion ledger. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
 
 | Milestone | Area | Cards | Done | In progress | Completion |
 | --- | --- | ---: | ---: | ---: | ---: |
