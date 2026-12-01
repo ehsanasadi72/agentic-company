@@ -7,6 +7,7 @@ import {formatModelAmount} from './budgetAmounts';
 import {modelBlockers} from './modelReadiness';
 import {workspacePath} from './routes';
 import {UiPanel} from './ui/Primitives';
+import ActionReadiness from './ui/ActionReadiness';
 import './OrganizationPanel.css';
 
 export function modelStatus(enabled: boolean, canManage: boolean, binding: AgentModelBinding | null) {
@@ -40,6 +41,7 @@ export default function AgentConfiguration({workspaceId, agent, binding, skills,
       <h3>Model</h3>
       {binding?.model_id && <p><code dir="ltr">{binding.model_id}</code></p>}
       <p>{modelStatus(agent.enabled, canManage, binding)}</p>
+      <ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{agent_id: agent.id}} title="New assistant reply readiness"/>
       {readiness?.ready && <p>Maximum reservation per consultation {' '}
         <strong>{formatModelAmount(readiness.max_reservation_microcredits ?? readiness.max_reservation_microusd,
           readiness.reservation_currency)}</strong> · {readiness.output_tokens} output tokens</p>}

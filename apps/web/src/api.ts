@@ -206,6 +206,21 @@ export type UnknownModelRun = {run_id:string;run_version:number;created_at:strin
   receipt_call_limit?:number;receipt_has_call_fences?:boolean;
   reviewed_receipt?:{evidence_sha256:string;currency:BudgetCurrency;calls:ReceiptModelCall[]};
 } & ReservationAmounts & ChargeAmounts;
+export type ActionReadinessAction = 'save_task' | 'assistant_reply' | 'plan_mission' | 'consult_specialist' | 'execute_task' | 'review_delivery';
+export type ActionReadinessScope = {
+  agent_id?: string; conversation_id?: string; turn_id?: string; mission_id?: string; task_id?: string;
+  tool_grant_id?: string; delivery_id?: string; revision?: number; execution_kind?: 'advisory' | 'code' | 'functional_qa';
+};
+export type ActionReadinessCheck = {
+  code: string; status: 'passed' | 'blocked' | 'unknown'; label_key: string;
+  remediation?: {kind: 'ask_admin' | 'select_agent' | 'open_route'; route_key?: string; scope?: Record<string, string>};
+};
+export type ActionReadinessView = {
+  schema_version: 1; action: ActionReadinessAction; scope: {workspace_id: string; [key: string]: string};
+  supported: boolean; authorization: 'allowed' | 'denied' | 'unknown'; readiness: 'ready' | 'blocked' | 'unknown';
+  observed_at: string; stale_after: string; checks: ActionReadinessCheck[]; preflight_kind: string | null;
+  execution_kind?: 'advisory' | 'code' | 'functional_qa';
+};
 export type ConversationReadiness = {
   details_available: boolean; recipient_name?: string; agent?: string; model?: string; connection?: string; connection_verified?: boolean;
   declared_pricing?: boolean; budget?: string; operator_attested_limits?: boolean; token_bound_verified?: boolean;
@@ -807,6 +822,11 @@ export const api = {
       {method: 'PUT', body: JSON.stringify(body)}),
   manualTaskProgress: (wid: string, tid: string, after?: number) => request<{items:ManualTaskProgress[];next_cursor:number|null}>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress${after ? '?after='+after : ''}`),
   reportManualTaskProgress: (wid: string, tid: string, body: {request_id:string;expected_version:number;action:string;note:string}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/manual-tasks/${encodeURIComponent(tid)}/progress`, {method:'POST',body:JSON.stringify(body)}),
+  actionReadiness: (wid: string, action: ActionReadinessAction, scope: ActionReadinessScope = {}) => {
+    const params = new URLSearchParams({action});
+    for (const [key, value] of Object.entries(scope)) if (value !== undefined && value !== null) params.set(key, String(value));
+    return request<ActionReadinessView>(`/workspaces/${encodeURIComponent(wid)}/action-readiness?${params}`);
+  },
   conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number) => {
     const params = new URLSearchParams();
     if (toolGrantId) params.set('tool_grant_id', toolGrantId);
