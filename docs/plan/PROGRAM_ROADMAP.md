@@ -54,7 +54,7 @@ The program validator checks coverage, unique IDs, cross-catalog dependency inte
 
 ## Delivery sequence
 
-- Keep the approved workspace reference and complete FND-05 before wider UI migration. Preserve actual native run and readiness behavior.
+- Keep the approved workspace reference. FND-05 source mapping is implemented; complete the same-fixture visual review before accepting the design gate. Preserve actual native run and readiness behavior.
 - Start the assurance contract freeze and the original dependency-ready native cards. Use one reviewed mission contract, two native specialists, pinned sources, an immutable Markdown output, interruption and exact revision review as the first vertical result.
 - Add native configuration history, reviewed changes, atomic releases and scoped activation. Keep live grants, credentials, cost, work history and irreversible effects outside rollback.
 - Expose selected native capabilities via MCP/A2A/ACP and the other reviewed adapters. Keycloak is an optional supported identity provider, not a replacement for native authorization. Protocols and model endpoints do not own the native work state.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Apply Project-conversation scope before aggregating actor-private Agent model-run counts in the Work summary, preventing a Project-filtered view from including the same Agent's runs from other Projects.
+- Preserve unsent Assistant drafts across same-identity session and permission refreshes while keeping draft state isolated by identity and workspace.
+- Close the mobile workspace drawer on workspace changes, keep workspace recents identity-scoped, and exclude archived workspaces from active/recent switcher results.
+- Suppress command-menu create actions in archived workspaces and link server-authoritative readiness blockers to known, scoped in-workspace destinations.
+- Settle Home's mission-source generation on both success and failure so a failed refresh reaches its explicit error state rather than remaining in loading.
+- Require the Company Constitution platform root to declare an explicit action allow-set; child policy layers cannot supply the root authority ceiling.
+- Expand the synthetic component sheet to cover all semantic navigation/action/status tokens and empty/ready/access states; correct the documented component-sheet route.
+
 - Normalize accepted policy action, deny and approval sets to immutable frozensets inside the frozen Company Constitution layer, preventing retained mutable set references from changing authority after construction.
 
 - Keep Team profile loading independent from the Agent-owned Work summary request. Slow or unavailable activity data no longer blocks the profile directory; stale summary responses are discarded after a newer refresh or workspace change.

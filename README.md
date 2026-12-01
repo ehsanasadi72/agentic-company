@@ -30,7 +30,7 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 - **Experimental:** network/OIDC deployment, workspace administration and approved MCP catalog discovery. Live identity/provider and production acceptance require separate evidence.
 - **Planned:** generic mission contracts and immutable reviewed delivery, full native registries, Workspace GitOps, protocol adapters, controlled automation and evaluation.
 
-See the [capability inventory](docs/FEATURES.md), [public readiness](docs/PUBLIC_READINESS.md) and [branch integration record](docs/plan/INTEGRATION.md). CI and Documentation passed on the cited source; skipped service checks are not acceptance.
+See the [capability inventory](docs/FEATURES.md), [public readiness](docs/PUBLIC_READINESS.md) and [branch integration record](docs/plan/INTEGRATION.md). Historical CI and Documentation runs do not substitute for exact-head M0/M1 validation. Codex owns the current API, scope, PostgreSQL, browser and build evidence.
 
 ## Try the candidate locally
 
@@ -90,7 +90,7 @@ python3 scripts/program_plan.py next --limit 8
 python3 scripts/implementation_plan.py validate
 ```
 
-Priority: hand the M0/M1 implementation candidate to Codex for API, scope, PostgreSQL, browser and visual acceptance. The implementation cards remain in progress and GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
+Priority: run the completed M0/M1 implementation through Codex-owned API, scope, PostgreSQL, browser, build and visual acceptance. The implementation work is complete; the canonical cards remain in progress and GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
 
 ## Documentation and development
 
@@ -100,7 +100,7 @@ Priority: hand the M0/M1 implementation candidate to Codex for API, scope, Postg
 | Configure model and tools | [Model connections](docs/MODEL_CONNECTIONS.md), [MCP catalog](docs/MCP_CATALOG.md) |
 | Security and operations | [Operations](docs/OPERATIONS.md), [Security](SECURITY.md), [Public readiness](docs/PUBLIC_READINESS.md) |
 | Design and evidence | [Design guide](DESIGN.md), [Recovery](docs/design/RECOVERY.md), [Visual acceptance](docs/plan/VISUAL_TARGET.md) |
-| Development plan | [Unified roadmap](docs/plan/PROGRAM_ROADMAP.md), [Task index](docs/plan/TASKS.md), [Validation](docs/plan/VALIDATION.md), [Handoff](docs/plan/HANDOFF.md) |
+| Development plan | [Unified roadmap](docs/plan/PROGRAM_ROADMAP.md), [Task index](docs/plan/TASKS.md), [Validation](docs/plan/VALIDATION.md), [Handoff](docs/plan/HANDOFF.md), [M0/M1 implementation status](docs/plan/IMPLEMENTATION_STATUS.md) |
 | Repository and releases | [Integration record](docs/plan/INTEGRATION.md), [Changelog](CHANGELOG.md), [Releasing](docs/RELEASING.md) |
 
 Keep public repository-authored text English, preserve user-authored runtime language and distinguish actual checks from planned or skipped acceptance. See [Contributing](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
