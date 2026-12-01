@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Normalize accepted policy action, deny and approval sets to immutable frozensets inside the frozen Company Constitution layer, preventing retained mutable set references from changing authority after construction.
+
 - Keep Team profile loading independent from the Agent-owned Work summary request. Slow or unavailable activity data no longer blocks the profile directory; stale summary responses are discarded after a newer refresh or workspace change.
 
 - Harden the Company Constitution evaluator against malformed policy records and recheck live Workspace membership together with Project executor grants at every Project execution boundary. Removing or downgrading an OIDC Workspace member now invalidates an otherwise stale enabled Project executor record; the reserved local-operator exception remains local-only.

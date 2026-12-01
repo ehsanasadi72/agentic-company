@@ -40,6 +40,8 @@ class PolicyLayer:
                 not isinstance(action, str) or not action.strip() for action in actions
             ):
                 raise ValueError(f"Invalid {name}")
+            if actions is not None and not isinstance(actions, frozenset):
+                object.__setattr__(self, name, frozenset(actions))
         if not isinstance(self.scope_constraints, tuple) or any(
             not isinstance(pair, tuple) or len(pair) != 2
             or not isinstance(pair[0], str) or not pair[0].strip()
