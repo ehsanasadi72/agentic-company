@@ -64,22 +64,28 @@ def completed_read_context_is_current(session: Session, workspace_id: str, run_i
         ).limit(MAX_MODEL_CALLS)).all()
         if paused:
             calls = call_rows(session, run)
-            if len(calls) != len(steps):
+            recorded_calls = [call for call in calls if call.state == "recorded"]
+            not_sent_calls = [call for call in calls if call.state == "not_sent"]
+            if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
+                    (not_sent_calls and (not calls or calls[-1].id != not_sent_calls[0].id)) or
+                    any(call.state not in {"recorded", "not_sent"} for call in calls)):
                 return False
             if steps and any(
-                call.state != "recorded" or not call.tool_call_id or not call.tool_key or
+                not call.tool_call_id or not call.tool_key or
                 not call.tool_proposal_sha256 or len(call.tool_proposal_sha256) != 64
-                for call in calls
+                for call in recorded_calls
             ):
                 return False
-            if any(call.tool_invocation_id is None for call in calls[:-1]):
+            if any(call.tool_invocation_id is None for call in recorded_calls[:-1]):
                 return False
-            expected_ids = {call.tool_invocation_id for call in calls if call.tool_invocation_id}
+            expected_ids = {call.tool_invocation_id for call in recorded_calls if call.tool_invocation_id}
             receipt_by_id = {receipt.id: receipt for receipt in receipts}
             if len(receipts) != len(expected_ids) or set(receipt_by_id) != expected_ids:
                 return False
-            for call in calls:
+            for index, call in enumerate(recorded_calls):
                 if call.tool_invocation_id is None:
+                    if index != len(recorded_calls) - 1 or not_sent_calls:
+                        return False
                     continue
                 receipt = receipt_by_id.get(call.tool_invocation_id)
                 expected_key = str(uuid5(NAMESPACE_URL, f"{run.id}:{call.tool_call_id}"))
