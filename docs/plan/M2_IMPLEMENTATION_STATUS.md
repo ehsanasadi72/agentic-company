@@ -102,3 +102,23 @@ Branch: `feat/m2-run-04-native-decisions` · PR: [#54](https://github.com/ehsana
 Implemented: durable `stop_requested/stop_reason` fields, migration 0109, explicit `paused` Run state, API pause/cancel intents, dispatch and native-tool stop fences, safe settlement of known model-call usage, preservation of unknown outcomes, worker restart recovery that honors stop intent, and native Run UI controls. A final response already in flight is allowed to complete; an ambiguous send remains unknown; a known tool proposal is not executed after the stop fence is observed.
 
 Still open: Codex must add/run queued-claim race, in-flight provider, stop-before-tool, stop-before-next-call, worker restart, PostgreSQL locking and UI/API acceptance. No remote rollback is promised. RUN-05 is not accepted until those receipts are recorded.
+
+
+## RUN-06 — Verified native continuation (in progress)
+
+- Added immutable parent Run and checkpoint hash fields to the child Run, with a scoped self-reference and migration 0110.
+- Added a canonical checkpoint over exact provider-call order, token usage, tool proposal IDs/digests, completed read receipts and authority pins.
+- A resume is a new paid Run and reservation; the original paused Run is preserved. The child is linked to the same blocked conversation turn only after the parent checkpoint, model/config/price/capacity/budget, references, attachments, skills and grant identities are revalidated.
+- Rehydrates only hash-verified completed read receipts as untrusted context. Ambiguous provider sends and unknown outcomes are never replayed. A proven-unsent trailing call is retained as a safe fence.
+- Binds resume parent/checkpoint into every new provider-call context manifest while preserving canonical hashes of pre-existing manifests.
+- Added API/UI resume action and a fail-closed review state when the boundary changes.
+- Codex acceptance remains pending for queued claim races, pause/resume concurrency, revoked/expired grants, not-sent vs unknown outcomes, worker restart, SQLite/PostgreSQL migration and duplicate-resume protection.
+
+## RUN-07 — Explicit model selection presets (in progress)
+
+- Added operator-declared tool-calling and structured-output capability flags to model profiles; existing image-input compatibility remains explicit.
+- Added versioned per-agent preset mappings for economy, balanced, vision, tool use and structured output, with admin configuration and read-only listing.
+- Preset resolution requires an enabled model profile, enabled supported transport and the capabilities declared by that preset. No implicit profile fallback is allowed.
+- The selected preset key/version and profile capability snapshot are pinned in the Run config and revalidated under the dispatch lock. A changed mapping requires a fresh quote and cannot switch a model after execution starts.
+- Admission uses the existing confirmed price/capacity revisions and budget currency; no live price scraping or token-accounting changes were introduced.
+- Codex acceptance remains pending for capability mismatch, disabled profile/connection, price/currency mismatch, model identity mismatch, preset CAS/version changes, and migration/UI/API tests.
