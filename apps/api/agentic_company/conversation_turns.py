@@ -149,6 +149,11 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "TRANSPORT_UNSUPPORTED",
                     }:
                         setup_blocker = {"setup_blocker": error.code}
+                except ModelRunError as error:
+                    if error.code in {"MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                                      "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "MODEL_PRESET_NOT_CONFIGURED",
+                                      "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED"}:
+                        setup_blocker = {"setup_blocker": error.code}
                 except ModelBudgetError:
                     pass
             context_summary = {}
