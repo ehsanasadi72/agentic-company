@@ -263,7 +263,7 @@ def persist_native_decision(decision: NativeDecision, run, turn) -> tuple[str, s
         "turn_id": turn.id,
         "message_id": turn.message_id,
         "run_id": run.id,
-        "run_version": run.version,
+        "run_version": run.version + 1,
         "context_sha256": run.context_sha256,
         "task_id": None,
         "task_version": None,
@@ -295,7 +295,7 @@ def parse_persisted_decision(row: NativeDecisionRow, run: ModelRunRow, turn: Con
             origin.get("conversation_id") != turn.conversation_id or
             origin.get("turn_id") != turn.id or origin.get("message_id") != turn.message_id or
             origin.get("run_id") != run.id or origin.get("context_sha256") != run.context_sha256 or
-            type(origin.get("run_version")) is not int or origin["run_version"] < 1 or
+            type(origin.get("run_version")) is not int or origin["run_version"] != run.version or
             origin.get("task_id") is not None or origin.get("task_version") is not None):
         raise NativeDecisionError()
     decision = _parse_payload(payload)
