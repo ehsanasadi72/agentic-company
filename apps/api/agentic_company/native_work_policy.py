@@ -24,6 +24,24 @@ def _digest(raw: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def native_quote_sha256(manifest, turn_id, context_sha256, config_sha256,
+                        price_revision_id, capacity_revision_id, input_bound, output_bound,
+                        unit, amount, skill_pins_sha256):
+    """Bind the operator quote to the exact model, context, scope and spend."""
+    return _digest(json.dumps({
+        "schema_version": 1, "capability_sha256": manifest.sha256, "turn_id": str(turn_id),
+        "context_sha256": context_sha256, "config_sha256": config_sha256,
+        "price_revision_id": str(price_revision_id), "capacity_revision_id": str(capacity_revision_id),
+        "input_token_bound": input_bound, "output_token_bound": output_bound,
+        "reservation_unit": unit, "reservation_amount": amount,
+        "prompt_skill_pins_sha256": skill_pins_sha256,
+    }, sort_keys=True, separators=(",", ":"), allow_nan=False))
+
+
+def skill_pin_digest(raw):
+    return _digest(raw) if raw is not None else None
+
+
 class NativeWorkPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -33,6 +51,8 @@ class NativeWorkPolicy(BaseModel):
     manifest: RunCapabilityManifest
     context_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     config_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    prompt_skill_pins_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    quote_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     price_revision_id: UUID
     capacity_revision_id: UUID
     input_token_bound: StrictInt = Field(gt=0, le=10_000_000)
@@ -52,8 +72,15 @@ class NativeWorkPolicy(BaseModel):
         if (not self.manifest.capabilities or self.model_call_limit != self.manifest.model_call_limit or
                 self.max_tool_calls != self.model_call_limit - 1 or
                 self.expires_at.tzinfo is None or
-                self.expires_at != min(pin.expires_at for pin in self.manifest.capabilities)):
+                self.expires_at != min(pin.expires_at for pin in self.manifest.capabilities) or
+                self.input_token_bound % self.model_call_limit or self.output_token_bound % self.model_call_limit):
             raise ValueError("Invalid native policy bounds")
+        if self.quote_sha256 != native_quote_sha256(
+                self.manifest, self.turn_id, self.context_sha256, self.config_sha256,
+                self.price_revision_id, self.capacity_revision_id, self.input_token_bound,
+                self.output_token_bound, self.reservation_unit, self.reservation_amount,
+                self.prompt_skill_pins_sha256):
+            raise ValueError("Quote differs from native policy")
         return self
 
     def canonical_json(self):
@@ -73,9 +100,17 @@ def make_native_work_policy(run, turn, manifest):
         timeout = config["timeout_seconds"]
         if type(timeout) is not int or not 5 <= timeout <= 300:
             raise ValueError()
+        config_sha = _digest(run.config_snapshot_json)
+        skill_sha = skill_pin_digest(run.prompt_skill_pins_json)
+        amount = run.budget_microcredits if run.budget_microcredits is not None else run.budget_microusd
+        unit = budget_unit(run.budget_microcredits)
+        quote = native_quote_sha256(manifest, turn.id, run.context_sha256, config_sha,
+            run.price_revision_id, run.capacity_revision_id, run.input_token_bound,
+            run.output_token_bound, unit, amount, skill_sha)
         return NativeWorkPolicy(
             run_id=UUID(run.id), turn_id=UUID(turn.id), manifest=manifest,
-            context_sha256=run.context_sha256, config_sha256=_digest(run.config_snapshot_json),
+            context_sha256=run.context_sha256, config_sha256=config_sha,
+            prompt_skill_pins_sha256=skill_sha, quote_sha256=quote,
             price_revision_id=UUID(run.price_revision_id), capacity_revision_id=UUID(run.capacity_revision_id),
             input_token_bound=run.input_token_bound, output_token_bound=run.output_token_bound,
             reservation_unit=budget_unit(run.budget_microcredits),
@@ -102,6 +137,7 @@ def checked_native_work_policy(run, *, turn=None, require_current=False):
                 str(policy.manifest.agent_id) != run.agent_id or
                 policy.context_sha256 != run.context_sha256 or
                 policy.config_sha256 != _digest(run.config_snapshot_json) or
+                policy.prompt_skill_pins_sha256 != skill_pin_digest(run.prompt_skill_pins_json) or
                 str(policy.price_revision_id) != run.price_revision_id or
                 str(policy.capacity_revision_id) != run.capacity_revision_id or
                 policy.input_token_bound != run.input_token_bound or

@@ -44,6 +44,7 @@ class StartTurnRequest(BaseModel):
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
     tool_grant_ids: list[str] | None = Field(default=None, min_length=1, max_length=MAX_CAPABILITIES)
     expected_capability_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    expected_native_quote_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     confirm_workspace_read: bool = False
     prepare_repair_plan: bool = False
     save_proposed_task: bool = False
@@ -58,7 +59,8 @@ class StartTurnRequest(BaseModel):
         bundle = self.tool_grant_ids is not None
         has_tools = self.tool_grant_id is not None or bundle
         if bundle:
-            if self.tool_grant_id or not self.expected_capability_sha256 or not self.expected_context_sha256:
+            if (self.tool_grant_id or not self.expected_capability_sha256 or
+                    not self.expected_context_sha256 or not self.expected_native_quote_sha256):
                 raise ValueError("Confirm the exact quoted capability bundle and conversation context")
             try:
                 ids = [str(UUID(item)) for item in self.tool_grant_ids]
@@ -67,7 +69,7 @@ class StartTurnRequest(BaseModel):
             if len(set(ids)) != len(ids):
                 raise ValueError("Duplicate grant")
             self.tool_grant_ids = ids
-        elif self.expected_capability_sha256 is not None:
+        elif self.expected_capability_sha256 is not None or self.expected_native_quote_sha256 is not None:
             raise ValueError("Capability quote requires a bundle")
         if has_tools != self.confirm_workspace_read:
             raise ValueError("Tool read confirmation must match the selected grants")
@@ -123,7 +125,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if policy is not None:
                     if (payload.tool_grant_id or payload.tool_grant_ids is None or
                             set(payload.tool_grant_ids) != {str(pin.grant_id) for pin in policy.manifest.capabilities} or
-                            payload.expected_capability_sha256 != policy.manifest.sha256):
+                            payload.expected_capability_sha256 != policy.manifest.sha256 or
+                            payload.expected_native_quote_sha256 != policy.quote_sha256):
                         raise HTTPException(409, "Capability bundle differs from the queued request")
                 elif payload.tool_grant_ids is not None:
                     raise HTTPException(409, "Capability bundle differs from the queued request")
@@ -179,7 +182,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
                     attachment_manifest_sha256=image_digest,
                     tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
-                    expected_capability_sha256=payload.expected_capability_sha256)
+                    expected_capability_sha256=payload.expected_capability_sha256,
+                    expected_native_quote_sha256=payload.expected_native_quote_sha256)
                 if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
@@ -190,6 +194,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
             except ModelRunError as error:
+                if error.code in {"TOOL_BUNDLE_CHANGED", "NATIVE_POLICY_QUOTE_CHANGED"}:
+                    raise HTTPException(409, "The capability, model, context or cost quote changed; review a fresh quote") from None
                 if error.code == "SKILL_CONTEXT_TOO_LARGE":
                     raise HTTPException(413, "Active Skills and conversation exceed the declared context capacity") from None
                 if error.code.startswith("ATTACHMENT_"):

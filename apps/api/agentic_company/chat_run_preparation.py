@@ -32,7 +32,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             attachment_manifest_sha256: str | None = None,
                             skill_scope: str = "conversation",
                             tool_grant_ids: tuple[str, ...] | None = None,
-                            expected_capability_sha256: str | None = None) -> tuple[ModelRunRow, ChatTranscript]:
+                            expected_capability_sha256: str | None = None,
+                            expected_native_quote_sha256: str | None = None) -> tuple[ModelRunRow, ChatTranscript]:
     """One transaction owns membership, transcript, price, reservation and link.
 
     The caller must prove the token bounds. This function is not an API endpoint,
@@ -66,7 +67,7 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             raise ModelRunError("TOOL_BUNDLE_INVALID")
         capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
                                                 conversation_id, actor_principal_id, tool_grant_ids)
-        if capabilities.sha256 != expected_capability_sha256:
+        if capabilities.sha256 != expected_capability_sha256 or not expected_native_quote_sha256:
             raise ModelRunError("TOOL_BUNDLE_CHANGED")
         # Retain the legacy marker for accounting and the existing call fence.
         tool_grant_id = str(capabilities.capabilities[0].grant_id)
@@ -83,7 +84,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     if previous:
         prior_policy = checked_native_work_policy(previous)
         if ((prior_policy is None) != (capabilities is None) or
-                prior_policy is not None and prior_policy.manifest.sha256 != capabilities.sha256):
+                prior_policy is not None and (prior_policy.manifest.sha256 != capabilities.sha256 or
+                                              prior_policy.quote_sha256 != expected_native_quote_sha256)):
             raise ModelRunError("REQUEST_CONFLICT")
     skills = prompt_skills_for_agent(session, workspace_id, conversation.agent_id, skill_scope)
     if previous and (previous.context_sha256 != transcript.sha256 or
@@ -110,6 +112,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         run.prompt_skill_pins_json = skills.pin
     if capabilities is not None and previous is None:
         policy = make_native_work_policy(run, turn, capabilities)
+        if policy.quote_sha256 != expected_native_quote_sha256:
+            raise ModelRunError("NATIVE_POLICY_QUOTE_CHANGED")
         run.native_policy_json = policy.canonical_json()
         run.native_policy_sha256 = policy.sha256
     session.flush()

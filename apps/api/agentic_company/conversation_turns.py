@@ -23,6 +23,8 @@ from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.knowledge_search import KnowledgeSearchError
 from agentic_company.chat_tool_grant import require_active_chat_grant
 from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
+from agentic_company.native_work_policy import native_quote_sha256, skill_pin_digest
+from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
 
 
@@ -138,13 +140,22 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                             admission = None
             if capabilities is not None:
                 if admission and context_summary.get('history_state') == 'available' and not turn.run_id:
-                    context_summary['capability_bundle'] = {
-                        'sha256': capabilities.sha256,
-                        'model_call_limit': capabilities.model_call_limit,
-                        'tools': [{'grant_id': str(pin.grant_id), 'tool_key': pin.tool_key,
-                                   'grant_version': pin.grant_version, 'expires_at': pin.expires_at,
-                                   'remaining_calls': pin.remaining_calls} for pin in capabilities.capabilities],
-                    }
+                    try:
+                        skills = prompt_skills_for_agent(session, workspace_id, conv.agent_id, "conversation")
+                        quote_sha = native_quote_sha256(capabilities, turn.id, context_summary['context_sha256'],
+                            admission.config_sha256, admission.price_revision_id, admission.capacity_revision_id,
+                            admission.input_token_bound, admission.output_token_bound, admission.currency,
+                            admission.reservation_amount, skill_pin_digest(skills.pin if skills.revisions else None))
+                        context_summary['capability_bundle'] = {
+                            'sha256': capabilities.sha256, 'quote_sha256': quote_sha,
+                            'model_call_limit': capabilities.model_call_limit,
+                            'tools': [{'grant_id': str(pin.grant_id), 'tool_key': pin.tool_key,
+                                       'grant_version': pin.grant_version, 'expires_at': pin.expires_at,
+                                       'remaining_calls': pin.remaining_calls} for pin in capabilities.capabilities],
+                        }
+                    except ModelRunError as error:
+                        admission = None
+                        setup_blocker = {'setup_blocker': error.code}
                 else:
                     admission = None
             if role!='admin':

@@ -1,5 +1,7 @@
 """Conservative, operator-attested admission for explicit paid chat requests."""
 from dataclasses import dataclass
+import hashlib
+import json
 
 from sqlalchemy.orm import Session
 
@@ -30,6 +32,7 @@ class ChatAdmission:
     reservation_amount: int
     model_call_limit: int
     currency: BudgetUnit
+    config_sha256: str | None = None
 
     @property
     def reservation_confirmation(self) -> dict:
@@ -86,4 +89,6 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
         if project_remaining < amount:
             raise ModelRunError("PROJECT_BUDGET_EXCEEDED")
     return ChatAdmission(config.profile_id, capacity.id, capacity.revision, price.id, price.revision,
-                         capacity.context_tokens * steps, output_bound * steps, amount, steps, unit)
+                         capacity.context_tokens * steps, output_bound * steps, amount, steps, unit,
+                         hashlib.sha256(json.dumps(config.public_snapshot(), sort_keys=True,
+                                                   separators=(",", ":")).encode("utf-8")).hexdigest())

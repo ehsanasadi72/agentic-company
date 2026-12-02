@@ -29,7 +29,7 @@ from agentic_company.provider_results import parse_read_tool_proposal, parse_tex
 from agentic_company.run_references import checked_preview, selected_messages
 from agentic_company.runtime_prompt_skills import checked_run_prompt_skills
 from agentic_company.tool_invocation import completed_read_context_is_current
-from agentic_company.tool_registry import function_name, function_schema
+from agentic_company.tool_registry import TOOLS, function_name, function_schema
 from agentic_company.project_scope import ProjectScopeError, validate_project_run, visible_project_scope
 from agentic_company.native_work_policy import checked_native_work_policy
 from agentic_company.run_capabilities import eligible_tool_keys
@@ -88,7 +88,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 raise ModelRunError("CHAT_RUN_NOT_READY")
             current = reauthorize_and_build_chat_transcript(session, settings,
                 conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
-            session.refresh(run)
+            session.refresh(run, with_for_update=True)
             if run.state != "dispatching" or current.sha256 != run.context_sha256:
                 raise ModelRunError("CHAT_CONTEXT_CHANGED")
             actor, conversation_id, message_id = conversation.owner_principal_id, conversation.id, turn.message_id
@@ -197,7 +197,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     # The prior send's membership check does not authorize a new tool read.
                     current = reauthorize_and_build_chat_transcript(session, settings, actor,
                         workspace_id, conversation_id, message_id)
-                    run = session.get(ModelRunRow, run_id, populate_existing=True)
+                    run = session.get(ModelRunRow, run_id, populate_existing=True, with_for_update=True)
                     if not run or run.workspace_id != workspace_id or run.state != "dispatching":
                         raise ModelRunError("TOOL_CONTINUATION_INVALID")
                     policy = checked_native_work_policy(run, require_current=True)
@@ -209,7 +209,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     checked_run_prompt_skills(session, run)
                     if proposal.tool_key not in eligible_tool_keys(session, run, policy.manifest):
                         raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
-                    if min(deadline - time.monotonic(), policy.remaining_seconds()) < 5:
+                    if min(deadline - time.monotonic(), policy.remaining_seconds()) < TOOLS[proposal.tool_key].timeout_seconds + 5:
                         raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
                 tool_message = execute_read_tool_step(session, workspace_id, run_id, selected_grant_id, proposal)
             read_results.append((selected_grant_id, proposal, tool_message))
@@ -231,7 +231,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     raise ModelRunError("TOOL_CONTINUATION_INVALID")
                 current = reauthorize_and_build_chat_transcript(session, settings,
                     conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
-                session.refresh(run)
+                session.refresh(run, with_for_update=True)
                 grant = None
                 if bundle_policy is not None:
                     policy = checked_native_work_policy(run, turn=turn, require_current=True)
