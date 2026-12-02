@@ -27,6 +27,8 @@ class ModelProfileCreate(BaseModel):
     reasoning_effort: Literal["none", "low", "medium", "high", "xhigh"] = "medium"
     timeout_seconds: int = Field(default=60, ge=5, le=300)
     image_input_enabled: StrictBool = False
+    tool_calling_enabled: StrictBool = True
+    structured_output_enabled: StrictBool = False
     response_model_id: ModelIdentifier | None = None
 
     @field_validator("name")
@@ -54,7 +56,9 @@ class ModelProfileUpdate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     reasoning_effort: Literal["none", "low", "medium", "high", "xhigh"]
     timeout_seconds: int = Field(ge=5, le=300)
-    image_input_enabled: StrictBool = False
+    image_input_enabled: StrictBool | None = None
+    tool_calling_enabled: StrictBool | None = None
+    structured_output_enabled: StrictBool | None = None
     response_model_id: ModelIdentifier | None = None
 
     _valid_name = field_validator("name")(ModelProfileCreate.valid_name.__func__)
@@ -66,16 +70,18 @@ class ModelProfileConfirmation(ModelProfileState):
 
 def request_digest(connection_id: str, payload: ModelProfileCreate) -> str:
     values = [connection_id, payload.expected_connection_version, payload.name, payload.model_id,
-              payload.reasoning_effort, payload.timeout_seconds]
-    if payload.image_input_enabled or payload.response_model_id is not None:
-        values.extend((payload.image_input_enabled, payload.response_model_id))
+              payload.reasoning_effort, payload.timeout_seconds, payload.image_input_enabled,
+              payload.tool_calling_enabled, payload.structured_output_enabled, payload.response_model_id]
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
 def model_view(row, connection):
     return {"id": row.id, "workspace_id": row.workspace_id, "connection_id": row.connection_id,
             "name": row.name, "model_id": row.model_id, "reasoning_effort": row.reasoning_effort,
-            "image_input_enabled": row.image_input_enabled, "response_model_id": row.response_model_id,
+            "image_input_enabled": row.image_input_enabled,
+            "tool_calling_enabled": row.tool_calling_enabled,
+            "structured_output_enabled": row.structured_output_enabled,
+            "response_model_id": row.response_model_id,
             "timeout_seconds": row.timeout_seconds, "enabled": row.enabled, "version": row.version,
             "connection_enabled": connection.enabled, "connection_version": connection.version,
             "connection_version_at_registration": row.connection_version,
@@ -133,6 +139,8 @@ def register_model_profile_routes(app: FastAPI, factory: sessionmaker):
                 request_key=str(payload.request_id), request_sha256=digest, connection_version=provider.version,
                 name=payload.name, model_id=payload.model_id, reasoning_effort=payload.reasoning_effort,
                 timeout_seconds=payload.timeout_seconds, image_input_enabled=payload.image_input_enabled,
+                tool_calling_enabled=payload.tool_calling_enabled,
+                structured_output_enabled=payload.structured_output_enabled,
                 response_model_id=payload.response_model_id)
             session.add(row)
             try:
@@ -158,7 +166,8 @@ def register_model_profile_routes(app: FastAPI, factory: sessionmaker):
             if len(secret) >= 8 and (secret in payload.name or secret in (payload.response_model_id or "")):
                 raise HTTPException(422, "Credential must not be supplied as model metadata")
             compatibility = payload.model_dump(exclude_unset=True,
-                                               include={"image_input_enabled", "response_model_id"})
+                                               include={"image_input_enabled", "tool_calling_enabled",
+                                                        "structured_output_enabled", "response_model_id"})
             if compatibility and row.connection_version != provider.version:
                 raise HTTPException(409, "Confirm the current connection before editing model compatibility")
             changed = session.execute(update(ModelProfileRow).where(ModelProfileRow.id == profile_id,
