@@ -11622,13 +11622,13 @@
       "notes": "Initial selected-reference preview and private Run context-manifest projection implemented over existing transcript, references, Skill and image pins, with current Project/owner/Agent authority, safe unavailable groups, declared context budget and text-message digest. Existing pin/admission/dispatch semantics unchanged. Later tool-call and mission/task-family context coverage, test source and API-unit/API-scope evidence remain pending. No new storage or acceptance claim."
     },
     "DEL-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-del-01-work-outputs",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/37",
+      "commit": "62034b1857da3aa5c226bb41ad31dd50106dc997",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Implemented C4 legacy output collection for six existing record families, scoped cursor, byte/receipt integrity, exact work/evidence links, private research source reauthorization and native Run output reference. No new persisted revisions or storage. Production source deliverables implemented; code has not been executed or validated. Test fixtures, required API-unit/API-scope evidence and generated plan views remain Codex-owned. DEL-02/API-03 remain separate implementation cards."
     },
     "GATE-02": {
       "status": "not_started",

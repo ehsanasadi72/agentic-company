@@ -7,7 +7,7 @@ M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c
 | RUN-01 | Previously accepted native Run projection | Keep existing evidence and compatibility |
 | TOOL-01 | Internal capability bundle and resolver at `11523a145155b26ea8a95aecb26c1fb603494039` | Codex regression coverage and required gates; RUN-02 durable admission binding and RUN-03 dispatch integration |
 | CTX-01 | Initial reference-preview and private Run context manifest at `9614f8e29a870a362eb53503a6a7c6597925b095` | Later tool-call and mission/task-family context coverage; Codex regression coverage and gates |
-| DEL-01 | Not started in this batch | Scoped versioned output projection |
+| DEL-01 | Scoped legacy output collection and native Run output reference at `62034b1857da3aa5c226bb41ad31dd50106dc997` | Codex test source, API-unit/API-scope evidence and generated plan views; actual persisted documents belong to DEL-02 |
 
 The three initial implementation cards depend only on previously accepted FND-02 and, for CTX-01/DEL-01, RUN-01. The other M2 cards follow their actual dependencies in program.json/backlog.json. M0/M1 acceptance remains pending; dependent UX and assurance cards must not be reported dependency-ready merely because their code exists.
 
@@ -25,6 +25,14 @@ The existing selected-reference preview digest, transcript hash, reference claim
 
 Codex should exercise existing preview/hash compatibility, exact initial worker text framing, selected reference ordering, cross-Workspace/private memory denial, expired or changed sources, Skill reactivation, corrupt or revoked image artifacts, Project revocation and legacy missing pins. Required gates: API-unit and API-scope. No checks have been executed by this implementation pass.
 
+## DEL-01 implementation handoff
+
+Implementation PR: [#37](https://github.com/ehsanasadi72/agentic-company/pull/37).
+
+The implementation registers GET /api/workspaces/{workspace_id}/deliveries using the existing read policy. It validates Workspace, Mission, Task and private Conversation relationships before selection, binds the bounded keyset cursor to the actor and complete filter scope, and projects six canonical output kinds. Managed bytes use their existing visibility and integrity checks. Patch/application and static/functional QA projections verify the recorded generation and distinguish artifact bytes, receipts and scoped review from functional success or release. Research eligibility reuses the existing citation/export authorization without generating Markdown or inventing a stored revision; the existing Run inspection uses the same reference. A revoked or changed source has no content link or success claim. Existing download/export endpoints retain their authority. No migration or external side effect is introduced.
+
+Production source has been written and integrated with the existing readers on the task branch. No tests, builds, validators or CI jobs were run by the implementation owner. Codex owns test-source coverage and API-unit/API-scope receipts for scope, cursor reuse, private/Project revocation, altered bytes or receipts, legacy missing links, exact review and export compatibility. The implementation is unverified until those checks run. DEL-02 owns actual document revision persistence and API-03 owns exact document decisions.
+
 ## Current ledger and next implementation
 
-M2: 1/36 accepted, 2 in progress, 33 not started. The next independent card is DEL-01. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
+M2: 1/36 accepted, 3 in progress, 32 not started. TOOL-01 runtime integration and CTX-01 broader context coverage remain coding work. DEL-01 production code is present and awaits validation. The next slices must follow actual dependency and acceptance status. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.

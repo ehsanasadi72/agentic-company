@@ -29,7 +29,14 @@ def citations(turn, preview):
         raise HTTPException(409, "The answer needs current Knowledge citations to export a research brief") from None
 
 
-def research_brief(session, workspace_id, conversation_id, actor, turn, run):
+def research_brief_context(session, workspace_id, conversation_id, actor, turn, run):
+    """Authorize the exact settled answer without generating an export."""
+    conversation = session.get(ConversationRow, conversation_id, populate_existing=True)
+    if (not conversation or conversation.workspace_id != workspace_id or
+            conversation.owner_principal_id != actor or conversation.agent_id != run.agent_id or
+            turn.workspace_id != workspace_id or turn.conversation_id != conversation_id or
+            turn.run_id != run.id or run.workspace_id != workspace_id):
+        raise HTTPException(404, "Research answer not found")
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == workspace_id, ModelBudgetReservationRow.run_id == run.id))
     if (turn.state != "completed" or run.state != "completed" or not reservation or reservation.state != "settled" or
@@ -47,11 +54,15 @@ def research_brief(session, workspace_id, conversation_id, actor, turn, run):
         raise HTTPException(409, "The Project or cited sources changed. Recheck the evidence before exporting.") from None
     sources = citations(turn, preview)
     message = session.get(ConversationMessageRow, turn.message_id)
-    conversation = session.get(ConversationRow, conversation_id)
     if (not message or message.workspace_id != workspace_id or message.conversation_id != conversation_id or
-            message.author_principal_id != actor or not conversation):
+            message.author_principal_id != actor):
         raise HTTPException(409, "The recorded research question is unavailable")
     question = message.content.partition(CONTEXT_START)[0] if conversation.assistant_mode else message.content
+    return question, sources
+
+
+def research_brief(session, workspace_id, conversation_id, actor, turn, run):
+    question, sources = research_brief_context(session, workspace_id, conversation_id, actor, turn, run)
     lines = ["# Research brief", "", f"Run `{run.id}`", "", "## Question", "", question, "", "## Answer", ""]
     if turn.grounding_state == "conflicting_sources":
         lines.extend(["**The model reported conflicting sources. Review the excerpts before relying on the answer.**", ""])

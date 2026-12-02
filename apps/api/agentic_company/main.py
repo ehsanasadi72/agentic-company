@@ -35,6 +35,7 @@ from agentic_company.task_qa_bridge import register_task_functional_qa_routes
 from agentic_company.organization import register_organization_routes
 from agentic_company.tool_grants import register_tool_grant_routes
 from agentic_company.run_inspection import register_run_inspection_routes
+from agentic_company.work_outputs import register_work_output_routes
 from agentic_company.model_unknown_close import register_unknown_close_routes
 from agentic_company.workspace_overview import register_workspace_overview_routes
 from agentic_company.workspace_assistant import register_workspace_assistant_routes
@@ -315,6 +316,7 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_organization_routes(app, factory)
     register_tool_grant_routes(app, factory)
     register_run_inspection_routes(app, factory)
+    register_work_output_routes(app, factory)
     register_unknown_close_routes(app, factory)
     from agentic_company.operations_api import register_operations_routes
     register_operations_routes(app, factory)
