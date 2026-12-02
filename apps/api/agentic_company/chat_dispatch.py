@@ -157,7 +157,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                              context_payload=payload, context_kind=context_kind)
     except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
             ProjectScopeError, ModelCallError) as error:
-        if getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
+        if getattr(error, "code", None) in {"RUN_PAUSED", "RUN_CANCELLED"}:
+            reason = error.code
+        elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                              "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
                                              "NATIVE_DECISION_CONTEXT_TOO_LARGE"}:
             reason = error.code
@@ -167,7 +169,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             reason = ("REFERENCE_INVALID" if has_references and not isinstance(error, ModelResolutionError)
                       else "PROVIDER_NOT_SENT")
         with factory.begin() as session:
-            released = mark_model_pre_send_failure(session, workspace_id, run_id, blocked_reason=reason)
+            released = mark_model_pre_send_failure(
+                session, workspace_id, run_id, blocked_reason=reason,
+                terminal_state="paused" if reason == "RUN_PAUSED" else "cancelled")
         return ChatDispatchOutcome("blocked" if released else "unknown", run_id, reason)
     sending_call = 1
     response_received = False
@@ -205,6 +209,17 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 record_partial_model_usage(session, workspace_id, run_id,
                     proposal.input_tokens, proposal.output_tokens, sequence=sending_call)
             usage.append((proposal.input_tokens, proposal.output_tokens))
+            with factory() as session:
+                current_run = session.get(ModelRunRow, run_id)
+                stop_reason = current_run.stop_reason if current_run and current_run.stop_requested else None
+            if stop_reason:
+                with factory.begin() as session:
+                    stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason)
+                if stopped:
+                    return ChatDispatchOutcome("blocked", run_id, stop_reason)
+                with factory.begin() as session:
+                    mark_model_outcome_unknown(session, workspace_id, run_id)
+                return ChatDispatchOutcome("unknown", run_id, stop_reason)
             arguments = json.dumps(proposal.arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             signature = (proposal.tool_key, arguments)
             if signature in signatures or proposal.call_id in call_ids:
@@ -355,25 +370,33 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         return ChatDispatchOutcome("completed", run_id)
     except ProviderEgressError as error:
         if not error.outcome_unknown and not response_received:
+            with factory() as session:
+                current_run = session.get(ModelRunRow, run_id)
+                stop_reason = current_run.stop_reason if current_run and current_run.stop_requested else None
             with factory.begin() as session:
                 if sending_call == 1:
-                    released = mark_model_pre_send_failure(session, workspace_id, run_id, proved_unsent_call=True)
+                    reason = stop_reason or "PROVIDER_NOT_SENT"
+                    released = mark_model_pre_send_failure(
+                        session, workspace_id, run_id, blocked_reason=reason,
+                        proved_unsent_call=True,
+                        terminal_state="paused" if reason == "RUN_PAUSED" else "cancelled")
                 else:
                     released = stop_chat_dispatch(session, workspace_id, run_id,
-                        reason="TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
+                        reason=stop_reason or "TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
                 if released:
-                    return ChatDispatchOutcome("blocked", run_id, error.code, error.http_status)
+                    return ChatDispatchOutcome("blocked", run_id, stop_reason or error.code, error.http_status)
         with factory.begin() as session:
             mark_model_outcome_unknown(session, workspace_id, run_id)
         return ChatDispatchOutcome("unknown", run_id, error.code, error.http_status)
     except Exception as error:
         reason = getattr(error, "code", "DISPATCH_FAILED")
         with factory.begin() as session:
-            stop_reason = "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED"
+            stop_reason = reason if reason in {"RUN_PAUSED", "RUN_CANCELLED"} else (
+                "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED")
             if stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason):
                 return ChatDispatchOutcome("blocked", run_id, stop_reason)
             run = session.get(ModelRunRow, run_id)
-            if run and run.workspace_id == workspace_id and run.state in {"cancelled", "completed"}:
+            if run and run.workspace_id == workspace_id and run.state in {"cancelled", "paused", "completed"}:
                 return ChatDispatchOutcome("blocked", run_id, getattr(error, "code", "DISPATCH_STOPPED"))
             mark_model_outcome_unknown(session, workspace_id, run_id, reason=(
                 "USAGE_EXCEEDS_BOUND" if reason == "USAGE_EXCEEDS_BOUND" else "PROVIDER_OUTCOME_UNKNOWN"))
