@@ -11,31 +11,30 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column("model_runs", sa.Column("resume_from_run_id", sa.String(length=36), nullable=True))
-    op.add_column("model_runs", sa.Column("resume_checkpoint_sha256", sa.String(length=64), nullable=True))
-    op.create_foreign_key(
-        "fk_model_run_resume_scope",
-        "model_runs",
-        "model_runs",
-        ["workspace_id", "resume_from_run_id"],
-        ["workspace_id", "id"],
-        ondelete="RESTRICT",
-    )
-    op.create_check_constraint(
-        "ck_model_run_resume_pair",
-        "model_runs",
-        "(resume_from_run_id IS NULL) = (resume_checkpoint_sha256 IS NULL)",
-    )
-    op.add_column("model_run_calls", sa.Column("tool_call_id", sa.String(length=80), nullable=True))
-    op.add_column("model_run_calls", sa.Column("tool_key", sa.String(length=80), nullable=True))
-    op.add_column("model_run_calls", sa.Column("tool_proposal_sha256", sa.String(length=64), nullable=True))
-    op.add_column("model_run_calls", sa.Column("tool_invocation_id", sa.String(length=36), nullable=True))
-    op.create_check_constraint(
-        "ck_model_call_tool_proposal_pair",
-        "model_run_calls",
-        "(tool_call_id IS NULL AND tool_key IS NULL AND tool_proposal_sha256 IS NULL AND tool_invocation_id IS NULL) OR "
-        "(tool_call_id IS NOT NULL AND tool_key IS NOT NULL AND tool_proposal_sha256 IS NOT NULL)",
-    )
+    with op.batch_alter_table("model_runs") as batch:
+        batch.add_column(sa.Column("resume_from_run_id", sa.String(length=36), nullable=True))
+        batch.add_column(sa.Column("resume_checkpoint_sha256", sa.String(length=64), nullable=True))
+        batch.create_foreign_key(
+            "fk_model_run_resume_scope",
+            "model_runs",
+            ["workspace_id", "resume_from_run_id"],
+            ["workspace_id", "id"],
+            ondelete="RESTRICT",
+        )
+        batch.create_check_constraint(
+            "ck_model_run_resume_pair",
+            "(resume_from_run_id IS NULL) = (resume_checkpoint_sha256 IS NULL)",
+        )
+    with op.batch_alter_table("model_run_calls") as batch:
+        batch.add_column(sa.Column("tool_call_id", sa.String(length=80), nullable=True))
+        batch.add_column(sa.Column("tool_key", sa.String(length=80), nullable=True))
+        batch.add_column(sa.Column("tool_proposal_sha256", sa.String(length=64), nullable=True))
+        batch.add_column(sa.Column("tool_invocation_id", sa.String(length=36), nullable=True))
+        batch.create_check_constraint(
+            "ck_model_call_tool_proposal_pair",
+            "(tool_call_id IS NULL AND tool_key IS NULL AND tool_proposal_sha256 IS NULL AND tool_invocation_id IS NULL) OR "
+            "(tool_call_id IS NOT NULL AND tool_key IS NOT NULL AND tool_proposal_sha256 IS NOT NULL)",
+        )
 
 
 def downgrade() -> None:
@@ -48,12 +47,14 @@ def downgrade() -> None:
         "SELECT 1 FROM model_run_calls WHERE tool_call_id IS NOT NULL OR tool_invocation_id IS NOT NULL LIMIT 1"
     ).first():
         raise RuntimeError("Cannot downgrade while native tool-call checkpoints exist")
-    op.drop_constraint("ck_model_call_tool_proposal_pair", "model_run_calls", type_="check")
-    op.drop_column("model_run_calls", "tool_invocation_id")
-    op.drop_column("model_run_calls", "tool_proposal_sha256")
-    op.drop_column("model_run_calls", "tool_key")
-    op.drop_column("model_run_calls", "tool_call_id")
-    op.drop_constraint("ck_model_run_resume_pair", "model_runs", type_="check")
-    op.drop_constraint("fk_model_run_resume_scope", "model_runs", type_="foreignkey")
-    op.drop_column("model_runs", "resume_checkpoint_sha256")
-    op.drop_column("model_runs", "resume_from_run_id")
+    with op.batch_alter_table("model_run_calls") as batch:
+        batch.drop_constraint("ck_model_call_tool_proposal_pair", type_="check")
+        batch.drop_column("tool_invocation_id")
+        batch.drop_column("tool_proposal_sha256")
+        batch.drop_column("tool_key")
+        batch.drop_column("tool_call_id")
+    with op.batch_alter_table("model_runs") as batch:
+        batch.drop_constraint("ck_model_run_resume_pair", type_="check")
+        batch.drop_constraint("fk_model_run_resume_scope", type_="foreignkey")
+        batch.drop_column("resume_checkpoint_sha256")
+        batch.drop_column("resume_from_run_id")
