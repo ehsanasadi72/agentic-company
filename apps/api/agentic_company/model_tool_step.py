@@ -6,6 +6,7 @@ reserve and claim its Run, then account for all provider steps before finishing.
 import json
 from uuid import NAMESPACE_URL, uuid5
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import ModelRunRow
@@ -24,9 +25,13 @@ def execute_read_tool_step(session: Session, workspace_id: str, run_id: str,
     """
     if not isinstance(proposal, ReadToolProposal) or proposal.tool_key not in READ_TOOL_INPUTS:
         raise ToolInvocationError("TOOL_PROPOSAL_INVALID")
-    run = session.get(ModelRunRow, run_id)
-    if not run or run.workspace_id != workspace_id:
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
+    ).with_for_update().execution_options(populate_existing=True))
+    if not run:
         raise ToolInvocationError("TOOL_SCOPE_DENIED")
+    if run.stop_requested:
+        raise ToolInvocationError(run.stop_reason or "RUN_CANCELLED")
     from agentic_company.native_work_policy import checked_native_work_policy
     from agentic_company.model_runs import ModelRunError
     try:
