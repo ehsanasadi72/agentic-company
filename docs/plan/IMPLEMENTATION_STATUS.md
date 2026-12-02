@@ -37,7 +37,7 @@ This document intentionally separates implementation completion from the canonic
 
 ## 2026-12-02 implementation follow-up
 
-The current P0 implementation follow-up is on `fix/p0-policy-and-summary-compat`, based on develop `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
+The P0 implementation follow-up was merged through [PR #42](https://github.com/ehsanasadi72/agentic-company/pull/42) into develop at `684ee482d9cdbf319ddf426e5c825f073fa27b23`. The implementation branch was based on `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
 
 - The Company Constitution now checks parent-to-child ordering before platform-root presence. This preserves the explicit platform allow-set and does not widen policy authority.
 - The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
