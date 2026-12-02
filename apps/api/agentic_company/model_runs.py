@@ -299,7 +299,8 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
     changed = session.execute(update(ModelRunRow).where(ModelRunRow.id == run_id,
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.state == "queued")
-        .values(state=terminal_state, version=ModelRunRow.version + 1).execution_options(synchronize_session=False))
+        .values(state=terminal_state, version=ModelRunRow.version + 1,
+                stop_requested=True, stop_reason=reason).execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         session.expire(run)
         return run.state == terminal_state
