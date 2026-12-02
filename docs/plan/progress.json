@@ -12936,12 +12936,12 @@
     },
     "RUN-02": {
       "status": "in_progress",
-      "branch": "feat/m2-native-read-runtime",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
-      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "branch": "fix/sqlite-model-run-view-migration",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/50",
+      "commit": "ec0ca681dcfc002c1c5b9f9fc3b975b0a410b947",
       "local_reason": null,
       "evidence": [],
-      "notes": "Opt-in private read envelope: exact readiness/start quote, atomic pinned immutable policy and migration 0104, finite spend/time/call limits and current authority revalidation. No delegated or wider mission authority claimed. Prerequisite acceptance and API-unit/API-scope/PostgreSQL gates pending."
+      "notes": "Production correction: migration 0104 now preserves and restores the SQLite mission_plan_model_outcomes view around the model_runs batch rebuild; PostgreSQL keeps the direct ALTER path. Company Constitution now reports the explicit parent allow-set contract. Empty/populated migration, downgrade and API-unit evidence remain Codex-owned and pending."
     },
     "TOOL-01": {
       "status": "in_progress",
