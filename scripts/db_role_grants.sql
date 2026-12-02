@@ -118,6 +118,9 @@ GRANT SELECT ON TABLE workspaces, missions, mission_approvals,
   mission_task_dispatches, mission_task_events, organization_agents,
   organization_relations, collaboration_requests, collaboration_runs,
   worker_observations TO agentic_company_dispatcher;
+-- The dispatcher only needs the approved contract identity, never request or evidence bodies.
+GRANT SELECT (workspace_id, mission_id, revision, state, source_plan_sha256, contract_sha256)
+  ON TABLE mission_contract_revisions TO agentic_company_dispatcher;
 GRANT UPDATE ON TABLE mission_task_dispatches, mission_tasks,
   worker_observations TO agentic_company_dispatcher;
 GRANT INSERT ON TABLE collaboration_requests, collaboration_runs,

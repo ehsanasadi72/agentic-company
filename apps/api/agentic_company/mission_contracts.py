@@ -9,12 +9,12 @@ from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import CheckConstraint, DateTime, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from agentic_company.db import (
-    Base, ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow,
+    ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow,
     MissionTaskWorkReportRow, ModelBudgetReservationRow, ModelRunRow,
     QAAuditRow, TaskDeliveryRow,
 )
@@ -27,78 +27,7 @@ ID_PATTERN = r"^[A-Z][A-Z0-9_-]{1,63}$"
 SHA_PATTERN = r"^[0-9a-f]{64}$"
 
 
-class MissionContractRevisionRow(Base):
-    __tablename__ = "mission_contract_revisions"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "mission_id", "revision",
-                         name="uq_mission_contract_revision"),
-        UniqueConstraint("workspace_id", "request_key", name="uq_mission_contract_request"),
-        ForeignKeyConstraint(["workspace_id", "mission_id"],
-                             ["missions.workspace_id", "missions.id"],
-                             name="fk_mission_contract_mission"),
-        CheckConstraint("revision >= 1", name="ck_mission_contract_revision_positive"),
-        CheckConstraint("state IN ('draft','approved','superseded')",
-                        name="ck_mission_contract_state"),
-        CheckConstraint("(approved_by IS NULL AND approved_at IS NULL) OR "
-                        "(approved_by IS NOT NULL AND approved_at IS NOT NULL)",
-                        name="ck_mission_contract_approval_pair"),
-    )
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    revision: Mapped[int] = mapped_column(Integer, nullable=False)
-    original_request: Mapped[str] = mapped_column(Text, nullable=False)
-    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
-    parent_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    source_plan_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    contract_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    contract_json: Mapped[str] = mapped_column(Text, nullable=False)
-    coverage_json: Mapped[str | None] = mapped_column(Text, nullable=True)
-    state: Mapped[str] = mapped_column(String(16), nullable=False)
-    change_summary: Mapped[str] = mapped_column(String(1200), nullable=False)
-    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
-    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
-                                                 default=lambda: datetime.now(timezone.utc))
-
-
-class MissionCriterionEvidenceRow(Base):
-    __tablename__ = "mission_criterion_evidence"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "request_key", name="uq_criterion_evidence_request"),
-        ForeignKeyConstraint(["workspace_id", "mission_id", "contract_revision"],
-                             ["mission_contract_revisions.workspace_id",
-                              "mission_contract_revisions.mission_id",
-                              "mission_contract_revisions.revision"],
-                             name="fk_criterion_evidence_contract"),
-        ForeignKeyConstraint(["workspace_id", "mission_id", "task_id"],
-                             ["mission_tasks.workspace_id", "mission_tasks.mission_id",
-                              "mission_tasks.id"], name="fk_criterion_evidence_task"),
-        CheckConstraint("evidence_type IN ('task_report','artifact','static_qa','functional_qa','model_run','document_review')",
-                        name="ck_criterion_evidence_type"),
-        CheckConstraint("verdict IN ('reported','available','pass','fail','skipped','not_run','partial','unknown')",
-                        name="ck_criterion_evidence_verdict"),
-    )
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    contract_revision: Mapped[int] = mapped_column(Integer, nullable=False)
-    criterion_id: Mapped[str] = mapped_column(String(64), nullable=False)
-    task_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
-    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
-    evidence_type: Mapped[str] = mapped_column(String(24), nullable=False)
-    evidence_ref_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    evidence_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    verdict: Mapped[str] = mapped_column(String(16), nullable=False)
-    check_identity: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    source_revision: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    actor: Mapped[str] = mapped_column(String(64), nullable=False)
-    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
-                                                 default=lambda: datetime.now(timezone.utc))
+from agentic_company.mission_delivery_models import MissionContractRevisionRow, MissionCriterionEvidenceRow
 
 
 class Requirement(BaseModel):
@@ -495,6 +424,8 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             ).with_for_update())
             if not row or row.state != "draft":
                 raise HTTPException(404, "Draft contract not found")
+            if request.app.state.security.enabled and row.created_by == actor:
+                raise HTTPException(403, "A separate reviewer must approve the Mission contract")
             if row.source_plan_sha256 != plan_sha or row.contract_sha256 != expected or not row.coverage_json:
                 raise HTTPException(409, "Contract, coverage or approved plan changed")
             contract = _contract(row)

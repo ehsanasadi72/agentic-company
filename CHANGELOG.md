@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix M2 integration compatibility: metadata-only mission models, SQLite batch migration with view preservation, least-privilege dispatcher contract reads and fail-closed document download authorization.
+
 - Pin Mission Task materialization and advisory dispatch to the approved contract revision and digest; reject stale Task/dispatch pins and prevent contract replacement after work has started or been dispatched.
 
 - Add immutable Mission contract revisions and criterion-linked evidence (A-03/A-04/A-05/A-08): preserve the exact original request and approved-plan digest, require mandatory requirement/decision/criterion coverage over same-Mission Tasks, version approved changes, and distinguish reported/available evidence from independently accepted PASS evidence.

@@ -164,12 +164,16 @@ def approved_mission(session: Session, wid: str, mid: str) -> tuple[MissionRow, 
     return mission, sha
 
 def approved_contract(session: Session, wid: str, mid: str, plan_sha: str):
-    from agentic_company.mission_contracts import MissionContractRevisionRow
-    row = session.scalar(select(MissionContractRevisionRow).where(
+    from agentic_company.mission_delivery_models import MissionContractRevisionRow
+    row = session.execute(select(
+        MissionContractRevisionRow.revision,
+        MissionContractRevisionRow.contract_sha256,
+        MissionContractRevisionRow.source_plan_sha256,
+    ).where(
         MissionContractRevisionRow.workspace_id == wid,
         MissionContractRevisionRow.mission_id == mid,
         MissionContractRevisionRow.state == "approved",
-    ).order_by(MissionContractRevisionRow.revision.desc()).limit(1))
+    ).order_by(MissionContractRevisionRow.revision.desc()).limit(1)).first()
     if row and row.source_plan_sha256 != plan_sha:
         raise HTTPException(409, "Approved Mission contract is bound to a different plan")
     return row

@@ -3,110 +3,30 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import CheckConstraint, DateTime, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from agentic_company.db import (
-    AssistantActionReceiptRow, Base, ConversationRow, ConversationTurnRow,
+    AssistantActionReceiptRow, ConversationRow, ConversationTurnRow,
     ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow,
     ModelRunRow, ProjectMissionLinkRow, ProjectRow, ProjectTaskLinkRow,
 )
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.conversations import principal, valid_text
 from agentic_company.managed_artifacts import verified_content, visible_artifact
-from agentic_company.project_scope import ProjectScopeError, require_project_member
+from agentic_company.project_scope import ProjectScopeError, require_project_member, visible_project_scope
 
 
 MAX_DOCUMENT_BYTES = 256 * 1024
 MAX_SOURCE_REFS_BYTES = 48 * 1024
 
 
-class MissionDocumentOutputRow(Base):
-    __tablename__ = "mission_document_outputs"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "id", name="uq_document_output_scope_id"),
-        UniqueConstraint("workspace_id", "request_key", name="uq_document_output_request"),
-        ForeignKeyConstraint(["workspace_id", "mission_id"],
-                             ["missions.workspace_id", "missions.id"],
-                             name="fk_document_output_mission"),
-        ForeignKeyConstraint(["workspace_id", "mission_id", "task_id"],
-                             ["mission_tasks.workspace_id", "mission_tasks.mission_id",
-                              "mission_tasks.id"], name="fk_document_output_task"),
-        ForeignKeyConstraint(["workspace_id", "conversation_id"],
-                             ["conversations.workspace_id", "conversations.id"],
-                             name="fk_document_output_conversation"),
-        ForeignKeyConstraint(["workspace_id", "turn_id"],
-                             ["conversation_turns.workspace_id", "conversation_turns.id"],
-                             name="fk_document_output_turn"),
-        ForeignKeyConstraint(["workspace_id", "run_id"],
-                             ["model_runs.workspace_id", "model_runs.id"],
-                             name="fk_document_output_run"),
-        ForeignKeyConstraint(["workspace_id", "artifact_id"],
-                             ["managed_artifacts.workspace_id", "managed_artifacts.id"],
-                             name="fk_document_output_artifact"),
-        CheckConstraint("revision >= 1 AND review_version >= 0 AND size_bytes > 0",
-                        name="ck_document_output_counters"),
-        CheckConstraint("media_type IN ('text/markdown','text/plain')",
-                        name="ck_document_output_media_type"),
-    )
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    task_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
-    task_plan_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    conversation_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    turn_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    run_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    artifact_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
-    revision: Mapped[int] = mapped_column(Integer, nullable=False)
-    title: Mapped[str] = mapped_column(String(160), nullable=False)
-    filename: Mapped[str] = mapped_column(String(120), nullable=False)
-    media_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
-    source_refs_json: Mapped[str] = mapped_column(Text, nullable=False)
-    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
-    review_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
-                                                 default=lambda: datetime.now(timezone.utc))
-
-
-class MissionDocumentReviewRow(Base):
-    __tablename__ = "mission_document_reviews"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "output_id", "review_version",
-                         name="uq_document_review_version"),
-        UniqueConstraint("workspace_id", "request_key", name="uq_document_review_request"),
-        ForeignKeyConstraint(["workspace_id", "output_id"],
-                             ["mission_document_outputs.workspace_id",
-                              "mission_document_outputs.id"],
-                             name="fk_document_review_output"),
-        CheckConstraint("review_version >= 1 AND expected_revision >= 1",
-                        name="ck_document_review_counters"),
-        CheckConstraint("decision IN ('accepted','request_changes','rejected')",
-                        name="ck_document_review_decision"),
-    )
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    output_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    review_version: Mapped[int] = mapped_column(Integer, nullable=False)
-    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
-    expected_revision: Mapped[int] = mapped_column(Integer, nullable=False)
-    artifact_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    reviewer: Mapped[str] = mapped_column(String(64), nullable=False)
-    decision: Mapped[str] = mapped_column(String(24), nullable=False)
-    feedback: Mapped[str] = mapped_column(String(1800), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
-                                                 default=lambda: datetime.now(timezone.utc))
+from agentic_company.mission_delivery_models import MissionDocumentOutputRow, MissionDocumentReviewRow
 
 
 class DocumentCreate(BaseModel):
@@ -155,7 +75,11 @@ def _project_ids(session, output: MissionDocumentOutputRow) -> set[str]:
 
 
 def _require_project_access(session, output: MissionDocumentOutputRow, actor: str) -> None:
-    for project_id in _project_ids(session, output):
+    project_ids = _project_ids(session, output)
+    source_project = visible_project_scope(session, output.workspace_id, output.conversation_id)
+    if source_project is not None:
+        project_ids.add(source_project.project_id)
+    for project_id in project_ids:
         try:
             require_project_member(session, output.workspace_id, project_id, actor)
         except ProjectScopeError:
@@ -271,7 +195,7 @@ def _output_view(session, output: MissionDocumentOutputRow, actor: str) -> dict:
         "unavailable_reason": access["reason"],
         "content_url": f"/api/workspaces/{output.workspace_id}/artifacts/{output.artifact_id}/content"
                        if access["available"] else None,
-        "source_refs": json.loads(output.source_refs_json),
+        "source_refs": json.loads(output.source_refs_json) if access["available"] else None,
         "latest_review": ({
             "review_version": latest.review_version, "decision": latest.decision,
             "feedback": latest.feedback, "reviewer": latest.reviewer,
@@ -509,13 +433,3 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             session.flush()
             return {"id": review.id, "review_version": review.review_version,
                     "decision": review.decision, "feedback": review.feedback}
-
-
-def authorize_document_artifact(session, artifact: ManagedArtifactRow, actor: str) -> None:
-    """Hook used by the direct artifact route to reauthorize document sources."""
-    rows = session.scalars(select(MissionDocumentOutputRow).where(
-        MissionDocumentOutputRow.workspace_id == artifact.workspace_id,
-        MissionDocumentOutputRow.artifact_id == artifact.id,
-    )).all()
-    for output in rows:
-        _document_access(session, output, actor, artifact=artifact)

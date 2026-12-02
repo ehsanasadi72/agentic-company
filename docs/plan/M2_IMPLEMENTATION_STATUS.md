@@ -48,7 +48,7 @@ Production source has been written, integrated with the existing readers and mer
 
 ## Mission contracts and durable document delivery
 
-The M2 implementation branch adds migration `0107_mission_contracts_and_documents` after the call-context manifest migration. It introduces four API-owned tables: `mission_contract_revisions`, `mission_criterion_evidence`, `mission_document_outputs` and `mission_document_reviews`. The API role receives the standard table grants; no model worker or dispatcher role is granted access to these tables.
+The M2 implementation branch adds migration `0107_mission_contracts_and_documents` after the call-context manifest migration. It introduces four API-owned tables: `mission_contract_revisions`, `mission_criterion_evidence`, `mission_document_outputs` and `mission_document_reviews`. The API role receives the standard table grants. The dispatcher has a column-limited read of the current contract identity and plan digest, not original request, contract or evidence bodies. No model worker receives access to these tables.
 
 Mission contracts preserve the exact original Mission request, the current approved plan digest, stable requirement/criterion/decision/check IDs, assumptions, source pins and output contract. Draft changes must name the latest approved parent revision and cannot replace it until a separate reviewer approves the exact contract digest. Coverage is validated against current Tasks in the same Mission and the same approved plan. Missing mandatory requirement, decision or criterion coverage blocks approval.
 
@@ -58,7 +58,7 @@ DEL-02 creates a new immutable Markdown/text document revision only from a compl
 
 API-03 adds append-only exact-revision decisions (`accepted`, `request_changes`, `rejected`) with an optimistic review-version fence. OIDC authors cannot accept their own output. A later document revision does not rewrite an earlier review. The scoped Work outputs collection now includes the durable `document` kind.
 
-The implementation source and ledger are present on `feat/m2-complete-development`. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run by the implementation owner. Codex must execute migration 0107 on empty/populated SQLite and PostgreSQL, exercise stale/concurrent contract and review writes, source revocation and byte tampering, and record exact-head evidence before any acceptance status changes.
+The implementation source and ledger were merged into `develop` through [PR #53](https://github.com/ehsanasadi72/agentic-company/pull/53) at `718f0b080796bb84fd46052445fd780e2d800e13`. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run by the implementation owner. Codex must execute migration 0107 on empty/populated SQLite and PostgreSQL, exercise stale/concurrent contract and review writes, source revocation and byte tampering, and record exact-head evidence before any acceptance status changes.
 
 ## Current ledger and next implementation
 
@@ -81,3 +81,7 @@ Implementation commit: `6fa603d0206dfc3d29ae03c0ea45048ac081d209`. Read GET /api
 
 
 Integration: [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) merged at `893f5ce8f874c3844e242572fcdeb9b915d878f5` with migration 0106 after Workspace invitations. [PR #41](https://github.com/ehsanasadi72/agentic-company/pull/41) merged at `4377b20062d274252cfe52560153df2c26b9edce`. CTX-01 production code for the existing native chat, planning and bridged consultation paths is implemented; its canonical acceptance remains in_progress. Historical legacy sends without recorded manifests remain unavailable rather than reconstructed as receipts. No test/build/CI execution is claimed.
+
+## Integration source review
+
+The integration owner moved table declarations into a metadata-only module to avoid circular API imports, aligned declared indexes with migration 0107, used SQLite-compatible batch operations while preserving existing view definitions, added only the six contract identity read columns required by the dispatcher and removed a duplicate direct-content authorization hook that could ignore revoked sources. Document access now also checks the source conversation Project and omits unavailable source manifests. OIDC contract approval requires a separate reviewer. These are source corrections, not acceptance receipts. Codex must verify the migrations, role grants, source access and existing native Task dispatch before release. No test, build or deployment was executed by the implementation owner.

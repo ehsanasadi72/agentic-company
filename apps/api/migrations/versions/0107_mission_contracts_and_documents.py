@@ -8,6 +8,50 @@ branch_labels = None
 depends_on = None
 
 
+def _drop_sqlite_views() -> list[str]:
+    # SQLite validates dependent views during Alembic's table rename. Preserve
+    # their original definitions while rebuilding the two existing Task tables.
+    bind = op.get_bind()
+    if bind.dialect.name != "sqlite":
+        return []
+    views = bind.execute(sa.text(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND sql IS NOT NULL ORDER BY rowid"
+    )).all()
+    quote = bind.dialect.identifier_preparer.quote
+    for name, _ in reversed(views):
+        op.execute(f"DROP VIEW {quote(name)}")
+    return [sql for _, sql in views]
+
+
+def _restore_sqlite_views(views: list[str]) -> None:
+    for sql in views:
+        op.execute(sql)
+
+
+def _add_contract_pins(table: str, prefix: str) -> None:
+    with op.batch_alter_table(table) as batch:
+        batch.add_column(sa.Column("contract_revision", sa.Integer(), nullable=True))
+        batch.add_column(sa.Column("contract_sha256", sa.String(64), nullable=True))
+        batch.create_foreign_key(
+            f"fk_{prefix}_contract_revision", "mission_contract_revisions",
+            ["workspace_id", "mission_id", "contract_revision"],
+            ["workspace_id", "mission_id", "revision"],
+        )
+        batch.create_check_constraint(
+            f"ck_{prefix}_contract_revision_pair",
+            "(contract_revision IS NULL AND contract_sha256 IS NULL) OR "
+            "(contract_revision IS NOT NULL AND contract_sha256 IS NOT NULL)",
+        )
+
+
+def _remove_contract_pins(table: str, prefix: str) -> None:
+    with op.batch_alter_table(table) as batch:
+        batch.drop_constraint(f"ck_{prefix}_contract_revision_pair", type_="check")
+        batch.drop_constraint(f"fk_{prefix}_contract_revision", type_="foreignkey")
+        batch.drop_column("contract_sha256")
+        batch.drop_column("contract_revision")
+
+
 def upgrade() -> None:
     op.create_table(
         "mission_contract_revisions",
@@ -45,30 +89,10 @@ def upgrade() -> None:
     op.create_index("ix_mission_contract_history", "mission_contract_revisions",
                     ["workspace_id", "mission_id", "revision"])
 
-    op.add_column("mission_tasks", sa.Column("contract_revision", sa.Integer(), nullable=True))
-    op.add_column("mission_tasks", sa.Column("contract_sha256", sa.String(64), nullable=True))
-    op.create_foreign_key(
-        "fk_task_contract_revision", "mission_tasks", "mission_contract_revisions",
-        ["workspace_id", "mission_id", "contract_revision"],
-        ["workspace_id", "mission_id", "revision"],
-    )
-    op.create_check_constraint(
-        "ck_task_contract_revision_pair", "mission_tasks",
-        "(contract_revision IS NULL AND contract_sha256 IS NULL) OR "
-        "(contract_revision IS NOT NULL AND contract_sha256 IS NOT NULL)",
-    )
-    op.add_column("mission_task_dispatches", sa.Column("contract_revision", sa.Integer(), nullable=True))
-    op.add_column("mission_task_dispatches", sa.Column("contract_sha256", sa.String(64), nullable=True))
-    op.create_foreign_key(
-        "fk_task_dispatch_contract_revision", "mission_task_dispatches", "mission_contract_revisions",
-        ["workspace_id", "mission_id", "contract_revision"],
-        ["workspace_id", "mission_id", "revision"],
-    )
-    op.create_check_constraint(
-        "ck_task_dispatch_contract_revision_pair", "mission_task_dispatches",
-        "(contract_revision IS NULL AND contract_sha256 IS NULL) OR "
-        "(contract_revision IS NOT NULL AND contract_sha256 IS NOT NULL)",
-    )
+    views = _drop_sqlite_views()
+    _add_contract_pins("mission_tasks", "task")
+    _add_contract_pins("mission_task_dispatches", "task_dispatch")
+    _restore_sqlite_views(views)
 
     op.create_table(
         "mission_criterion_evidence",
@@ -194,15 +218,11 @@ def downgrade() -> None:
         row = sa.table(table, sa.column("id", sa.String(36)))
         if op.get_bind().scalar(sa.select(sa.func.count()).select_from(row)):
             raise RuntimeError(f"Cannot discard recorded {table}")
-    op.drop_constraint("ck_task_dispatch_contract_revision_pair", "mission_task_dispatches", type_="check")
-    op.drop_constraint("fk_task_dispatch_contract_revision", "mission_task_dispatches", type_="foreignkey")
-    op.drop_column("mission_task_dispatches", "contract_sha256")
-    op.drop_column("mission_task_dispatches", "contract_revision")
-    op.drop_constraint("ck_task_contract_revision_pair", "mission_tasks", type_="check")
-    op.drop_constraint("fk_task_contract_revision", "mission_tasks", type_="foreignkey")
-    op.drop_column("mission_tasks", "contract_sha256")
-    op.drop_column("mission_tasks", "contract_revision")
+    views = _drop_sqlite_views()
     op.drop_table("mission_document_reviews")
     op.drop_table("mission_document_outputs")
     op.drop_table("mission_criterion_evidence")
+    _remove_contract_pins("mission_task_dispatches", "task_dispatch")
+    _remove_contract_pins("mission_tasks", "task")
     op.drop_table("mission_contract_revisions")
+    _restore_sqlite_views(views)

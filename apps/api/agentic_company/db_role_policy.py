@@ -315,6 +315,15 @@ def check_process_role_privileges(cursor, role: str) -> None:
             _table_privileges(cursor, tables, permission, allowed=True)
         for permission, tables in forbidden.items():
             _table_privileges(cursor, tables, permission, allowed=False)
+        if role == "agentic_company_dispatcher":
+            _table_privileges(cursor, ("mission_contract_revisions",), "SELECT", allowed=False)
+            _column_privileges(cursor, "mission_contract_revisions", "SELECT", {
+                **dict.fromkeys(("workspace_id", "mission_id", "revision", "state",
+                                "source_plan_sha256", "contract_sha256"), True),
+                **dict.fromkeys(("original_request", "contract_json", "coverage_json"), False),
+            })
+            for permission in ("INSERT", "UPDATE", "DELETE"):
+                _table_privileges(cursor, ("mission_contract_revisions",), permission, allowed=False)
         if role == "agentic_company_task_coordinator":
             for table, column, permission, allowed in (
                 ("goal_schedules", "next_due_at", "UPDATE", True),
