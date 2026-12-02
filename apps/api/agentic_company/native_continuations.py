@@ -187,6 +187,11 @@ def resume_context_message(session: Session, run: ModelRunRow, *, project_id: st
             parent.config_snapshot_json != run.config_snapshot_json or
             parent.price_revision_id != run.price_revision_id or
             parent.capacity_revision_id != run.capacity_revision_id or
+            parent.input_token_bound != run.input_token_bound or
+            parent.output_token_bound != run.output_token_bound or
+            parent.budget_microusd != run.budget_microusd or
+            parent.budget_microcredits != run.budget_microcredits or
+            parent.model_call_limit != run.model_call_limit or
             parent.prompt_skill_pins_json != run.prompt_skill_pins_json or
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
             parent.reference_claims_json != run.reference_claims_json or
