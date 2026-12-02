@@ -59,7 +59,8 @@ def _serialized_usage_steps(input_tokens: int, output_tokens: int,
 def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
                                   input_tokens: int, output_tokens: int, *,
                                   usage_steps: tuple[tuple[int, int], ...] | None = None,
-                                  completion_reason: str = "") -> None:
+                                  completion_reason: str = "",
+                                  terminal_state: str = "completed") -> None:
     """Settle a locked Run at its pinned price without relying on a business reply.
 
     The caller holds the Workspace budget and Run locks in that order. A
@@ -68,7 +69,8 @@ def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
     if (type(input_tokens) is not int or type(output_tokens) is not int or
             not 0 <= input_tokens <= MAX_TOKENS or not 0 <= output_tokens <= MAX_TOKENS):
         raise ModelRunError("RESULT_INVALID")
-    if run.state != "dispatching" or not run.price_revision_id:
+    if (run.state != "dispatching" or not run.price_revision_id or
+            terminal_state not in {"completed", "paused", "cancelled"}):
         raise ModelRunError("RESULT_NOT_ELIGIBLE")
     if run.tool_grant_id is not None and usage_steps is None:
         raise ModelRunError("RESULT_USAGE_STEPS_REQUIRED")
@@ -98,9 +100,9 @@ def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
     run.input_tokens_used = input_tokens
     run.output_tokens_used = output_tokens
     run.usage_steps_json = steps_json
-    run.state = "completed"
+    run.state = terminal_state
     run.version += 1
-    record_run_state(session, run.workspace_id, run.id, run.version, 'completed', completion_reason)
+    record_run_state(session, run.workspace_id, run.id, run.version, terminal_state, completion_reason)
 
 
 def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
@@ -232,8 +234,12 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
         return False
     calls = call_rows(session, run)
     if not calls:
-        return not continuation_proved_unsent and mark_model_pre_send_failure(
-            session, workspace_id, run_id, blocked_reason="RUN_CANCELLED" if reason == "RUN_CANCELLED" else "PROVIDER_NOT_SENT")
+        if continuation_proved_unsent:
+            return False
+        stop_reason = reason if reason in {"RUN_CANCELLED", "RUN_PAUSED"} else "PROVIDER_NOT_SENT"
+        terminal_state = "paused" if stop_reason == "RUN_PAUSED" else "cancelled"
+        return mark_model_pre_send_failure(
+            session, workspace_id, run_id, blocked_reason=stop_reason, terminal_state=terminal_state)
     if not run.tool_grant_id or calls[0].state != "recorded":
         return False
     if continuation_proved_unsent and calls[-1].state == "started" and all(call.state == "recorded" for call in calls[:-1]):
@@ -242,7 +248,9 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
     elif continuation_proved_unsent or any(call.state != "recorded" for call in calls):
         return False
     steps = tuple((call.input_tokens, call.output_tokens) for call in calls)
+    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled" if reason == "RUN_CANCELLED" else "completed"
     settle_dispatched_model_usage(session, run, sum(step[0] for step in steps), sum(step[1] for step in steps),
-                                  usage_steps=steps, completion_reason=reason)
-    turn.state, turn.blocked_reason = "completed", reason
+                                  usage_steps=steps, completion_reason=reason, terminal_state=terminal_state)
+    turn.state = "blocked" if terminal_state in {"paused", "cancelled"} else "completed"
+    turn.blocked_reason = reason
     return True
