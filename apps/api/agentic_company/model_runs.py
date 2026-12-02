@@ -195,7 +195,7 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     if (blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
                                "RUN_PAUSED", "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
-                               "NATIVE_DECISION_CONTEXT_TOO_LARGE"} or
+                               "NATIVE_DECISION_CONTEXT_TOO_LARGE", "RESUME_REVIEW_REQUIRED"} or
             terminal_state not in {"cancelled", "paused"} or
             (blocked_reason == "RUN_PAUSED") != (terminal_state == "paused")):
         raise ModelRunError("PRE_SEND_REASON_INVALID")
