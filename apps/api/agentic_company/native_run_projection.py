@@ -26,7 +26,8 @@ SCHEMA_VERSION = 1
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 SAFE_REASONS = frozenset({
     "PROVIDER_OUTCOME_UNKNOWN", "USAGE_EXCEEDS_BOUND", "PROVIDER_NOT_SENT",
-    "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
+    "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED", "RUN_PAUSED",
+    "RUN_PAUSED_REQUESTED", "RUN_CANCELLED_REQUESTED",
     "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE", "RUN_PROMPT_SKILLS_CHANGED",
     "ACTIVE_SKILL_INTEGRITY_FAILED", "TOOL_CONTINUATION_STOPPED", "TOOL_SOURCE_INVALID",
     "UNKNOWN_RESERVATION_RECONCILED", "UNKNOWN_RESERVATION_CHARGED_FULL",
@@ -147,7 +148,7 @@ def model_run_view(session, workspace_id, turn, run, owner, *, calls, reservatio
         "schema_version": SCHEMA_VERSION, "workspace_id": workspace_id, "run_kind": "model",
         "run_id": run.id, "run_version": run.version, "scope": scope,
         "state": run.state, "reason": reason, "observed_at": datetime.now(timezone.utc),
-        "supported_controls": ["cancel"] if can_edit and can_stop_model_run(run, scoped_calls) else [],
+        "supported_controls": ["pause", "cancel"] if can_edit and can_stop_model_run(run, scoped_calls) else [],
         "input_refs": _input_refs(session, run),
         "call_refs": [{"ref_id": f"model_call:{run.id}:{item['sequence']}", **item}
                       for item in call_evidence(run, scoped_calls)],
