@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clear private Assistant drafts when the authenticated read/session context is invalidated, while preserving them across same-identity permission refreshes and navigation.
+
 - Fix Company Constitution validation ordering so a reversed parent/child hierarchy reports the hierarchy violation before checking for the platform root. Preserve the mandatory platform allow-set and all fail-closed authority limits.
 - Preserve the legacy bounded Work summary label when older summary projections omit `matched_count`; current API responses continue to distinguish scanned rows from matched rows. No workspace-wide total is inferred.
 
