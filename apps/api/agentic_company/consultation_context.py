@@ -120,7 +120,6 @@ def consultation_context_view(session, workspace_id, mission_id, task_id,
                         for item in current["active_skills"]]:
             raise ValueError("Skill selection changed")
         sources = [
-            {"kind": "approved_plan", "object_id": mission_id, "content_sha256": approved_sha},
             {"kind": "mission_objective", "object_id": mission_id,
              "content_sha256": _digest(current["mission_objective"])},
             {"kind": "consultation_request", "object_id": collaboration_id,
@@ -130,7 +129,7 @@ def consultation_context_view(session, workspace_id, mission_id, task_id,
         ]
         for revision, _, generation in revisions:
             sources.append({"kind": "skill", "object_id": revision.id,
-                            "revision": revision.version, "generation": generation,
+                            "revision": revision.version, "current_generation": generation,
                             "content_sha256": revision.content_sha256})
         if current.get("delegated_return"):
             returned = current["delegated_return"]
@@ -145,5 +144,6 @@ def consultation_context_view(session, workspace_id, mission_id, task_id,
 
     return {**result, "availability": "current",
             "current_task_version": task.version,
+            "current_approved_plan_sha256": approved_sha,
             "manifest_sha256": call.context_manifest_sha256,
             "call": manifest.model_dump(mode="json"), "sources": sources}
