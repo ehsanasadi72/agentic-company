@@ -1094,19 +1094,21 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
     const [grants, setGrants] = useState<ToolGrant[]>([]);
     const [grantUnavailable, setGrantUnavailable] = useState(false);
     const [toolGrantId, setToolGrantId] = useState('');
+    const [extraGrantIds, setExtraGrantIds] = useState<string[]>([]);
     const [outputLimit, setOutputLimit] = useState('');
     const refreshGeneration = useRef(0);
     const startInFlight = useRef(false);
     useEffect(() => () => { refreshGeneration.current++; }, []);
-    async function refresh(selectedGrant = toolGrantId) {
+    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds) {
         const ticket = ++refreshGeneration.current;
+        const bundle = selectedGrant && extraGrants.length ? [selectedGrant, ...extraGrants] : undefined;
         const outputTokens = outputLimit === '' ? undefined : Number(outputLimit);
         if (outputTokens !== undefined && (!Number.isInteger(outputTokens) || outputTokens < 1 || outputTokens > 2048)) {
             setError('Enter a whole number from 1 to 2,048 for the response token limit.');
             return;
         }
         try {
-            const [ready, available] = await Promise.allSettled([api.conversationReadiness(workspaceId, conversationId, selectedGrant || undefined, turn.id, outputTokens),
+            const [ready, available] = await Promise.allSettled([api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined, turn.id, outputTokens, bundle),
                 agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] })]);
             if (ticket !== refreshGeneration.current)
                 return;
@@ -1127,10 +1129,22 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
         }
     }
     const reservationAmount = readiness?.max_reservation_microcredits ?? readiness?.max_reservation_microusd;
+    const scopedGrants = grants.filter(grant => {
+        if (grant.status !== 'active' || grant.used_calls >= grant.max_calls) return false;
+        if ('project_id' in grant.scope && grant.scope.project_id) return grant.scope.project_id === project.project_id;
+        if (!project.project_id) return true;
+        return grant.tool_key === 'repository.inspect' && 'checkout_id' in grant.scope &&
+            grant.scope.checkout_id === project.checkout_id && grant.scope.revision_sha === project.checkout_revision_sha;
+    });
+    const bundleIds = toolGrantId && extraGrantIds.length ? [toolGrantId, ...extraGrantIds] : [];
+    const selectedKeys = new Set(scopedGrants.filter(grant => bundleIds.includes(grant.id) || grant.id === toolGrantId).map(grant => grant.tool_key));
+    const bundleQuote = readiness?.capability_bundle;
+    const bundleReady = bundleIds.length === 0 || Boolean(bundleQuote && readiness?.context_sha256 &&
+        bundleQuote.tools.length === bundleIds.length && bundleQuote.tools.every(tool => bundleIds.includes(tool.grant_id)));
     const suggestions = !toolGrantId && !referencesPending && !selectedReferences ? readiness?.suggested_knowledge ?? [] : [];
     const referencesToSend = selectedReferences ?? (includeSuggested && suggestions.length ? {knowledge:suggestions,memory:[]} : null);
     async function start() {
-        if (!readiness?.ready || readiness.history_state === 'unavailable' || readiness.capacity_revision == null || readiness.price_revision == null || reservationAmount == null || busy || startInFlight.current || (referencesPending && !selectedReferences) || (toolGrantId && selectedReferences))
+        if (!readiness?.ready || readiness.history_state === 'unavailable' || readiness.capacity_revision == null || readiness.price_revision == null || reservationAmount == null || busy || startInFlight.current || (referencesPending && !selectedReferences) || (toolGrantId && selectedReferences) || !bundleReady)
             return;
         startInFlight.current = true;
         setBusy(true);
@@ -1143,7 +1157,9 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
                   {confirm_max_reservation_microusd:reservationAmount}),
                 expected_context_sha256: readiness.context_sha256,
                 ...(referencesToSend ? { selected_references: referencesToSend, confirm_reference_send: true } : {}),
-                ...(toolGrantId ? { tool_grant_id: toolGrantId, confirm_workspace_read: true } : {})
+                ...(bundleIds.length && bundleQuote ? {tool_grant_ids:bundleIds, confirm_workspace_read:true,
+                    expected_capability_sha256:bundleQuote.sha256, expected_native_quote_sha256:bundleQuote.quote_sha256} :
+                    toolGrantId ? { tool_grant_id: toolGrantId, confirm_workspace_read: true } : {})
             });
             onStarted(next);
         }
@@ -1162,21 +1178,31 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
       {error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Refresh response setup</button></p>}
       <RunReferencePicker workspaceId={workspaceId} conversationId={conversationId} projectScoped={!!project.project_id}
         onChange={setSelectedReferences} onPendingChange={setReferencesPending}/>
-      {agentId && <label>{project.project_id ? 'Project read grant' : 'Workspace read grant'} <select value={toolGrantId} onChange={event => {
+      {agentId && <label>{project.project_id ? 'Project read grant' : 'Workspace read grant'} <select value={toolGrantId} disabled={busy} onChange={event => {
                     const next = event.target.value;
                     setToolGrantId(next);
+                    setExtraGrantIds([]);
                     setReadiness(null);
-                    void refresh(next);
+                    void refresh(next, []);
                 }}>
         <option value="">No tool access</option>
-        {grants.filter(grant => {
-          if (grant.status !== 'active' || grant.used_calls >= grant.max_calls) return false;
-          if ('project_id' in grant.scope && grant.scope.project_id) return grant.scope.project_id === project.project_id;
-          if (!project.project_id) return true;
-          return grant.tool_key === 'repository.inspect' && 'checkout_id' in grant.scope &&
-            grant.scope.checkout_id === project.checkout_id && grant.scope.revision_sha === project.checkout_revision_sha;
-        }).map(grant => <option key={grant.id} value={grant.id}>{readToolLabel(grant)} · {grant.used_calls}/{grant.max_calls} calls · expires {new Date(grant.expires_at).toLocaleString()}</option>)}
+        {scopedGrants.map(grant => <option key={grant.id} value={grant.id}>{readToolLabel(grant)} · {grant.used_calls}/{grant.max_calls} calls · expires {new Date(grant.expires_at).toLocaleString()}</option>)}
       </select></label>}
+      {toolGrantId && <details open={extraGrantIds.length > 0 || undefined}>
+        <summary>Additional read capabilities</summary>
+        <p>Choose up to two additional grants for different tools. Knowledge reads require a finite approved source scope. Each tool retains its own limits; a bundle never grants write access.</p>
+        {scopedGrants.filter(grant => grant.id !== toolGrantId).map(grant => {
+            const checked = extraGrantIds.includes(grant.id);
+            return <label key={grant.id}><input type="checkbox" checked={checked}
+                disabled={busy || (!checked && (extraGrantIds.length >= 2 || selectedKeys.has(grant.tool_key)))}
+                onChange={event => {
+                    const next = event.target.checked ? [...extraGrantIds, grant.id] : extraGrantIds.filter(id => id !== grant.id);
+                    setExtraGrantIds(next);
+                    setReadiness(null);
+                    void refresh(toolGrantId, next);
+                }}/>{readToolLabel(grant)} · {grant.max_calls - grant.used_calls} calls remaining</label>;
+        })}
+      </details>}
       {grantUnavailable && <p>Tool grant choices are unavailable for this access. A response without Workspace read tools can still be requested if model setup is ready.</p>}
       <details><summary>Response limit</summary>
         <label>Maximum output tokens <input type="number" min={1} max={2048} step={1} value={outputLimit} disabled={busy}
@@ -1199,10 +1225,18 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
           {selectedReferences && <p>{selectedReferences.knowledge.length + selectedReferences.memory.length} reviewed references will be sent with this request.</p>}
           <SuggestedKnowledge sources={suggestions} enabled={includeSuggested} onChange={setIncludeSuggested}/>
           {!toolGrantId && readiness.knowledge_suggestions_unavailable && <p role="status">Matching Knowledge excerpts could not be loaded.</p>}
-          {toolGrantId && <p>The Agent may use the selected read grant for up to {(readiness.model_call_limit ?? 2) - 1} tool calls. The reservation covers up to {readiness.model_call_limit ?? 2} model calls.</p>}
+          {toolGrantId && <p>The Agent may use the selected read {bundleIds.length ? 'capability bundle' : 'grant'} for up to {(readiness.model_call_limit ?? 2) - 1} tool calls. The reservation covers up to {readiness.model_call_limit ?? 2} model calls.</p>}
+          {bundleQuote && bundleReady && <section aria-label="Quoted read capabilities">
+            <p>This quote binds the selected grants, model, conversation context and maximum reservation to this turn.</p>
+            <ul>{bundleQuote.tools.map(tool => <li key={tool.grant_id}>{tool.tool_key} · grant revision {tool.grant_version} · {tool.remaining_calls} calls remaining · expires {new Date(tool.expires_at).toLocaleString()}</li>)}</ul>
+          </section>}
+          {bundleIds.length > 0 && !bundleReady && <p role="status">Refresh to review the exact capability bundle before starting.</p>}
           {toolGrantId && selectedReferences && <p role="alert">Choose either selected references or a read grant for this response.</p>}
-          <ActionButton permission="edit" type="button" disabled={busy || readiness.history_state === 'unavailable' || (referencesPending && !selectedReferences) || Boolean(toolGrantId && selectedReferences)} onClick={() => void start()}>Confirm and queue response</ActionButton></> :
-                <p>{readiness.setup_blocker === 'TOOL_GRANT_UNAVAILABLE' ? 'This read grant or one of its sources is no longer available. Choose another grant.' :
+          <ActionButton permission="edit" type="button" disabled={busy || readiness.history_state === 'unavailable' || (referencesPending && !selectedReferences) || Boolean(toolGrantId && selectedReferences) || !bundleReady} onClick={() => void start()}>Confirm and queue response</ActionButton></> :
+                <p>{readiness.setup_blocker === 'TOOL_BUNDLE_SOURCE_SCOPE_REQUIRED' ? 'A Knowledge grant in this bundle needs a finite approved source scope. Review the Agent grant or choose a single grant.' :
+                    readiness.setup_blocker?.startsWith('TOOL_BUNDLE_') ? 'The selected capability bundle is unavailable or has changed. Review the grants and refresh.' :
+                    readiness.attachment_blocker === 'ATTACHMENT_TOOL_BUNDLE_UNSUPPORTED' ? 'Image input cannot be combined with a read capability bundle.' :
+                    readiness.setup_blocker === 'TOOL_GRANT_UNAVAILABLE' ? 'This read grant or one of its sources is no longer available. Choose another grant.' :
                     readiness.project_blocker === 'PROJECT_CATALOG_CREDENTIAL_UNAVAILABLE' ? 'The Agent is missing its read credential for this Staging catalog.' :
                     readiness.project_blocker?.startsWith('PROJECT_BUDGET_') ? 'Project budget is missing or has insufficient balance.' :
                     readiness.project_blocker ? 'Project access or selected checkout is unavailable.' :

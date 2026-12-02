@@ -73,6 +73,19 @@ def _input_refs(session, run):
         if value and session.scalar(select(model.id).where(
                 model.workspace_id == run.workspace_id, model.id == value)):
             refs[name] = value
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.model_runs import ModelRunError
+    try:
+        policy = checked_native_work_policy(run)
+        if policy is not None:
+            refs["native_work_policy"] = {
+                "schema_version": policy.schema_version, "sha256": policy.sha256,
+                "quote_sha256": policy.quote_sha256, "model_call_limit": policy.model_call_limit,
+                "max_tool_calls": policy.max_tool_calls, "expires_at": policy.expires_at.isoformat(),
+                "max_wall_seconds": policy.max_wall_seconds, "effect": policy.effect,
+            }
+    except ModelRunError:
+        pass
     raw = run.prompt_skill_pins_json
     if not raw or len(raw) > 8192:
         return refs

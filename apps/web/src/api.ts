@@ -243,6 +243,8 @@ export type ConversationReadiness = {
   max_reservation_microcredits?: number|null; reservation_currency?: BudgetCurrency;
   output_tokens?: number;
   model_call_limit?: number | null;
+  capability_bundle?: {sha256:string;quote_sha256:string;model_call_limit:number;
+    tools:{grant_id:string;tool_key:ReadToolKey;grant_version:number;expires_at:string;remaining_calls:number}[]};
   execution_available: boolean; ready: boolean;
   history_state?: 'available' | 'unavailable'; context_sha256?: string; omitted_prior_replies?: number;
   history_blocker?: 'PRIOR_TURN_UNRESOLVED';
@@ -843,9 +845,10 @@ export const api = {
     for (const [key, value] of Object.entries(scope)) if (value !== undefined && value !== null) params.set(key, String(value));
     return request<ActionReadinessView>(`/workspaces/${encodeURIComponent(wid)}/action-readiness?${params}`);
   },
-  conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number) => {
+  conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number, toolGrantIds?: string[]) => {
     const params = new URLSearchParams();
     if (toolGrantId) params.set('tool_grant_id', toolGrantId);
+    for (const id of toolGrantIds ?? []) params.append('tool_grant_ids', id);
     if (turnId) params.set('turn_id', turnId);
     if (outputTokens !== undefined) params.set('output_tokens', String(outputTokens));
     const query = params.toString();
@@ -926,7 +929,7 @@ export const api = {
     {method:'POST'}),
   conversationRunEvents: (wid:string,cid:string,tid:string,after?:number) => request<RunStateEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/events${after?'?after='+after:''}`),
   createConversationTurn: (wid: string, cid: string, body: {request_id: string; message_id: string}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns`, {method:'POST', body:JSON.stringify(body)}),
-  startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
+  startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;tool_grant_ids?:string[];expected_capability_sha256?:string;expected_native_quote_sha256?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
     selected_references:body.selected_references?referenceClaims(body.selected_references.knowledge,body.selected_references.memory):undefined})}),
   createTaskFromReply: (wid:string,cid:string,tid:string,body:{request_id:string;title:string;expected_result:string;owner_agent_id:null;assign_to_self:true;priority:'normal';due_on:null;confirm_workspace_visibility:true}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/task`,{method:'POST',body:JSON.stringify(body)}),
   memoryRecords: (wid:string,after?:string) => request<{items:MemoryRecord[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/memory${after?'?after='+encodeURIComponent(after):''}`),
