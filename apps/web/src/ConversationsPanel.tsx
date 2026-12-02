@@ -900,7 +900,8 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
             {turn.run_id && <RunDetails key={turn.run_id} workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id}
               onTurnChange={next => setTurns(rows => rows.map(row => row.id === next.id ? next : row))}/>}
             {!turn.decision && !selected.project_id && !assistantDesk?.archived && turn.state === 'completed' && turn.response_origin !== 'workspace' && turn.response_available && (turn.grounding_state === null || turn.grounding_state === 'cited') && <RememberResponse workspaceId={workspaceId} turnId={turn.id} responseText={turn.response_text ?? ''}/>}
-            {!!selected.agent_id && !assistantDesk?.archived && turn.state === 'blocked' && !turn.run_id &&
+            {!!selected.agent_id && !assistantDesk?.archived && turn.state === 'blocked' &&
+              (!turn.run_id || turn.blocked_reason === 'RUN_PAUSED') &&
               (assistantDesk ? <AssistantQuote workspaceId={workspaceId} turn={turn} allowRepair={!item.repair_mission_id}
                 onNewConversation={awaitingWrite ? undefined : onOpenTaskAssistant}
                 onStarted={next=>setTurns(rows=>rows.map(row=>row.id===next.id ? next : row))}/> :
@@ -1207,9 +1208,11 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
             setBusy(false);
         }
     }
+    const resuming = turn.state === 'blocked' && turn.blocked_reason === 'RUN_PAUSED';
     return <details className="conversation-response-setup" onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open)
         void refresh(); }}>
-    <summary>Start Agent response</summary>{(open || referencesPending) && <>
+    <summary>{resuming ? 'Resume Agent response' : 'Start Agent response'}</summary>{(open || referencesPending) && <>
+      {resuming && <p className="quiet">Continue from the last verified boundary. Previous read receipts are revalidated; changed permissions or an unknown provider result require review instead of replay.</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Refresh response setup</button></p>}
       <RunReferencePicker workspaceId={workspaceId} conversationId={conversationId} projectScoped={!!project.project_id}
         onChange={setSelectedReferences} onPendingChange={setReferencesPending}/>
