@@ -233,8 +233,12 @@ def _mission_and_plan(session, workspace_id: str, mission_id: str, *, lock=False
 
 def _contract(row: MissionContractRevisionRow) -> MissionContract:
     try:
-        return MissionContract.model_validate_json(row.contract_json)
-    except ValueError:
+        raw = row.contract_json.encode("utf-8")
+        contract = MissionContract.model_validate_json(row.contract_json)
+        if _hash(raw) != row.contract_sha256 or contract.original_request != row.original_request:
+            raise ValueError("stored contract digest or original request changed")
+        return contract
+    except (ValueError, UnicodeError):
         raise HTTPException(503, "Stored Mission contract is invalid") from None
 
 
@@ -353,6 +357,9 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
         ).order_by(MissionDocumentReviewRow.review_version.desc()).limit(1))
         if not latest or latest.artifact_sha256 != payload.evidence_sha256 or latest.expected_revision != output.revision:
             raise HTTPException(409, "Document review does not match the current revision")
+        artifact = visible_artifact(session, workspace_id, output.artifact_id, actor)
+        from agentic_company.mission_documents import authorize_document_artifact
+        authorize_document_artifact(session, artifact, actor)
         return ("pass" if latest.decision == "accepted" else "fail"), latest.artifact_sha256, str(output.revision)
     run = session.get(ModelRunRow, str(payload.evidence_ref_id))
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
@@ -365,6 +372,16 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
     digest = _hash(run.config_snapshot_json.encode("utf-8"))
     if digest != payload.evidence_sha256:
         raise HTTPException(409, "Model Run evidence hash changed")
+    from agentic_company.db import ConversationTurnRow
+    from agentic_company.mission_documents import _context_snapshot
+    turn = session.scalar(select(ConversationTurnRow).where(
+        ConversationTurnRow.workspace_id == workspace_id,
+        ConversationTurnRow.run_id == run.id,
+        ConversationTurnRow.state == "completed",
+    ).order_by(ConversationTurnRow.created_at.desc()).limit(1))
+    if not turn or turn.response_text is None:
+        raise HTTPException(409, "Model Run has no current completed response")
+    _context_snapshot(session, turn, run, actor)
     return "reported", digest, payload.source_revision
 
 
@@ -514,8 +531,9 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                     "bound_task_count": len(materialized)}
 
     @app.get(base + "/{revision}/evidence")
-    def list_criterion_evidence(workspace_id: str, mission_id: str, revision: int):
+    def list_criterion_evidence(workspace_id: str, mission_id: str, revision: int, request: Request):
         with factory() as session:
+            _, current_plan_sha = _mission_and_plan(session, workspace_id, mission_id)
             row = session.scalar(select(MissionContractRevisionRow).where(
                 MissionContractRevisionRow.workspace_id == workspace_id,
                 MissionContractRevisionRow.mission_id == mission_id,
@@ -529,30 +547,70 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 MissionCriterionEvidenceRow.mission_id == mission_id,
                 MissionCriterionEvidenceRow.contract_revision == revision,
             ).order_by(MissionCriterionEvidenceRow.created_at, MissionCriterionEvidenceRow.id)).all()
+            current_verdicts = {}
+            for item in evidence:
+                try:
+                    owner = session.get(WorkspaceMemberRow, (workspace_id, item.actor))
+                    if item.actor != "local-operator" and owner is None:
+                        current_verdicts[item.id] = "unknown"
+                        continue
+                    evidence_payload = CriterionEvidenceCreate(
+                        request_id=UUID(item.request_key),
+                        task_id=UUID(item.task_id) if item.task_id else None,
+                        evidence_type=item.evidence_type,
+                        evidence_ref_id=UUID(item.evidence_ref_id),
+                        evidence_sha256=item.evidence_sha256,
+                        check_identity=item.check_identity,
+                        source_revision=item.source_revision,
+                    )
+                    verdict, digest, source_revision = _verify_evidence(
+                        session, workspace_id, mission_id, current_plan_sha,
+                        item.task_id, evidence_payload, item.actor,
+                    )
+                    if (digest != item.evidence_sha256 or verdict != item.verdict or
+                            (item.source_revision and source_revision != item.source_revision)):
+                        current_verdicts[item.id] = "unknown"
+                    else:
+                        current_verdicts[item.id] = verdict
+                except (HTTPException, ValueError, TypeError, AttributeError):
+                    current_verdicts[item.id] = "unknown"
             items = [{
                 "id": item.id, "criterion_id": item.criterion_id, "task_id": item.task_id,
                 "evidence_type": item.evidence_type, "evidence_ref_id": item.evidence_ref_id,
                 "evidence_sha256": item.evidence_sha256, "verdict": item.verdict,
+                "current_verdict": current_verdicts.get(item.id, "unknown"),
                 "check_identity": item.check_identity, "source_revision": item.source_revision,
                 "actor": item.actor, "created_at": item.created_at,
             } for item in evidence]
+            coverage = json.loads(row.coverage_json) if row.coverage_json else []
             summaries = []
             for criterion in contract.criteria:
                 rows = [item for item in evidence if item.criterion_id == criterion.id]
-                verdicts = {item.verdict for item in rows}
-                if "pass" in verdicts:
-                    status = "satisfied"
-                elif "fail" in verdicts:
-                    status = "failed"
-                elif verdicts.intersection({"skipped", "not_run", "partial", "unknown"}):
+                target = next((item for item in coverage if item["target_kind"] == "criterion" and
+                               item["target_id"] == criterion.id), None)
+                expected_tasks = set(target["task_ids"]) if target else set()
+                latest_by_task = {}
+                for item in rows:
+                    key = item.task_id or item.evidence_ref_id
+                    if key not in latest_by_task or item.created_at > latest_by_task[key].created_at:
+                        latest_by_task[key] = item
+                current = {key: current_verdicts.get(item.id, "unknown")
+                           for key, item in latest_by_task.items()}
+                if any(value == "unknown" for value in current.values()):
                     status = "blocked"
-                elif rows:
-                    status = "recorded_unverified"
-                else:
+                elif any(value == "fail" for value in current.values()):
+                    status = "failed"
+                elif any(value in {"skipped", "not_run", "partial"} for value in current.values()):
+                    status = "blocked"
+                elif not rows or (expected_tasks and not expected_tasks.issubset(set(latest_by_task))):
                     status = "missing"
+                elif all(value == "pass" for value in current.values()):
+                    status = "satisfied"
+                else:
+                    status = "recorded_unverified"
                 summaries.append({"criterion_id": criterion.id, "check_id": criterion.check_id,
                                   "mandatory": criterion.mandatory, "status": status,
-                                  "evidence_count": len(rows)})
+                                  "expected_task_count": len(expected_tasks), "evidence_count": len(rows)})
             return {"revision": revision, "state": row.state,
                     "criteria": summaries, "items": items,
                     "verified_completion": bool(summaries) and all(
