@@ -12935,22 +12935,22 @@
       "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed."
     },
     "RUN-02": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m2-native-read-runtime",
       "pr": null,
-      "commit": null,
-      "local_reason": null,
+      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "local_reason": "Combined implementation slice; acceptance remains pending.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Opt-in private read envelope: exact readiness/start quote, atomic pinned immutable policy and migration 0104, finite spend/time/call limits and current authority revalidation. No delegated or wider mission authority claimed. Prerequisite acceptance and API-unit/API-scope/PostgreSQL gates pending."
     },
     "TOOL-01": {
       "status": "in_progress",
-      "branch": "feat/m2-tool-01-capabilities",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/35",
-      "commit": "11523a145155b26ea8a95aecb26c1fb603494039",
-      "local_reason": null,
+      "branch": "feat/m2-native-read-runtime",
+      "pr": null,
+      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "local_reason": "Combined implementation slice; acceptance remains pending.",
       "evidence": [],
-      "notes": "Internal v1 capability bundle and scoped dispatch resolver implemented in run_capabilities.py; single-grant compatibility preserved by leaving the existing admission and invocation path unchanged. RUN-02 must persist and bind the manifest, RUN-03 must integrate multi-tool dispatch. Regression test source and API-unit/API-scope/PostgreSQL evidence remain pending Codex. No runtime or acceptance claim."
+      "notes": "Production resolver integrated with native admission, server-owned persisted policy, sequential dispatch and exact receipt replay. Finite Knowledge scope and live authority rechecked; new tool receipt requires a recorded provider call. Legacy single-grant path retained. Acceptance and test-source work pending."
     },
     "UX-08": {
       "status": "not_started",
@@ -13070,13 +13070,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "RUN-03": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m2-native-read-runtime",
       "pr": null,
-      "commit": null,
-      "local_reason": null,
+      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "local_reason": "Combined implementation slice; acceptance remains pending.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending."
     },
     "RUN-04": {
       "status": "not_started",

@@ -2301,11 +2301,18 @@
       ],
       "write_paths": [
         "apps/api/agentic_company/chat_run_preparation.py",
-        "apps/api/agentic_company/model_runs.py"
+        "apps/api/agentic_company/model_runs.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/agentic_company/chat_admission.py",
+        "apps/api/agentic_company/conversation_start.py",
+        "apps/api/agentic_company/conversation_turns.py",
+        "apps/api/agentic_company/native_run_projection.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/native_work_policy.py",
-        "apps/api/tests/test_native_work_policy.py"
+        "apps/api/tests/test_native_work_policy.py",
+        "apps/api/migrations/versions/0104_native_work_policy.py"
       ],
       "lock_keys": [
         "db-schema",
@@ -2315,7 +2322,14 @@
         "file:apps/api/tests/test_native_work_policy.py",
         "model-accounting",
         "model-admission-contract",
-        "native-policy-schema"
+        "native-policy-schema",
+        "file:apps/api/agentic_company/db.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/agentic_company/chat_admission.py",
+        "file:apps/api/agentic_company/conversation_start.py",
+        "file:apps/api/agentic_company/conversation_turns.py",
+        "file:apps/api/agentic_company/native_run_projection.py",
+        "file:apps/api/migrations/versions/0104_native_work_policy.py"
       ],
       "steps": [
         "Freeze work-policy fields and existing route integration in C3/C6; allocate any additive migration through the schema owner.",
@@ -2387,7 +2401,8 @@
       "write_paths": [
         "apps/api/agentic_company/tool_grants.py",
         "apps/api/agentic_company/chat_tool_grant.py",
-        "apps/api/agentic_company/tool_registry.py"
+        "apps/api/agentic_company/tool_registry.py",
+        "apps/api/agentic_company/tool_invocation.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/run_capabilities.py",
@@ -2402,7 +2417,8 @@
         "file:apps/api/tests/test_run_capabilities.py",
         "model-admission-contract",
         "tool-grant-contract",
-        "tool-registry"
+        "tool-registry",
+        "file:apps/api/agentic_company/tool_invocation.py"
       ],
       "steps": [
         "Read current grant storage and admission; freeze an additive bundle manifest in C6 before any migration.",
@@ -3703,7 +3719,11 @@
         "apps/api/agentic_company/model_tool_step.py",
         "apps/api/agentic_company/provider_results.py",
         "apps/api/tests/test_chat_tool_dispatch.py",
-        "apps/api/tests/test_model_tool_step.py"
+        "apps/api/tests/test_model_tool_step.py",
+        "apps/api/agentic_company/model_run_calls.py",
+        "apps/api/agentic_company/tool_invocation.py",
+        "apps/web/src/api.ts",
+        "apps/web/src/ConversationsPanel.tsx"
       ],
       "new_paths": [],
       "lock_keys": [
@@ -3713,7 +3733,11 @@
         "file:apps/api/tests/test_chat_tool_dispatch.py",
         "file:apps/api/tests/test_model_tool_step.py",
         "native-dispatch",
-        "provider-result-contract"
+        "provider-result-contract",
+        "file:apps/api/agentic_company/model_run_calls.py",
+        "file:apps/api/agentic_company/tool_invocation.py",
+        "file:apps/web/src/api.ts",
+        "file:apps/web/src/ConversationsPanel.tsx"
       ],
       "steps": [
         "Use the TOOL-01 manifest to construct the model-visible tool set.",
