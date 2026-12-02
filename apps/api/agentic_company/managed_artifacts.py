@@ -139,6 +139,8 @@ def register_managed_artifact_routes(app: FastAPI, factory: sessionmaker):
         actor = principal(request)
         with factory() as session:
             row = visible_artifact(session, workspace_id, artifact_id, actor)
+            from agentic_company.mission_documents import authorize_document_artifact
+            authorize_document_artifact(session, row, actor)
             verified_content(row)
             return Response(content=row.content,
                 media_type="text/plain; charset=utf-8" if row.media_type.startswith("text/") else "application/octet-stream",
