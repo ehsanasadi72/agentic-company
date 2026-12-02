@@ -122,7 +122,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                      previous.attachment_manifest_sha256 != attachment_manifest_sha256 or
                      previous.capacity_revision_id != capacity_revision_id or
                      previous.tool_grant_id != tool_grant_id or
-                     (previous.prompt_skill_pins_json is not None and previous.prompt_skill_pins_json != skills.pin)):
+                     (previous.prompt_skill_pins_json != skills.pin if resume_parent else
+                      previous.prompt_skill_pins_json is not None and previous.prompt_skill_pins_json != skills.pin)):
         raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
     run = prepare_priced_model_run(session, workspace_id, request_key,
         conversation.agent_id, input_token_upper_bound, output_token_upper_bound,
@@ -136,6 +137,10 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         if (run.config_snapshot_json != resume_parent.config_snapshot_json or
                 run.price_revision_id != resume_parent.price_revision_id or
                 run.capacity_revision_id != resume_parent.capacity_revision_id or
+                run.input_token_bound != resume_parent.input_token_bound or
+                run.output_token_bound != resume_parent.output_token_bound or
+                run.budget_microusd != resume_parent.budget_microusd or
+                run.budget_microcredits != resume_parent.budget_microcredits or
                 run_call_limit(run) != run_call_limit(resume_parent)):
             raise ModelRunError("RESUME_REVIEW_REQUIRED")
         run.prompt_skill_pins_json = resume_parent.prompt_skill_pins_json
