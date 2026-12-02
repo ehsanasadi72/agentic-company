@@ -14,7 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
 
 from agentic_company.db import (
     AssistantActionReceiptRow, Base, ConversationRow, ConversationTurnRow,
-    ManagedArtifactRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow,
+    ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow,
     ModelRunRow, ProjectMissionLinkRow, ProjectRow, ProjectTaskLinkRow,
 )
 from agentic_company.security_models import WorkspaceMemberRow
@@ -192,7 +192,12 @@ def _current_source_snapshot(session, output: MissionDocumentOutputRow) -> dict 
     turn = session.get(ConversationTurnRow, output.turn_id, populate_existing=True)
     run = session.get(ModelRunRow, output.run_id, populate_existing=True)
     conversation = session.get(ConversationRow, output.conversation_id, populate_existing=True)
-    if (not turn or not run or not conversation or turn.workspace_id != output.workspace_id or
+    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+        ModelBudgetReservationRow.workspace_id == output.workspace_id,
+        ModelBudgetReservationRow.run_id == output.run_id,
+    )) if run else None
+    if (not turn or not run or not reservation or reservation.state != "settled" or
+            not conversation or turn.workspace_id != output.workspace_id or
             run.workspace_id != output.workspace_id or conversation.workspace_id != output.workspace_id or
             turn.run_id != run.id or turn.conversation_id != conversation.id or
             conversation.owner_principal_id != output.created_by or run.state != "completed" or
@@ -212,8 +217,12 @@ def _document_access(session, output: MissionDocumentOutputRow, actor: str, *, a
     if output.created_by != actor and (artifact is None or artifact.visibility != "workspace"):
         raise HTTPException(404, "Document not found")
     mission = session.get(MissionRow, output.mission_id, populate_existing=True)
-    if not mission or mission.workspace_id != output.workspace_id:
-        raise HTTPException(404, "Document not found")
+    approval = session.get(MissionApprovalRow, output.mission_id)
+    current_plan_sha = _hash(mission.proposal_json.encode("utf-8")) if mission and mission.proposal_json else None
+    if (not mission or mission.workspace_id != output.workspace_id or not approval or
+            approval.workspace_id != output.workspace_id or approval.plan_sha256 != current_plan_sha or
+            (output.task_plan_sha256 and output.task_plan_sha256 != current_plan_sha)):
+        return {"available": False, "reason": "approved_plan_changed"}
     if output.task_id:
         task = session.get(MissionTaskRow, output.task_id, populate_existing=True)
         if (not task or task.workspace_id != output.workspace_id or task.mission_id != output.mission_id or
@@ -318,12 +327,17 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             ).with_for_update())
             if not mission:
                 raise HTTPException(404, "Mission not found")
+            approval = session.get(MissionApprovalRow, mission_id)
+            current_plan_sha = _hash(mission.proposal_json.encode("utf-8")) if mission.proposal_json else None
+            if not approval or approval.workspace_id != workspace_id or approval.plan_sha256 != current_plan_sha:
+                raise HTTPException(409, "A currently approved Mission plan is required")
             existing = session.scalar(select(MissionDocumentOutputRow).where(
                 MissionDocumentOutputRow.workspace_id == workspace_id,
                 MissionDocumentOutputRow.request_key == str(payload.request_id),
             ))
             if existing:
                 if (existing.mission_id != mission_id or existing.turn_id != str(payload.turn_id) or
+                        existing.content_sha256 != payload.expected_response_sha256 or
                         existing.title != payload.title or existing.filename != payload.filename or
                         existing.media_type != media_type or
                         (existing.task_id != str(payload.task_id) if payload.task_id else existing.task_id is not None)):
@@ -365,7 +379,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     MissionTaskRow.workspace_id == workspace_id,
                     MissionTaskRow.mission_id == mission_id,
                 ).with_for_update())
-                if (not task or task.origin_turn_id != turn.id or
+                if (not task or task.plan_sha256 != current_plan_sha or
+                        task.origin_turn_id != turn.id or
                         task.origin_response_sha256 != payload.expected_response_sha256):
                     raise HTTPException(409, "Task output must match its exact originating Assistant response")
                 linked = turn.id
