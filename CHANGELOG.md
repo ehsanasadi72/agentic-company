@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — M2 RUN-04 / RUN-05
+
+- Add typed native chat decisions: strict version-1 final/output-reference and input-required envelopes, immutable hash-bound receipts, exact Run/context origin, scoped Work Output verification, bounded repeat-input handling, API/UI projection, and transcript safety. Migration 0108 adds the native decision receipt table.
+- Add safe-boundary Run pause/cancel: durable stop intent, paused state and migration 0109; prevent subsequent model/tool steps after the stop fence, settle only known usage, preserve ambiguous sends as unknown, honor stop intent during worker recovery, and expose pause/cancel controls in the native Run UI.
+- RUN-04 and RUN-05 remain in progress pending Codex API-unit/API-scope/PostgreSQL/migration/browser evidence. Task-version linkage for generic chat turns remains explicit null until a real task binding exists. No tests, builds, or deployments were run by the implementation owner.
+
+
 ## Unreleased
 
 - Fix M2 integration compatibility: metadata-only mission models, SQLite batch migration with view preservation, least-privilege dispatcher contract reads and fail-closed document download authorization.
