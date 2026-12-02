@@ -143,6 +143,8 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'can_pause': can_stop_model_run(run, model_calls),
                 'stop_requested': bool(run.stop_requested and run.state == 'dispatching'),
                 'stop_reason': run.stop_reason,
+                'resume_from_run_id': run.resume_from_run_id,
+                'resume_checkpoint_sha256': run.resume_checkpoint_sha256,
                 'model_calls': call_evidence(run, model_calls),
                 'input_tokens_used': run.input_tokens_used,
                 'output_tokens_used': run.output_tokens_used,
