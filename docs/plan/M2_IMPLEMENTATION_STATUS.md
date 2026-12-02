@@ -85,3 +85,20 @@ Integration: [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) m
 ## Integration source review
 
 The integration owner moved table declarations into a metadata-only module to avoid circular API imports, aligned declared indexes with migration 0107, used SQLite-compatible batch operations while preserving existing view definitions, added only the six contract identity read columns required by the dispatcher and removed a duplicate direct-content authorization hook that could ignore revoked sources. Document access now also checks the source conversation Project and omits unavailable source manifests. OIDC contract approval requires a separate reviewer. These are source corrections, not acceptance receipts. Codex must verify the migrations, role grants, source access and existing native Task dispatch before release. No test, build or deployment was executed by the implementation owner.
+
+
+## RUN-04 — Typed native decisions (in progress)
+
+Branch: `feat/m2-run-04-native-decisions` · PR: [#54](https://github.com/ehsanasadi72/agentic-company/pull/54)
+
+Implemented: strict version-1 `final` and `input_required` envelopes; bounded one-field input schemas; immutable `native_decisions` receipts with SHA-256; exact Run/turn/message/context origin; current-conversation output-reference verification against authorized Work Outputs; repeat-question guard; append-only model-worker database grants; API and UI projection for waiting input and verified outputs; and exclusion of unverified output claims from later model context. Migration 0108 creates the receipt table.
+
+Still open: task/task-version linkage is not yet available in the current ModelRun contract and is deliberately recorded as null rather than fabricated. Codex must add/run API-unit/API-scope acceptance, migration coverage and database-role checks. RUN-04 is not accepted until those receipts are recorded.
+
+## RUN-05 — Safe-boundary pause and cancellation (in progress)
+
+Branch: `feat/m2-run-04-native-decisions` · PR: [#54](https://github.com/ehsanasadi72/agentic-company/pull/54)
+
+Implemented: durable `stop_requested/stop_reason` fields, migration 0109, explicit `paused` Run state, API pause/cancel intents, dispatch and native-tool stop fences, safe settlement of known model-call usage, preservation of unknown outcomes, worker restart recovery that honors stop intent, and native Run UI controls. A final response already in flight is allowed to complete; an ambiguous send remains unknown; a known tool proposal is not executed after the stop fence is observed.
+
+Still open: Codex must add/run queued-claim race, in-flight provider, stop-before-tool, stop-before-next-call, worker restart, PostgreSQL locking and UI/API acceptance. No remote rollback is promised. RUN-05 is not accepted until those receipts are recorded.
