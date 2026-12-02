@@ -238,17 +238,27 @@ def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reas
         raise ModelRunError("CANCEL_REASON_INVALID")
     session.expire_all()
     run_id = _uuid(run_id)
-    run = session.scalar(select(ModelRunRow).where(
-        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
-    ).with_for_update())
-    if run is None:
+    run = session.get(ModelRunRow, run_id)
+    if run is None or run.workspace_id != workspace_id:
         raise ModelRunError("RUN_NOT_FOUND")
     if run.state == "queued":
-        return cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason)
+        if cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason):
+            return True
+        session.expire(run)
+        run = session.get(ModelRunRow, run_id)
+        if run is None or run.workspace_id != workspace_id:
+            raise ModelRunError("RUN_NOT_FOUND")
     if run.state in {"paused", "cancelled"}:
         return run.state == ("paused" if reason == "RUN_PAUSED" else "cancelled")
     if run.state != "dispatching":
         return False
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
+    ).with_for_update().execution_options(populate_existing=True))
+    if run is None:
+        raise ModelRunError("RUN_NOT_FOUND")
+    if run.state != "dispatching":
+        return run.state == ("paused" if reason == "RUN_PAUSED" else "cancelled")
     if run.stop_requested:
         if run.stop_reason == "RUN_CANCELLED" or reason == "RUN_PAUSED":
             return True
@@ -292,7 +302,7 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
         .values(state=terminal_state, version=ModelRunRow.version + 1).execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         session.expire(run)
-        return run.state == "cancelled"
+        return run.state == terminal_state
     record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, reason)
     # CAS proves no dispatch was claimed. Settlement and run state commit together.
     settle_model_budget(session, workspace_id, run_id, 0)
