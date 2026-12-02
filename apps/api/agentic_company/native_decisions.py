@@ -263,7 +263,7 @@ def persist_native_decision(decision: NativeDecision, run, turn) -> tuple[str, s
         "turn_id": turn.id,
         "message_id": turn.message_id,
         "run_id": run.id,
-        "run_version": run.version + 1,
+        "run_version": run.version,
         "context_sha256": run.context_sha256,
         "task_id": None,
         "task_version": None,
