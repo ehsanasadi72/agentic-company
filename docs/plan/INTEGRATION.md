@@ -187,3 +187,16 @@ No tests, test fixtures, builds, browser checks or CI jobs were run by the imple
 ## P0 branch alignment — after PR #50
 
 At code checkpoint `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`, all 18 historical aliases were fast-forwarded (without force) to develop. Nine retained squash-source refs were connected to the same develop tree `abb576c8555e15853491cba9661183e9028d3907` using non-force merge commits: `docs/final-p0-branch-alignment` (`dbc33761a4376a0ef8a9df519bedf9eb10be7922`), `docs/p0-current-develop-checkpoint` (`738973f9a9b86374d7486285b75e986a9c24a0d7`), `docs/p0-post-merge-housekeeping` (`2ee1b6fa6f9ea99ee3c018be63413419dcbe53ed`), `docs/p0-pr46-integration-record` (`3c899e2a22045b5e3f1159bd62315be456c00255`), `docs/p0-pr48-integration-record` (`f7de5968f8d0e1b02315c684759ff2f71c163e28`), `docs/record-squash-branch-alignment` (`82b90a1462e3d59b8943e0bf6a9cc18afb9154d7`), `fix/p0-policy-and-summary-compat` (`3f74858f0519e89c31a27dbfcbe69c95319883e3`), `fix/session-scoped-assistant-drafts` (`97d7722ac6971d9303600b55a5217840c95ca591`) and `fix/sqlite-model-run-view-migration` (`1286c5e3537617e640116123807f401a44ed005d`). Each has zero file differences from the code checkpoint and includes develop as a parent. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`. Branch deletion is not available through the connected operations; retained refs preserve PR provenance. No open PRs remained after PR #50.
+
+
+## M2 RUN-04 — Native decision integration
+
+Branch: `feat/m2-run-04-native-decisions`
+
+The native chat path now recognizes a strict version-1 decision envelope for two cases only: a final answer with references to existing Work Outputs, or one missing required input represented by a bounded single-property answer schema. Ordinary free text and the existing reference-grounded response path remain separate.
+
+The decision receipt is immutable and SHA-256-bound to the workspace, conversation, turn, message, Run, Run version, and context hash. Output references are independently resolved against the current conversation's authorized Work Outputs and must match the stored content hash. Invalid or unavailable references withhold the final response. The model-worker database role receives SELECT/INSERT only on the receipt table.
+
+The current ModelRun schema has no direct task/version relation. The receipt deliberately records null task identifiers rather than inventing a task binding. Actual answer submission and resume remain RUN-06 scope. See [Codex RUN-04 handoff](CODEX_RUN04_HANDOFF.md) and [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
+
+Codex must validate migration 0108, database-role grants, idempotency, transcript behavior, and the focused acceptance cases before this branch is merged. No tests, builds, or deployments were run in this development pass.
