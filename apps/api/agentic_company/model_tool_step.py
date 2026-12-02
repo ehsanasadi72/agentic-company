@@ -10,9 +10,20 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import ModelRunRow
+from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.provider_results import ReadToolProposal
 from agentic_company.tool_invocation import ToolInvocationError, invoke_workspace_read
 from agentic_company.tool_registry import READ_TOOL_INPUTS
+
+
+def tool_invocation_for_call(session, workspace_id: str, run_id: str, call_id: str):
+    """Return the deterministic durable receipt for one provider tool-call ID."""
+    request_key = str(uuid5(NAMESPACE_URL, f"{run_id}:{call_id}"))
+    return session.scalar(select(ToolInvocationRow).where(
+        ToolInvocationRow.workspace_id == workspace_id,
+        ToolInvocationRow.run_id == run_id,
+        ToolInvocationRow.request_key == request_key,
+    ))
 
 
 def execute_read_tool_step(session: Session, workspace_id: str, run_id: str,
