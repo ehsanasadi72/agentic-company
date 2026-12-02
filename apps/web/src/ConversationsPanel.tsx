@@ -1160,7 +1160,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
             setGrants(available.status === 'fulfilled' ? available.value.items : []);
             if (presets.status === 'fulfilled') {
                 const configured = [
-                    ...(presets.value.default ? [presets.value.default] : []),
+                    ...(presets.value.default?.enabled ? [presets.value.default] : []),
                     ...presets.value.items.filter(item => item.enabled),
                 ];
                 setModelPresets(configured);
