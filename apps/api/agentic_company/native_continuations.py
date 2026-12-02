@@ -69,7 +69,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                             *, project_id: str | None = None) -> ResumeCheckpoint:
     """Revalidate a paused Run's exact model-call and read-receipt boundary."""
     if (paused_run.state != "paused" or paused_run.stop_reason != "RUN_PAUSED" or
-            paused_run.context_sha256 is None or False):
+            paused_run.context_sha256 is None or paused_run.resume_from_run_id is not None):
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     calls = tuple(call_rows(session, paused_run))
     steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
