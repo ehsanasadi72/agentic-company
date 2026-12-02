@@ -7,6 +7,7 @@ For the active Agentic Company M0/M1 completion workflow, responsibilities are d
 - **Implementation owner:** inspect contracts, write and review production code, update documentation and ledgers, commit/push and merge the implementation.
 - **Codex:** own test-source changes where needed, execute API/unit/scope/PostgreSQL/browser checks, build and CI/CD, capture exact results, and update typed evidence after the implementation commit.
 - **Implementation owner does not run** tests, builds, CI/CD, browser suites, PostgreSQL validation or plan validators in this workflow. Do not mark a task accepted from static inspection or a successful merge. Keep acceptance gates open until Codex evidence exists.
+- The current exact-head P0 validation packet is [CODEX_P0_HANDOFF.md](CODEX_P0_HANDOFF.md); it records the pre-fix CI failures, the PR #48/#50 corrections, the browser fixture mismatch and the Codex-owned next checks.
 
 Implementation completion and acceptance completion are separate. A coding deliverable may be complete while its ledger status remains `in_progress` pending required evidence.
 
