@@ -120,6 +120,8 @@ def dispatch_view(session: Session, row: TaskDispatchRow) -> dict:
         "owner_capabilities": json.loads(row.owner_capabilities_json),
         "specialist_capabilities": json.loads(row.specialist_capabilities_json),
         "expected_version": row.expected_version,
+        "contract_revision": row.contract_revision,
+        "contract_sha256": row.contract_sha256,
     }
 
 
@@ -450,7 +452,10 @@ def task_out(session: Session, task: MissionTaskRow) -> dict:
         readiness = task.state
     return {
         "id": task.id, "mission_id": task.mission_id, "workspace_id": task.workspace_id,
-        "plan_sha256": task.plan_sha256, "task_key": task.task_key,
+        "plan_sha256": task.plan_sha256,
+        "contract_revision": task.contract_revision,
+        "contract_sha256": task.contract_sha256,
+        "task_key": task.task_key,
         "title": task.title, "expected_result": task.expected_result,
         "required_capabilities": json.loads(task.required_capabilities_json),
         "owner_agent_id": task.owner_agent_id, "state": task.state,
@@ -631,16 +636,14 @@ def materialize_approved_tasks(session, mission, plan_sha):
                 raise HTTPException(409, "Previously materialized Task graph changed")
             task = by_key[spec["key"]]
             if contract:
-                if task.contract_revision is None and task.contract_sha256 is None:
+                if (task.contract_revision != contract.revision or
+                        task.contract_sha256 != contract.contract_sha256):
                     dispatch = session.get(TaskDispatchRow, task.id)
                     if task.state != "pending" or task.attempts > 0 or dispatch:
-                        raise HTTPException(409, "Started or dispatched Task cannot be retroactively contract-bound")
+                        raise HTTPException(409, "Started or dispatched Task cannot change its approved contract")
                     move(session, task, task.version, "contract_bound",
                          contract_revision=contract.revision,
                          contract_sha256=contract.contract_sha256)
-                elif (task.contract_revision != contract.revision or
-                      task.contract_sha256 != contract.contract_sha256):
-                    raise HTTPException(409, "Task graph is pinned to a different approved contract")
             elif task.contract_revision is not None or task.contract_sha256 is not None:
                 raise HTTPException(409, "Task graph requires its approved Mission contract")
         return [by_key[spec["key"]] for spec in specs]
@@ -702,6 +705,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 MissionTaskRow.mission_id == mid).with_for_update())
             if task is None:
                 raise HTTPException(404, "Task not found")
+            require_task_contract(session, task, plan_sha)
             return record_work_report(session, task, plan_sha, principal(request), payload)
 
     @app.post(base + "/{tid}/dispatch", status_code=202)
@@ -921,6 +925,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             lock_task_graph(session, mid)
             task = task_or_404(session, wid, mid, tid)
             prerequisite = task_or_404(session, wid, mid, payload.prerequisite_id)
+            require_task_contract(session, task, plan_sha)
+            require_task_contract(session, prerequisite, plan_sha)
             if task.plan_sha256 != plan_sha or prerequisite.plan_sha256 != plan_sha:
                 raise HTTPException(409, "Stale Task plan")
             if task.state != "pending" or prerequisite.state == "cancelled":
