@@ -90,7 +90,14 @@ class CallContextManifest(BaseModel):
         return self
 
     def canonical_bytes(self):
-        return _canonical(self.model_dump(mode="json"))
+        payload = self.model_dump(mode="json")
+        # Preserve the byte identity of manifests written before resume lineage
+        # fields existed. New manifests explicitly set both fields, including null.
+        if ("resume_from_run_id" not in self.model_fields_set and
+                "resume_checkpoint_sha256" not in self.model_fields_set):
+            payload.pop("resume_from_run_id", None)
+            payload.pop("resume_checkpoint_sha256", None)
+        return _canonical(payload)
 
 
 def capture_call_context(session, run, sequence, payload, kind):
