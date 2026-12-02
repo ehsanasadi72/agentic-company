@@ -13,7 +13,7 @@ from agentic_company.collaboration_graph import AdvisoryAnswer
 from agentic_company.db import (AdvisoryModelHandoffRow, CollaborationRequestRow, CollaborationRunRow,
                         ModelBudgetRow, ModelRunRow, WorkspaceRow)
 from agentic_company.model_budgets import ModelBudgetError
-from agentic_company.model_run_calls import CALL_PROTOCOL, finish_model_call, start_model_call
+from agentic_company.model_run_calls import CALL_PROTOCOL, ModelCallError, finish_model_call, start_model_call
 from agentic_company.model_run_results import settle_dispatched_model_usage
 from agentic_company.model_runs import (ModelRunError, claim_model_dispatch, mark_model_outcome_unknown,
                                 mark_model_pre_send_failure, prepare_priced_model_run)
@@ -139,10 +139,15 @@ def _claim_one(factory, *, secured):
                 if len(raw.encode("utf-8")) + admission.output_token_bound + 512 > admission.input_token_bound:
                     raise ModelRunError("ADVISORY_CONTEXT_LIMIT")
                 run_id = _reserve(session, row, admission, config, secured=secured)
-                start_model_call(session, row.workspace_id, run_id, 1)
-                return row.id, row.workspace_id, run_id, config, admission.output_token_bound, messages
-        except (ModelRunError, ModelResolutionError, ModelBudgetError, ProjectScopeError) as error:
-            row.state, row.error_code, row.messages_json = "blocked", error.code, None
+                payload = {"model": config.model_id, "messages": messages,
+                           "max_completion_tokens": admission.output_token_bound, "stream": False}
+                if config.reasoning_effort != "none":
+                    payload["reasoning_effort"] = config.reasoning_effort
+                start_model_call(session, row.workspace_id, run_id, 1,
+                                 context_payload=payload, context_kind="consultation")
+                return row.id, row.workspace_id, run_id, config, payload
+        except (ModelRunError, ModelResolutionError, ModelBudgetError, ProjectScopeError, ModelCallError) as error:
+            row.state, row.error_code, row.messages_json = "blocked", getattr(error, "code", "CALL_CONTEXT_INVALID"), None
             return ()
 
 
@@ -178,11 +183,8 @@ def process_advisory_model(factory, *, send, secured=False):
         return False
     if not candidate:
         return True
-    handoff_id, workspace_id, run_id, config, output_bound, messages = candidate
+    handoff_id, workspace_id, run_id, config, payload = candidate
     key = handoff_id, workspace_id, run_id
-    payload = {"model": config.model_id, "messages": messages, "max_completion_tokens": output_bound, "stream": False}
-    if config.reasoning_effort != "none":
-        payload["reasoning_effort"] = config.reasoning_effort
     try:
         response = send(config.base_url, config.api_key, payload, timeout_seconds=min(MAX_PROVIDER_SECONDS, config.timeout_seconds))
     except ProviderEgressError as error:

@@ -25,7 +25,7 @@ def run_call_limit(run):
     return run.model_call_limit if run.model_call_limit is not None else (2 if run.tool_grant_id else 1)
 
 
-def start_model_call(session, workspace_id, run_id, sequence):
+def start_model_call(session, workspace_id, run_id, sequence, *, context_payload=None, context_kind=None):
     """Commit this fence before the corresponding outbound request."""
     run = session.scalar(select(ModelRunRow).where(
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.id == run_id
@@ -44,7 +44,18 @@ def start_model_call(session, workspace_id, run_id, sequence):
     if (not 1 <= sequence <= run_call_limit(run) <= MAX_MODEL_CALLS or sequence != len(prior) + 1 or
             (prior and (not run.tool_grant_id or any(call.state != "recorded" for call in prior)))):
         raise ModelCallError("CALL_NOT_SENDABLE")
-    session.add(ModelRunCallRow(run_id=run.id, sequence=sequence, workspace_id=workspace_id, state="started"))
+    context_json = context_sha256 = None
+    if context_payload is not None:
+        from agentic_company.call_context import capture_call_context
+        try:
+            context_json, context_sha256 = capture_call_context(
+                session, run, sequence, context_payload, context_kind)
+        except (ValueError, TypeError, KeyError, AttributeError) as error:
+            raise ModelCallError("CALL_CONTEXT_INVALID") from error
+    elif context_kind is not None:
+        raise ModelCallError("CALL_CONTEXT_INVALID")
+    session.add(ModelRunCallRow(run_id=run.id, sequence=sequence, workspace_id=workspace_id,
+        state="started", context_manifest_json=context_json, context_manifest_sha256=context_sha256))
 
 
 def finish_model_call(session, run, sequence, usage=None):
