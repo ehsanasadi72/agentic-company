@@ -552,7 +552,9 @@ class ModelRunRow(Base):
                                            name="fk_model_run_tool_grant_scope"),
                       CheckConstraint("(reference_claims_json IS NULL AND reference_preview_sha256 IS NULL) OR "
                                       "(reference_claims_json IS NOT NULL AND reference_preview_sha256 IS NOT NULL)",
-                                      name="ck_model_run_reference_pair"))
+                                      name="ck_model_run_reference_pair"),
+                      CheckConstraint("(native_policy_json IS NULL) = (native_policy_sha256 IS NULL)",
+                                      name="ck_model_run_native_policy_pair"))
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     request_key: Mapped[str] = mapped_column(String(36), nullable=False)
@@ -568,6 +570,8 @@ class ModelRunRow(Base):
     price_revision_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("model_price_revisions.id", name="fk_run_price_revision"), nullable=True)
     capacity_revision_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     tool_grant_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    native_policy_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    native_policy_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     input_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     output_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     input_tokens_used: Mapped[int | None] = mapped_column(Integer, nullable=True)

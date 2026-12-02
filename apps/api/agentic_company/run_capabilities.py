@@ -1,8 +1,8 @@
 """Server-side read-capability bundles; never a source of new grants.
 
-TOOL-01 builds an immutable, bounded manifest from explicitly approved grant
-IDs. RUN-02 owns durable admission binding, and RUN-03 owns multi-tool
-dispatch. The existing single-grant request and worker paths are unchanged.
+TOOL-01 builds immutable capability bundles from explicitly approved grant
+IDs. Native admission persists the exact bundle with its work policy.
+The legacy single-grant path remains independently supported.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -120,14 +120,15 @@ def _conversation_agent(session, workspace_id, agent_id, conversation_id, actor)
     return agent
 
 
-def _locked_grants(session, workspace_id, agent_id, ids):
+def _locked_grants(session, workspace_id, agent_id, ids, *, lock=True):
     """Use a stable grant-lock order inside the caller's admission transaction."""
     if not ids:
         return []
-    rows = list(session.scalars(select(ToolGrantRow).where(
+    query = select(ToolGrantRow).where(
         ToolGrantRow.workspace_id == workspace_id, ToolGrantRow.agent_id == agent_id,
         ToolGrantRow.id.in_(ids)
-    ).order_by(ToolGrantRow.id).with_for_update().execution_options(populate_existing=True)))
+    ).order_by(ToolGrantRow.id).execution_options(populate_existing=True)
+    rows = list(session.scalars(query.with_for_update() if lock else query))
     if len(rows) != len(ids):
         raise ModelRunError("TOOL_GRANT_UNAVAILABLE")
     return rows
@@ -148,7 +149,8 @@ def _effective_source_ids(session, workspace_id, agent_id, project_id, row):
 
 def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
                              conversation_id: str, actor_principal_id: str,
-                             approved_grant_ids: tuple[str, ...] | list[str]) -> RunCapabilityManifest:
+                             approved_grant_ids: tuple[str, ...] | list[str], *,
+                             lock: bool = True) -> RunCapabilityManifest:
     """Resolve explicit operator-approved IDs, not model-proposed authority.
 
     Call only after the existing authenticated Workspace admission check and
@@ -170,7 +172,7 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
     scope, member = validate_project_conversation(session, workspace_id, conversation_id, actor_principal_id)
     project_id = scope.project_id if scope else None
     pins = []
-    for row in _locked_grants(session, workspace_id, agent_id, ids):
+    for row in _locked_grants(session, workspace_id, agent_id, ids, lock=lock):
         grant = require_active_chat_grant(session, workspace_id, agent_id, row.id)
         validate_project_conversation(session, workspace_id, conversation_id, actor_principal_id, grant=grant)
         pins.append(ReadCapabilityPin(
@@ -193,32 +195,21 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
     )
 
 
-def resolve_pinned_read_grant(session: Session, run_id: str,
-                              manifest: RunCapabilityManifest, expected_sha256: str,
-                              proposed_function: str) -> ToolGrantRow:
-    """Resolve a model's function name against a trusted admitted manifest.
+def validate_pinned_capabilities(session: Session, run: ModelRunRow,
+                                 manifest: RunCapabilityManifest, *,
+                                 lock: bool = True, require_initial: bool = False):
+    """Revalidate all pins and return the currently eligible grants and counts.
 
-    The expected digest must come from the server's persisted Run policy,
-    never a request or model output. The caller must reauthorize Workspace
-    membership and retain the transaction through the ordinary invocation.
-    No grant ID supplied by the model is accepted. A changed or revoked pin
-    fails closed even when the proposed function itself is still available.
+    The caller owns Workspace membership authorization. Historical inspection
+    uses a read-only query; admission/dispatch retain the grant locks through
+    their respective transaction. An exhausted member is not a new grant.
     """
-    if not isinstance(manifest, RunCapabilityManifest) or manifest.sha256 != expected_sha256:
-        raise ModelRunError("TOOL_BUNDLE_CHANGED")
-    selected = next((pin for pin in manifest.capabilities
-                     if function_name(pin.tool_key) == proposed_function), None)
-    if selected is None:
-        raise ModelRunError("TOOL_PROPOSAL_INVALID")
     wid, aid, cid = map(str, (manifest.workspace_id, manifest.agent_id, manifest.conversation_id))
-    run = session.scalar(select(ModelRunRow).where(
-        ModelRunRow.workspace_id == wid, ModelRunRow.id == run_id
-    ).with_for_update().execution_options(populate_existing=True))
-    if (not run or run.agent_id != aid or run.state != "dispatching" or
+    if (run.workspace_id != wid or run.agent_id != aid or
             run_call_limit(run) != manifest.model_call_limit):
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
     turn = session.scalar(select(ConversationTurnRow).where(
-        ConversationTurnRow.workspace_id == wid, ConversationTurnRow.run_id == run_id,
+        ConversationTurnRow.workspace_id == wid, ConversationTurnRow.run_id == run.id,
         ConversationTurnRow.conversation_id == cid))
     if not turn:
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
@@ -226,15 +217,21 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
     if (any(pin.tool_key in KNOWLEDGE_READ_KEYS for pin in manifest.capabilities) and
             agent.knowledge_policy_revision != manifest.knowledge_policy_revision):
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
-
     ids = tuple(str(pin.grant_id) for pin in manifest.capabilities)
-    _locked_grants(session, wid, aid, ids)
+    _locked_grants(session, wid, aid, ids, lock=lock)
     project_id = str(manifest.project_id) if manifest.project_id else None
-    chosen = None
+    grants = {}
+    counts = dict(session.execute(select(ToolInvocationRow.grant_id, func.count()).where(
+        ToolInvocationRow.workspace_id == wid, ToolInvocationRow.run_id == run.id
+    ).group_by(ToolInvocationRow.grant_id)).all())
+    if (not set(counts) <= set(ids) or
+            any(counts.get(str(pin.grant_id), 0) > pin.remaining_calls for pin in manifest.capabilities) or
+            sum(counts.values()) > manifest.model_call_limit - 1):
+        raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
     for pin in manifest.capabilities:
         grant = require_active_chat_grant(session, wid, aid, str(pin.grant_id), allow_exhausted=True)
         scope, member = validate_project_conversation(session, wid, cid, manifest.actor_principal_id, grant=grant)
-        validate_project_run(session, wid, run_id, cid, manifest.actor_principal_id, grant=grant)
+        validate_project_run(session, wid, run.id, cid, manifest.actor_principal_id, grant=grant)
         if ((scope.project_id if scope else None) != project_id or
                 (member.version if member else None) != manifest.project_executor_version or
                 grant.tool_key != pin.tool_key or grant.tool_version != pin.tool_version or
@@ -242,17 +239,54 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
                 _utc(grant.expires_at) != pin.expires_at or
                 _effective_source_ids(session, wid, aid, project_id, grant) != pin.knowledge_source_ids):
             raise ModelRunError("TOOL_BUNDLE_CHANGED")
-        if pin == selected:
-            chosen = grant
-    if chosen is None or chosen.used_calls >= chosen.max_calls:
-        raise ModelRunError("TOOL_GRANT_UNAVAILABLE")
-    # The Run lock serializes receipt accounting. Do not allow replenished
-    # grants or another bundle member to enlarge the admitted call ceiling.
-    counts = dict(session.execute(select(ToolInvocationRow.grant_id, func.count()).where(
-        ToolInvocationRow.workspace_id == wid, ToolInvocationRow.run_id == run_id
-    ).group_by(ToolInvocationRow.grant_id)).all())
-    if (not set(counts) <= set(ids) or
-            any(counts.get(str(pin.grant_id), 0) > pin.remaining_calls for pin in manifest.capabilities) or
+        if require_initial and (counts or grant.max_calls - grant.used_calls != pin.remaining_calls):
+            raise ModelRunError("TOOL_BUNDLE_CHANGED")
+        grants[pin.tool_key] = grant
+    return grants, counts
+
+
+def eligible_tool_keys(session: Session, run: ModelRunRow, manifest: RunCapabilityManifest,
+                       *, require_initial=False) -> tuple[str, ...]:
+    grants, counts = validate_pinned_capabilities(session, run, manifest, require_initial=require_initial)
+    if sum(counts.values()) >= manifest.model_call_limit - 1:
+        return ()
+    return tuple(pin.tool_key for pin in manifest.capabilities
+                 if grants[pin.tool_key].used_calls < grants[pin.tool_key].max_calls
+                 and counts.get(str(pin.grant_id), 0) < pin.remaining_calls)
+
+
+def resolve_pinned_read_grant(session: Session, run_id: str,
+                              manifest: RunCapabilityManifest, expected_sha256: str,
+                              proposed_function: str, *, request_key: str | None = None) -> ToolGrantRow:
+    """Resolve a model's function against the durable, server-owned manifest.
+
+    A recorded identical request may revalidate its own receipt even after its
+    allowance is exhausted. The invocation still checks the exact arguments
+    and result digest. No replay can create another receipt or increase limits.
+    """
+    if not isinstance(manifest, RunCapabilityManifest) or manifest.sha256 != expected_sha256:
+        raise ModelRunError("TOOL_BUNDLE_CHANGED")
+    selected = next((pin for pin in manifest.capabilities
+                     if function_name(pin.tool_key) == proposed_function), None)
+    if selected is None:
+        raise ModelRunError("TOOL_PROPOSAL_INVALID")
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.workspace_id == str(manifest.workspace_id), ModelRunRow.id == run_id
+    ).with_for_update().execution_options(populate_existing=True))
+    if not run or run.state != "dispatching":
+        raise ModelRunError("TOOL_BUNDLE_CHANGED")
+    grants, counts = validate_pinned_capabilities(session, run, manifest)
+    chosen = grants[selected.tool_key]
+    prior = None
+    if request_key is not None:
+        prior = session.scalar(select(ToolInvocationRow).where(
+            ToolInvocationRow.workspace_id == run.workspace_id,
+            ToolInvocationRow.request_key == request_key))
+    if prior is not None:
+        if prior.run_id != run.id or prior.grant_id != chosen.id or prior.tool_key != selected.tool_key:
+            raise ModelRunError("TOOL_REQUEST_CONFLICT")
+        return chosen
+    if (chosen.used_calls >= chosen.max_calls or
             counts.get(chosen.id, 0) >= selected.remaining_calls or
             sum(counts.values()) >= manifest.model_call_limit - 1):
         raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
