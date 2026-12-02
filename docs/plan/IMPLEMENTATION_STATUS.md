@@ -45,7 +45,7 @@ The current develop integration checkpoint is `98e54e38a90e14b52aa7c98e1bb8c2493
 - The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
 - The previously observed CI failures were source-inspected. No tests, builds, browser checks, PostgreSQL checks, plan validators or CI jobs were run by the implementation owner. Codex must execute the required checks against the exact merged commit and record receipts.
 
-- UX-07 follow-up in [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) adds the authenticated read-context generation to private Assistant draft scope. Session invalidation clears private draft state; same-identity permission refreshes preserve it. Source commit: `5e952673a1a31dcd7b20c86b15d57be0c47284e8`. The PR is open and exact-head web/browser evidence remains pending.
+- UX-07 follow-up in [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) adds the authenticated read-context generation to private Assistant draft scope. Session invalidation clears private draft state; same-identity permission refreshes preserve it. Source commit: `5e952673a1a31dcd7b20c86b15d57be0c47284e8`. The implementation remains separate from acceptance; exact-head web/browser evidence remains pending.
 
 These are implementation corrections only. The canonical acceptance statuses below remain unchanged until qualifying evidence is recorded.
 
