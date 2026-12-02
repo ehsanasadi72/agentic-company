@@ -2,12 +2,12 @@
 
 ## Target revisions
 
-- Current integration head: `develop` at `fc77b6e0701c723064ac575074f70ba7654934dd`.
+- Integration head when this packet was authored: `develop` at `fc77b6e0701c723064ac575074f70ba7654934dd`.
 - Product-code checkpoint: `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`.
-- PR #51 after the product-code checkpoint is documentation-only. The current develop head includes the same product code plus the updated README, roadmap and implementation records.
+- This handoff change is documentation-only. Run validation against the exact `develop` HEAD after this handoff PR is merged; its product-code tree is the same as the `a51dd48` checkpoint.
 - `main` remains the published release line and was not changed.
 
-Run validation against the exact current `develop` head, not against the older CI revision below.
+Do not use the older CI revision below as current acceptance evidence.
 
 ## P0 ledger snapshot
 
