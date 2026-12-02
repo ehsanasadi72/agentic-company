@@ -90,12 +90,12 @@ def intersect_policy_layers(layers: tuple[PolicyLayer, ...] | list[PolicyLayer])
     if any(not isinstance(layer, PolicyLayer) for layer in layers):
         raise ValueError("Policy layers must be trusted PolicyLayer records")
     positions = [POLICY_LEVELS.index(layer.level) for layer in layers]
-    if positions[0] != 0:
-        raise ValueError("The platform policy layer must be first")
-    if len(set(positions)) != len(positions):
-        raise ValueError("Policy levels must not repeat")
     if positions != sorted(positions):
         raise ValueError("Policy layers must be supplied from parent to child")
+    if len(set(positions)) != len(positions):
+        raise ValueError("Policy levels must not repeat")
+    if positions[0] != 0:
+        raise ValueError("The platform policy layer must be first")
 
     # The platform root must define the maximum action universe. A child
     # allow-set cannot become an authority source when the root is unbounded.
