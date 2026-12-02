@@ -247,13 +247,16 @@ def authorize_document_artifact(session, artifact: ManagedArtifactRow, actor: st
     )).all()
     for output in rows:
         access = _document_access(session, output, actor, artifact=artifact)
-        if not access["available"]:
+        if (not access["available"] or artifact.sha256 != output.content_sha256 or
+                len(verified_content(artifact)) != output.size_bytes):
             raise HTTPException(404, "Document not found")
 
 
 def _output_view(session, output: MissionDocumentOutputRow, actor: str) -> dict:
     artifact = visible_artifact(session, output.workspace_id, output.artifact_id, actor)
     access = _document_access(session, output, actor, artifact=artifact)
+    if artifact.sha256 != output.content_sha256 or len(verified_content(artifact)) != output.size_bytes:
+        access = {"available": False, "reason": "artifact_integrity_changed"}
     latest = session.scalar(select(MissionDocumentReviewRow).where(
         MissionDocumentReviewRow.workspace_id == output.workspace_id,
         MissionDocumentReviewRow.output_id == output.id,
@@ -472,7 +475,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 raise HTTPException(404, "Document not found")
             artifact = visible_artifact(session, workspace_id, output.artifact_id, actor)
             access = _document_access(session, output, actor, artifact=artifact)
-            if not access["available"] or artifact.sha256 != output.content_sha256:
+            if (not access["available"] or artifact.sha256 != output.content_sha256 or
+                    len(verified_content(artifact)) != output.size_bytes):
                 raise HTTPException(409, "Document source or content is no longer current")
             existing = session.scalar(select(MissionDocumentReviewRow).where(
                 MissionDocumentReviewRow.workspace_id == workspace_id,
