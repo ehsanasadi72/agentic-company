@@ -112,3 +112,9 @@ Current M2 ledger: one accepted card, three in progress, 32 not started. The M2 
 4. Update progress only with typed evidence on the resulting commit.
 5. Update README, architecture, feature inventory, roadmap and changelog when behavior changes.
 6. Merge only reviewed changes into develop. Keep main for published releases; do not merge develop wholesale into main before release gates pass.
+
+
+### Native read and Workspace invitation integration
+
+- M2 private native read runtime merged in [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) (`120f0e03572bd61d8cf3eb2a83a6940891372b21`), with migration 0104 and existing worker integration. Stop older model workers before applying migration 0104 and deploy the matching API/worker together. No broader mission/delegation policy is claimed.
+- M3 ORG-04/ORG-05 implementation in [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39): migration 0105, identity-bound invitations and existing administration/acceptance UI. Apply migrations in order and restore the existing API/isolated worker privilege policy after schema changes. No tests, builds, deployments or acceptance gates were initiated by this implementation pass.

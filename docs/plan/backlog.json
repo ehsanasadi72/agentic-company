@@ -1932,7 +1932,7 @@
         "apps/api/agentic_company/context_manifest.py",
         "apps/api/tests/test_context_manifest.py",
         "apps/api/agentic_company/call_context.py",
-        "apps/api/migrations/versions/0105_call_context_manifest.py"
+        "apps/api/migrations/versions/0106_call_context_manifest.py"
       ],
       "lock_keys": [
         "context-manifest-contract",
@@ -1951,7 +1951,7 @@
         "file:apps/api/agentic_company/advisory_model_bridge.py",
         "file:apps/api/agentic_company/run_inspection.py",
         "file:apps/api/agentic_company/call_context.py",
-        "file:apps/api/migrations/versions/0105_call_context_manifest.py"
+        "file:apps/api/migrations/versions/0106_call_context_manifest.py"
       ],
       "steps": [
         "Map current transcript/reference/skill pinning into C7 without duplicating source authority.",
@@ -5119,12 +5119,16 @@
       ],
       "write_paths": [
         "apps/api/agentic_company/security.py",
-        "apps/api/agentic_company/authorized_routes.py"
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/workspace_lifecycle.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/migrations/env.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/workspace_invitations.py",
         "apps/api/agentic_company/workspace_invitation_models.py",
-        "apps/api/tests/test_workspace_invitations.py"
+        "apps/api/tests/test_workspace_invitations.py",
+        "apps/api/migrations/versions/0105_workspace_invitations.py"
       ],
       "lock_keys": [
         "auth-route-registry",
@@ -5134,7 +5138,11 @@
         "file:apps/api/agentic_company/workspace_invitation_models.py",
         "file:apps/api/agentic_company/workspace_invitations.py",
         "file:apps/api/tests/test_workspace_invitations.py",
-        "membership-authority"
+        "membership-authority",
+        "file:apps/api/agentic_company/workspace_lifecycle.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/migrations/env.py",
+        "file:apps/api/migrations/versions/0105_workspace_invitations.py"
       ],
       "steps": [
         "Freeze invitation target identity, allowed role, expiry, hashed token and idempotency/acceptance policy against existing issuer-subject membership model.",
@@ -5213,7 +5221,8 @@
       "write_paths": [
         "apps/web/src/WorkspaceAdministration.tsx",
         "apps/web/src/WorkspaceAdministration.css",
-        "apps/web/src/api.ts"
+        "apps/web/src/api.ts",
+        "apps/web/src/main.tsx"
       ],
       "new_paths": [
         "apps/web/src/WorkspaceInvitations.tsx",
@@ -5227,7 +5236,8 @@
         "file:apps/web/src/api.ts",
         "file:apps/web/tests/workspace-membership.test.mjs",
         "web-settings",
-        "web-team"
+        "web-team",
+        "file:apps/web/src/main.tsx"
       ],
       "steps": [
         "Reuse existing member role descriptions and administrator entry point; distinguish people from native Agent profiles.",

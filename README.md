@@ -22,7 +22,7 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 **Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace, native-platform and design-reference histories are consolidated here. The published main release line is also preserved in this branch's ancestry; main remains the release branch. Use develop for all new implementation and local candidate builds.
 
-**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`eac338a`](https://github.com/ehsanasadi72/agentic-company/commit/eac338aecd831322da29cca4bcfe77c968e29977) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) integrates TOOL-01 with the private conversation RUN-02/RUN-03 admission and sequential dispatch path. CTX-01 now records bounded per-call context provenance at the committed send fence, including sequential tool receipts and planning/consultation inputs; private Run inspection exposes only currently authorized manifests. Consultation-specific source inspection remains pending. DEL-01 production code is present. All five cards remain in progress in the acceptance ledger.
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`eac338a`](https://github.com/ehsanasadi72/agentic-company/commit/eac338aecd831322da29cca4bcfe77c968e29977) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) integrates TOOL-01 with the private conversation RUN-02/RUN-03 admission and sequential dispatch path. [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) adds CTX-01 per-call provenance and authorized private Run context inspection, including subsequent tool receipts. Consultation-specific source inspection remains pending; DEL-01 production code is present. All five M2 cards remain in progress in the acceptance ledger. [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39) adds the M3 ORG-04/ORG-05 invitation lifecycle and existing administration/acceptance UI; their acceptance remains pending.
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
 - **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.
@@ -72,14 +72,14 @@ The target connects a **Mission Contract → Native Agent Harness → Verified D
 | M0 | Foundation | 5/14 | 8 | 35.7% |
 | M1 | Workspace UX | 2/11 | 8 | 18.2% |
 | M2 | Verified Execution | 1/36 | 5 | 2.8% |
-| M3 | Team & Identity | 0/19 | 0 | 0.0% |
+| M3 | Team & Identity | 0/19 | 2 | 0.0% |
 | M4 | Automation | 0/15 | 0 | 0.0% |
 | M5 | Workspace GitOps | 0/18 | 0 | 0.0% |
 | M6 | Protocols & Ecosystem | 0/18 | 0 | 0.0% |
 | M7 | Evaluation & Memory | 0/12 | 0 | 0.0% |
 | M8 | Production Readiness | 0/23 | 0 | 0.0% |
 | M9 | Release & Adoption | 0/5 | 0 | 0.0% |
-| **Total** | **Program** | **8/171** | **21** | **4.7%** |
+| **Total** | **Program** | **8/171** | **23** | **4.7%** |
 
 The program combines **100 core cards + 54 ecosystem cards + 17 execution-assurance cards**. No historical card is counted twice. The snapshot above counts accepted cards, not elapsed time or product readiness.
 

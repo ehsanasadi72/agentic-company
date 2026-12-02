@@ -3,7 +3,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "call_context_manifest"
-down_revision = "native_work_policy"
+down_revision = "workspace_invitations"
 branch_labels = None
 depends_on = None
 

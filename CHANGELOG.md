@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Record immutable, versioned per-call context manifests at the existing model-call send fence (migration 0105). Bind canonical application payload/message/schema digests, admitted context and configuration pins, bounded tool-receipt identities and token limits without storing prompt bodies or credentials. Capture conversation, planning and advisory consultation calls; expose currently authorized private Run manifests and preserve explicit missing or unavailable historical evidence. A send fence is not proof of provider receipt. Stop old workers before applying migration 0105 and deploy matching API and model worker together.
+- Record immutable per-call context manifests at the existing model-call send fence (migration 0106 after Workspace invitations). Pin canonical payload/message/schema digests, admitted context/configuration pins, ordered scoped tool receipts and token bounds. Capture conversation, planning and consultation calls; expose currently authorized private Run manifests without retaining prompt bodies or credentials. A fence is not proof of provider receipt. Deploy the matching API and model worker after migration.
+
+- Add OIDC Workspace invitations (ORG-04/ORG-05): exact issuer/subject identity, reviewed role, finite expiry, hash-only one-time token storage, serialized grant/consume/revoke transitions, current creator authority and sanitized audit events. Migration 0105 adds API-only invitation storage. Existing Workspace Administration supports create/copy/revoke and state history; a dedicated fragment landing supports explicit authenticated acceptance without outbound mail or persisted browser token storage.
 
 - Add the DEL-01 scoped work-output collection and native Run research output reference. Project existing task reports, code proposals, applied edits, static/functional QA evidence and eligible private research exports with actual source identities, verified byte/receipt hashes, scoped review facts and bounded pagination. Keep legacy document revision IDs nullable and reauthorize existing download/export routes.
 

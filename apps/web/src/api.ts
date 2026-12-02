@@ -187,6 +187,7 @@ export type ModelCallEvidence = {sequence:number;state:'started'|'recorded'|'not
   started_at:string;finished_at:string|null;input_tokens:number|null;output_tokens:number|null};
 export type MemberRole = 'viewer'|'editor'|'reviewer'|'admin';
 export type WorkspaceMember = {principal_id: string; subject: string; role: MemberRole};
+export type WorkspaceInvitation = {id:string; workspace_id:string; subject:string; principal_id:string; role:MemberRole; state:'pending'|'expired'|'revoked'|'accepted'; created_at:number; expires_at:number; accepted_at:number|null; revoked_at:number|null};
 export type WorkspaceAudit = {id: string; request_id: string; principal_id: string|null; target_principal_id: string|null;
   target_role: string|null; action: string; route: string; method: string; status_code: number; created_at: number};
 export type McpServer = {id:string;name:string;endpoint:string;enabled:boolean;approved:boolean;version:number;
@@ -854,6 +855,12 @@ export const api = {
     const query = params.toString();
     return request<ConversationReadiness>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/readiness${query ? '?' + query : ''}`);
   },
+  workspaceInvitations: (wid:string,after?:string) => request<{items:WorkspaceInvitation[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/invitations${after?'?after='+encodeURIComponent(after):''}`),
+  createWorkspaceInvitation: (wid:string, body:{request_id:string;subject:string;role:MemberRole;expires_in_seconds:number}) =>
+    request<WorkspaceInvitation & {invite_link:string}>(`/workspaces/${encodeURIComponent(wid)}/invitations`,{method:'POST',body:JSON.stringify(body)}),
+  revokeWorkspaceInvitation: (wid:string,id:string) => request<WorkspaceInvitation>(`/workspaces/${encodeURIComponent(wid)}/invitations/${encodeURIComponent(id)}/revoke`,{method:'POST'}),
+  acceptWorkspaceInvitation: (invitation_id:string,token:string) =>
+    request<{workspace_id:string;principal_id:string;role:MemberRole}>('/auth/workspace-invitations/accept',{method:'POST',body:JSON.stringify({invitation_id,token})}),
   workspaceMembers: (wid:string) => request<WorkspaceMember[]>(`/workspaces/${encodeURIComponent(wid)}/members`),
   setWorkspaceMember: (wid:string, subject:string, role:MemberRole) => request<Pick<WorkspaceMember,'principal_id'|'role'>>(
     `/workspaces/${encodeURIComponent(wid)}/members`,{method:'PUT',body:JSON.stringify({subject,role})}),

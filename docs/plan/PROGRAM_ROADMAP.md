@@ -25,21 +25,21 @@ Milestones describe product outcomes and reporting groups, not a serial scheduli
 
 ## Source checkpoint
 
-Observed at code candidate `eac338aecd831322da29cca4bcfe77c968e29977` (2026-12-02), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. M0/M1 coding and contract-documentation deliverables are 100% implemented and merged into develop through [PR #34](https://github.com/ehsanasadi72/agentic-company/pull/34). Sixteen M0/M1 cards remain in progress pending acceptance evidence. M2 has five in-progress cards (TOOL-01, CTX-01, DEL-01, RUN-02 and RUN-03), bringing the total to 21 in progress; 142 are neither accepted nor in progress. TOOL-01 is integrated into the private native read runtime; RUN-02/RUN-03 code covers this slice without claiming broader delegated authority. CTX-01 now records per-call context manifests for native chat, planning and consultation model sends; consultation-specific source inspection and acceptance remain pending. Acceptance evidence is pending. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md). GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [M0/M1 implementation status](IMPLEMENTATION_STATUS.md) for the separate code-completion ledger. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
+Observed at code candidate `eac338aecd831322da29cca4bcfe77c968e29977` (2026-12-02), checked against program.json and both progress ledgers. These are count-based accepted-card percentages, not elapsed time or product readiness. M0/M1 coding and contract-documentation deliverables are 100% implemented and merged into develop through [PR #34](https://github.com/ehsanasadi72/agentic-company/pull/34). Sixteen M0/M1 cards remain in progress pending acceptance evidence. M2 has five in-progress cards (TOOL-01, CTX-01, DEL-01, RUN-02 and RUN-03); M3 has two in-progress cards (ORG-04 and ORG-05, [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39)), bringing the total to 23 in progress; 140 are neither accepted nor in progress. TOOL-01 is integrated into the private native read runtime; RUN-02/RUN-03 code covers this slice without claiming broader delegated authority. CTX-01 now records per-call provenance for native chat, planning and consultation model sends and exposes authorized private Run context ([PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40)); consultation-specific source inspection remains pending. Acceptance evidence is pending. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md). GATE-00 and GATE-01 remain unaccepted pending Codex-owned API, scope, PostgreSQL, browser and visual evidence. See [M0/M1 implementation status](IMPLEMENTATION_STATUS.md) for the separate code-completion ledger. See [integration](INTEGRATION.md) for branch policy and the [capability inventory](../FEATURES.md) for current versus target scope.
 
 | Milestone | Area | Cards | Done | In progress | Completion |
 | --- | --- | ---: | ---: | ---: | ---: |
 | M0 | Foundation | 14 | 5 | 8 | 35.7% |
 | M1 | Workspace UX | 11 | 2 | 8 | 18.2% |
 | M2 | Verified Execution | 36 | 1 | 5 | 2.8% |
-| M3 | Team & Identity | 19 | 0 | 0 | 0.0% |
+| M3 | Team & Identity | 19 | 0 | 2 | 0.0% |
 | M4 | Automation | 15 | 0 | 0 | 0.0% |
 | M5 | Workspace GitOps | 18 | 0 | 0 | 0.0% |
 | M6 | Protocols & Ecosystem | 18 | 0 | 0 | 0.0% |
 | M7 | Evaluation & Memory | 12 | 0 | 0 | 0.0% |
 | M8 | Production Readiness | 23 | 0 | 0 | 0.0% |
 | M9 | Release & Adoption | 5 | 0 | 0 | 0.0% |
-| Total | Program | 171 | 8 | 21 | 4.7% |
+| Total | Program | 171 | 8 | 23 | 4.7% |
 
 Recompute rather than editing this dated snapshot:
 
