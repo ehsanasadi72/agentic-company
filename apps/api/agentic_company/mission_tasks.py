@@ -789,6 +789,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 if not same:
                     raise HTTPException(409, "Task key already exists with different content")
                 return task_out(session, prior)
+            if approved_contract(session, wid, mid, plan_sha):
+                raise HTTPException(409, "Mission Tasks must be added through a new approved plan and contract revision")
             # Restrict graph size to keep dependency traversal bounded.
             if len(session.scalars(select(MissionTaskRow.id).where(
                 MissionTaskRow.mission_id == mid
