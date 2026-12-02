@@ -11,7 +11,7 @@ import os
 MODEL_READ = (
     "projects", "project_executors", "project_checkouts", "project_conversations",
     "project_model_runs", "project_model_budgets",
-    "workspaces", "conversations", "conversation_messages", "conversation_turns",
+    "workspaces", "conversations", "conversation_messages", "conversation_turns", "native_decisions",
     "model_runs", "model_run_calls", "model_budgets", "model_budget_reservations",
     "model_price_revisions", "model_capacity_revisions", "model_profiles",
     "model_connections", "agent_model_bindings", "organization_agents",
@@ -23,7 +23,7 @@ MODEL_READ = (
 MODEL_WRITE = {
     "UPDATE": ("model_budgets",
                "model_budget_reservations", "worker_observations"),
-    "INSERT": ("model_run_state_events", "model_run_calls", "tool_invocations", "worker_observations"),
+    "INSERT": ("model_run_state_events", "model_run_calls", "native_decisions", "tool_invocations", "worker_observations"),
 }
 EXECUTOR_READ = (
     "mission_executions", "missions", "mission_approvals", "git_worktrees",
@@ -208,6 +208,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)
         for permission, tables in MODEL_WRITE.items():
             _table_privileges(cursor, tables, permission, allowed=True)
+        _table_privileges(cursor, ("native_decisions",), "UPDATE", allowed=False)
+        _table_privileges(cursor, ("native_decisions",), "DELETE", allowed=False)
         _table_privileges(cursor, ("model_runs",), "INSERT", allowed=False)
         _table_privileges(cursor, ("model_runs", "conversation_turns"), "UPDATE", allowed=False)
         _table_privileges(cursor, ("managed_artifacts",), "SELECT", allowed=False)
