@@ -11,8 +11,9 @@ import json
 import re
 from datetime import datetime, timezone
 from typing import Literal
+from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
@@ -510,10 +511,11 @@ def consultation_review_events(task: MissionTaskRow):
         MissionTaskEventRow.review_feedback.is_not(None))
 
 
-def checked_rework_context(session, request, link):
+def checked_rework_context(session, request, link, *, inspection=False):
     task = session.get(MissionTaskRow, link.task_id)
     if (not task or task.workspace_id != request.workspace_id or task.mission_id != request.mission_id or
-            link.mission_id != task.mission_id or task.owner_agent_id != request.from_agent_id or task.state != "active"):
+            link.mission_id != task.mission_id or task.owner_agent_id != request.from_agent_id or
+            (not inspection and task.state != "active")):
         raise ValueError("TASK_REWORK_SCOPE_CHANGED")
     matches = list(session.scalars(consultation_review_events(task).where(
         MissionTaskEventRow.version == link.review_version,
@@ -772,6 +774,16 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
         with factory() as session:
             task = task_or_404(session, wid, mid, tid)
             return work_task_views(session, wid, [task])[0]
+
+    @app.get(base + "/{tid}/consultations/{collaboration_id}/runs/{run_id}/context")
+    def inspect_consultation_context(wid: str, mid: str, tid: str, collaboration_id: UUID,
+                                     run_id: UUID, request: Request, response: Response):
+        from agentic_company.consultation_context import consultation_context_view
+
+        response.headers["Cache-Control"] = "no-store"
+        with factory() as session:
+            return consultation_context_view(session, wid, mid, tid, str(collaboration_id), str(run_id),
+                                             principal(request), secured=request.app.state.security.enabled)
 
     @app.get(base + "/{tid}/events")
     def task_events(wid: str, mid: str, tid: str):

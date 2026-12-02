@@ -42,7 +42,7 @@ def now():
 
 
 def checked_parent_return(session, request: CollaborationRequestRow,
-                          task_link: MissionTaskConsultationRow) -> dict:
+                          task_link: MissionTaskConsultationRow, *, inspection=False) -> dict:
     """Recheck a human-selected child receipt before model send and result commit."""
     return_link = session.get(TaskInteractionRow, task_link.delegation_return_id)
     if (not return_link or task_link.collaboration_id != request.id or
@@ -54,7 +54,7 @@ def checked_parent_return(session, request: CollaborationRequestRow,
         raise ValueError("DELEGATED_RETURN_INVALID")
     parent = session.get(MissionTaskRow, task_link.task_id)
     receipt = verified_delegation_return(session, return_link)
-    if (not parent or parent.state != "active" or
+    if (not parent or (not inspection and parent.state != "active") or
             parent.owner_agent_id != request.from_agent_id or receipt is None or
             outstanding_delegated_children(session, parent)):
         raise ValueError("DELEGATED_RETURN_INVALID")
@@ -66,7 +66,14 @@ def checked_parent_return(session, request: CollaborationRequestRow,
             "receipt_sha256": receipt.receipt_sha256, "answer": answer}
 
 
-def _load_advisory_context(session, request: CollaborationRequestRow, agent: AgentProfileRow) -> dict:
+def _load_advisory_context(session, request: CollaborationRequestRow, agent: AgentProfileRow, *,
+                           inspection=False) -> dict:
+    """Reconstruct context; inspection relaxes lifecycle only, never source integrity.
+
+    The read caller must independently authorize the exact task, consultation,
+    and Run before comparing the reconstructed digest to the committed handoff.
+    Worker admission retains its active/waiting requirements.
+    """
     task_link = session.scalar(select(MissionTaskConsultationRow).where(
         MissionTaskConsultationRow.collaboration_id == request.id,
         MissionTaskConsultationRow.workspace_id == request.workspace_id))
@@ -78,10 +85,10 @@ def _load_advisory_context(session, request: CollaborationRequestRow, agent: Age
             raise ValueError("TASK_CONSULTATION_SCOPE_CHANGED") from None
         if (not task or task.workspace_id != request.workspace_id or task.mission_id != request.mission_id or
                 task.plan_sha256 != plan or task.owner_agent_id != request.from_agent_id or
-                task.state != "active" or task_link.state != "waiting"):
+                (not inspection and (task.state != "active" or task_link.state != "waiting"))):
             raise ValueError("TASK_CONSULTATION_SCOPE_CHANGED")
-    returned = checked_parent_return(session, request, task_link) if task_link and task_link.delegation_return_id else None
-    rework = checked_rework_context(session, request, task_link) if task_link and task_link.review_version else None
+    returned = checked_parent_return(session, request, task_link, inspection=inspection) if task_link and task_link.delegation_return_id else None
+    rework = checked_rework_context(session, request, task_link, inspection=inspection) if task_link and task_link.review_version else None
     revisions, skill_selection = select_prompt_skills(session, agent, "consultation")
     selected_skills = [{"slug": revision.slug, "version": revision.version,
                         "content_sha256": revision.content_sha256, "instructions": manifest.instructions}

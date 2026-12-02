@@ -128,6 +128,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/missions/{}/plan/revisions/readiness"): "edit",
     ("GET", "/api/workspaces/{}/missions/{}/tasks"): "read",
     ("GET", "/api/workspaces/{}/missions/{}/tasks/{}"): "read",
+    ("GET", "/api/workspaces/{}/missions/{}/tasks/{}/consultations/{}/runs/{}/context"): "read",
     ("GET", "/api/workspaces/{}/missions/{}/tasks/{}/develop"): "read",
     ("GET", "/api/workspaces/{}/missions/{}/tasks/{}/dispatch"): "read",
     ("GET", "/api/workspaces/{}/missions/{}/tasks/{}/events"): "read",
