@@ -50,6 +50,8 @@ GRANT UPDATE (used_calls) ON TABLE tool_grants TO agentic_company_model_worker;
 GRANT INSERT ON TABLE model_run_state_events, tool_invocations, worker_observations TO agentic_company_model_worker;
 GRANT SELECT (id) ON TABLE model_run_state_events TO agentic_company_model_worker;
 GRANT SELECT, INSERT ON TABLE model_run_calls TO agentic_company_model_worker;
+GRANT SELECT, INSERT ON TABLE native_decisions TO agentic_company_model_worker;
+REVOKE UPDATE, DELETE ON TABLE native_decisions FROM agentic_company_model_worker;
 GRANT UPDATE (state, input_tokens, output_tokens, finished_at) ON TABLE model_run_calls TO agentic_company_model_worker;
 REVOKE ALL ON FUNCTION public.agentic_company_assistant_images(text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.agentic_company_assistant_images(text,text) TO agentic_company_model_worker;
