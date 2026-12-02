@@ -10,3 +10,5 @@ M3 contains 19 canonical cards. The implementation and acceptance ledgers remain
 No email matching, external notification or identity-provider mutation is performed. Direct member grants supersede target invitations; issuer demotion/revocation permanently invalidates pending invitations. A used token cannot be accepted again. Secret recovery is deliberately unsupported: refresh history, revoke an unwanted pending invitation and explicitly create another. The share link places the token in a fragment; the recipient's landing keeps it only in tab memory, allows sign-in in a separate tab and requires explicit acceptance. The API requires the exact target identity, not merely possession of the link. Existing local access is unchanged.
 
 Apply 0104 and 0105 in sequence, with matched API/worker deployment and current DB role grants. The invitation table is API-only. No tests, builds, deployments or validation were initiated. M3 currently has 0/19 accepted, 2 in progress and 17 not started; M4 remains unimplemented in this pass.
+
+Implementation PR: [#39](https://github.com/ehsanasadi72/agentic-company/pull/39).
