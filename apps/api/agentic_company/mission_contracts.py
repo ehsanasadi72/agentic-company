@@ -444,7 +444,7 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                                payload: ContractCoverage, request: Request):
         actor = principal(request)
         with factory.begin() as session:
-            _, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            mission, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
             row = session.scalar(select(MissionContractRevisionRow).where(
                 MissionContractRevisionRow.workspace_id == workspace_id,
                 MissionContractRevisionRow.mission_id == mission_id,
@@ -492,12 +492,26 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 MissionContractRevisionRow.state == "approved",
             ).order_by(MissionContractRevisionRow.revision.desc()).limit(1).with_for_update())
             if previous:
-                previous.state = "superseded"
+                from agentic_company.db import TaskDispatchRow
+                tasks = session.scalars(select(MissionTaskRow).where(
+                    MissionTaskRow.workspace_id == workspace_id,
+                    MissionTaskRow.mission_id == mission_id,
+                ).with_for_update()).all()
+                if any(task.state != "pending" or task.attempts > 0 or
+                       session.get(TaskDispatchRow, task.id) is not None
+                       for task in tasks):
+                    raise HTTPException(409, "A changed Mission contract requires a new plan before execution has begun")
             row.state = "approved"
             row.approved_by = actor
             row.approved_at = datetime.now(timezone.utc)
+            session.flush()
+            from agentic_company.mission_tasks import materialize_approved_tasks
+            materialized = materialize_approved_tasks(session, mission, plan_sha)
+            if previous:
+                previous.state = "superseded"
             return {"revision": row.revision, "contract_sha256": row.contract_sha256,
-                    "state": row.state, "approved_at": row.approved_at}
+                    "state": row.state, "approved_at": row.approved_at,
+                    "bound_task_count": len(materialized)}
 
     @app.get(base + "/{revision}/evidence")
     def list_criterion_evidence(workspace_id: str, mission_id: str, revision: int):
