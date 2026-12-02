@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add OIDC Workspace invitations (ORG-04/ORG-05): exact issuer/subject identity, reviewed role, finite expiry, hash-only one-time token storage, serialized grant/consume/revoke transitions, current creator authority and sanitized audit events. Migration 0105 adds API-only invitation storage. Existing Workspace Administration supports create/copy/revoke and state history; a dedicated fragment landing supports explicit authenticated acceptance without outbound mail or persisted browser token storage.
+
 - Add the DEL-01 scoped work-output collection and native Run research output reference. Project existing task reports, code proposals, applied edits, static/functional QA evidence and eligible private research exports with actual source identities, verified byte/receipt hashes, scoped review facts and bounded pagination. Keep legacy document revision IDs nullable and reauthorize existing download/export routes.
 
 - Add an additive CTX-01 context manifest to authorized reference previews and private Run inspection. Reconstruct the initial pinned history, reference, Skill and image metadata, redact unavailable groups, and distinguish declared token bounds from actual provider usage. Later tool-call context remains outside this initial projection.

@@ -23,6 +23,8 @@ from agentic_company.oidc import InvalidIdentity, OIDCProvider, OIDCUnavailable,
 from agentic_company.security_models import (LoginFlowRow, SecurityAuditRow, SecurityRateRow,
                                       SessionRow, WorkspaceMemberRow)
 from agentic_company.security_logging import install_access_log_filter
+from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_member_invitations,
+    lock_membership_workspace, register_workspace_invitations, require_membership_admin)
 
 SESSION_COOKIE = "__Host-agentic_company_session"
 FLOW_COOKIE = "__Host-agentic_company_login"
@@ -253,6 +255,9 @@ class Security:
             elif route in BROWSER_SESSION_PATHS:
                 if who.session_hash is None:
                     raise HTTPException(403, "Browser sign-in required")
+            elif route == ACCEPT_ROUTE and request.method == "POST":
+                # Nonmembers may redeem only their exact authenticated invitation.
+                pass
             elif route not in {"/api/blueprints", "/api/auth/logout"}:
                 raise HTTPException(403, "No access policy for this resource")
             if request.method not in SAFE_METHODS:
@@ -288,6 +293,8 @@ class Security:
         )
 
     def register(self, app: FastAPI) -> None:
+        register_workspace_invitations(app, self)
+
         @app.middleware("http")
         async def security_headers(request, call_next):
             request.state.request_id = str(uuid4())
@@ -475,14 +482,15 @@ class Security:
             pid = principal_id(self.settings.issuer, payload.subject)
             self.audit(request, "membership_grant", 0, target_id=pid, target_role=payload.role)
             with self.factory() as session:
-                if session.get(WorkspaceRow, workspace_id) is None:
-                    raise HTTPException(404, "Workspace not found")
+                lock_membership_workspace(session, workspace_id)
+                require_membership_admin(session, self, workspace_id, request)
                 row = session.get(WorkspaceMemberRow, (workspace_id, pid))
                 if row:
                     row.role = payload.role
                 else:
                     session.add(WorkspaceMemberRow(workspace_id=workspace_id, principal_id=pid,
                                                    subject=payload.subject, role=payload.role))
+                invalidate_member_invitations(session, workspace_id, pid, issuer=payload.role != "admin")
                 session.commit()
             return {"principal_id": pid, "role": payload.role}
 
@@ -494,6 +502,9 @@ class Security:
                 raise HTTPException(422, "Invalid member ID")
             self.audit(request, "membership_revoke", 0, target_id=member_id)
             with self.factory() as session:
+                lock_membership_workspace(session, workspace_id, active=False)
+                require_membership_admin(session, self, workspace_id, request)
+                invalidate_member_invitations(session, workspace_id, member_id, issuer=True)
                 session.execute(delete(WorkspaceMemberRow).where(
                     WorkspaceMemberRow.workspace_id == workspace_id, WorkspaceMemberRow.principal_id == member_id))
                 session.commit()
