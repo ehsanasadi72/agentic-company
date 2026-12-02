@@ -868,22 +868,38 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               <p>The source or its access changed during the request. Usage was recorded and the reply was withheld.</p>}
             {turn.state === 'completed' && ['RUN_CANCELLED', 'TOOL_CONTINUATION_STOPPED', 'TOOL_CALL_REPEATED'].includes(turn.blocked_reason) &&
               <p>The run stopped between model calls. Recorded usage was charged to the budget.</p>}
-            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
-            {turn.grounding_state === 'unverified' && <p role="alert">This paid response did not meet the selected-reference citation format. Its claims are unverified; review them before use.</p>}
-            {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
-            {turn.grounding_state === 'conflicting_sources' && <p role="status">The model reported conflicting sources. Compare the cited passages before using this reply.</p>}
-            {!!reply && <div className="conversation-response-text safe-markdown" dir="auto" lang={persianSpeechLanguage(reply)}><Suspense fallback={<p>{reply}</p>}><SafeMarkdown text={reply}/></Suspense></div>}
-            {(turn.grounding_state === 'cited' || turn.grounding_state === 'conflicting_sources') && <Suspense fallback={<p>Loading recorded reference controls…</p>}><ResponseEvidence workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} references={turn.response_evidence}/></Suspense>}
-            {assistantDesk ? turn.response_origin !== 'workspace' && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
-              <AssistantActions workspaceId={workspaceId} turnId={turn.id} archived={assistantDesk.archived}
-                refreshKey={`${activityRevision}:${turns.find(item=>item.response_origin==='workspace')?.id ?? ''}`}
-                onWorkPlan={recordWorkPlan} onActionApplied={() => setActivityRevision(value => value + 1)}/> :
-              !selected.project_id && !selected.assistant_mode && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
-              <TaskFromResponse workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} savedTaskId={turn.saved_task_id}
-                responseText={rawReply} draft={parseTaskDraft(rawReply)} assistantMode={assistantInThread}/>}</div>}
+            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.decision?.kind === 'input_required' ? 'Waiting for your input' : turn.decision?.kind === 'final' ? 'Verified work output' : turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
+            {turn.decision?.kind === 'input_required' ? <section className="conversation-native-decision" aria-label="Required input">
+              <p>{turn.decision.question}</p>
+              {Object.entries(turn.decision.answer_schema.properties).map(([key, field]) => <p key={key} className="conversation-native-decision-field">
+                <strong>{field.title}</strong>{field.description ? <> · {field.description}</> : null}
+                <span>Required · {field.type}{field.type === 'string' && field.maxLength ? ` · up to ${field.maxLength} characters` : ''}</span>
+              </p>)}
+              <p className="quiet">This request is saved and waiting for the required detail.</p>
+            </section> : <>
+              {turn.grounding_state === 'unverified' && <p role="alert">This paid response did not meet the selected-reference citation format. Its claims are unverified; review them before use.</p>}
+              {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
+              {turn.grounding_state === 'conflicting_sources' && <p role="status">The model reported conflicting sources. Compare the cited passages before using this reply.</p>}
+              {!!reply && <div className="conversation-response-text safe-markdown" dir="auto" lang={persianSpeechLanguage(reply)}><Suspense fallback={<p>{reply}</p>}><SafeMarkdown text={reply}/></Suspense></div>}
+              {turn.decision?.kind === 'final' && <ul className="conversation-native-output-list">
+                {turn.decision.output_refs.map(output => <li key={output.output_ref}>
+                  <strong>{output.title ?? output.output_ref}</strong>
+                  <code>{output.output_ref}</code>
+                  <span>Verified · SHA-256 <code>{output.content_sha256.slice(0,12)}</code></span>
+                </li>)}
+              </ul>}
+              {(turn.grounding_state === 'cited' || turn.grounding_state === 'conflicting_sources') && <Suspense fallback={<p>Loading recorded reference controls…</p>}><ResponseEvidence workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} references={turn.response_evidence}/></Suspense>}
+              {!turn.decision && (assistantDesk ? turn.response_origin !== 'workspace' && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
+                <AssistantActions workspaceId={workspaceId} turnId={turn.id} archived={assistantDesk.archived}
+                  refreshKey={`${activityRevision}:${turns.find(item=>item.response_origin==='workspace')?.id ?? ''}`}
+                  onWorkPlan={recordWorkPlan} onActionApplied={() => setActivityRevision(value => value + 1)}/> :
+                !selected.project_id && !selected.assistant_mode && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
+                <TaskFromResponse workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} savedTaskId={turn.saved_task_id}
+                  responseText={rawReply} draft={parseTaskDraft(rawReply)} assistantMode={assistantInThread}/>)}
+            </>}</div>}
             {turn.run_id && <RunDetails key={turn.run_id} workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id}
               onTurnChange={next => setTurns(rows => rows.map(row => row.id === next.id ? next : row))}/>}
-            {!selected.project_id && !assistantDesk?.archived && turn.state === 'completed' && turn.response_origin !== 'workspace' && turn.response_available && (turn.grounding_state === null || turn.grounding_state === 'cited') && <RememberResponse workspaceId={workspaceId} turnId={turn.id} responseText={turn.response_text ?? ''}/>}
+            {!turn.decision && !selected.project_id && !assistantDesk?.archived && turn.state === 'completed' && turn.response_origin !== 'workspace' && turn.response_available && (turn.grounding_state === null || turn.grounding_state === 'cited') && <RememberResponse workspaceId={workspaceId} turnId={turn.id} responseText={turn.response_text ?? ''}/>}
             {!!selected.agent_id && !assistantDesk?.archived && turn.state === 'blocked' && !turn.run_id &&
               (assistantDesk ? <AssistantQuote workspaceId={workspaceId} turn={turn} allowRepair={!item.repair_mission_id}
                 onNewConversation={awaitingWrite ? undefined : onOpenTaskAssistant}
