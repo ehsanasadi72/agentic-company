@@ -147,7 +147,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/missions/{}/tasks/{}/interactions"): "read",
     ("GET", "/api/workspaces/{}/model-connections"): "admin",
     ("GET", "/api/workspaces/{}/model-connections/agent-bindings/{}"): "admin",
-    ("GET", "/api/workspaces/{}/model-connections/agent-bindings/{}/presets"): "admin",
+    ("GET", "/api/workspaces/{}/model-connections/agent-bindings/{}/presets"): "read",
     ("GET", "/api/workspaces/{}/model-connections/budget-policy/current"): "admin",
     ("GET", "/api/workspaces/{}/model-connections/{}/models"): "admin",
     ("GET", "/api/workspaces/{}/model-connections/{}/models/{}/pricing"): "admin",
