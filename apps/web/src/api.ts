@@ -220,7 +220,7 @@ type UnknownChargeSource = 'conservative_declared_max'|'operator_reviewed_usage'
 export type ReceiptModelCall = {sequence:number;input_tokens:number;output_tokens:number};
 export type RunInspection = {id:string;state:string;turn_state:string;blocked_reason:string;
   created_at:string;input_tokens_used:number|null;output_tokens_used:number|null;
-  can_cancel?:boolean;model_calls?:ModelCallEvidence[];
+  can_cancel?:boolean;can_pause?:boolean;stop_requested?:boolean;stop_reason?:string|null;model_calls?:ModelCallEvidence[];
   usage_steps:[number,number][];
   prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
   reservation:({state:string;source:'administrator_declared_price'|UnknownChargeSource} & ReservationAmounts)|null;
@@ -951,6 +951,9 @@ export const api = {
   inspectConversationRun: (wid:string,cid:string,tid:string) => request<RunInspection>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run`),
   cancelConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
     `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/cancel`,
+    {method:'POST'}),
+  pauseConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/pause`,
     {method:'POST'}),
   conversationRunEvents: (wid:string,cid:string,tid:string,after?:number) => request<RunStateEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/events${after?'?after='+after:''}`),
   createConversationTurn: (wid: string, cid: string, body: {request_id: string; message_id: string}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns`, {method:'POST', body:JSON.stringify(body)}),
