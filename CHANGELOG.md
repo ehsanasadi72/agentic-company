@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix Company Constitution validation ordering so a reversed parent/child hierarchy reports the hierarchy violation before checking for the platform root. Preserve the mandatory platform allow-set and all fail-closed authority limits.
+- Preserve the legacy bounded Work summary label when older summary projections omit `matched_count`; current API responses continue to distinguish scanned rows from matched rows. No workspace-wide total is inferred.
+
 - Expose exact Task consultation Run context through a scoped read endpoint. Reconstruct the current authorized source inputs, compare their digest to the immutable handoff and recorded call, and withhold source metadata when work, authority, Skills or delegated/rework evidence changed. Keep worker lifecycle restrictions unchanged. No provider request, write or raw prompt exposure is added.
 
 - Record immutable per-call context manifests at the existing model-call send fence (migration 0106 after Workspace invitations). Pin canonical payload/message/schema digests, admitted context/configuration pins, ordered scoped tool receipts and token bounds. Capture conversation, planning and consultation calls; expose currently authorized private Run manifests without retaining prompt bodies or credentials. A fence is not proof of provider receipt. Deploy the matching API and model worker after migration.
