@@ -142,9 +142,27 @@ export type MessageAttachment = {artifact_id:string;available:true;filename:stri
 export type ProjectContext = Pick<Project, 'id' | 'name'>;
 export type ConversationMessage = {id: string; conversation_id: string; sequence: number; role: 'user'; content: string; created_at: string;
   attachments?:MessageAttachment[]; repair_mission_id?:string; project_context?:ProjectContext};
+export type NativeDecisionOrigin = {
+  workspace_id: string; conversation_id: string; turn_id: string; message_id: string;
+  run_id: string; run_version: number; context_sha256: string;
+  task_id: string | null; task_version: number | null;
+};
+export type NativeOutputReference = {
+  output_ref: string; title?: string; content_sha256: string; media_type?: string;
+  size_bytes?: number; availability: 'available'; verification: string;
+  release_ready?: boolean; revision?: number | null;
+  detail?: {route_key: string; params: Record<string,string|null>} | null;
+  download?: {route_key: string; params: Record<string,string|null>} | null;
+};
+export type NativeDecision =
+  | {schema_version:1; kind:'final'; output_refs:NativeOutputReference[]; origin:NativeDecisionOrigin}
+  | {schema_version:1; kind:'input_required'; question:string;
+     answer_schema:{type:'object';properties:Record<string,{type:'string'|'integer'|'number'|'boolean';title:string;description:string;minLength?:number;maxLength?:number;minimum?:number;maximum?:number;enum?:string[]}>;required:string[];additionalProperties:false};
+     origin:NativeDecisionOrigin};
 export type ConversationTurn = {id: string; conversation_id: string; message_id: string;
   state: 'blocked' | 'queued' | 'completed' | 'unknown'; blocked_reason: string;
   run_id: string | null; response_available: boolean; response_text: string | null;
+  decision?: NativeDecision | null; waiting_reason?: {code:'INPUT_REQUIRED';resumable:boolean};
   saved_task_id?: string;
   response_origin?: 'workspace';
   grounding_state: 'cited' | 'conflicting_sources' | 'no_answer' | 'unverified' | null;
