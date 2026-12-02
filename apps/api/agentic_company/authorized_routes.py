@@ -200,6 +200,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("POST", "/api/workspaces/{}/knowledge/citations/verify"): "read",
     ("POST", "/api/workspaces/{}/context-preview"): "read",
     ("POST", "/api/workspaces/{}/conversations/{}/turns/{}/run/cancel"): "edit",
+    ("POST", "/api/workspaces/{}/conversations/{}/turns/{}/run/pause"): "edit",
     ("POST", "/api/workspaces/{}/artifacts"): "edit",
     ("POST", "/api/workspaces/{}/knowledge/sources/{}/revisions"): "edit",
     ("POST", "/api/workspaces/{}/knowledge/sources/{}/reindex"): "edit",
