@@ -32,6 +32,8 @@ def start_model_call(session, workspace_id, run_id, sequence, *, context_payload
     ).with_for_update().execution_options(populate_existing=True))
     if run is None or run.state != "dispatching" or run.dispatch_protocol != CALL_PROTOCOL:
         raise ModelCallError("RUN_NOT_SENDABLE")
+    if run.stop_requested:
+        raise ModelCallError(run.stop_reason or "RUN_CANCELLED")
     # The durable bundle is checked again at the existing send fence. Legacy
     # Runs have no native policy and retain their original semantics.
     from agentic_company.native_work_policy import checked_native_work_policy
@@ -73,9 +75,8 @@ def finish_model_call(session, run, sequence, usage=None):
 
 
 def can_stop_model_run(run, calls):
-    return run.state == "queued" or (
-        run.state == "dispatching" and run.dispatch_protocol == CALL_PROTOCOL and
-        (not calls or (run.tool_grant_id is not None and all(call.state == "recorded" for call in calls))))
+    # A stop request is durable and takes effect at the next safe boundary.
+    return run.state == "queued" or (run.state == "dispatching" and not run.stop_requested)
 
 
 def call_evidence(run, calls):
