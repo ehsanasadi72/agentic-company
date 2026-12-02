@@ -34,6 +34,7 @@ def upgrade() -> None:
         sa.Column("stop_requested", sa.Boolean(), server_default=sa.false(), nullable=False),
     )
     op.add_column("model_runs", sa.Column("stop_reason", sa.String(length=24), nullable=True))
+    views = _drop_sqlite_views()
     with op.batch_alter_table("model_run_state_events") as batch:
         batch.drop_constraint("ck_run_state_event_state", type_="check")
         batch.create_check_constraint(
@@ -42,6 +43,7 @@ def upgrade() -> None:
         )
 
     _restore_sqlite_views(views)
+
 
 def downgrade() -> None:
     if op.get_bind().exec_driver_sql(
