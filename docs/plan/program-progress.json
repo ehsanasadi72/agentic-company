@@ -108,6 +108,42 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Implemented exact-hash immutable document review history with separate reviewer role, optimistic version fencing, and OIDC author/self-approval separation. Full independent rework and cross-surface review evidence remains pending."
+    },
+    "A-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "A-07": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "A-09": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "A-11": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
     }
   }
 }
