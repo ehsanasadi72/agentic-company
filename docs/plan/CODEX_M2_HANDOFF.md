@@ -38,3 +38,23 @@ The implementation owner performs code changes, architecture, Git, branch manage
 ## Required reporting
 
 For each command, record exact commit SHA, command, environment, test count, passed/failed/skipped counts and artifact/evidence references. For DB gates, record engine/version, migration head and role privilege assertions. Do not mark any card Done based only on source inspection. Do not deploy unless the owner explicitly requests deployment.
+
+
+## RUN-06 — Resume acceptance
+
+- Validate migration 0110 upgrade/downgrade on SQLite and PostgreSQL, including dependent SQLite views and the scoped self-FK.
+- Test pause before first call, after a completed read, after a pending tool proposal, and after a provider call is proven not sent. Verify a trailing `not_sent` call is resumable and an `unknown` send is not.
+- Verify exact call ordering, usage-step/token parity, deterministic tool receipt keys, result hashes, context manifest hashes and parent checkpoint hash.
+- Test resume creates a new reservation/Run, does not overwrite the paused parent, links only the same conversation turn, and rejects duplicate/stale/cross-workspace resume intents.
+- Test current grant versions, expiry, revocation, project membership, selected references, attachments, skills, profile, price/capacity, reservation, and model-call limits. Any changed pin must fail closed with `RESUME_REVIEW_REQUIRED`.
+- Test worker restart and concurrent pause/resume/claim on PostgreSQL; verify no duplicate provider/tool execution.
+
+## RUN-07 — Model preset acceptance
+
+- Validate migration 0111 and profile capability defaults on SQLite/PostgreSQL.
+- Configure per-agent economy/balanced/vision/tool_use/structured_output presets only against enabled profiles and current enabled connections.
+- Verify vision/tool/structured-output presets reject profiles without the corresponding operator-declared capability; disabled or stale profile/connection/preset versions must never silently fall back.
+- Verify readiness returns an actionable blocker, the start request must echo the quoted preset version, and a preset change invalidates the quote.
+- Verify selected profile, preset key/version, capability snapshot, price revision, capacity revision and currency are pinned through preparation and dispatch. A profile switch after claim must be rejected.
+- Verify the provider-reported model identity matches the configured model ID; mismatch remains withheld/unknown according to the existing egress contract.
+- Confirm the economy preset uses only its explicitly mapped enabled compatible profile and confirmed price/capacity; do not scrape live prices or alter full-context token accounting.
