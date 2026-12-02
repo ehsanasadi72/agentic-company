@@ -22,7 +22,7 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 **Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace, native-platform and design-reference histories are consolidated here. The published main release line is also preserved in this branch's ancestry; main remains the release branch. Use develop for all new implementation and local candidate builds.
 
-**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`eac338a`](https://github.com/ehsanasadi72/agentic-company/commit/eac338aecd831322da29cca4bcfe77c968e29977) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. TOOL-01 and CTX-01 still require implementation integration; DEL-01 awaits Codex validation. All three remain in progress in the acceptance ledger.
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`eac338a`](https://github.com/ehsanasadi72/agentic-company/commit/eac338aecd831322da29cca4bcfe77c968e29977) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. The native read runtime now integrates TOOL-01 with the private conversation RUN-02/RUN-03 admission and sequential dispatch path. CTX-01 broader context coverage remains coding work; DEL-01 production code is present. All five cards remain in progress in the acceptance ledger.
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
 - **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.
@@ -71,7 +71,7 @@ The target connects a **Mission Contract → Native Agent Harness → Verified D
 | --- | --- | ---: | ---: | ---: |
 | M0 | Foundation | 5/14 | 8 | 35.7% |
 | M1 | Workspace UX | 2/11 | 8 | 18.2% |
-| M2 | Verified Execution | 1/36 | 3 | 2.8% |
+| M2 | Verified Execution | 1/36 | 5 | 2.8% |
 | M3 | Team & Identity | 0/19 | 0 | 0.0% |
 | M4 | Automation | 0/15 | 0 | 0.0% |
 | M5 | Workspace GitOps | 0/18 | 0 | 0.0% |
@@ -79,7 +79,7 @@ The target connects a **Mission Contract → Native Agent Harness → Verified D
 | M7 | Evaluation & Memory | 0/12 | 0 | 0.0% |
 | M8 | Production Readiness | 0/23 | 0 | 0.0% |
 | M9 | Release & Adoption | 0/5 | 0 | 0.0% |
-| **Total** | **Program** | **8/171** | **19** | **4.7%** |
+| **Total** | **Program** | **8/171** | **21** | **4.7%** |
 
 The program combines **100 core cards + 54 ecosystem cards + 17 execution-assurance cards**. No historical card is counted twice. The snapshot above counts accepted cards, not elapsed time or product readiness.
 
@@ -90,7 +90,7 @@ python3 scripts/program_plan.py next --limit 8
 python3 scripts/implementation_plan.py validate
 ```
 
-Priority: hand the M0/M1 implementation to Codex for validation while developing independent M2 foundations (TOOL-01, CTX-01 and DEL-01). See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md). M0/M1 implementation is recorded separately from acceptance; M2 coding is still underway. GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
+Priority: continue M2 execution implementation after the native read runtime slice; keep M0/M1 and M2 acceptance evidence separate from production code. See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md). M0/M1 implementation is recorded separately from acceptance; M2 coding is still underway. GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
 
 ## Documentation and development
 
