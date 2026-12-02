@@ -118,3 +118,10 @@ Current M2 ledger: one accepted card, three in progress, 32 not started. The M2 
 
 - M2 private native read runtime merged in [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) (`120f0e03572bd61d8cf3eb2a83a6940891372b21`), with migration 0104 and existing worker integration. Stop older model workers before applying migration 0104 and deploy the matching API/worker together. No broader mission/delegation policy is claimed.
 - M3 ORG-04/ORG-05 implementation in [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39): migration 0105, identity-bound invitations and existing administration/acceptance UI. Apply migrations in order and restore the existing API/isolated worker privilege policy after schema changes. No tests, builds, deployments or acceptance gates were initiated by this implementation pass.
+
+
+### Native context provenance integration
+
+- [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) merged at `893f5ce8f874c3844e242572fcdeb9b915d878f5`. The branch reconciled concurrent ORG-04/ORG-05 changes without rewriting history. Migration 0106 follows 0105_workspace_invitations; both histories are retained.
+- [PR #41](https://github.com/ehsanasadi72/agentic-company/pull/41) merged at `4377b20062d274252cfe52560153df2c26b9edce`: scoped Task consultation context inspection. Existing worker lifecycle restrictions remain unchanged. No raw prompt or credential exposure is added.
+- Production context implementation is present; acceptance and test evidence remain pending. No tests, builds, validators or deployments were run in this implementation pass. The release branch was not changed.

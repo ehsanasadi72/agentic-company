@@ -11615,9 +11615,9 @@
     "CTX-01": {
       "status": "in_progress",
       "branch": "feat/m2-consultation-context",
-      "pr": null,
-      "commit": "6fa603d0206dfc3d29ae03c0ea45048ac081d209",
-      "local_reason": "Consultation context reader implementation branch; integration pending.",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/41",
+      "commit": "0855a9903412f7d3d0faaa490bedba3e11e04bf8",
+      "local_reason": null,
       "evidence": [],
       "notes": "Production context implementation covers authorized selected-reference preview, committed per-call manifests for native chat/planning/advisory, exact tool receipt provenance, private Run inspection and current-source reauthorization of exact Task consultation Runs. Legacy missing records and changed inputs remain explicit. Required API-unit/API-scope/PostgreSQL evidence remains pending."
     },
