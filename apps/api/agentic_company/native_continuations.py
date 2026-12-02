@@ -145,6 +145,24 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                             digest, calls, tuple(receipts), pending_tool)
 
 
+def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow) -> bool:
+    from agentic_company.native_work_policy import checked_native_work_policy
+
+    parent_policy = checked_native_work_policy(parent)
+    current_policy = checked_native_work_policy(run)
+    if parent_policy is None or current_policy is None:
+        return parent_policy is None and current_policy is None and parent.tool_grant_id == run.tool_grant_id
+    parent_pins = sorted(
+        (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+        for pin in parent_policy.manifest.capabilities
+    )
+    current_pins = sorted(
+        (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+        for pin in current_policy.manifest.capabilities
+    )
+    return parent_pins == current_pins
+
+
 def resume_context_message(session: Session, run: ModelRunRow) -> dict:
     """Build a bounded continuation packet from revalidated read receipts only."""
     if not run.resume_from_run_id or not run.resume_checkpoint_sha256:
@@ -157,8 +175,7 @@ def resume_context_message(session: Session, run: ModelRunRow) -> dict:
             parent.capacity_revision_id != run.capacity_revision_id or
             parent.prompt_skill_pins_json != run.prompt_skill_pins_json or
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
-            parent.tool_grant_id != run.tool_grant_id or
-            parent.native_policy_sha256 != run.native_policy_sha256):
+            not _same_resume_authority(parent, run)):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
     checkpoint = build_resume_checkpoint(session, parent)
     if checkpoint.sha256 != run.resume_checkpoint_sha256:
