@@ -13,6 +13,8 @@ export default function ModelProfiles({workspaceId, connection}: {workspaceId: s
   const [modelId, setModelId] = useState('');
   const [reasoning, setReasoning] = useState('medium');
   const [timeout, setTimeoutValue] = useState(60);
+  const [toolCalling, setToolCalling] = useState(true);
+  const [structuredOutput, setStructuredOutput] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -50,10 +52,10 @@ export default function ModelProfiles({workspaceId, connection}: {workspaceId: s
     try {
       const saved = await api.createModelProfile(workspaceId, connection.id, {request_id:requestId.current,
         expected_connection_version:requestVersion.current, name:name.trim(), model_id:modelId.trim(),
-        reasoning_effort:reasoning, timeout_seconds:timeout});
+        reasoning_effort:reasoning, timeout_seconds:timeout, tool_calling_enabled:toolCalling, structured_output_enabled:structuredOutput});
       setItems(existing => [saved, ...existing.filter(item => item.id !== saved.id)]);
       setDiscovered(existing => existing?.map(item => item.model_id === saved.model_id ? {...item,registered:true} : item) ?? null);
-      setName(''); setModelId(''); setReasoning('medium'); setTimeoutValue(60);
+      setName(''); setModelId(''); setReasoning('medium'); setTimeoutValue(60); setToolCalling(true); setStructuredOutput(false);
       requestId.current=crypto.randomUUID(); requestVersion.current=null; setAttempted(false);setCreating(false);
     } catch (cause) {setError(cause instanceof Error ? cause.message : 'Unable to register model.');}
     finally {setBusy(false);}
@@ -77,6 +79,8 @@ export default function ModelProfiles({workspaceId, connection}: {workspaceId: s
         timeout_seconds:editing.timeout_seconds,
         ...(editing.connection_version_at_registration === connection.version ? {
           image_input_enabled:editing.image_input_enabled,
+          tool_calling_enabled:editing.tool_calling_enabled,
+          structured_output_enabled:editing.structured_output_enabled,
           response_model_id:editing.response_model_id?.trim() || null
         } : {})});
       setItems(existing => existing.map(row => row.id === updated.id ? updated : row)); setEditing(null);
@@ -144,11 +148,15 @@ export default function ModelProfiles({workspaceId, connection}: {workspaceId: s
             <label className="model-compatibility-checkbox"><input type="checkbox" checked={editing.image_input_enabled ?? false}
               onChange={event => setEditing({...editing,image_input_enabled:event.target.checked})}/>
               Allow approved Assistant image inputs</label>
+            <label className="model-compatibility-checkbox"><input type="checkbox" checked={editing.tool_calling_enabled ?? false} onChange={event=>setEditing({...editing,tool_calling_enabled:event.target.checked})}/>This profile supports tool calling</label>
+            <label className="model-compatibility-checkbox"><input type="checkbox" checked={editing.structured_output_enabled ?? false} onChange={event=>setEditing({...editing,structured_output_enabled:event.target.checked})}/>This profile supports structured output</label>
             <label>Alternate model ID reported in responses <input maxLength={200}
               value={editing.response_model_id ?? ''} placeholder="Optional"
               onChange={event => setEditing({...editing,response_model_id:event.target.value})}/></label>
           </details>}
-          <ActionButton permission="manage" type="submit" disabled={busy}>Save model</ActionButton><button type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
+          <label className="model-compatibility-checkbox"><input type="checkbox" checked={toolCalling} disabled={attempted || !connection.enabled} onChange={event=>setToolCalling(event.target.checked)}/>This profile supports tool calling</label>
+       <label className="model-compatibility-checkbox"><input type="checkbox" checked={structuredOutput} disabled={attempted || !connection.enabled} onChange={event=>setStructuredOutput(event.target.checked)}/>This profile supports structured output</label>
+       <ActionButton permission="manage" type="submit" disabled={busy}>Save model</ActionButton><button type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
         </ActionForm>}
       </li>)}</ul>}
     {cursor && <button type="button" onClick={() => void refresh(cursor)}>Load more models</button>}
