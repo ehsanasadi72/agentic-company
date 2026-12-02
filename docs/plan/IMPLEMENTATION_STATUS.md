@@ -39,6 +39,8 @@ This document intentionally separates implementation completion from the canonic
 
 The P0 implementation follow-up was merged through [PR #42](https://github.com/ehsanasadi72/agentic-company/pull/42) into develop at `684ee482d9cdbf319ddf426e5c825f073fa27b23`. The implementation branch was based on `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
 
+The current develop documentation checkpoint is `4874f95a56ab9314908ac5ff8022a40d46f64153` after documentation-only PRs #43–#45. The P0 code candidate remains `684ee482d9cdbf319ddf426e5c825f073fa27b23`; no product-code acceptance or test evidence was added by those follow-ups.
+
 - The Company Constitution now checks parent-to-child ordering before platform-root presence. This preserves the explicit platform allow-set and does not widen policy authority.
 - The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
 - The previously observed CI failures were source-inspected. No tests, builds, browser checks, PostgreSQL checks, plan validators or CI jobs were run by the implementation owner. Codex must execute the required checks against the exact merged commit and record receipts.
