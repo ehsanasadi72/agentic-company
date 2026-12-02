@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from agentic_company.conversations import principal
 from agentic_company.db import (
-    AgentProfileRow, AssistantActionReceiptRow, ConversationRow,
+    AssistantActionReceiptRow, ConversationRow,
     ConversationTurnRow, GitWorktreeRow, MissionApprovalRow, MissionExecutionRow,
     MissionPatchDraftRow, MissionRow, MissionTaskRow, MissionTaskWorkReportRow,
     ModelBudgetReservationRow, ModelRunRow, ProjectRow, QAAuditRow,
@@ -79,7 +79,15 @@ def _canonical(value, *, ascii_only=False) -> bytes:
 def _json_receipt(raw: str) -> dict:
     if not isinstance(raw, str) or len(raw.encode("utf-8")) > MAX_RECEIPT_BYTES:
         raise ValueError("Invalid receipt size")
-    value = json.loads(raw)
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("Duplicate receipt field")
+            value[key] = item
+        return value
+
+    value = json.loads(raw, object_pairs_hook=unique)
     if not isinstance(value, dict):
         raise ValueError("Invalid receipt")
     return value
@@ -142,9 +150,12 @@ def _origin_matches(session, task, scope):
     if not task.origin_turn_id:
         return False
     turn = _scoped(session, ConversationTurnRow, task.origin_turn_id, scope.workspace_id)
-    return bool(turn and turn.conversation_id == scope.conversation_id and
-                isinstance(turn.response_text, str) and
-                _hash(turn.response_text.encode("utf-8")) == task.origin_response_sha256)
+    try:
+        return bool(turn and turn.conversation_id == scope.conversation_id and
+                    isinstance(turn.response_text, str) and
+                    _hash(turn.response_text.encode("utf-8")) == task.origin_response_sha256)
+    except UnicodeError:
+        return False
 
 
 def _validate_scope(session, scope):
@@ -569,7 +580,19 @@ def _functional_view(session, scope, candidate, row):
                 (execution.mission_id, execution.worktree_id, execution.plan_sha256, execution.replacement_sha256) !=
                 (row.mission_id, row.worktree_id, row.plan_sha256, row.source_sha256)):
             raise ValueError("Functional QA scope mismatch")
-        _execution_evidence(session, scope.workspace_id, execution)
+        delivery = _delivery(session, scope.workspace_id, execution)
+        if (not delivery or delivery.task_id != row.task_id or
+                delivery.owner_agent_id != row.owner_agent_id or
+                delivery.owner_profile_version != row.owner_profile_version or
+                delivery.qa_evidence_sha256 != row.static_qa_evidence_sha256):
+            raise ValueError("Functional QA delivery mismatch")
+        audit = _scoped(session, QAAuditRow, row.execution_id, scope.workspace_id)
+        if not audit:
+            raise ValueError("Static QA evidence unavailable")
+        static = _static_view(session, scope, Candidate("static_qa", audit.execution_id, audit.created_at), audit)
+        if (not static or static["availability"] != "available" or
+                static["content_sha256"] != row.static_qa_evidence_sha256):
+            raise ValueError("Static QA evidence changed")
         body = _json_receipt(receipt.receipt_json)
         fields = ("workspace_id", "mission_id", "task_id", "execution_id", "worktree_id", "plan_sha256",
                   "source_sha256", "static_qa_evidence_sha256", "owner_agent_id", "owner_profile_version",
@@ -577,8 +600,13 @@ def _functional_view(session, scope, candidate, row):
         if (not _is_hash(receipt.receipt_sha256) or _hash(_canonical(body)) != receipt.receipt_sha256 or
                 any(body.get(field) != getattr(row, field) for field in fields) or
                 body.get("run_id") != receipt.run_id or
+                not isinstance(body.get("attestation"), dict) or
+                body["attestation"].get("key_id") != receipt.signer_key_id or
                 row.functional_tests != receipt.functional_tests or
-                receipt.functional_tests not in ("passed", "failed", "not_run")):
+                receipt.functional_tests not in ("passed", "failed", "not_run") or
+                receipt.result_state not in ("functional_qa_ready_for_independent_review",
+                                             "functional_qa_failed", "functional_qa_blocked") or
+                row.state not in (receipt.result_state, "review_accepted", "rework_required")):
             raise ValueError("Functional QA receipt mismatch")
     except (HTTPException, ValueError, TypeError, AttributeError, KeyError):
         return out
@@ -629,6 +657,18 @@ def _research_view(session, scope, candidate, row, task):
                preview=route, detail=route)
     # The existing explicit export computes the generated Markdown hash.
     return out
+
+
+def research_output_for_run(session: Session, workspace_id: str, turn, run, actor: str) -> dict | None:
+    """Attach the same research output reference to the existing native Run view."""
+    if (turn.workspace_id != workspace_id or run.workspace_id != workspace_id or
+            turn.run_id != run.id or turn.state != "completed" or run.state != "completed" or
+            turn.grounding_state not in ("cited", "conflicting_sources") or not turn.response_text or
+            not run.reference_claims_json or not turn.response_evidence_json):
+        return None
+    scope = OutputScope(workspace_id, actor, None, None, turn.conversation_id)
+    output = _research_view(session, scope, Candidate("research_brief", turn.id, turn.created_at), turn, None)
+    return output if output and output["availability"] == "available" else None
 
 
 def collect_work_outputs(session: Session, scope: OutputScope, *, limit=25, after=None) -> dict:

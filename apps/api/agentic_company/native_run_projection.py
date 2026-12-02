@@ -127,6 +127,9 @@ def model_run_view(session, workspace_id, turn, run, owner, *, calls, reservatio
         cost_ref = {"kind": "model_reservation", "run_id": run.id, "reservation_id": reservation.id,
                     "state": reservation.state, "currency": "USD", **reservation_amounts(reservation),
                     "source": closure_source(close) if close else "administrator_declared_price"}
+    from agentic_company.work_outputs import research_output_for_run
+
+    research_output = research_output_for_run(session, workspace_id, turn, run, owner)
     return {
         "schema_version": SCHEMA_VERSION, "workspace_id": workspace_id, "run_kind": "model",
         "run_id": run.id, "run_version": run.version, "scope": scope,
@@ -135,8 +138,8 @@ def model_run_view(session, workspace_id, turn, run, owner, *, calls, reservatio
         "input_refs": _input_refs(session, run),
         "call_refs": [{"ref_id": f"model_call:{run.id}:{item['sequence']}", **item}
                       for item in call_evidence(run, scoped_calls)],
-        # Typed delivery adapters are added by DEL-01; a chat response is not a document revision.
-        "output_refs": [], "cost_ref": cost_ref,
+        # An authorized live research export is not a persisted document revision.
+        "output_refs": [research_output] if research_output else [], "cost_ref": cost_ref,
     }
 
 
