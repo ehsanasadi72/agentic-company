@@ -460,6 +460,8 @@ class ModelProfileRow(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     model_id: Mapped[str] = mapped_column(String(200), nullable=False)
     image_input_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=false())
+    tool_calling_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=true())
+    structured_output_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=false())
     response_model_id: Mapped[str | None] = mapped_column(String(200))
     connection_version: Mapped[int] = mapped_column(Integer, nullable=False)
     minimum_price_revision: Mapped[int | None] = mapped_column(Integer)
@@ -486,6 +488,37 @@ class AgentModelBindingRow(Base):
     model_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     worker_lock: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+
+class AgentModelPresetRow(Base):
+    """An operator-reviewed task preset mapped to one explicit model profile."""
+    __tablename__ = "agent_model_presets"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "agent_id", "preset_key", name="uq_agent_model_preset_key"),
+        UniqueConstraint("workspace_id", "id", name="uq_agent_model_preset_scope_id"),
+        CheckConstraint(
+            "preset_key IN ('economy','balanced','vision','tool_use','structured_output')",
+            name="ck_agent_model_preset_key",
+        ),
+        ForeignKeyConstraint(["workspace_id", "agent_id"],
+                             ["organization_agents.workspace_id", "organization_agents.id"],
+                             name="fk_agent_model_preset_agent_scope"),
+        ForeignKeyConstraint(["workspace_id", "model_profile_id"],
+                             ["model_profiles.workspace_id", "model_profiles.id"],
+                             name="fk_agent_model_preset_profile_scope"),
+        Index("ix_agent_model_presets_agent_enabled", "workspace_id", "agent_id", "enabled"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    agent_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    preset_key: Mapped[str] = mapped_column(String(24), nullable=False)
+    model_profile_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    required_capabilities_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    enabled: Mapped[bool] = mapped_column(default=True, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc),
+    )
 
 
 class ModelBudgetRow(Base):
