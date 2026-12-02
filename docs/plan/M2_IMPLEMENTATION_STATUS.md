@@ -1,6 +1,6 @@
 # M2 implementation status
 
-M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c7c46070a55eca`. The current scope is dependency-ready foundation work, not the entire M2 milestone.
+M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c7c46070a55eca`. The implementation owner is extending the entire M2 milestone in dependency order. This document tracks production-code scope separately from Codex-owned acceptance evidence.
 
 | Card | Implementation checkpoint | Remaining work |
 | --- | --- | --- |
@@ -10,6 +10,13 @@ M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c
 | RUN-03 | Sequential multi-tool private conversation dispatch and grant selection UI | Acceptance evidence |
 | CTX-01 | Reference preview, private Run context inspection, persisted per-call context manifests and tool receipt bindings at `d061ae9e4a79c745f689e083cdb3464376496e58` | Exact Task consultation inspection implemented; acceptance evidence remains pending |
 | DEL-01 | Scoped legacy output collection and native Run output reference at `62034b1857da3aa5c226bb41ad31dd50106dc997` | Codex test source, API-unit/API-scope evidence and generated plan views; actual persisted documents belong to DEL-02 |
+| API-03 | Exact immutable document revision review with append-only decision history, exact artifact hash and optimistic review version; OIDC author self-approval is blocked | API-unit/API-scope, concurrent review and PostgreSQL evidence |
+| DEL-02 | Migration 0107 adds durable Markdown/text document revisions backed by managed artifact bytes; native turn/run/context/tool receipts are pinned and reauthorized; document is projected into Work outputs | API-unit/API-scope, private/workspace visibility, revocation, tamper, browser review and PostgreSQL evidence |
+| A-03 | Immutable Mission contract revisions preserve the original request, approved-plan digest, parent revision and explicit approval state | Dispatch must pin the approved contract revision; plan/API evidence |
+| A-04 | Mandatory requirements, decisions and criteria require same-Mission Task and stable check-ID coverage from the exact approved plan | Plan/API evidence for missing, foreign, stale and duplicate coverage |
+| A-05 | Change proposals create a new draft chained to the latest approved contract; stale plan/parent revisions fail closed | Native dispatch binding to the approved contract remains in progress |
+| A-08 | Criterion evidence ledger verifies Task reports, artifacts, static QA, independent functional QA, settled Runs and accepted document reviews; unverified reports/bytes cannot satisfy a criterion | API-unit/API-scope/PostgreSQL evidence and end-to-end stale/revoked-source coverage |
+| A-10 | Document decisions are append-only and bind the exact revision/hash; reviewer role and OIDC author separation enforced | Full rework, independent review and browser evidence |
 
 The three initial implementation cards depend only on previously accepted FND-02 and, for CTX-01/DEL-01, RUN-01. The other M2 cards follow their actual dependencies in program.json/backlog.json. M0/M1 acceptance remains pending; dependent UX and assurance cards must not be reported dependency-ready merely because their code exists.
 
@@ -39,9 +46,23 @@ Production source has been written, integrated with the existing readers and mer
 
 [PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) was merged into develop at `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`. Migration 0104 now captures the exact SQLite `mission_plan_model_outcomes` view definition, drops it before Alembic rebuilds `model_runs`, and restores it afterward on both upgrade and downgrade. PostgreSQL retains the direct ALTER path. The Company Constitution missing-root error now names the explicit parent allow-set. The RUN-02 ledger remains `in_progress`; Codex must verify empty/populated SQLite upgrade and downgrade, API-unit, API-scope and PostgreSQL gates. No test source or execution evidence was added by the implementation owner.
 
+## Mission contracts and durable document delivery
+
+The M2 implementation branch adds migration `0107_mission_contracts_and_documents` after the call-context manifest migration. It introduces four API-owned tables: `mission_contract_revisions`, `mission_criterion_evidence`, `mission_document_outputs` and `mission_document_reviews`. The API role receives the standard table grants; no model worker or dispatcher role is granted access to these tables.
+
+Mission contracts preserve the exact original Mission request, the current approved plan digest, stable requirement/criterion/decision/check IDs, assumptions, source pins and output contract. Draft changes must name the latest approved parent revision and cannot replace it until a separate reviewer approves the exact contract digest. Coverage is validated against current Tasks in the same Mission and the same approved plan. Missing mandatory requirement, decision or criterion coverage blocks approval.
+
+Criterion evidence is append-only and bound to the exact approved contract revision. Task reports are recorded as `reported`; artifact bytes as `available`; static QA is only a pass when its exact trusted report state is passed; functional QA is a pass only after the trusted receipt is independently accepted; document review is a pass only for an accepted review of the exact output hash; a settled model Run remains reported evidence, not proof of criterion completion. The projection returns missing, recorded-unverified, failed, blocked or satisfied and never changes Task completion by itself.
+
+DEL-02 creates a new immutable Markdown/text document revision only from a completed and settled native Run response with an exact response hash. The source manifest records the initial admitted context and every call-context/tool-receipt manifest without storing prompt bodies or credentials. Workspace visibility requires an explicit confirmation; Project scope, source owner, current Mission plan, Run reservation, context, tool grants and artifact bytes are reauthorized on every read. A changed or revoked source suppresses the content URL and the direct artifact route returns no document bytes.
+
+API-03 adds append-only exact-revision decisions (`accepted`, `request_changes`, `rejected`) with an optimistic review-version fence. OIDC authors cannot accept their own output. A later document revision does not rewrite an earlier review. The scoped Work outputs collection now includes the durable `document` kind.
+
+The implementation source and ledger are present on `feat/m2-complete-development`. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run by the implementation owner. Codex must execute migration 0107 on empty/populated SQLite and PostgreSQL, exercise stale/concurrent contract and review writes, source revocation and byte tampering, and record exact-head evidence before any acceptance status changes.
+
 ## Current ledger and next implementation
 
-M2: 1/36 accepted, 5 in progress, 30 not started. TOOL-01 runtime integration is implemented; RUN-02/RUN-03 private-read paths are present, without claiming broader mission/delegation coverage. CTX-01 per-call capture, private Run inspection and exact Task consultation inspection are implemented. DEL-01 production code is present and awaits validation. The next slices must follow actual dependency and acceptance status. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
+M2: 1/36 accepted. Seven core cards are in progress (TOOL-01, CTX-01, DEL-01, RUN-02, RUN-03, API-03 and DEL-02); 19 core cards remain not started. Assurance A-03, A-04, A-05, A-08 and A-10 are now tracked in progress; A-06, A-07, A-09 and A-11 still need their own implementation records. TOOL-01 runtime integration is implemented; RUN-02/RUN-03 private-read paths are present, without claiming broader mission/delegation coverage. CTX-01 per-call capture, private Run inspection and exact Task consultation inspection are implemented. DEL-01 production code is present and awaits validation. The next slices must follow actual dependency and acceptance status. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
 
 
 Native read runtime integration: [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) contains the private conversation TOOL-01/RUN-02/RUN-03 runtime and migration 0104. Acceptance remains pending.
