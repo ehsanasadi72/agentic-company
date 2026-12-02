@@ -11624,9 +11624,9 @@
     "DEL-01": {
       "status": "in_progress",
       "branch": "feat/m2-del-01-work-outputs",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/37",
       "commit": "62034b1857da3aa5c226bb41ad31dd50106dc997",
-      "local_reason": "Focused implementation branch; integration pending.",
+      "local_reason": null,
       "evidence": [],
       "notes": "Implemented C4 legacy output collection for six existing record families, scoped cursor, byte/receipt integrity, exact work/evidence links, private research source reauthorization and native Run output reference. No new persisted revisions or storage. Production source deliverables implemented; code has not been executed or validated. Test fixtures, required API-unit/API-scope evidence and generated plan views remain Codex-owned. DEL-02/API-03 remain separate implementation cards."
     },
