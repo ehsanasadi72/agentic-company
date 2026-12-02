@@ -12937,7 +12937,7 @@
     "RUN-02": {
       "status": "in_progress",
       "branch": "fix/sqlite-model-run-view-migration",
-      "pr": "pending",
+      "pr": null,
       "commit": "ec0ca681dcfc002c1c5b9f9fc3b975b0a410b947",
       "local_reason": null,
       "evidence": [],
