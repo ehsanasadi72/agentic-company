@@ -173,7 +173,7 @@ def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow) -> bool:
     return parent_pins == current_pins
 
 
-def resume_context_message(session: Session, run: ModelRunRow) -> dict:
+def resume_context_message(session: Session, run: ModelRunRow, *, project_id: str | None = None) -> dict:
     """Build a bounded continuation packet from revalidated read receipts only."""
     if not run.resume_from_run_id or not run.resume_checkpoint_sha256:
         raise ResumeBoundaryError()
@@ -190,7 +190,7 @@ def resume_context_message(session: Session, run: ModelRunRow) -> dict:
             parent.dispatch_protocol != run.dispatch_protocol or
             not _same_resume_authority(parent, run)):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
-    checkpoint = build_resume_checkpoint(session, parent)
+    checkpoint = build_resume_checkpoint(session, parent, project_id=project_id)
     if checkpoint.sha256 != run.resume_checkpoint_sha256:
         raise ResumeBoundaryError("RESUME_CHECKPOINT_CHANGED")
     lines = [
