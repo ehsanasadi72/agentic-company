@@ -14,8 +14,8 @@
 
 ## Required Codex evidence
 
-1. **Migration 0107:** empty and populated SQLite upgrade/downgrade; PostgreSQL upgrade; guarded downgrade with recorded contract, evidence, output and review rows; verify all composite foreign keys, indexes and API-only grants.
-2. **Mission contract:** exact original-request preservation; stable IDs; duplicate/unknown ID rejection; stale approved-plan hash; stale parent revision; concurrent revision creation; draft cannot replace approved; approval requires every mandatory requirement/decision/criterion to map to current Tasks and checks.
+1. **Migration 0107:** empty and populated SQLite upgrade/downgrade; PostgreSQL upgrade; guarded downgrade with recorded contract, evidence, output and review rows; verify all composite foreign keys, indexes, Task/dispatch contract-pin columns and API-only grants.
+2. **Mission contract:** exact original-request preservation; stable IDs; duplicate/unknown ID rejection; stale approved-plan hash; stale parent revision; concurrent revision creation; draft cannot replace approved; approval requires every mandatory requirement/decision/criterion to map to current Tasks and checks; pending Tasks are rebound only before dispatch/attempt; started or dispatched Tasks block a changed contract; Task and advisory-dispatch records carry the exact contract revision/digest.
 3. **Criterion evidence:** Task report, artifact, static QA, functional QA receipt/review, settled Run and document-review paths; verify only authoritative accepted evidence produces PASS; stale plan, revoked source, missing/failed/skipped/partial evidence blocks satisfaction.
 4. **Document output:** completed/settled Run only; exact response hash; context-manifest integrity; sequential tool receipt ordering; duplicate request idempotency; revision ordering; task/mission binding; size/type/filename limits.
 5. **Visibility and revocation:** private versus explicitly shared Workspace output; cross-Workspace and cross-Project denial; removed creator/member, revoked Project executor, changed source/Skill/grant, stale plan and artifact byte tampering suppress content and block direct artifact download.
