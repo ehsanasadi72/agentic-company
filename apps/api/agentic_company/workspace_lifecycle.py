@@ -21,6 +21,7 @@ ARCHIVED_OPERATIONS = frozenset({
     ("DELETE", "/api/workspaces/{}/knowledge/sources/{}"),
     ("DELETE", "/api/workspaces/{}/memory/{}"),
     ("DELETE", "/api/workspaces/{}/members/{}"),
+    ("POST", "/api/workspaces/{}/invitations/{}/revoke"),
     ("POST", "/api/workspaces/{}/context-preview"),
     ("POST", "/api/workspaces/{}/conversations/{}/turns/{}/run/cancel"),
     ("POST", "/api/workspaces/{}/knowledge/citations/verify"),
