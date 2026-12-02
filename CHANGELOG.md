@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Record immutable, versioned per-call context manifests at the existing model-call send fence (migration 0105). Bind canonical application payload/message/schema digests, admitted context and configuration pins, bounded tool-receipt identities and token limits without storing prompt bodies or credentials. Capture conversation, planning and advisory consultation calls; expose currently authorized private Run manifests and preserve explicit missing or unavailable historical evidence. A send fence is not proof of provider receipt. Stop old workers before applying migration 0105 and deploy matching API and model worker together.
+
 - Add the DEL-01 scoped work-output collection and native Run research output reference. Project existing task reports, code proposals, applied edits, static/functional QA evidence and eligible private research exports with actual source identities, verified byte/receipt hashes, scoped review facts and bounded pagination. Keep legacy document revision IDs nullable and reauthorize existing download/export routes.
 
 - Add an additive CTX-01 context manifest to authorized reference previews and private Run inspection. Reconstruct the initial pinned history, reference, Skill and image metadata, redact unavailable groups, and distinguish declared token bounds from actual provider usage. Later tool-call context remains outside this initial projection.

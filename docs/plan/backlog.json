@@ -1920,11 +1920,19 @@
       "write_paths": [
         "apps/api/agentic_company/context_preview.py",
         "apps/api/agentic_company/run_references.py",
-        "apps/api/agentic_company/chat_run_preparation.py"
+        "apps/api/agentic_company/chat_run_preparation.py",
+        "apps/api/agentic_company/db.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/agentic_company/model_run_calls.py",
+        "apps/api/agentic_company/chat_dispatch.py",
+        "apps/api/agentic_company/advisory_model_bridge.py",
+        "apps/api/agentic_company/run_inspection.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/context_manifest.py",
-        "apps/api/tests/test_context_manifest.py"
+        "apps/api/tests/test_context_manifest.py",
+        "apps/api/agentic_company/call_context.py",
+        "apps/api/migrations/versions/0105_call_context_manifest.py"
       ],
       "lock_keys": [
         "context-manifest-contract",
@@ -1935,7 +1943,15 @@
         "file:apps/api/agentic_company/run_references.py",
         "file:apps/api/tests/test_context_manifest.py",
         "model-accounting",
-        "model-admission-contract"
+        "model-admission-contract",
+        "file:apps/api/agentic_company/db.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/agentic_company/model_run_calls.py",
+        "file:apps/api/agentic_company/chat_dispatch.py",
+        "file:apps/api/agentic_company/advisory_model_bridge.py",
+        "file:apps/api/agentic_company/run_inspection.py",
+        "file:apps/api/agentic_company/call_context.py",
+        "file:apps/api/migrations/versions/0105_call_context_manifest.py"
       ],
       "steps": [
         "Map current transcript/reference/skill pinning into C7 without duplicating source authority.",
@@ -1958,7 +1974,8 @@
       ],
       "gates": [
         "api-unit",
-        "api-scope"
+        "api-scope",
+        "postgres"
       ],
       "not_in_scope": [
         "No auto memory extraction.",

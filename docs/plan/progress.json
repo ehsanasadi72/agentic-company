@@ -11614,12 +11614,12 @@
     },
     "CTX-01": {
       "status": "in_progress",
-      "branch": "feat/m2-ctx-01-manifest",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/36",
-      "commit": "9614f8e29a870a362eb53503a6a7c6597925b095",
-      "local_reason": null,
+      "branch": "feat/m2-call-context-provenance",
+      "pr": null,
+      "commit": "d061ae9e4a79c745f689e083cdb3464376496e58",
+      "local_reason": "Per-call context provenance branch; PR and integration pending.",
       "evidence": [],
-      "notes": "Initial selected-reference preview and private Run context-manifest projection implemented over existing transcript, references, Skill and image pins, with current Project/owner/Agent authority, safe unavailable groups, declared context budget and text-message digest. Existing pin/admission/dispatch semantics unchanged. Later tool-call and mission/task-family context coverage, test source and API-unit/API-scope evidence remain pending. No new storage or acceptance claim."
+      "notes": "Initial authorized context preview/inspection extended with migration 0105 and immutable per-call metadata captured with the existing send fence for chat, planning and consultation. Private Run inspection validates current scope, pins and exact ordered tool receipts. No raw payload storage; legacy absent manifests explicit. Consultation-specific authorized source inspection and required API-unit/API-scope/PostgreSQL evidence remain pending."
     },
     "DEL-01": {
       "status": "in_progress",
