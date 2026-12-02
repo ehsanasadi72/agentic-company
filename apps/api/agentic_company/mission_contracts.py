@@ -113,7 +113,7 @@ class Criterion(BaseModel):
     requirement_id: str = Field(pattern=ID_PATTERN)
     check_id: str = Field(pattern=ID_PATTERN)
     description: str = Field(min_length=4, max_length=1200)
-    evidence_class: Literal["artifact", "static_qa", "functional_qa", "human_review", "task_report"]
+    evidence_class: Literal["artifact", "static_qa", "functional_qa", "human_review", "task_report", "model_run"]
     mandatory: bool = True
 
 
@@ -143,6 +143,7 @@ class SourceReference(BaseModel):
 class MissionContract(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     schema_version: Literal[1] = 1
+    original_request: str = Field(min_length=4, max_length=2400)
     objective: str = Field(min_length=4, max_length=2400)
     requirements: list[Requirement] = Field(min_length=1, max_length=80)
     criteria: list[Criterion] = Field(min_length=1, max_length=120)
@@ -167,6 +168,8 @@ class MissionContract(BaseModel):
             raise ValueError("Every criterion must reference a declared requirement")
         if len(set((item.kind, item.object_id, item.revision) for item in self.source_refs)) != len(self.source_refs):
             raise ValueError("Duplicate source reference")
+        if len(_canonical(self.model_dump(mode="json"))) > 64 * 1024:
+            raise ValueError("Mission contract exceeds the supported size")
         return self
 
 
@@ -300,7 +303,7 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
                 row.task_id != task_id or row.plan_sha256 != plan_sha or
                 row.artifact_sha256 != payload.evidence_sha256):
             raise HTTPException(404, "Task report evidence not found")
-        artifact = visible_artifact(session, workspace_id, row.artifact_id, actor, owner_only=True)
+        artifact = visible_artifact(session, workspace_id, row.artifact_id, actor)
         verified_content(artifact)
         return "reported", row.artifact_sha256, row.source_revision
     if payload.evidence_type == "artifact":
@@ -387,6 +390,8 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
         actor = principal(request)
         with factory.begin() as session:
             mission, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            if payload.contract.original_request != mission.objective:
+                raise HTTPException(409, "The original Mission request must be preserved exactly")
             existing = session.scalar(select(MissionContractRevisionRow).where(
                 MissionContractRevisionRow.workspace_id == workspace_id,
                 MissionContractRevisionRow.request_key == str(payload.request_id),
