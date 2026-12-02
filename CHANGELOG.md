@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — M2 RUN-06 / RUN-07
+
+- Add hash-bound native Run continuation checkpoints, immutable parent linkage, provider-call context pins, verified read-receipt restoration, and safe handling of proven-unsent versus unknown provider calls. Resume creates a new paid Run and revalidates model/config/price/capacity/budget, references, attachments, skills and grant authority. Migration 0110 adds continuation and tool-call checkpoint fields.
+- Add explicit per-agent model presets (economy, balanced, vision, tool use, structured output), operator-declared profile capability flags, admin mapping APIs and start-flow selection. Pin preset key/version and capability state in Run config snapshots; reject disabled/incompatible models without fallback. Migration 0111 adds capability flags and preset mappings.
+- RUN-06 and RUN-07 remain in progress pending Codex SQLite/PostgreSQL, API-unit/API-scope, race, compatibility and browser acceptance evidence. No tests/builds/deployments were run by the implementation owner.
+
+
 ## Unreleased — M2 RUN-04 / RUN-05
 
 - Add typed native chat decisions: strict version-1 final/output-reference and input-required envelopes, immutable hash-bound receipts, exact Run/context origin, scoped Work Output verification, bounded repeat-input handling, API/UI projection, and transcript safety. Migration 0108 adds the native decision receipt table.
