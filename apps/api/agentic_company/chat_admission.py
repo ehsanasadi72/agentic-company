@@ -1,5 +1,7 @@
 """Conservative, operator-attested admission for explicit paid chat requests."""
 from dataclasses import dataclass
+import hashlib
+import json
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +14,7 @@ from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import resolve_agent_model
 from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
 from agentic_company.project_scope_models import ProjectBudgetRow
+from agentic_company.run_capabilities import RunCapabilityManifest
 
 MAX_CHAT_OUTPUT_TOKENS = 256
 MAX_REQUEST_OUTPUT_TOKENS = 2048
@@ -29,6 +32,7 @@ class ChatAdmission:
     reservation_amount: int
     model_call_limit: int
     currency: BudgetUnit
+    config_sha256: str | None = None
 
     @property
     def reservation_confirmation(self) -> dict:
@@ -40,7 +44,8 @@ class ChatAdmission:
 def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
                         *, tool_grant_id: str | None = None, project_id: str | None = None,
                         output_tokens: int | None = None,
-                        default_output_tokens: int = MAX_CHAT_OUTPUT_TOKENS) -> ChatAdmission:
+                        default_output_tokens: int = MAX_CHAT_OUTPUT_TOKENS,
+                        capabilities: RunCapabilityManifest | None = None) -> ChatAdmission:
     """Reserve full context capacity; never estimate input tokens from text size.
 
     This depends on an explicit operator contract and declared token rates. It
@@ -53,8 +58,15 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
     if (not 1 <= capacity.context_tokens <= 10_000_000 or
             not 1 <= capacity.output_tokens <= capacity.context_tokens):
         raise ModelRunError("CAPACITY_INVALID")
-    grant = require_active_chat_grant(session, workspace_id, agent_id, tool_grant_id) if tool_grant_id else None
-    steps = admitted_call_limit(grant)
+    if capabilities is not None:
+        if (tool_grant_id or not capabilities.capabilities or str(capabilities.workspace_id) != workspace_id or
+                str(capabilities.agent_id) != agent_id or
+                (str(capabilities.project_id) if capabilities.project_id else None) != project_id):
+            raise ModelRunError("TOOL_BUNDLE_CHANGED")
+        steps = capabilities.model_call_limit
+    else:
+        grant = require_active_chat_grant(session, workspace_id, agent_id, tool_grant_id) if tool_grant_id else None
+        steps = admitted_call_limit(grant)
     if capacity.context_tokens * steps > 10_000_000:
         raise ModelRunError("TOKEN_BOUND_INVALID")
     price = confirmed_price(session, workspace_id, config.profile_id)
@@ -77,4 +89,6 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
         if project_remaining < amount:
             raise ModelRunError("PROJECT_BUDGET_EXCEEDED")
     return ChatAdmission(config.profile_id, capacity.id, capacity.revision, price.id, price.revision,
-                         capacity.context_tokens * steps, output_bound * steps, amount, steps, unit)
+                         capacity.context_tokens * steps, output_bound * steps, amount, steps, unit,
+                         hashlib.sha256(json.dumps(config.public_snapshot(), sort_keys=True,
+                                                   separators=(",", ":")).encode("utf-8")).hexdigest())

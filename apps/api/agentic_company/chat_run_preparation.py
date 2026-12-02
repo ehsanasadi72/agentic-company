@@ -17,6 +17,8 @@ from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
 from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
+from agentic_company.run_capabilities import resolve_run_capabilities, validate_pinned_capabilities
+from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
 
 
 def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
@@ -28,7 +30,10 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             selected_references: ContextSelection | None = None,
                             tool_grant_id: str | None = None,
                             attachment_manifest_sha256: str | None = None,
-                            skill_scope: str = "conversation") -> tuple[ModelRunRow, ChatTranscript]:
+                            skill_scope: str = "conversation",
+                            tool_grant_ids: tuple[str, ...] | None = None,
+                            expected_capability_sha256: str | None = None,
+                            expected_native_quote_sha256: str | None = None) -> tuple[ModelRunRow, ChatTranscript]:
     """One transaction owns membership, transcript, price, reservation and link.
 
     The caller must prove the token bounds. This function is not an API endpoint,
@@ -55,6 +60,17 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     transcript = reauthorize_and_build_chat_transcript(session, settings, actor_principal_id,
         workspace_id, conversation_id, turn.message_id)
     grant = None
+    capabilities = None
+    if tool_grant_ids is not None:
+        if (not tool_grant_ids or tool_grant_id or selected_references is not None
+                or attachment_manifest_sha256 is not None):
+            raise ModelRunError("TOOL_BUNDLE_INVALID")
+        capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
+                                                conversation_id, actor_principal_id, tool_grant_ids)
+        if capabilities.sha256 != expected_capability_sha256 or not expected_native_quote_sha256:
+            raise ModelRunError("TOOL_BUNDLE_CHANGED")
+        # Retain the legacy marker for accounting and the existing call fence.
+        tool_grant_id = str(capabilities.capabilities[0].grant_id)
     if tool_grant_id is not None:
         if selected_references is not None:
             raise ModelRunError("TOOL_AND_REFERENCES_UNSUPPORTED")
@@ -63,7 +79,14 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                                                   grant=grant)
     previous = session.scalar(select(ModelRunRow).where(
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.request_key == turn.request_key))
-    call_limit = run_call_limit(previous) if previous else admitted_call_limit(grant)
+    call_limit = run_call_limit(previous) if previous else (
+        capabilities.model_call_limit if capabilities is not None else admitted_call_limit(grant))
+    if previous:
+        prior_policy = checked_native_work_policy(previous)
+        if ((prior_policy is None) != (capabilities is None) or
+                prior_policy is not None and (prior_policy.manifest.sha256 != capabilities.sha256 or
+                                              prior_policy.quote_sha256 != expected_native_quote_sha256)):
+            raise ModelRunError("REQUEST_CONFLICT")
     skills = prompt_skills_for_agent(session, workspace_id, conversation.agent_id, skill_scope)
     if previous and (previous.context_sha256 != transcript.sha256 or
                      previous.attachment_manifest_sha256 != attachment_manifest_sha256 or
@@ -87,6 +110,12 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     run.attachment_manifest_sha256 = attachment_manifest_sha256
     if previous is None and skills.revisions:
         run.prompt_skill_pins_json = skills.pin
+    if capabilities is not None and previous is None:
+        policy = make_native_work_policy(run, turn, capabilities)
+        if policy.quote_sha256 != expected_native_quote_sha256:
+            raise ModelRunError("NATIVE_POLICY_QUOTE_CHANGED")
+        run.native_policy_json = policy.canonical_json()
+        run.native_policy_sha256 = policy.sha256
     session.flush()
     return run, transcript
 
@@ -129,9 +158,14 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
         return False, None, None
     if transcript.sha256 != run.context_sha256:
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
-    grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
-    scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
-                                 grant=grant)
+    policy = checked_native_work_policy(run, turn=turn, require_current=True)
+    if policy is not None:
+        validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
+        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id)
+    else:
+        grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
+        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
+                                     grant=grant)
     preview = checked_preview(session, workspace_id, conversation.owner_principal_id,
         run.reference_claims_json, run.reference_preview_sha256, agent_id=run.agent_id,
         project_id=scope.project_id if scope else None)

@@ -36,7 +36,8 @@ class ReadToolProposal:
 
 def parse_read_tool_proposal(payload: dict, expected_model_id: str,
                              *, response_model_id: str | None = None,
-                             tool_key: str = KNOWLEDGE_SEARCH.key) -> ReadToolProposal:
+                             tool_key: str = KNOWLEDGE_SEARCH.key,
+                             allowed_tool_keys: tuple[str, ...] | None = None) -> ReadToolProposal:
     """Validate one provider-proposed read call; parsing never grants or invokes it.
 
     The caller must still bind the call to a claimed Run, check a current grant,
@@ -62,6 +63,12 @@ def parse_read_tool_proposal(payload: dict, expected_model_id: str,
     call = calls[0]
     function = call.get("function")
     call_id = call.get("id")
+    if allowed_tool_keys is not None:
+        if (not isinstance(allowed_tool_keys, tuple) or not 1 <= len(allowed_tool_keys) <= 3 or
+                len(set(allowed_tool_keys)) != len(allowed_tool_keys) or
+                any(key not in READ_TOOL_INPUTS for key in allowed_tool_keys) or not isinstance(function, dict)):
+            raise ProviderResultError("TOOL_PROPOSAL_INVALID")
+        tool_key = next((key for key in allowed_tool_keys if function_name(key) == function.get("name")), "")
     if (call.get("type") != "function" or not isinstance(call_id, str) or
             not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", call_id) or
             not isinstance(function, dict) or tool_key not in READ_TOOL_INPUTS or

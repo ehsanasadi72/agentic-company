@@ -6,7 +6,7 @@
 
 - Add an additive CTX-01 context manifest to authorized reference previews and private Run inspection. Reconstruct the initial pinned history, reference, Skill and image metadata, redact unavailable groups, and distinguish declared token bounds from actual provider usage. Later tool-call context remains outside this initial projection.
 
-- Add the internal TOOL-01 read-capability manifest and server-side function-to-grant resolver with bounded scope, version/expiry pins, Knowledge policy intersection and per-run receipt limits. Multi-tool admission and dispatch remain RUN-02/RUN-03 work; the current single-grant runtime is unchanged.
+- Connect TOOL-01/RUN-02/RUN-03 to opt-in private conversation read bundles: exact reviewed readiness/start quote, immutable versioned native policy, additive migration 0104, sequential provider/tool calls, deterministic scoped grant resolution, committed call fences, immutable receipt replay and bounded settlement. Add the primary-plus-additional-grant conversation UI. Legacy single-grant admission stays independently supported. Stop old workers before applying migration 0104 and deploy the matching API and worker together; no write/delegation authority is enabled.
 
 - Apply Project-conversation scope before aggregating actor-private Agent model-run counts in the Work summary, preventing a Project-filtered view from including the same Agent's runs from other Projects.
 - Preserve unsent Assistant drafts across same-identity session and permission refreshes while keeping draft state isolated by identity and workspace.

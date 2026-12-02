@@ -32,6 +32,14 @@ def start_model_call(session, workspace_id, run_id, sequence):
     ).with_for_update().execution_options(populate_existing=True))
     if run is None or run.state != "dispatching" or run.dispatch_protocol != CALL_PROTOCOL:
         raise ModelCallError("RUN_NOT_SENDABLE")
+    # The durable bundle is checked again at the existing send fence. Legacy
+    # Runs have no native policy and retain their original semantics.
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.model_runs import ModelRunError
+    try:
+        checked_native_work_policy(run, require_current=True)
+    except ModelRunError as error:
+        raise ModelCallError(error.code) from None
     prior = call_rows(session, run)
     if (not 1 <= sequence <= run_call_limit(run) <= MAX_MODEL_CALLS or sequence != len(prior) + 1 or
             (prior and (not run.tool_grant_id or any(call.state != "recorded" for call in prior)))):
