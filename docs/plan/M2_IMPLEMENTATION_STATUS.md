@@ -35,6 +35,10 @@ The implementation registers GET /api/workspaces/{workspace_id}/deliveries using
 
 Production source has been written, integrated with the existing readers and merged into develop. No tests, builds, validators or CI jobs were run by the implementation owner. Codex owns test-source coverage and API-unit/API-scope receipts for scope, cursor reuse, private/Project revocation, altered bytes or receipts, legacy missing links, exact review and export compatibility. The implementation is unverified until those checks run. DEL-02 owns actual document revision persistence and API-03 owns exact document decisions.
 
+## RUN-02 SQLite migration compatibility follow-up
+
+[PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) was merged into develop at `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`. Migration 0104 now captures the exact SQLite `mission_plan_model_outcomes` view definition, drops it before Alembic rebuilds `model_runs`, and restores it afterward on both upgrade and downgrade. PostgreSQL retains the direct ALTER path. The Company Constitution missing-root error now names the explicit parent allow-set. The RUN-02 ledger remains `in_progress`; Codex must verify empty/populated SQLite upgrade and downgrade, API-unit, API-scope and PostgreSQL gates. No test source or execution evidence was added by the implementation owner.
+
 ## Current ledger and next implementation
 
 M2: 1/36 accepted, 5 in progress, 30 not started. TOOL-01 runtime integration is implemented; RUN-02/RUN-03 private-read paths are present, without claiming broader mission/delegation coverage. CTX-01 per-call capture, private Run inspection and exact Task consultation inspection are implemented. DEL-01 production code is present and awaits validation. The next slices must follow actual dependency and acceptance status. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
