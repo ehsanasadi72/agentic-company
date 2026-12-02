@@ -966,6 +966,7 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [canceling, setCanceling] = useState(false);
+    const [pausing, setPausing] = useState(false);
     const [receivedAt, setReceivedAt] = useState<number | null>(null);
     const [recentEventIds, setRecentEventIds] = useState<Set<number>>(() => new Set());
     const seenEventIds = useRef<Set<number> | null>(null);
@@ -1041,14 +1042,31 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
             setCanceling(false);
         }
     }
+    async function pause() {
+        if (pausing || !(data?.can_pause ?? (data?.state === 'queued'))) return;
+        setPausing(true);
+        try {
+            onTurnChange(await api.pauseConversationRun(workspaceId, conversationId, turnId));
+            await refresh();
+        } catch (cause) {
+            await refresh();
+            setError(cause instanceof Error ? cause.message : 'Could not pause this run');
+        } finally {
+            setPausing(false);
+        }
+    }
+
     return <details onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open && !data)
         void refresh(); }}>
     <summary>Run details</summary>
     {loading && <p role="status">Loading run details…</p>}
     {error && <p role="alert">{error}</p>}
-    {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : data.state === 'unknown' || data.state === 'failed' || data.state === 'blocked' ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
-      {(data.can_cancel ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || canceling}
-        onClick={() => void cancel()}>{data.state === 'queued' ? 'Cancel queued run' : 'Stop before next model call'}</ActionButton>}
+    {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : ['unknown','failed','blocked','paused','cancelled'].includes(data.state) ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
+      {data.stop_requested && <p role="status">Stop requested. The current provider call will finish or be marked unknown; no new model or tool step will start.</p>}
+      {(data.can_pause ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || pausing || canceling}
+        onClick={() => void pause()}>{data.state === 'queued' ? 'Pause queued run' : 'Pause after current call'}</ActionButton>}
+      {(data.can_cancel ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || canceling || pausing}
+        onClick={() => void cancel()}>{data.state === 'queued' ? 'Cancel queued run' : 'Cancel after current call'}</ActionButton>}
       {receivedAt && <p>Last received: {new Date(receivedAt).toLocaleTimeString()}{error ? ' · last loaded snapshot' : ''}. Automatic checks are bounded and pause while this tab is hidden.</p>}
       <p>Usage: {data.input_tokens_used ?? 'unknown'} input / {data.output_tokens_used ?? 'unknown'} output tokens.</p>
       {data.usage_steps.length > 1 && <p>{data.usage_steps.length} model calls were recorded for this response.</p>}
