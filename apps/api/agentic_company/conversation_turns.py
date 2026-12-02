@@ -187,7 +187,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         except (ModelBudgetError, ModelResolutionError):
                             admission = None
             if capabilities is not None:
-                if admission and context_summary.get('history_state') == 'available' and not turn.run_id:
+                resume_ready = turn.state == 'blocked' and turn.blocked_reason == 'RUN_PAUSED'
+                if admission and context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                     try:
                         skills = prompt_skills_for_agent(session, workspace_id, conv.agent_id, "conversation")
                         quote_sha = native_quote_sha256(capabilities, turn.id, context_summary['context_sha256'],
