@@ -10,7 +10,26 @@ branch_labels = None
 depends_on = None
 
 
+def _drop_sqlite_views() -> list[str]:
+    bind = op.get_bind()
+    if bind.dialect.name != "sqlite":
+        return []
+    views = bind.execute(sa.text(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND sql IS NOT NULL ORDER BY rowid"
+    )).all()
+    quote = bind.dialect.identifier_preparer.quote
+    for name, _ in reversed(views):
+        op.execute(f"DROP VIEW {quote(name)}")
+    return [definition for _, definition in views]
+
+
+def _restore_sqlite_views(views: list[str]) -> None:
+    for definition in views:
+        op.execute(definition)
+
+
 def upgrade() -> None:
+    views = _drop_sqlite_views()
     with op.batch_alter_table("model_runs") as batch:
         batch.add_column(sa.Column("resume_from_run_id", sa.String(length=36), nullable=True))
         batch.add_column(sa.Column("resume_checkpoint_sha256", sa.String(length=64), nullable=True))
@@ -35,9 +54,11 @@ def upgrade() -> None:
             "(tool_call_id IS NULL AND tool_key IS NULL AND tool_proposal_sha256 IS NULL AND tool_invocation_id IS NULL) OR "
             "(tool_call_id IS NOT NULL AND tool_key IS NOT NULL AND tool_proposal_sha256 IS NOT NULL)",
         )
+    _restore_sqlite_views(views)
 
 
 def downgrade() -> None:
+    views = _drop_sqlite_views()
     bind = op.get_bind()
     if bind.exec_driver_sql(
         "SELECT 1 FROM model_runs WHERE resume_from_run_id IS NOT NULL OR resume_checkpoint_sha256 IS NOT NULL LIMIT 1"
@@ -58,3 +79,4 @@ def downgrade() -> None:
         batch.drop_constraint("fk_model_run_resume_scope", type_="foreignkey")
         batch.drop_column("resume_checkpoint_sha256")
         batch.drop_column("resume_from_run_id")
+    _restore_sqlite_views(views)
