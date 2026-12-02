@@ -82,6 +82,8 @@ The projection does not reserve money or authorize execution. The existing conve
 
 A native work policy pins a finite set of capability/grant IDs, allowed source/target scope, effect classes, expiry, maximum steps/tool calls/time/delegation, concurrency and budget. It composes existing grants and cannot override a denial, revoked grant or project restriction. Generated instructions never broaden the policy. Children receive the same or narrower effective authority.
 
+The TOOL-01 internal v1 capability bundle is a deterministic, immutable projection of explicit, existing read grants. Its per-tool grant version, scope digest, expiry and admitted remaining calls cannot be widened by another bundle member. A run policy must bind the bundle digest to its exact Run before any multi-tool dispatch. See the [contract map](CONTRACT_MAP.md#native-work-policy-and-tools) for the admission and dispatch ownership split.
+
 Each registered tool declares versioned schemas, effect class, permitted input roots/destinations, credential use, timeout/result limits, receipt shape, and safe retry/reconciliation policy. Admission constructs the permitted tool set; the model proposes a name/arguments, and trusted code resolves the grant. Unsupported tools remain visibly unavailable.
 
 A receipt binds tool/schema/grant/policy versions, exact canonical input hash, actor/scope/run/step, dispatch/result state, output references, timestamps and safe diagnostics. Credentials and private payloads never enter public logs. Preserve durable send markers and conditional target revisions for writes. Egress approval includes actual destination resolution and redirects; an approved original hostname alone cannot authorize arbitrary redirects or private-network targets.

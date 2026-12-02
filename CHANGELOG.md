@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the internal TOOL-01 read-capability manifest and server-side function-to-grant resolver with bounded scope, version/expiry pins, Knowledge policy intersection and per-run receipt limits. Multi-tool admission and dispatch remain RUN-02/RUN-03 work; the current single-grant runtime is unchanged.
+
 - Apply Project-conversation scope before aggregating actor-private Agent model-run counts in the Work summary, preventing a Project-filtered view from including the same Agent's runs from other Projects.
 - Preserve unsent Assistant drafts across same-identity session and permission refreshes while keeping draft state isolated by identity and workspace.
 - Close the mobile workspace drawer on workspace changes, keep workspace recents identity-scoped, and exclude archived workspaces from active/recent switcher results.
