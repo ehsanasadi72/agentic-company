@@ -167,3 +167,9 @@ After the final documentation merge, the same 18 historical aliases were fast-fo
 Each retained source ref has zero file differences from current develop; its extra commits preserve the squash-merged source history and connect it to the current integration tree. No force update was used. The repository has no open PRs after these merges. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`.
 
 Branch deletion was not available in the connected branch-management operations, so the three merged PR source refs are retained as tree-identical provenance refs rather than destructively removed. All 18 historical aliases point directly at develop. The PRs used `[skip ci]`; Codex still owns all validation on the exact current develop SHA.
+
+## PR #46 — P0 checkpoint documentation sync
+
+[PR #46](https://github.com/ehsanasadi72/agentic-company/pull/46) was squash-merged into develop at `c955577b1122c2fd3235f2aa685a32679964c414`. It refreshes the README and unified roadmap to the final P0 integration checkpoint, distinguishes the P0 code candidate `684ee482d9cdbf319ddf426e5c825f073fa27b23` from later documentation-only changes, and records the current checkpoint in GATE-00 and the M0/M1 implementation report. No product behavior, canonical acceptance status or test evidence changed.
+
+The merged source ref `docs/p0-current-develop-checkpoint` was connected to the exact develop tree without force by merge commit `0571042da855060f5c518a7e6b455a02487c68e4`. Its tree matches the PR #46 integration result; the ref is retained as squash-merge provenance because branch deletion is not exposed by the connected GitHub operations. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run. Codex remains responsible for exact-head validation.
