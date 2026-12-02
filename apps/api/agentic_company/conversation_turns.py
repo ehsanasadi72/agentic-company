@@ -22,6 +22,7 @@ from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.knowledge_search import KnowledgeSearchError
 from agentic_company.chat_tool_grant import require_active_chat_grant
+from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
 from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
 
 
@@ -54,28 +55,40 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/readiness')
     def readiness(workspace_id: str, conversation_id: str, request: Request,
                   tool_grant_id: UUID | None = None, turn_id: UUID | None = None,
+                  tool_grant_ids: list[UUID] | None = Query(default=None, min_length=1, max_length=MAX_CAPABILITIES),
                   output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)):
         """Explain setup without returning credentials or authorizing execution."""
+        if tool_grant_id is not None and tool_grant_ids is not None:
+            raise HTTPException(422, "Select a single grant or a capability bundle")
+        if tool_grant_ids is not None and turn_id is None:
+            raise HTTPException(422, "A saved turn is required to quote a capability bundle")
         owner=principal(request)
         with factory() as session:
             conv=conversation(session,workspace_id,conversation_id,owner)
             security=request.app.state.security
             role=security.role(workspace_id,request.state.principal) if security.enabled else 'admin'
             admission=None
+            capabilities = None
             project_blocker = {}
             setup_blocker = {}
             if conv.agent_id and role in {'admin','editor'}:
                 try:
                     grant = require_active_chat_grant(session, workspace_id, conv.agent_id, str(tool_grant_id)) if tool_grant_id else None
                     scope, _ = validate_project_conversation(session, workspace_id, conv.id, owner, grant=grant)
+                    if tool_grant_ids is not None:
+                        capabilities = resolve_run_capabilities(session, workspace_id, conv.agent_id,
+                            conv.id, owner, [str(item) for item in tool_grant_ids], lock=False)
                     admission=admission_for_agent(session,workspace_id,conv.agent_id,
                         tool_grant_id=str(tool_grant_id) if tool_grant_id else None,
-                        project_id=scope.project_id if scope else None, output_tokens=output_tokens)
+                        project_id=scope.project_id if scope else None, output_tokens=output_tokens,
+                        capabilities=capabilities)
                 except ProjectScopeError as error:
                     project_blocker = {'project_blocker': error.code}
                 except ModelRunError as error:
                     if error.code.startswith("PROJECT_BUDGET_"):
                         project_blocker = {'project_blocker': error.code}
+                    elif error.code.startswith("TOOL_BUNDLE_"):
+                        setup_blocker = {'setup_blocker': error.code}
                     elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
                                          'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
                         setup_blocker = {'setup_blocker': error.code}
@@ -102,10 +115,13 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                             image_quote = quote_assistant_images(session, conv, turn)
                             if image_quote:
                                 context_summary['image_input'] = image_quote
-                                if output_tokens is None and not grant and not scope:
+                                if capabilities is not None:
+                                    admission = None
+                                    context_summary['attachment_blocker'] = 'ATTACHMENT_TOOL_BUNDLE_UNSUPPORTED'
+                                elif output_tokens is None and not grant and not scope:
                                     admission = admission_for_agent(session, workspace_id, conv.agent_id,
                                         default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS)
-                            elif not grant:
+                            elif not grant and capabilities is None:
                                 hits = suggested_knowledge(session, workspace_id, owner, conv.agent_id,
                                                            scope.project_id if scope else None,
                                                            transcript.items[-1].content)
@@ -120,6 +136,17 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                                 admission = None
                         except (ModelBudgetError, ModelResolutionError):
                             admission = None
+            if capabilities is not None:
+                if admission and context_summary.get('history_state') == 'available' and not turn.run_id:
+                    context_summary['capability_bundle'] = {
+                        'sha256': capabilities.sha256,
+                        'model_call_limit': capabilities.model_call_limit,
+                        'tools': [{'grant_id': str(pin.grant_id), 'tool_key': pin.tool_key,
+                                   'grant_version': pin.grant_version, 'expires_at': pin.expires_at,
+                                   'remaining_calls': pin.remaining_calls} for pin in capabilities.capabilities],
+                    }
+                else:
+                    admission = None
             if role!='admin':
                 if not admission:
                     return {'details_available':False,'execution_available':False,'ready':False,

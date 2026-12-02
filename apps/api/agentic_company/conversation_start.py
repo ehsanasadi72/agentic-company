@@ -25,6 +25,8 @@ from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.run_references import canonical_claims
 from agentic_company.project_scope import ProjectScopeError, visible_project_scope
 from agentic_company.skill_improvements import check_improvement_admission
+from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
+from agentic_company.native_work_policy import checked_native_work_policy
 
 
 class StartTurnRequest(BaseModel):
@@ -40,6 +42,8 @@ class StartTurnRequest(BaseModel):
     confirm_reference_send: bool = False
     tool_grant_id: str | None = Field(default=None,
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    tool_grant_ids: list[str] | None = Field(default=None, min_length=1, max_length=MAX_CAPABILITIES)
+    expected_capability_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     confirm_workspace_read: bool = False
     prepare_repair_plan: bool = False
     save_proposed_task: bool = False
@@ -51,11 +55,25 @@ class StartTurnRequest(BaseModel):
             raise ValueError("Confirm the maximum reservation in one currency")
         if (self.selected_references is None) != (not self.confirm_reference_send):
             raise ValueError("Reference send confirmation must match the selection")
-        if (self.tool_grant_id is None) != (not self.confirm_workspace_read):
-            raise ValueError("Tool read confirmation must match the selected grant")
-        if self.tool_grant_id is not None and self.selected_references is not None:
-            raise ValueError("Select either references or a read tool grant")
-        if self.confirm_image_manifest_sha256 and (self.tool_grant_id or self.selected_references is not None
+        bundle = self.tool_grant_ids is not None
+        has_tools = self.tool_grant_id is not None or bundle
+        if bundle:
+            if self.tool_grant_id or not self.expected_capability_sha256 or not self.expected_context_sha256:
+                raise ValueError("Confirm the exact quoted capability bundle and conversation context")
+            try:
+                ids = [str(UUID(item)) for item in self.tool_grant_ids]
+            except (TypeError, ValueError, AttributeError):
+                raise ValueError("Invalid grant ID") from None
+            if len(set(ids)) != len(ids):
+                raise ValueError("Duplicate grant")
+            self.tool_grant_ids = ids
+        elif self.expected_capability_sha256 is not None:
+            raise ValueError("Capability quote requires a bundle")
+        if has_tools != self.confirm_workspace_read:
+            raise ValueError("Tool read confirmation must match the selected grants")
+        if has_tools and self.selected_references is not None:
+            raise ValueError("Select either references or read tool grants")
+        if self.confirm_image_manifest_sha256 and (has_tools or self.selected_references is not None
                                                    or not self.expected_context_sha256):
             raise ValueError("Confirm the image request with its quoted conversation context")
         if self.start_repair_after_scope and not self.prepare_repair_plan:
@@ -91,15 +109,28 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 raise HTTPException(404, "Conversation turn not found")
             work_kind = "repair" if payload.prepare_repair_plan else "task" if payload.save_proposed_task else None
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
-                    or payload.selected_references or payload.tool_grant_id):
+                    or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
                 raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
             if turn.run_id:
                 # The same turn can never request another paid execution.
                 run = session.get(ModelRunRow, turn.run_id)
-                if (not run or run.workspace_id != workspace_id or
+                if not run or run.workspace_id != workspace_id:
+                    raise HTTPException(409, "Queued request unavailable")
+                try:
+                    policy = checked_native_work_policy(run, turn=turn)
+                except ModelRunError:
+                    raise HTTPException(409, "Queued work policy unavailable") from None
+                if policy is not None:
+                    if (payload.tool_grant_id or payload.tool_grant_ids is None or
+                            set(payload.tool_grant_ids) != {str(pin.grant_id) for pin in policy.manifest.capabilities} or
+                            payload.expected_capability_sha256 != policy.manifest.sha256):
+                        raise HTTPException(409, "Capability bundle differs from the queued request")
+                elif payload.tool_grant_ids is not None:
+                    raise HTTPException(409, "Capability bundle differs from the queued request")
+                if (
                         run.reference_claims_json != canonical_claims(payload.selected_references) or
                         run.attachment_manifest_sha256 != payload.confirm_image_manifest_sha256 or
-                        run.tool_grant_id != (str(payload.tool_grant_id) if payload.tool_grant_id else None) or
+                        (policy is None and run.tool_grant_id != (str(payload.tool_grant_id) if payload.tool_grant_id else None)) or
                         budget_unit(run.budget_microcredits) != payload.unit or
                         (run.budget_microcredits or run.budget_microusd) != payload.confirmed_amount or
                         (payload.output_tokens is not None and
@@ -117,17 +148,26 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             if payload.start_repair_after_scope and not can_approve_repair(request, workspace_id):
                 raise HTTPException(403, "A workspace reviewer must authorize automatic repair coordination.")
             check_improvement_admission(session, workspace_id, tid, extra_context=(
-                payload.tool_grant_id or payload.selected_references or payload.confirm_image_manifest_sha256))
+                payload.tool_grant_id or payload.tool_grant_ids or payload.selected_references or payload.confirm_image_manifest_sha256))
             try:
                 scope = visible_project_scope(session, workspace_id, cid)
                 image_quote = quote_assistant_images(session, conversation, turn)
                 image_digest = image_quote['manifest_sha256'] if image_quote else None
                 if image_digest != payload.confirm_image_manifest_sha256:
                     raise HTTPException(409, "Confirm the current message's image inputs before starting")
+                capabilities = None
+                if payload.tool_grant_ids is not None:
+                    if image_digest:
+                        raise HTTPException(422, "Image input and capability bundles cannot be combined")
+                    capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
+                        cid, actor, payload.tool_grant_ids, lock=False)
+                    if capabilities.sha256 != payload.expected_capability_sha256:
+                        raise HTTPException(409, "Capability scope or limits changed; refresh the quote")
                 admission = admission_for_agent(session, workspace_id, conversation.agent_id,
                     tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
                     project_id=scope.project_id if scope else None, output_tokens=payload.output_tokens,
-                    default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS if image_digest else MAX_CHAT_OUTPUT_TOKENS)
+                    default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS if image_digest else MAX_CHAT_OUTPUT_TOKENS,
+                    capabilities=capabilities)
                 if (admission.capacity_revision != payload.expected_capacity_revision or
                         admission.price_revision != payload.expected_price_revision or
                         admission.currency != payload.unit or admission.reservation_amount != payload.confirmed_amount):
@@ -137,7 +177,9 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     admission.output_token_bound, admission.capacity_revision_id,
                     selected_references=payload.selected_references,
                     tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
-                    attachment_manifest_sha256=image_digest)
+                    attachment_manifest_sha256=image_digest,
+                    tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
+                    expected_capability_sha256=payload.expected_capability_sha256)
                 if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
