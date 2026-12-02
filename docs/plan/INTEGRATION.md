@@ -98,6 +98,12 @@ The accepted-card count is unchanged at 8/171. M2 has one accepted card (RUN-01)
 
 Main remains at `e0197fcdb9d608c71df74bd576756a1586ecf987`. The two M2 feature branches have merged ancestry in develop; no force-push or branch deletion was performed.
 
+## DEL-01 integration checkpoint
+
+[PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) merged into develop at `31a4dc6c9bda24062cac7684749d1db8a6560a8e`. Production implementation commits: `b2adc514ab549090e12da0e04ab25172e4a5045b` and `62034b1857da3aa5c226bb41ad31dd50106dc997`. The collection and native Run reference are integrated with existing source, review and authorization contracts. No new schema migration or external effects. DEL-01 remains in_progress pending Codex test source and API-unit/API-scope evidence.
+
+Current M2 ledger: one accepted card, three in progress, 32 not started. The M2 implementation status report identifies actual remaining coding work separately from acceptance. The implementation owner writes complete production code, integrates required consumers, maintains contracts and documentation, commits and merges. A partially implemented helper does not qualify as implementation completion. Codex owns test/build/CI execution and the associated receipts. The three M2 task branches have merged ancestry; main is not changed. No force-push or branch deletion is needed.
+
 ## Ongoing workflow
 
 1. Start every new task from the current develop head.

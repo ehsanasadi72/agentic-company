@@ -27,11 +27,11 @@ Codex should exercise existing preview/hash compatibility, exact initial worker 
 
 ## DEL-01 implementation handoff
 
-Implementation PR: [#37](https://github.com/ehsanasadi72/agentic-company/pull/37).
+Implementation PR: [#37](https://github.com/ehsanasadi72/agentic-company/pull/37). Merged into develop at `31a4dc6c9bda24062cac7684749d1db8a6560a8e`.
 
 The implementation registers GET /api/workspaces/{workspace_id}/deliveries using the existing read policy. It validates Workspace, Mission, Task and private Conversation relationships before selection, binds the bounded keyset cursor to the actor and complete filter scope, and projects six canonical output kinds. Managed bytes use their existing visibility and integrity checks. Patch/application and static/functional QA projections verify the recorded generation and distinguish artifact bytes, receipts and scoped review from functional success or release. Research eligibility reuses the existing citation/export authorization without generating Markdown or inventing a stored revision; the existing Run inspection uses the same reference. A revoked or changed source has no content link or success claim. Existing download/export endpoints retain their authority. No migration or external side effect is introduced.
 
-Production source has been written and integrated with the existing readers on the task branch. No tests, builds, validators or CI jobs were run by the implementation owner. Codex owns test-source coverage and API-unit/API-scope receipts for scope, cursor reuse, private/Project revocation, altered bytes or receipts, legacy missing links, exact review and export compatibility. The implementation is unverified until those checks run. DEL-02 owns actual document revision persistence and API-03 owns exact document decisions.
+Production source has been written, integrated with the existing readers and merged into develop. No tests, builds, validators or CI jobs were run by the implementation owner. Codex owns test-source coverage and API-unit/API-scope receipts for scope, cursor reuse, private/Project revocation, altered bytes or receipts, legacy missing links, exact review and export compatibility. The implementation is unverified until those checks run. DEL-02 owns actual document revision persistence and API-03 owns exact document decisions.
 
 ## Current ledger and next implementation
 
