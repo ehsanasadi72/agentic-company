@@ -122,6 +122,13 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if not run or run.workspace_id != workspace_id:
                     raise HTTPException(409, "Queued request unavailable")
                 try:
+                    run_snapshot = json.loads(run.config_snapshot_json)
+                except (TypeError, ValueError):
+                    raise HTTPException(409, "Queued model selection is unavailable") from None
+                if (run_snapshot.get("selection_preset", "default") != payload.model_preset or
+                        run_snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version):
+                    raise HTTPException(409, "Queued model preset differs from the confirmed selection")
+                try:
                     policy = checked_native_work_policy(run, turn=turn)
                 except ModelRunError:
                     raise HTTPException(409, "Queued work policy unavailable") from None
