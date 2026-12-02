@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import ConversationTurnRow, ModelRunCallRow, ModelRunRow
-from agentic_company.model_run_calls import call_rows
+from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.project_scope import visible_project_scope
 
@@ -191,7 +191,7 @@ def resume_context_message(session: Session, run: ModelRunRow, *, project_id: st
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
             parent.reference_claims_json != run.reference_claims_json or
             parent.reference_preview_sha256 != run.reference_preview_sha256 or
-            parent.dispatch_protocol != run.dispatch_protocol or
+            parent.dispatch_protocol != CALL_PROTOCOL or run.dispatch_protocol not in {None, CALL_PROTOCOL} or
             not _same_resume_authority(parent, run)):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
     checkpoint = build_resume_checkpoint(session, parent, project_id=project_id)
