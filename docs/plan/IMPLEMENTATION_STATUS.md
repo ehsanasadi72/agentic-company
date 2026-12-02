@@ -35,6 +35,16 @@ This document intentionally separates implementation completion from the canonic
 | UX-09 | Complete: short-lived server-authoritative readiness and actionable in-workspace remediation links | API-unit/API-scope and ready/blocked/forbidden/stale browser evidence |
 | GATE-01 | No additional product code is owned by this gate | Codex plan/API/scope/web/browser evidence and integrated user-journey review |
 
+## 2026-12-02 implementation follow-up
+
+The current P0 implementation follow-up is on `fix/p0-policy-and-summary-compat`, based on develop `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
+
+- The Company Constitution now checks parent-to-child ordering before platform-root presence. This preserves the explicit platform allow-set and does not widen policy authority.
+- The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
+- The previously observed CI failures were source-inspected. No tests, builds, browser checks, PostgreSQL checks, plan validators or CI jobs were run by the implementation owner. Codex must execute the required checks against the exact merged commit and record receipts.
+
+These are implementation corrections only. The canonical acceptance statuses below remain unchanged until qualifying evidence is recorded.
+
 ## Canonical acceptance ledger
 
 The official ledger remains unchanged in meaning:
