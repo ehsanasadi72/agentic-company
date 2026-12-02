@@ -15,9 +15,9 @@ from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
 from agentic_company.db import (
     AssistantActionReceiptRow, Base, ConversationRow, ConversationTurnRow,
     ManagedArtifactRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow,
-    ModelRunCallRow, ModelRunRow, ProjectMissionLinkRow, ProjectRow,
-    ProjectTaskLinkRow,
+    ModelRunRow, ProjectMissionLinkRow, ProjectRow, ProjectTaskLinkRow,
 )
+from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.conversations import principal, valid_text
 from agentic_company.managed_artifacts import verified_content, visible_artifact
 from agentic_company.project_scope import ProjectScopeError, require_project_member
@@ -220,6 +220,10 @@ def _document_access(session, output: MissionDocumentOutputRow, actor: str, *, a
                 task.plan_sha256 != output.task_plan_sha256):
             raise HTTPException(404, "Document source changed")
     _require_project_access(session, output, actor)
+    if output.created_by != "local-operator":
+        owner_member = session.get(WorkspaceMemberRow, (output.workspace_id, output.created_by))
+        if owner_member is None:
+            return {"available": False, "reason": "source_owner_revoked"}
     current = _current_source_snapshot(session, output)
     if current is None:
         return {"available": False, "reason": "source_changed"}
@@ -233,7 +237,9 @@ def authorize_document_artifact(session, artifact: ManagedArtifactRow, actor: st
         MissionDocumentOutputRow.artifact_id == artifact.id,
     )).all()
     for output in rows:
-        _document_access(session, output, actor, artifact=artifact)
+        access = _document_access(session, output, actor, artifact=artifact)
+        if not access["available"]:
+            raise HTTPException(404, "Document not found")
 
 
 def _output_view(session, output: MissionDocumentOutputRow, actor: str) -> dict:
@@ -330,9 +336,18 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             ).with_for_update())
             conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
             run = session.get(ModelRunRow, turn.run_id) if turn and turn.run_id else None
-            reservation = session.get(ModelBudgetReservationRow, run.id) if run else None
-            if (not turn or turn.state != "completed" or not turn.response_text or
-                    _hash(turn.response_text.encode("utf-8")) != payload.expected_response_sha256 or
+            reservation = session.scalar(select(ModelBudgetReservationRow).where(
+                ModelBudgetReservationRow.workspace_id == workspace_id,
+                ModelBudgetReservationRow.run_id == run.id,
+            )) if run else None
+            if not turn or turn.state != "completed" or not turn.response_text:
+                raise HTTPException(409, "A completed native response is required")
+            try:
+                valid_text(turn.response_text)
+                response_sha256 = _hash(turn.response_text.encode("utf-8"))
+            except (ValueError, UnicodeError):
+                raise HTTPException(409, "Native response text is not valid UTF-8") from None
+            if (response_sha256 != payload.expected_response_sha256 or
                     not conversation or conversation.workspace_id != workspace_id or
                     conversation.owner_principal_id != actor or not run or run.workspace_id != workspace_id or
                     run.state != "completed" or not reservation or reservation.workspace_id != workspace_id or
