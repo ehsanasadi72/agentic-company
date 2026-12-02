@@ -5,7 +5,7 @@ from decimal import Decimal
 import re
 from uuid import uuid4
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 from agentic_company.db_role_policy import check_process_role_privileges
@@ -581,6 +581,8 @@ class ModelRunRow(Base):
     dispatch_protocol: Mapped[int | None] = mapped_column(Integer)
     state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued")
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    stop_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    stop_reason: Mapped[str | None] = mapped_column(String(24), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
