@@ -5,7 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import (ConversationTurnRow, ModelBudgetRow, ModelPriceRevisionRow,
-                         ModelRunRow)
+                         ModelRunRow, NativeDecisionRow)
+from agentic_company.native_decisions import (
+    NativeDecision, persist_native_decision, repeated_input_request, same_native_decision,
+)
 from agentic_company.grounded_response import GroundedResponse, has_conflict_evidence
 from agentic_company.model_budgets import settle_model_budget
 from agentic_company.model_prices import MAX_TOKENS, estimate_revision_cost
@@ -104,7 +107,9 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
                               turn_id: str, response_text: str | None, input_tokens: int,
                               output_tokens: int, *,
                               grounding: GroundedResponse | None = None,
-                              withheld: Literal["REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"] | None = None,
+                              decision: NativeDecision | None = None,
+                              withheld: Literal["REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
+                                                "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"] | None = None,
                               usage_steps: tuple[tuple[int, int], ...] | None = None,
                               received_call: int | None = None) -> ModelRunRow:
     """Settle a known provider result and its linked turn in one DB transaction.
@@ -125,9 +130,14 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
             response_text.encode("utf-8")
         except UnicodeError:
             raise ModelRunError("RESULT_INVALID") from None
-    elif (withheld not in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"} or response_text is not None or
+    elif (withheld not in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
+                                  "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"} or response_text is not None or
           (withheld == "REFERENCE_INVALID" and grounding != GroundedResponse("", "unverified", "[]")) or
-          (withheld in {"TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"} and grounding is not None)):
+          (withheld in {"TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID", "NATIVE_DECISION_INVALID",
+                        "NATIVE_DECISION_REPEAT_LIMIT"} and grounding is not None)):
+        raise ModelRunError("RESULT_INVALID")
+    if decision is not None and (withheld is not None or grounding is not None or
+                                 response_text != decision.display_text):
         raise ModelRunError("RESULT_INVALID")
     run_id, turn_id = _uuid(run_id), _uuid(turn_id)
     budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
@@ -138,6 +148,8 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
     if not budget or not run or not turn:
         raise ModelRunError("RESULT_TARGET_NOT_FOUND")
     if (run.reference_claims_json is None) != (grounding is None):
+        raise ModelRunError("RESULT_GROUNDING_MISMATCH")
+    if decision is not None and run.reference_claims_json is not None:
         raise ModelRunError("RESULT_GROUNDING_MISMATCH")
     if withheld == "TOOL_SOURCE_INVALID" and (not run.tool_grant_id or not usage_steps or len(usage_steps) < 2):
         raise ModelRunError("RESULT_USAGE_STEPS_INVALID")
@@ -156,21 +168,44 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
             raise ModelRunError("RESULT_GROUNDING_INVALID")
     if run.state == "completed" and turn.state == "completed":
         steps_json = _serialized_usage_steps(input_tokens, output_tokens, usage_steps)
+        existing_decision = session.get(NativeDecisionRow, (workspace_id, turn_id))
+        repeat_limited = (
+            turn.blocked_reason == "NATIVE_DECISION_REPEAT_LIMIT" and decision is not None and
+            response_text == decision.display_text and withheld is None and existing_decision is None
+        )
+        expected_response = None if repeat_limited else response_text
+        expected_withheld = "NATIVE_DECISION_REPEAT_LIMIT" if repeat_limited else (withheld or "")
+        expected_decision = None if repeat_limited else decision
         if (run.input_tokens_used == input_tokens and run.output_tokens_used == output_tokens and
-                turn.response_text == response_text and
-                turn.blocked_reason == (withheld or "") and
+                turn.response_text == expected_response and turn.blocked_reason == expected_withheld and
                 run.usage_steps_json == steps_json and
                 turn.grounding_state == (grounding.state if grounding else None) and
-                turn.response_evidence_json == (grounding.evidence_json if grounding else None)):
+                turn.response_evidence_json == (grounding.evidence_json if grounding else None) and
+                same_native_decision(existing_decision, expected_decision, run, turn)):
             return run
         raise ModelRunError("RESULT_CONFLICT")
     if (run.state != "dispatching" or turn.state != "queued" or turn.response_text is not None or
             not run.price_revision_id):
         raise ModelRunError("RESULT_NOT_ELIGIBLE")
+    if session.get(NativeDecisionRow, (workspace_id, turn_id)) is not None:
+        raise ModelRunError("RESULT_NOT_ELIGIBLE")
+    if decision is not None and repeated_input_request(session, workspace_id, turn.conversation_id, decision):
+        decision = None
+        response_text = None
+        withheld = "NATIVE_DECISION_REPEAT_LIMIT"
     if run.dispatch_protocol == CALL_PROTOCOL and received_call is not None:
         usage = usage_steps[received_call - 1] if usage_steps else (input_tokens, output_tokens)
         finish_model_call(session, run, received_call, usage)
+    decision_record = None
+    if decision is not None:
+        decision_json, decision_sha256 = persist_native_decision(decision, run, turn)
+        decision_record = NativeDecisionRow(
+            workspace_id=workspace_id, turn_id=turn_id, run_id=run_id, kind=decision.kind,
+            schema_version=1, decision_json=decision_json, decision_sha256=decision_sha256,
+        )
     settle_dispatched_model_usage(session, run, input_tokens, output_tokens, usage_steps=usage_steps)
+    if decision_record is not None:
+        session.add(decision_record)
     turn.response_text = response_text
     turn.grounding_state = grounding.state if grounding else None
     turn.response_evidence_json = grounding.evidence_json if grounding else None
