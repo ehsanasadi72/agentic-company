@@ -150,3 +150,20 @@ After the merge, 18 historical non-release refs were fast-forwarded to the new d
 The two squash-merged source refs were connected to current develop with explicit merge commits, without force-updating shared history: `fix/p0-policy-and-summary-compat` at `22876fc7cfe409220d9ac1eb4a51208351343772` and `docs/p0-post-merge-housekeeping` at `0d852c2bfd9477b1c4593f05328bf7ec463db237`. Both merge commits use the current develop tree `717bde69e7d52eea696f6b60363661c0ab680372` and include the exact develop head as a parent, so their file trees match develop. The two refs are retained as PR provenance; branch deletion was not available in the connected branch-management operations. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`.
 
 The PR used `[skip ci]` by design. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run. Codex owns validation of the exact merged SHA.
+
+
+## Final branch alignment after documentation follow-ups — 2026-12-02
+
+Documentation follow-ups [PR #43](https://github.com/ehsanasadi72/agentic-company/pull/43) and [PR #44](https://github.com/ehsanasadi72/agentic-company/pull/44) were merged into develop at `53522329b82b7b09eef8b7fcbb161b2af3bb4196` and `89dc03f15cab0db0eeb2db19f20da96b47c71b9a`, respectively.
+
+After the final documentation merge, the same 18 historical aliases were fast-forwarded without force to `89dc03f15cab0db0eeb2db19f20da96b47c71b9a`. The three squash-merged source refs were also connected to that exact develop tree with non-force merge commits:
+
+| Source ref | Alignment commit | Tree |
+| --- | --- | --- |
+| `fix/p0-policy-and-summary-compat` | `fd0456228e2b5faaff1ac194e6dcd122068d35ad` | `0c710e0618386c0ddabbde2c70ec296d2cdce59a` |
+| `docs/p0-post-merge-housekeeping` | `be7ca0332abbc53b67d67bb472eead198d6f2218` | `0c710e0618386c0ddabbde2c70ec296d2cdce59a` |
+| `docs/record-squash-branch-alignment` | `1599dc8ccabcf88740c9dd7c8a8b86a999894499` | `0c710e0618386c0ddabbde2c70ec296d2cdce59a` |
+
+Each retained source ref has zero file differences from current develop; its extra commits preserve the squash-merged source history and connect it to the current integration tree. No force update was used. The repository has no open PRs after these merges. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`.
+
+Branch deletion was not available in the connected branch-management operations, so the three merged PR source refs are retained as tree-identical provenance refs rather than destructively removed. All 18 historical aliases point directly at develop. The PRs used `[skip ci]`; Codex still owns all validation on the exact current develop SHA.
