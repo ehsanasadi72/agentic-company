@@ -58,7 +58,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    views = _drop_sqlite_views()
     bind = op.get_bind()
     if bind.exec_driver_sql(
         "SELECT 1 FROM model_runs WHERE resume_from_run_id IS NOT NULL OR resume_checkpoint_sha256 IS NOT NULL LIMIT 1"
@@ -68,6 +67,7 @@ def downgrade() -> None:
         "SELECT 1 FROM model_run_calls WHERE tool_call_id IS NOT NULL OR tool_invocation_id IS NOT NULL LIMIT 1"
     ).first():
         raise RuntimeError("Cannot downgrade while native tool-call checkpoints exist")
+    views = _drop_sqlite_views()
     with op.batch_alter_table("model_run_calls") as batch:
         batch.drop_constraint("ck_model_call_tool_proposal_pair", type_="check")
         batch.drop_column("tool_invocation_id")
