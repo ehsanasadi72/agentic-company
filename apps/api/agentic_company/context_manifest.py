@@ -115,7 +115,7 @@ def admitted_context_manifest(session, workspace_id: str, turn, run, actor: str)
         "schema_version": SCHEMA_VERSION, "kind": "admitted_initial_context",
         "state": "unavailable", "scope": {}, "items": [], "exclusions": [],
         "model_context_granted": False,
-        "subsequent_tool_context": "not_projected",
+        "subsequent_tool_context": "not_recorded",
     }
     if turn.workspace_id != workspace_id or run.workspace_id != workspace_id or turn.run_id != run.id:
         return result

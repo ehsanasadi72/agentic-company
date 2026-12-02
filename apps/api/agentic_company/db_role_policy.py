@@ -245,7 +245,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
             ("security_workspace_members", "UPDATE", {"workspace_id": False, "principal_id": False,
                 "subject": False, "role": False, "worker_lock": True}),
             ("model_run_calls", "UPDATE", {"run_id": False, "workspace_id": False, "sequence": False,
-                "started_at": False, "state": True, "input_tokens": True, "output_tokens": True, "finished_at": True}),
+                "started_at": False, "context_manifest_json": False, "context_manifest_sha256": False,
+                "state": True, "input_tokens": True, "output_tokens": True, "finished_at": True}),
         ):
             for column, expected in columns.items():
                 cursor.execute("SELECT has_column_privilege(current_user, %s, %s, %s)",

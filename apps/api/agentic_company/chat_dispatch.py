@@ -124,7 +124,21 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 image_input = True
             if bundle_policy is not None and bundle_policy.remaining_seconds() < 5:
                 raise ModelRunError("NATIVE_POLICY_EXPIRED")
-            start_model_call(session, workspace_id, run_id, 1)
+            per_call_input = input_bound // call_limit
+            per_call_output = output_bound // call_limit
+            payload = {"model": config.model_id, "messages": messages,
+                       "max_completion_tokens": per_call_output, "stream": False}
+            if config.reasoning_effort != "none":
+                payload["reasoning_effort"] = config.reasoning_effort
+            if bundle_policy is not None or tool_key:
+                payload["tools"] = [function_schema(key) for key in offered_keys] if bundle_policy is not None else [function_schema(tool_key)]
+                payload["tool_choice"] = "auto"
+                payload["parallel_tool_calls"] = False
+            context_kind = "conversation"
+            if run.prompt_skill_pins_json is not None:
+                context_kind = json.loads(run.prompt_skill_pins_json)["scope"]
+            start_model_call(session, workspace_id, run_id, 1,
+                             context_payload=payload, context_kind=context_kind)
     except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
             ProjectScopeError, ModelCallError) as error:
         if getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
@@ -138,17 +152,6 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         with factory.begin() as session:
             released = mark_model_pre_send_failure(session, workspace_id, run_id, blocked_reason=reason)
         return ChatDispatchOutcome("blocked" if released else "unknown", run_id, reason)
-    per_call_input = input_bound // call_limit
-    per_call_output = output_bound // call_limit
-    payload = {"model": config.model_id,
-               "messages": messages,
-               "max_completion_tokens": per_call_output, "stream": False}
-    if config.reasoning_effort != "none":
-        payload["reasoning_effort"] = config.reasoning_effort
-    if bundle_policy is not None or tool_key:
-        payload["tools"] = [function_schema(key) for key in offered_keys] if bundle_policy is not None else [function_schema(tool_key)]
-        payload["tool_choice"] = "auto"
-        payload["parallel_tool_calls"] = False
     sending_call = 1
     response_received = False
     deadline = time.monotonic() + config.timeout_seconds * 2 + 5
@@ -260,10 +263,11 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     next_tool = "auto" if next_call < call_limit and offered_keys else "none"
                 else:
                     next_tool = "auto" if next_call < call_limit and grant.used_calls < grant.max_calls else "none"
-                start_model_call(session, workspace_id, run_id, next_call)
-            payload = {**payload, "messages": messages, "tool_choice": next_tool}
-            if bundle_policy is not None and next_tool == "auto":
-                payload["tools"] = [function_schema(key) for key in offered_keys]
+                payload = {**payload, "messages": messages, "tool_choice": next_tool}
+                if bundle_policy is not None and next_tool == "auto":
+                    payload["tools"] = [function_schema(key) for key in offered_keys]
+                start_model_call(session, workspace_id, run_id, next_call,
+                                 context_payload=payload, context_kind=context_kind)
             sending_call, response_received = next_call, False
             timeout = min(config.timeout_seconds, int(remaining))
 

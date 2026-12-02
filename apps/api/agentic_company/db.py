@@ -597,6 +597,8 @@ class ModelRunCallRow(Base):
             "(state = 'recorded' AND finished_at IS NOT NULL AND input_tokens IS NOT NULL "
             "AND output_tokens IS NOT NULL AND input_tokens >= 0 AND output_tokens >= 0)",
             name="ck_model_run_call_receipt"),
+        CheckConstraint("(context_manifest_json IS NULL) = (context_manifest_sha256 IS NULL)",
+                        name="ck_model_call_context_pair"),
     )
     run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -607,6 +609,8 @@ class ModelRunCallRow(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                  default=lambda: datetime.now(timezone.utc))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    context_manifest_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    context_manifest_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class ModelPriceRevisionRow(Base):

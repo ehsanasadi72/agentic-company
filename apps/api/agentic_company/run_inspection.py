@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 
 from agentic_company.conversation_turns import view as turn_view
 from agentic_company.context_manifest import admitted_context_manifest
+from agentic_company.call_context import authorized_call_contexts
 from agentic_company.conversations import principal
 from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
 from agentic_company.model_runs import ModelRunError, cancel_unstarted_model_run
@@ -118,6 +119,9 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 ToolInvocationRow.workspace_id == workspace_id,
                 ToolInvocationRow.run_id == run.id)
                 .order_by(ToolInvocationRow.created_at, ToolInvocationRow.id).limit(51)).all()
+            context = admitted_context_manifest(session, workspace_id, turn, run, owner)
+            context["calls"] = authorized_call_contexts(session, run, model_calls, context)
+            context["subsequent_tool_context"] = "recorded_when_available"
             return {
                 'id': run.id, 'state': run.state, 'turn_state': turn.state,
                 'blocked_reason': turn.blocked_reason,
@@ -139,7 +143,7 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 },
                 'tool_calls': [_tool_receipt(call) for call in calls[:50]],
                 'tool_calls_truncated': len(calls) > 50,
-                'context_manifest': admitted_context_manifest(session, workspace_id, turn, run, owner),
+                'context_manifest': context,
                 'native': model_run_view(session, workspace_id, turn, run, owner, calls=model_calls,
                     reservation=reservation, unknown_close=unknown_close, can_edit=can_edit),
             }
