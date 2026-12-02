@@ -48,6 +48,7 @@ class MissionContractRevisionRow(Base):
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    original_request: Mapped[str] = mapped_column(Text, nullable=False)
     request_key: Mapped[str] = mapped_column(String(36), nullable=False)
     parent_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
     source_plan_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -399,7 +400,8 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             encoded = _canonical(payload.contract.model_dump(mode="json")).decode("utf-8")
             digest = _hash(encoded.encode("utf-8"))
             if existing:
-                if (existing.mission_id != mission_id or existing.source_plan_sha256 != payload.source_plan_sha256 or
+                if (existing.mission_id != mission_id or existing.source_plan_sha256 != plan_sha or
+                        existing.source_plan_sha256 != payload.source_plan_sha256 or
                         existing.contract_sha256 != digest or existing.created_by != actor):
                     raise HTTPException(409, "Contract request ID already used for different content")
                 return {"id": existing.id, "revision": existing.revision,
@@ -422,7 +424,7 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 raise HTTPException(409, "The preceding contract revision still requires review")
             row = MissionContractRevisionRow(
                 workspace_id=workspace_id, mission_id=mission_id, revision=latest_revision + 1,
-                request_key=str(payload.request_id), parent_revision=payload.parent_revision,
+                original_request=mission.objective, request_key=str(payload.request_id), parent_revision=payload.parent_revision,
                 source_plan_sha256=plan_sha, contract_sha256=digest, contract_json=encoded,
                 coverage_json=None, state="draft", change_summary=payload.change_summary,
                 created_by=actor,
