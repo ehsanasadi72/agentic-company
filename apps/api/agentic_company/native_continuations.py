@@ -76,7 +76,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
     recorded_calls = tuple(call for call in calls if call.state == "recorded")
     not_sent_calls = tuple(call for call in calls if call.state == "not_sent")
     if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
-            (not_sent_calls and calls[-1] is not_sent_calls[0]) is False and bool(not_sent_calls) or
+            (bool(not_sent_calls) and (not calls or calls[-1].id != not_sent_calls[0].id)) or
             any(call.state not in {"recorded", "not_sent"} or not call.context_manifest_json or
                 not call.context_manifest_sha256 for call in calls)):
         if calls or steps:
