@@ -18,6 +18,9 @@ from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.grounded_response import GroundedResponse, parse_grounded_response
 from agentic_company.model_run_calls import ModelCallError, run_call_limit, start_model_call
 from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
+from agentic_company.native_decisions import (
+    NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
+)
 from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_run, mark_model_outcome_unknown,
                                  mark_model_pre_send_failure)
 from agentic_company.model_tool_step import execute_read_tool_step
@@ -112,7 +115,21 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 reference_owner = conversation.owner_principal_id
             else:
                 messages = [{"role": item.role, "content": item.content} for item in current.items]
-            messages = checked_run_prompt_skills(session, run).messages(messages, input_bound // call_limit)
+            per_call_input = input_bound // call_limit
+            prompt_reserve = max(128, (len(NATIVE_DECISION_SYSTEM_PROMPT.encode("utf-8")) + 3) // 4)
+            messages = checked_run_prompt_skills(session, run).messages(
+                messages, max(1, per_call_input - prompt_reserve))
+            messages = list(messages)
+            system_index = next((index for index, item in enumerate(messages)
+                                 if item.get("role") != "system"), len(messages))
+            messages.insert(system_index, {
+                "role": "system",
+                "content": NATIVE_DECISION_SYSTEM_PROMPT,
+            })
+            request_size = len(json.dumps(
+                messages, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            if request_size > max(0, per_call_input * 4 - 512):
+                raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
             config = resolve_agent_model(session, workspace_id, run.agent_id)
             if json.dumps(config.public_snapshot(), sort_keys=True,
                           separators=(",", ":")) != run.config_snapshot_json:
@@ -124,7 +141,6 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 image_input = True
             if bundle_policy is not None and bundle_policy.remaining_seconds() < 5:
                 raise ModelRunError("NATIVE_POLICY_EXPIRED")
-            per_call_input = input_bound // call_limit
             per_call_output = output_bound // call_limit
             payload = {"model": config.model_id, "messages": messages,
                        "max_completion_tokens": per_call_output, "stream": False}
@@ -142,7 +158,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
     except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
             ProjectScopeError, ModelCallError) as error:
         if getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
-                                             "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED"}:
+                                             "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
+                                             "NATIVE_DECISION_CONTEXT_TOO_LARGE"}:
             reason = error.code
         elif isinstance(error, ProjectScopeError):
             reason = "PROJECT_SCOPE_INVALID"
@@ -277,6 +294,13 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         if result.input_tokens > input_bound or result.output_tokens > output_bound:
             raise ModelRunError("USAGE_EXCEEDS_BOUND")
         grounding = parse_grounded_response(result.content, preview) if has_references else None
+        native_decision = None
+        native_decision_invalid = False
+        if not has_references:
+            try:
+                native_decision = parse_native_decision(result.content)
+            except NativeDecisionError:
+                native_decision_invalid = True
         with factory.begin() as session:
             withheld = None
             if visible_project_scope(session, workspace_id, conversation_id):
@@ -314,10 +338,19 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                                                          json.dumps(usage_steps, separators=(",", ":")),
                                                          project_id=project_id):
                     withheld = "TOOL_SOURCE_INVALID"
+            if native_decision_invalid and withheld is None:
+                withheld = "NATIVE_DECISION_INVALID"
+            response_text = (
+                None if withheld else
+                native_decision.display_text if native_decision is not None else
+                grounding.text if grounding is not None else result.content
+            )
             finalize_conversation_run(session, workspace_id, run_id, turn_id,
-                                      None if withheld else grounding.text if grounding else result.content,
+                                      response_text,
                                       result.input_tokens, result.output_tokens,
-                                      grounding=grounding, withheld=withheld, usage_steps=usage_steps,
+                                      grounding=grounding,
+                                      decision=native_decision if withheld is None else None,
+                                      withheld=withheld, usage_steps=usage_steps,
                                       received_call=sending_call)
         return ChatDispatchOutcome("completed", run_id)
     except ProviderEgressError as error:
