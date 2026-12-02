@@ -11578,12 +11578,12 @@
     },
     "UX-07": {
       "status": "in_progress",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
-      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
+      "branch": "fix/session-scoped-assistant-drafts",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/48",
+      "commit": "5e952673a1a31dcd7b20c86b15d57be0c47284e8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implementation complete: shared Home/Assistant composer presentation retains existing private draft ownership and request IDs. Drafts now survive same-identity session/permission refreshes while AccessProvider remounts on identity/workspace changes; multi-file failure, setup detour, ambiguous request and session-expiry evidence remains Codex-owned."
+      "notes": "Implementation correction: the private draft scope now includes the authenticated read-context generation. Session/read-context invalidation clears retained text, attachments and pending request metadata; same-identity permission refreshes preserve drafts because they do not advance that generation. Identity and Workspace isolation remain. Codex web/browser evidence is pending."
     },
     "UX-09": {
       "status": "in_progress",
