@@ -11,6 +11,8 @@ M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c
 
 The three initial implementation cards depend only on previously accepted FND-02 and, for CTX-01/DEL-01, RUN-01. The other M2 cards follow their actual dependencies in program.json/backlog.json. M0/M1 acceptance remains pending; dependent UX and assurance cards must not be reported dependency-ready merely because their code exists.
 
+Implementation PR: [#35](https://github.com/ehsanasadi72/agentic-company/pull/35).
+
 ## TOOL-01 handoff
 
 The implementation uses the existing ToolGrantRow, ToolInvocationRow, Knowledge policy and Project authority services. It introduces no migration, external API, credential store or new grant. The manifest is bounded by the existing model-call limit. Its digest is for server-side admission binding, not a bearer token. Current single-grant requests continue through their existing path. Multi-tool requests are not enabled until RUN-02 and RUN-03 integrate the new contract.

@@ -12946,9 +12946,9 @@
     "TOOL-01": {
       "status": "in_progress",
       "branch": "feat/m2-tool-01-capabilities",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/35",
       "commit": "11523a145155b26ea8a95aecb26c1fb603494039",
-      "local_reason": "Focused TOOL-01 implementation branch; pull request and integration pending.",
+      "local_reason": null,
       "evidence": [],
       "notes": "Internal v1 capability bundle and scoped dispatch resolver implemented in run_capabilities.py; single-grant compatibility preserved by leaving the existing admission and invocation path unchanged. RUN-02 must persist and bind the manifest, RUN-03 must integrate multi-tool dispatch. Regression test source and API-unit/API-scope/PostgreSQL evidence remain pending Codex. No runtime or acceptance claim."
     },
