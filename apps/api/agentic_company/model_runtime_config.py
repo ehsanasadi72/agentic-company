@@ -178,6 +178,17 @@ def resolve_agent_model(session: Session, workspace_id: str, agent_id: str, *,
     )
 
 
+def run_selection_preset(run) -> str:
+    try:
+        snapshot = json.loads(run.config_snapshot_json)
+    except (TypeError, ValueError):
+        raise ModelResolutionError("RUN_CONFIG_CHANGED") from None
+    preset = snapshot.get("selection_preset", "default")
+    if not isinstance(preset, str) or preset not in {"default", *PRESET_KEYS}:
+        raise ModelResolutionError("MODEL_PRESET_INVALID")
+    return preset
+
+
 def lock_and_resolve_agent_model(session: Session, workspace_id: str, agent_id: str, *,
                                  selection_preset: str = "default") -> ModelRuntimeConfig:
     """Lock the selected provider/profile/binding/preset until dispatch claim commits."""
