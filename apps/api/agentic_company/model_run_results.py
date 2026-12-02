@@ -252,5 +252,8 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
     settle_dispatched_model_usage(session, run, sum(step[0] for step in steps), sum(step[1] for step in steps),
                                   usage_steps=steps, completion_reason=reason, terminal_state=terminal_state)
     turn.state = "blocked" if terminal_state in {"paused", "cancelled"} else "completed"
-    turn.blocked_reason = reason
+    turn.blocked_reason = (
+        "RESUME_REVIEW_REQUIRED" if terminal_state == "paused" and run.resume_from_run_id is not None
+        else reason
+    )
     return True
