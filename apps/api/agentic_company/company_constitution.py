@@ -100,7 +100,7 @@ def intersect_policy_layers(layers: tuple[PolicyLayer, ...] | list[PolicyLayer])
     # The platform root must define the maximum action universe. A child
     # allow-set cannot become an authority source when the root is unbounded.
     if layers[0].allow_actions is None:
-        raise ValueError("The platform policy layer must declare an explicit allow-set")
+        raise ValueError("The platform policy layer must declare an explicit parent allow-set")
     allow_sets = [layer.allow_actions for layer in layers if layer.allow_actions is not None]
     allowed = frozenset.intersection(*allow_sets)
     denied = frozenset(action for layer in layers for action in layer.deny_actions)
