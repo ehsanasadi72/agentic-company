@@ -39,13 +39,14 @@ This document intentionally separates implementation completion from the canonic
 
 The P0 implementation follow-up was merged through [PR #42](https://github.com/ehsanasadi72/agentic-company/pull/42) into develop at `684ee482d9cdbf319ddf426e5c825f073fa27b23`. The implementation branch was based on `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
 
-The current develop integration checkpoint is `98e54e38a90e14b52aa7c98e1bb8c2493a6f3eed` after documentation-only PRs #43–#47. The P0 code candidate remains `684ee482d9cdbf319ddf426e5c825f073fa27b23`; no product-code acceptance or test evidence was added by those follow-ups.
+The PR #47 documentation checkpoint was `98e54e38a90e14b52aa7c98e1bb8c2493a6f3eed` after PRs #43–#47. Subsequent implementation corrections were merged through [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) at `b0955d684b5b5144553dcbcf0d73729af8326030` (UX-07 private-draft session boundary) and [PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) at `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4` (SQLite migration 0104 view preservation and explicit parent allow-set error). The current P0 code candidate is `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`; acceptance and exact-head test evidence remain pending.
 
 - The Company Constitution now checks parent-to-child ordering before platform-root presence. This preserves the explicit platform allow-set and does not widen policy authority.
 - The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
 - The previously observed CI failures were source-inspected. No tests, builds, browser checks, PostgreSQL checks, plan validators or CI jobs were run by the implementation owner. Codex must execute the required checks against the exact merged commit and record receipts.
 
 - UX-07 follow-up in [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) adds the authenticated read-context generation to private Assistant draft scope. Session invalidation clears private draft state; same-identity permission refreshes preserve it. Source commit: `5e952673a1a31dcd7b20c86b15d57be0c47284e8`. The implementation remains separate from acceptance; exact-head web/browser evidence remains pending.
+- RUN-02 follow-up in [PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) preserves `mission_plan_model_outcomes` around SQLite migration 0104 table rebuilds and aligns the missing-parent allow-set error contract. Source migration commit: `ec0ca681dcfc002c1c5b9f9fc3b975b0a410b947`. Empty/populated migration and API-unit evidence remain Codex-owned.
 
 These are implementation corrections only. The canonical acceptance statuses below remain unchanged until qualifying evidence is recorded.
 
