@@ -31,6 +31,8 @@ from agentic_company.runtime_prompt_skills import checked_run_prompt_skills
 from agentic_company.tool_invocation import completed_read_context_is_current
 from agentic_company.tool_registry import function_name, function_schema
 from agentic_company.project_scope import ProjectScopeError, validate_project_run, visible_project_scope
+from agentic_company.native_work_policy import checked_native_work_policy
+from agentic_company.run_capabilities import eligible_tool_keys
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         return ChatDispatchOutcome("blocked" if cancelled else "not_claimed", run_id, error.code)
     # Recheck access from a new transaction after the dispatch claim commits.
     tool_key = None
+    bundle_policy = None
+    offered_keys = ()
+    grant_ids = {}
     image_input = False
     try:
         with factory.begin() as session:
@@ -88,7 +93,13 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 raise ModelRunError("CHAT_CONTEXT_CHANGED")
             actor, conversation_id, message_id = conversation.owner_principal_id, conversation.id, turn.message_id
             grant = None
-            if tool_grant_id:
+            bundle_policy = checked_native_work_policy(run, turn=turn, require_current=True)
+            if bundle_policy is not None:
+                offered_keys = eligible_tool_keys(session, run, bundle_policy.manifest, require_initial=True)
+                if not offered_keys:
+                    raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
+                grant_ids = {pin.tool_key: str(pin.grant_id) for pin in bundle_policy.manifest.capabilities}
+            elif tool_grant_id:
                 grant = require_active_chat_grant(session, workspace_id, run.agent_id, tool_grant_id)
                 tool_key = grant.tool_key
             scope = validate_project_run(session, workspace_id, run_id, conversation_id, actor, grant=grant)
@@ -111,6 +122,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 messages[-1] = {"role": "user", "content": [
                     {"type": "text", "text": messages[-1]["content"]}, *images]}
                 image_input = True
+            if bundle_policy is not None and bundle_policy.remaining_seconds() < 5:
+                raise ModelRunError("NATIVE_POLICY_EXPIRED")
             start_model_call(session, workspace_id, run_id, 1)
     except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
             ProjectScopeError, ModelCallError) as error:
@@ -132,13 +145,15 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                "max_completion_tokens": per_call_output, "stream": False}
     if config.reasoning_effort != "none":
         payload["reasoning_effort"] = config.reasoning_effort
-    if tool_key:
-        payload["tools"] = [function_schema(tool_key)]
+    if bundle_policy is not None or tool_key:
+        payload["tools"] = [function_schema(key) for key in offered_keys] if bundle_policy is not None else [function_schema(tool_key)]
         payload["tool_choice"] = "auto"
         payload["parallel_tool_calls"] = False
     sending_call = 1
     response_received = False
     deadline = time.monotonic() + config.timeout_seconds * 2 + 5
+    if bundle_policy is not None:
+        deadline = time.monotonic() + min(bundle_policy.max_wall_seconds, bundle_policy.remaining_seconds())
     timeout = config.timeout_seconds
     try:
         usage = []
@@ -147,6 +162,12 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         call_ids = set()
         while True:
             input_options = {"image_input": True} if image_input else {}
+            if bundle_policy is not None:
+                remaining = min(deadline - time.monotonic(), bundle_policy.remaining_seconds())
+                if remaining < 5:
+                    # No outbound request for this already committed send fence.
+                    raise ProviderEgressError("NATIVE_POLICY_EXPIRED", outcome_unknown=False)
+                timeout = min(timeout, int(remaining))
             response = send(config.base_url, config.api_key, payload, timeout_seconds=timeout, **input_options)
             response_received = True
             if (payload.get("tool_choice") != "auto" or not isinstance(response, dict) or
@@ -158,7 +179,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 break
 
             proposal = parse_read_tool_proposal(response, config.model_id,
-                                                response_model_id=config.response_model_id, tool_key=tool_key)
+                                                response_model_id=config.response_model_id, tool_key=tool_key,
+                                                allowed_tool_keys=offered_keys if bundle_policy is not None else None)
             with factory.begin() as session:
                 record_partial_model_usage(session, workspace_id, run_id,
                     proposal.input_tokens, proposal.output_tokens, sequence=sending_call)
@@ -169,9 +191,28 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 raise ModelRunError("TOOL_CALL_REPEATED")
             signatures.add(signature)
             call_ids.add(proposal.call_id)
+            selected_grant_id = grant_ids[proposal.tool_key] if bundle_policy is not None else tool_grant_id
             with factory.begin() as session:
-                tool_message = execute_read_tool_step(session, workspace_id, run_id, tool_grant_id, proposal)
-            read_results.append((proposal, tool_message))
+                if bundle_policy is not None:
+                    # The prior send's membership check does not authorize a new tool read.
+                    current = reauthorize_and_build_chat_transcript(session, settings, actor,
+                        workspace_id, conversation_id, message_id)
+                    run = session.get(ModelRunRow, run_id, populate_existing=True)
+                    if not run or run.workspace_id != workspace_id or run.state != "dispatching":
+                        raise ModelRunError("TOOL_CONTINUATION_INVALID")
+                    policy = checked_native_work_policy(run, require_current=True)
+                    if (policy is None or policy.sha256 != bundle_policy.sha256 or
+                            current.sha256 != run.context_sha256 or
+                            json.dumps(resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                                       sort_keys=True, separators=(",", ":")) != run.config_snapshot_json):
+                        raise ModelRunError("TOOL_CONTINUATION_CHANGED")
+                    checked_run_prompt_skills(session, run)
+                    if proposal.tool_key not in eligible_tool_keys(session, run, policy.manifest):
+                        raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
+                    if min(deadline - time.monotonic(), policy.remaining_seconds()) < 5:
+                        raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
+                tool_message = execute_read_tool_step(session, workspace_id, run_id, selected_grant_id, proposal)
+            read_results.append((selected_grant_id, proposal, tool_message))
             assistant_call = {"role": "assistant", "content": None, "tool_calls": [{
                 "id": proposal.call_id, "type": "function", "function": {
                     "name": function_name(proposal.tool_key), "arguments": arguments}}]}
@@ -191,24 +232,38 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 current = reauthorize_and_build_chat_transcript(session, settings,
                     conversation.owner_principal_id, workspace_id, conversation.id, turn.message_id)
                 session.refresh(run)
-                grant = require_active_chat_grant(session, workspace_id, run.agent_id,
-                                                 tool_grant_id, allow_exhausted=True)
+                grant = None
+                if bundle_policy is not None:
+                    policy = checked_native_work_policy(run, turn=turn, require_current=True)
+                    if policy is None or policy.sha256 != bundle_policy.sha256:
+                        raise ModelRunError("TOOL_CONTINUATION_CHANGED")
+                else:
+                    grant = require_active_chat_grant(session, workspace_id, run.agent_id,
+                                                     tool_grant_id, allow_exhausted=True)
                 if current.sha256 != run.context_sha256 or json.dumps(
                         resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
                         sort_keys=True, separators=(",", ":")) != run.config_snapshot_json:
                     raise ModelRunError("TOOL_CONTINUATION_CHANGED")
                 checked_run_prompt_skills(session, run)
-                for prior_proposal, prior_message in read_results:
-                    if execute_read_tool_step(session, workspace_id, run_id, tool_grant_id,
+                for prior_grant_id, prior_proposal, prior_message in read_results:
+                    if execute_read_tool_step(session, workspace_id, run_id, prior_grant_id,
                                               prior_proposal) != prior_message:
                         raise ModelRunError("TOOL_RESULT_CHANGED")
                 remaining = deadline - time.monotonic()
+                if bundle_policy is not None:
+                    remaining = min(remaining, bundle_policy.remaining_seconds())
                 if remaining < 5:
                     raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
                 next_call = sending_call + 1
-                next_tool = "auto" if next_call < call_limit and grant.used_calls < grant.max_calls else "none"
+                if bundle_policy is not None:
+                    offered_keys = eligible_tool_keys(session, run, bundle_policy.manifest)
+                    next_tool = "auto" if next_call < call_limit and offered_keys else "none"
+                else:
+                    next_tool = "auto" if next_call < call_limit and grant.used_calls < grant.max_calls else "none"
                 start_model_call(session, workspace_id, run_id, next_call)
             payload = {**payload, "messages": messages, "tool_choice": next_tool}
+            if bundle_policy is not None and next_tool == "auto":
+                payload["tools"] = [function_schema(key) for key in offered_keys]
             sending_call, response_received = next_call, False
             timeout = min(config.timeout_seconds, int(remaining))
 
@@ -240,9 +295,16 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             elif not withheld and tool_grant_id and usage_steps and len(usage_steps) > 1:
                 run = session.get(ModelRunRow, run_id)
                 try:
-                    require_active_chat_grant(session, workspace_id, run.agent_id, tool_grant_id,
-                                              allow_exhausted=True)
-                except ModelRunError:
+                    if bundle_policy is not None:
+                        reauthorize_and_build_chat_transcript(session, settings, actor,
+                            workspace_id, conversation_id, message_id)
+                        policy = checked_native_work_policy(run)
+                        if policy is None or policy.sha256 != bundle_policy.sha256:
+                            raise ModelRunError("TOOL_CONTINUATION_CHANGED")
+                    else:
+                        require_active_chat_grant(session, workspace_id, run.agent_id, tool_grant_id,
+                                                  allow_exhausted=True)
+                except (ModelRunError, ConversationContextError, ChatTranscriptError, ProjectScopeError):
                     withheld = "TOOL_SOURCE_INVALID"
                 if not completed_read_context_is_current(session, workspace_id, run_id, tool_grant_id,
                                                          json.dumps(usage_steps, separators=(",", ":")),
