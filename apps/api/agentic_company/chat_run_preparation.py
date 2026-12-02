@@ -108,7 +108,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     run.tool_grant_id = tool_grant_id
     run.context_sha256 = transcript.sha256
     run.attachment_manifest_sha256 = attachment_manifest_sha256
-    if previous is None and skills.revisions:
+    # Even an empty planning skill set identifies this admitted prompt family.
+    if previous is None and (skills.revisions or skill_scope == "planning"):
         run.prompt_skill_pins_json = skills.pin
     if capabilities is not None and previous is None:
         policy = make_native_work_policy(run, turn, capabilities)
