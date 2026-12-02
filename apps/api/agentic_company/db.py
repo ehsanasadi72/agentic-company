@@ -550,6 +550,9 @@ class ModelRunRow(Base):
                       ForeignKeyConstraint(["workspace_id", "tool_grant_id"],
                                            ["tool_grants.workspace_id", "tool_grants.id"],
                                            name="fk_model_run_tool_grant_scope"),
+                      ForeignKeyConstraint(["workspace_id", "resume_from_run_id"],
+                                           ["model_runs.workspace_id", "model_runs.id"],
+                                           name="fk_model_run_resume_scope", ondelete="RESTRICT"),
                       CheckConstraint("(reference_claims_json IS NULL AND reference_preview_sha256 IS NULL) OR "
                                       "(reference_claims_json IS NOT NULL AND reference_preview_sha256 IS NOT NULL)",
                                       name="ck_model_run_reference_pair"),
