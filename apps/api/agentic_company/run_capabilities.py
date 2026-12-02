@@ -19,7 +19,7 @@ from agentic_company.chat_tool_grant import require_active_chat_grant
 from agentic_company.db import (
     AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow, WorkspaceRow,
 )
-from agentic_company.model_run_calls import MAX_MODEL_CALLS, run_call_limit
+from agentic_company.model_run_calls import CALL_PROTOCOL, MAX_MODEL_CALLS, call_rows, run_call_limit
 from agentic_company.model_runs import ModelRunError
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
 from agentic_company.tool_models import ToolGrantRow, ToolInvocationRow
@@ -156,9 +156,9 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
                              lock: bool = True) -> RunCapabilityManifest:
     """Resolve explicit operator-approved IDs, not model-proposed authority.
 
-    Call only after the existing authenticated Workspace admission check and
-    with the normal budget/turn locks held. The caller owns commit/rollback.
-    This function performs no provider calls, writes or reservations.
+    Preview with lock=False after the authenticated Workspace admission check.
+    Admission must hold normal budget/turn locks and use lock=True. The caller
+    owns commit/rollback. This function performs no provider calls or writes.
     """
     if not isinstance(approved_grant_ids, (list, tuple)) or len(approved_grant_ids) > MAX_CAPABILITIES:
         raise ModelRunError("TOOL_BUNDLE_INVALID")
@@ -278,7 +278,11 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
     ).with_for_update().execution_options(populate_existing=True))
     if not run or run.state != "dispatching":
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
-    grants, counts = validate_pinned_capabilities(session, run, manifest)
+    from agentic_company.native_work_policy import checked_native_work_policy
+    policy = checked_native_work_policy(run, require_current=True)
+    if policy is None or policy.manifest.sha256 != manifest.sha256:
+        raise ModelRunError("TOOL_BUNDLE_CHANGED")
+    grants, counts = validate_pinned_capabilities(session, run, policy.manifest)
     chosen = grants[selected.tool_key]
     prior = None
     if request_key is not None:
@@ -289,6 +293,11 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
         if prior.run_id != run.id or prior.grant_id != chosen.id or prior.tool_key != selected.tool_key:
             raise ModelRunError("TOOL_REQUEST_CONFLICT")
         return chosen
+    calls = call_rows(session, run)
+    if (run.dispatch_protocol != CALL_PROTOCOL or
+            len(calls) != sum(counts.values()) + 1 or
+            any(call.state != "recorded" for call in calls)):
+        raise ModelRunError("TOOL_BUNDLE_CALL_FENCE_REQUIRED")
     if (chosen.used_calls >= chosen.max_calls or
             counts.get(chosen.id, 0) >= selected.remaining_calls or
             sum(counts.values()) >= manifest.model_call_limit - 1):
