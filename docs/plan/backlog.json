@@ -324,7 +324,7 @@
       ],
       "id": "FND-02",
       "title": "Freeze additive shared contracts against actual services",
-      "objective": "Convert C1\u2013C9 target contracts into explicit additive implementation decisions that reuse current identities, authority and durable state.",
+      "objective": "Convert C1–C9 target contracts into explicit additive implementation decisions that reuse current identities, authority and durable state.",
       "source_evidence": [
         "docs/plan/CONTRACTS.md explicitly marks target contracts",
         "AGENTS.md server authority and exact artifact approval invariants",
@@ -649,7 +649,7 @@
       ],
       "steps": [
         "Confirm FND-01/04 identify old baseline and feature delta separately with exact execution SHA.",
-        "Verify C1\u2013C9 have concrete service mappings and the visual checklist uses the user's supplied target.",
+        "Verify C1–C9 have concrete service mappings and the visual checklist uses the user's supplied target.",
         "Validate task DAG, schema/route preflights, evaluator skip behavior and evidence manifests; record gaps without implementing product work."
       ],
       "acceptance": [
@@ -2002,13 +2002,17 @@
         "apps/api/agentic_company/managed_artifacts.py",
         "apps/api/agentic_company/task_work_reports.py",
         "apps/api/agentic_company/mission_delivery.py",
-        "apps/api/agentic_company/task_delivery_worker.py"
+        "apps/api/agentic_company/task_delivery_worker.py",
+        "apps/api/agentic_company/research_briefs.py",
+        "apps/api/agentic_company/native_run_projection.py"
       ],
       "write_paths": [
         "apps/api/agentic_company/managed_artifacts.py",
         "apps/api/agentic_company/task_work_reports.py",
         "apps/api/agentic_company/main.py",
-        "apps/api/agentic_company/authorized_routes.py"
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/research_briefs.py",
+        "apps/api/agentic_company/native_run_projection.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/work_outputs.py",
@@ -2024,7 +2028,9 @@
         "output-reference-contract",
         "auth-route-registry",
         "file:apps/api/agentic_company/main.py",
-        "file:apps/api/agentic_company/authorized_routes.py"
+        "file:apps/api/agentic_company/authorized_routes.py",
+        "file:apps/api/agentic_company/research_briefs.py",
+        "file:apps/api/agentic_company/native_run_projection.py"
       ],
       "steps": [
         "Inventory current artifact producers/storage before defining C4 output references.",
