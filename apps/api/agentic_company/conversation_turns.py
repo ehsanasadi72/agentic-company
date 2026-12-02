@@ -106,7 +106,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
     def readiness(workspace_id: str, conversation_id: str, request: Request,
                   tool_grant_id: UUID | None = None, turn_id: UUID | None = None,
                   tool_grant_ids: list[UUID] | None = Query(default=None, min_length=1, max_length=MAX_CAPABILITIES),
-                  output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)):
+                  output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS),
+                  model_preset: str = "default"):
         """Explain setup without returning credentials or authorizing execution."""
         if tool_grant_id is not None and tool_grant_ids is not None:
             raise HTTPException(422, "Select a single grant or a capability bundle")
@@ -131,7 +132,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     admission=admission_for_agent(session,workspace_id,conv.agent_id,
                         tool_grant_id=str(tool_grant_id) if tool_grant_id else None,
                         project_id=scope.project_id if scope else None, output_tokens=output_tokens,
-                        capabilities=capabilities)
+                        capabilities=capabilities, model_preset=model_preset)
                 except ProjectScopeError as error:
                     project_blocker = {'project_blocker': error.code}
                 except ModelRunError as error:
@@ -142,7 +143,13 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
                                          'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
                         setup_blocker = {'setup_blocker': error.code}
-                except (ModelResolutionError, ModelBudgetError):
+                except ModelResolutionError as error:
+                    if error.code.startswith("MODEL_PRESET") or error.code in {
+                        "MODEL_DISABLED", "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                        "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "TRANSPORT_UNSUPPORTED",
+                    }:
+                        setup_blocker = {"setup_blocker": error.code}
+                except ModelBudgetError:
                     pass
             context_summary = {}
             if turn_id is not None:
@@ -166,12 +173,15 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                             image_quote = quote_assistant_images(session, conv, turn)
                             if image_quote:
                                 context_summary['image_input'] = image_quote
-                                if capabilities is not None:
+                                if grant or capabilities is not None:
                                     admission = None
                                     context_summary['attachment_blocker'] = 'ATTACHMENT_TOOL_BUNDLE_UNSUPPORTED'
-                                elif output_tokens is None and not grant and not scope:
-                                    admission = admission_for_agent(session, workspace_id, conv.agent_id,
-                                        default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS)
+                                else:
+                                    admission = admission_for_agent(
+                                        session, workspace_id, conv.agent_id, project_id=scope.project_id if scope else None,
+                                        output_tokens=output_tokens, default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS,
+                                        model_preset=model_preset, requires_vision=True,
+                                    )
                             elif not grant and capabilities is None:
                                 hits = suggested_knowledge(session, workspace_id, owner, conv.agent_id,
                                                            scope.project_id if scope else None,
@@ -226,7 +236,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
             agent_state='not_selected' if not conv.agent_id else 'unavailable' if not agent else 'enabled' if agent.enabled else 'disabled'
             binding=session.get(AgentModelBindingRow,agent.id) if agent else None
             if binding and binding.workspace_id!=workspace_id:binding=None
-            model=session.get(ModelProfileRow,binding.model_id) if binding and binding.model_id else None
+            selected_profile_id = admission.profile_id if admission else (binding.model_id if binding else None)
+            model=session.get(ModelProfileRow,selected_profile_id) if selected_profile_id else None
             if model and model.workspace_id!=workspace_id:model=None
             provider=session.get(ModelConnectionRow,model.connection_id) if model else None
             if provider and provider.workspace_id!=workspace_id:provider=None
@@ -245,6 +256,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     'budget':'missing' if remaining is None else 'has_remaining_balance' if remaining > 0 else 'exhausted',
                     'operator_attested_limits':bool(capacity), 'token_bound_verified':False,
                     'model_call_limit':admission.model_call_limit if admission else None,
+                    'model_preset': model_preset,
+                    'model_preset_version': admission.model_preset_version if admission else None,
                     **(admission.reservation_confirmation if admission else {'max_reservation_microusd': None}),
                     'capacity_revision':admission.capacity_revision if admission else None,
                     'price_revision':admission.price_revision if admission else None,
