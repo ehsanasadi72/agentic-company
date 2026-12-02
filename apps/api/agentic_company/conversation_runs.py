@@ -52,10 +52,31 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == workspace_id,
         ModelBudgetReservationRow.run_id == run_id))
+    resume_parent = None
+    if turn.run_id is not None:
+        resume_parent = session.get(ModelRunRow, turn.run_id)
+        if (turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED" or
+                not resume_parent or resume_parent.workspace_id != workspace_id or
+                resume_parent.state != "paused" or run is None or
+                run.resume_from_run_id != resume_parent.id or
+                not run.resume_checkpoint_sha256 or
+                turn.request_key != resume_parent.request_key or
+                run.request_key == resume_parent.request_key):
+            raise ConversationRunLinkError("TURN_NOT_RESUMABLE")
+    elif turn.state != "blocked" or turn.blocked_reason not in {
+        "MODEL_EXECUTION_UNAVAILABLE", "AGENT_UNAVAILABLE", "AGENT_NOT_SELECTED",
+    }:
+        raise ConversationRunLinkError("TURN_NOT_ELIGIBLE")
     if (not conversation or conversation.agent_id is None or not run or run.workspace_id != workspace_id or
-            run.agent_id != conversation.agent_id or run.request_key != turn.request_key or
-            run.state != "queued" or not reservation_matches(run, reservation) or reservation.state != "reserved"):
+            run.agent_id != conversation.agent_id or run.state != "queued" or
+            (resume_parent is None and run.request_key != turn.request_key) or
+            not reservation_matches(run, reservation) or reservation.state != "reserved"):
         raise ConversationRunLinkError("RUN_NOT_ELIGIBLE")
+    if resume_parent and (
+            run.config_snapshot_json != resume_parent.config_snapshot_json or
+            run.price_revision_id != resume_parent.price_revision_id or
+            run.capacity_revision_id != resume_parent.capacity_revision_id):
+        raise ConversationRunLinkError("RESUME_REVIEW_REQUIRED")
     try:
         snapshot = json.loads(run.config_snapshot_json)
     except (TypeError, ValueError):
@@ -65,9 +86,9 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
         raise ConversationRunLinkError("RUN_NOT_ELIGIBLE")
     if turn.run_id == run_id and turn.state == "queued":
         return turn
-    if (turn.run_id is not None or turn.state != "blocked" or
-            turn.blocked_reason not in {"MODEL_EXECUTION_UNAVAILABLE", "AGENT_UNAVAILABLE", "AGENT_NOT_SELECTED"}):
+    if resume_parent is None and turn.run_id is not None:
         raise ConversationRunLinkError("TURN_NOT_ELIGIBLE")
+    turn.request_key = run.request_key
     turn.run_id = run_id
     turn.state = "queued"
     turn.blocked_reason = ""
