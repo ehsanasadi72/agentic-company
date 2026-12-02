@@ -13205,22 +13205,22 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "ORG-04": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m3-workspace-invitations",
       "pr": null,
-      "commit": null,
-      "local_reason": null,
+      "commit": "b6241cf11a3482869151465f765c4ec94cb2b679",
+      "local_reason": "Combined identity lifecycle and existing administration UI implementation; acceptance pending.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "OIDC invitation lifecycle implemented against issuer+subject principal identity: server-generated random token hashed at rest, finite expiry, one-time link, admin-scoped list/create/revoke, authenticated CSRF-protected acceptance, exact subject and current issuer authority, atomic grant/consume/audit and shared membership workspace serialization. Migration 0105 and API-only table boundary added. No email matching or outbound delivery. Acceptance remains pending."
     },
     "ORG-05": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m3-workspace-invitations",
       "pr": null,
-      "commit": null,
-      "local_reason": null,
+      "commit": "b6241cf11a3482869151465f765c4ec94cb2b679",
+      "local_reason": "Combined identity lifecycle and existing administration UI implementation; acceptance pending.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Invitation UI integrated into existing human Workspace Administration: role/subject/expiry selection, explicit create/copy/revoke, bounded state listing, no recoverable secret, role and local-mode explanation, changed-session clearing and dedicated authenticated acceptance landing. UX-17/UX-21 broader journeys remain separate dependencies; browser/API acceptance pending."
     },
     "ORG-06": {
       "status": "not_started",
