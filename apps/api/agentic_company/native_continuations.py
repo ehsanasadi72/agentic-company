@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from uuid import NAMESPACE_URL, uuid5
 import hashlib
 import json
 
@@ -78,6 +79,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                 receipt = session.get(ToolInvocationRow, call.tool_invocation_id)
                 if (not receipt or receipt.workspace_id != paused_run.workspace_id or
                         receipt.run_id != paused_run.id or receipt.state != "completed" or
+                        receipt.request_key != str(uuid5(NAMESPACE_URL, f"{paused_run.id}:{call.tool_call_id}")) or
                         receipt.tool_key != call.tool_key or not receipt.result_json or
                         hashlib.sha256(receipt.result_json.encode("utf-8")).hexdigest() != receipt.result_sha256):
                     raise ResumeBoundaryError("RESUME_TOOL_RECEIPT_INVALID")
