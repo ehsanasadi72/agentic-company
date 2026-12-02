@@ -4,6 +4,7 @@ This service does not create runs or establish token bounds. A committed claim
 is never replayed, including after a process crash or an ambiguous response.
 """
 from dataclasses import dataclass, replace
+import hashlib
 import json
 import time
 from typing import Callable
@@ -16,14 +17,15 @@ from agentic_company.chat_transcript import ChatTranscriptError, reauthorize_and
 from agentic_company.conversation_context import ConversationContextError
 from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.grounded_response import GroundedResponse, parse_grounded_response
-from agentic_company.model_run_calls import ModelCallError, run_call_limit, start_model_call
+from agentic_company.model_run_calls import (ModelCallError, record_model_tool_invocation,
+                                             record_model_tool_proposal, run_call_limit, start_model_call)
 from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
 from agentic_company.native_decisions import (
     NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
 )
 from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_run, mark_model_outcome_unknown,
                                  mark_model_pre_send_failure)
-from agentic_company.model_tool_step import execute_read_tool_step
+from agentic_company.model_tool_step import execute_read_tool_step, tool_invocation_for_call
 from agentic_company.chat_tool_grant import require_active_chat_grant
 from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model
 from agentic_company.oidc import SecuritySettings
@@ -205,9 +207,17 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             proposal = parse_read_tool_proposal(response, config.model_id,
                                                 response_model_id=config.response_model_id, tool_key=tool_key,
                                                 allowed_tool_keys=offered_keys if bundle_policy is not None else None)
+            proposal_sha256 = hashlib.sha256(json.dumps(
+                {"tool_key": proposal.tool_key, "arguments": proposal.arguments},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")).hexdigest()
             with factory.begin() as session:
                 record_partial_model_usage(session, workspace_id, run_id,
                     proposal.input_tokens, proposal.output_tokens, sequence=sending_call)
+                record_model_tool_proposal(
+                    session, workspace_id, run_id, sending_call,
+                    proposal.call_id, proposal.tool_key, proposal_sha256,
+                )
             usage.append((proposal.input_tokens, proposal.output_tokens))
             with factory() as session:
                 current_run = session.get(ModelRunRow, run_id)
@@ -247,6 +257,13 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     if min(deadline - time.monotonic(), policy.remaining_seconds()) < TOOLS[proposal.tool_key].timeout_seconds + 5:
                         raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
                 tool_message = execute_read_tool_step(session, workspace_id, run_id, selected_grant_id, proposal)
+                invocation = tool_invocation_for_call(session, workspace_id, run_id, proposal.call_id)
+                if invocation is None:
+                    raise ModelRunError("TOOL_RECEIPT_MISSING")
+                record_model_tool_invocation(
+                    session, workspace_id, run_id, sending_call,
+                    proposal.call_id, invocation.id,
+                )
             read_results.append((selected_grant_id, proposal, tool_message))
             assistant_call = {"role": "assistant", "content": None, "tool_calls": [{
                 "id": proposal.call_id, "type": "function", "function": {
