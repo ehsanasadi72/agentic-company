@@ -1,14 +1,17 @@
 """Assign registered models to agents; this endpoint never runs a model."""
+import json
+from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.chat_admission import admission_for_agent
-from agentic_company.db import AgentModelBindingRow, AgentProfileRow, ModelConnectionRow, ModelProfileRow
+from agentic_company.db import (AgentModelBindingRow, AgentModelPresetRow, AgentProfileRow,
+                                ModelConnectionRow, ModelProfileRow)
 from agentic_company.model_connections import cipher, read_bound_envelope
 from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
@@ -29,6 +32,16 @@ class BindingUpdate(BaseModel):
         elif self.expected_model_version is None or self.expected_connection_version is None:
             raise ValueError("Model and connection versions are required")
         return self
+
+
+
+class ModelPresetUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(ge=0)
+    model_profile_id: UUID
+    expected_model_version: int = Field(ge=1)
+    expected_connection_version: int = Field(ge=1)
+    enabled: StrictBool = True
 
 
 def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
@@ -108,3 +121,118 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
                 session.commit()
                 session.refresh(row)
             return view(row, agent_id)
+
+    preset_route = route + "/presets"
+    preset_keys = ("economy", "balanced", "vision", "tool_use", "structured_output")
+    preset_requirements = {
+        "economy": (),
+        "balanced": (),
+        "vision": ("vision",),
+        "tool_use": ("tools",),
+        "structured_output": ("structured_output",),
+    }
+
+    def preset_view(row, profile, provider):
+        required = tuple(json.loads(row.required_capabilities_json))
+        return {
+            "id": row.id, "agent_id": row.agent_id, "preset_key": row.preset_key,
+            "model_profile_id": row.model_profile_id, "model_name": profile.name,
+            "model_id": profile.model_id, "profile_version": profile.version,
+            "connection_id": provider.id, "connection_version": provider.version,
+            "required_capabilities": list(required), "enabled": row.enabled,
+            "version": row.version, "execution_available": False,
+        }
+
+    @app.get(preset_route)
+    def list_presets(workspace_id: str, agent_id: str):
+        with factory() as session:
+            agent(session, workspace_id, agent_id)
+            binding = session.get(AgentModelBindingRow, agent_id)
+            default_profile = session.get(ModelProfileRow, binding.model_id) if binding and binding.model_id else None
+            default_provider = session.get(ModelConnectionRow, default_profile.connection_id) if default_profile else None
+            rows = session.scalars(select(AgentModelPresetRow).where(
+                AgentModelPresetRow.workspace_id == workspace_id,
+                AgentModelPresetRow.agent_id == agent_id,
+            ).order_by(AgentModelPresetRow.preset_key)).all()
+            items = []
+            for row in rows:
+                profile = session.get(ModelProfileRow, row.model_profile_id)
+                provider = session.get(ModelConnectionRow, profile.connection_id) if profile else None
+                if (not profile or profile.workspace_id != workspace_id or
+                        not provider or provider.workspace_id != workspace_id):
+                    continue
+                items.append(preset_view(row, profile, provider))
+            default = None
+            if (default_profile and default_profile.workspace_id == workspace_id and
+                    default_provider and default_provider.workspace_id == workspace_id):
+                default = {
+                    "preset_key": "default", "model_profile_id": default_profile.id,
+                    "model_name": default_profile.name, "model_id": default_profile.model_id,
+                    "profile_version": default_profile.version, "connection_id": default_provider.id,
+                    "connection_version": default_provider.version, "required_capabilities": [],
+                    "enabled": default_profile.enabled and default_provider.enabled,
+                    "version": 0, "execution_available": False,
+                }
+            return {"default": default, "preset_keys": list(preset_keys), "items": items}
+
+    @app.put(preset_route + "/{preset_key}")
+    def set_preset(workspace_id: str, agent_id: str, preset_key: str, payload: ModelPresetUpdate):
+        if preset_key not in preset_keys:
+            raise HTTPException(422, "Unknown model selection preset")
+        with factory() as session:
+            agent_row = session.scalar(select(AgentProfileRow).where(
+                AgentProfileRow.id == agent_id, AgentProfileRow.workspace_id == workspace_id
+            ).with_for_update())
+            if not agent_row:
+                raise HTTPException(404, "Agent not found")
+            profile = session.get(ModelProfileRow, str(payload.model_profile_id))
+            if not profile or profile.workspace_id != workspace_id:
+                raise HTTPException(404, "Model profile not found")
+            provider = session.scalar(select(ModelConnectionRow).where(
+                ModelConnectionRow.id == profile.connection_id,
+                ModelConnectionRow.workspace_id == workspace_id,
+            ).with_for_update())
+            if not provider:
+                raise HTTPException(404, "Model connection not found")
+            profile = session.scalar(select(ModelProfileRow).where(
+                ModelProfileRow.id == profile.id, ModelProfileRow.workspace_id == workspace_id,
+            ).with_for_update().execution_options(populate_existing=True))
+            if (not provider.enabled or not profile.enabled or provider.version != payload.expected_connection_version or
+                    profile.version != payload.expected_model_version or profile.connection_version != provider.version):
+                raise HTTPException(409, "Model or connection changed or disabled")
+            requirements = preset_requirements[preset_key]
+            if ("vision" in requirements and not profile.image_input_enabled or
+                    "tools" in requirements and not profile.tool_calling_enabled or
+                    "structured_output" in requirements and not profile.structured_output_enabled):
+                raise HTTPException(422, "The selected model does not declare the capabilities required by this preset")
+            read_bound_envelope(cipher(), provider)
+            row = session.scalar(select(AgentModelPresetRow).where(
+                AgentModelPresetRow.workspace_id == workspace_id,
+                AgentModelPresetRow.agent_id == agent_id,
+                AgentModelPresetRow.preset_key == preset_key,
+            ).with_for_update())
+            encoded_requirements = json.dumps(requirements, separators=(",", ":"))
+            if row is None:
+                if payload.expected_version != 0:
+                    raise HTTPException(409, "Preset version changed")
+                row = AgentModelPresetRow(
+                    workspace_id=workspace_id, agent_id=agent_id, preset_key=preset_key,
+                    model_profile_id=profile.id, required_capabilities_json=encoded_requirements,
+                    enabled=payload.enabled, version=1,
+                )
+                session.add(row)
+            else:
+                changed = session.execute(update(AgentModelPresetRow).where(
+                    AgentModelPresetRow.id == row.id,
+                    AgentModelPresetRow.workspace_id == workspace_id,
+                    AgentModelPresetRow.version == payload.expected_version,
+                ).values(
+                    model_profile_id=profile.id, required_capabilities_json=encoded_requirements,
+                    enabled=payload.enabled, version=AgentModelPresetRow.version + 1,
+                ))
+                if changed.rowcount != 1:
+                    raise HTTPException(409, "Preset version changed")
+                session.flush()
+                session.refresh(row)
+            session.commit()
+            return preset_view(row, profile, provider)
