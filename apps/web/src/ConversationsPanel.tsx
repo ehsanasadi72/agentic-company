@@ -1132,10 +1132,12 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
     const [toolGrantId, setToolGrantId] = useState('');
     const [extraGrantIds, setExtraGrantIds] = useState<string[]>([]);
     const [outputLimit, setOutputLimit] = useState('');
+    const [modelPreset, setModelPreset] = useState('default');
+    const [modelPresets, setModelPresets] = useState<{preset_key:string;model_profile_id?:string;model_name?:string;enabled:boolean;version:number}[]>([]);
     const refreshGeneration = useRef(0);
     const startInFlight = useRef(false);
     useEffect(() => () => { refreshGeneration.current++; }, []);
-    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds) {
+    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds, selectedPreset = modelPreset) {
         const ticket = ++refreshGeneration.current;
         const bundle = selectedGrant && extraGrants.length ? [selectedGrant, ...extraGrants] : undefined;
         const outputTokens = outputLimit === '' ? undefined : Number(outputLimit);
@@ -1144,14 +1146,37 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
             return;
         }
         try {
-            const [ready, available] = await Promise.allSettled([api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined, turn.id, outputTokens, bundle),
-                agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] })]);
+            const [ready, available, presets] = await Promise.allSettled([
+                api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined,
+                    turn.id, outputTokens, bundle, selectedPreset),
+                agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] }),
+                agentId ? api.agentModelPresets(workspaceId, agentId) : Promise.resolve({default:null,preset_keys:[],items:[]}),
+            ]);
             if (ticket !== refreshGeneration.current)
                 return;
             if (ready.status === 'rejected')
                 throw ready.reason;
             setGrantUnavailable(available.status === 'rejected');
             setGrants(available.status === 'fulfilled' ? available.value.items : []);
+            if (presets.status === 'fulfilled') {
+                const configured = [
+                    ...(presets.value.default ? [presets.value.default] : []),
+                    ...presets.value.items.filter(item => item.enabled),
+                ];
+                setModelPresets(configured);
+                if (selectedPreset !== 'default' && !configured.some(item => item.preset_key === selectedPreset)) {
+                    setModelPreset('default');
+                    setReadiness(null);
+                    return;
+                }
+            } else {
+                setModelPresets([]);
+                if (selectedPreset !== 'default') {
+                    setModelPreset('default');
+                    setReadiness(null);
+                    return;
+                }
+            }
             if (selectedGrant && available.status === 'rejected')
                 throw new Error('Tool grant choices are unavailable. Clear the grant and refresh before continuing.');
             setReadiness(ready.value);
@@ -1188,6 +1213,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
         try {
             const next = await api.startConversationTurn(workspaceId, conversationId, turn.id, {
                 expected_capacity_revision: readiness.capacity_revision, expected_price_revision: readiness.price_revision,
+                model_preset: modelPreset, expected_model_preset_version: readiness.model_preset_version ?? 0,
                 output_tokens: readiness.output_tokens,
                 ...(readiness.reservation_currency === 'codex_credit' ? {confirm_max_reservation_microcredits:reservationAmount} :
                   {confirm_max_reservation_microusd:reservationAmount}),
@@ -1214,6 +1240,19 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
     <summary>{resuming ? 'Resume Agent response' : 'Start Agent response'}</summary>{(open || referencesPending) && <>
       {resuming && <p className="quiet">Continue from the last verified boundary. Previous read receipts are revalidated; changed permissions or an unknown provider result require review instead of replay.</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Refresh response setup</button></p>}
+      {modelPresets.length > 1 && <label>Model preset
+        <select value={modelPreset} disabled={busy} onChange={event => {
+            const next = event.target.value;
+            setModelPreset(next);
+            setReadiness(null);
+            void refresh(toolGrantId, extraGrantIds, next);
+        }}>
+          {modelPresets.map(item => <option key={item.preset_key} value={item.preset_key}>
+            {({default:'Configured default',economy:'Economy',balanced:'Balanced',vision:'Vision',tool_use:'Tool use',structured_output:'Structured output'} as Record<string,string>)[item.preset_key] ?? item.preset_key}
+            {item.model_name ? ` · ${item.model_name}` : ''}
+          </option>)}
+        </select>
+      </label>}
       <RunReferencePicker workspaceId={workspaceId} conversationId={conversationId} projectScoped={!!project.project_id}
         onChange={setSelectedReferences} onPendingChange={setReferencesPending}/>
       {agentId && <label>{project.project_id ? 'Project read grant' : 'Workspace read grant'} <select value={toolGrantId} disabled={busy} onChange={event => {
