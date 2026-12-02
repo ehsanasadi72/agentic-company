@@ -20,7 +20,8 @@ from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
 from agentic_company.run_capabilities import resolve_run_capabilities, validate_pinned_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
-from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
+from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
+                                                   resume_context_message)
 
 
 def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
@@ -168,6 +169,10 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     if resume_parent is not None:
         run.resume_from_run_id = resume_parent.id
         run.resume_checkpoint_sha256 = resume_checkpoint_sha256
+        try:
+            resume_context_message(session, run, project_id=scope.project_id if scope else None)
+        except ResumeBoundaryError:
+            raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
     link_queued_run(session, settings, actor_principal_id, workspace_id,
                     conversation_id, turn_id, run.id)
     session.flush()
