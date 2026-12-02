@@ -148,3 +148,29 @@ aside>.conversation-form{padding:14px;margin-bottom:13px;border:1px solid var(--
   .conversation-thread-header > div { flex-basis: 100%; }
   .conversation-thread-header > button { max-width: none; }
 }
+
+
+.conversation-native-decision {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 0.75rem);
+  background: var(--surface-muted, var(--surface));
+}
+.conversation-native-decision > p { margin: 0; }
+.conversation-native-decision-field { display: grid; gap: 0.15rem; }
+.conversation-native-decision-field span,
+.conversation-native-output-list span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.conversation-native-output-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+.conversation-native-output-list li { display: grid; gap: 0.2rem; }
+.conversation-native-output-list code { overflow-wrap: anywhere; }
