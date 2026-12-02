@@ -38,3 +38,6 @@ Production source has been written, integrated with the existing readers and mer
 ## Current ledger and next implementation
 
 M2: 1/36 accepted, 5 in progress, 30 not started. TOOL-01 runtime integration is implemented; RUN-02/RUN-03 private-read paths are present, without claiming broader mission/delegation coverage. CTX-01 broader context coverage remains coding work. DEL-01 production code is present and awaits validation. The next slices must follow actual dependency and acceptance status. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
+
+
+Native read runtime integration: [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) contains the private conversation TOOL-01/RUN-02/RUN-03 runtime and migration 0104. Acceptance remains pending.

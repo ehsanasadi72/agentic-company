@@ -12937,18 +12937,18 @@
     "RUN-02": {
       "status": "in_progress",
       "branch": "feat/m2-native-read-runtime",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
       "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
-      "local_reason": "Combined implementation slice; acceptance remains pending.",
+      "local_reason": null,
       "evidence": [],
       "notes": "Opt-in private read envelope: exact readiness/start quote, atomic pinned immutable policy and migration 0104, finite spend/time/call limits and current authority revalidation. No delegated or wider mission authority claimed. Prerequisite acceptance and API-unit/API-scope/PostgreSQL gates pending."
     },
     "TOOL-01": {
       "status": "in_progress",
       "branch": "feat/m2-native-read-runtime",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
       "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
-      "local_reason": "Combined implementation slice; acceptance remains pending.",
+      "local_reason": null,
       "evidence": [],
       "notes": "Production resolver integrated with native admission, server-owned persisted policy, sequential dispatch and exact receipt replay. Finite Knowledge scope and live authority rechecked; new tool receipt requires a recorded provider call. Legacy single-grant path retained. Acceptance and test-source work pending."
     },
@@ -13072,9 +13072,9 @@
     "RUN-03": {
       "status": "in_progress",
       "branch": "feat/m2-native-read-runtime",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
       "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
-      "local_reason": "Combined implementation slice; acceptance remains pending.",
+      "local_reason": null,
       "evidence": [],
       "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending."
     },
