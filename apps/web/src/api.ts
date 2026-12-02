@@ -112,7 +112,8 @@ export type ModelConnection = {id: string; workspace_id: string; name: string; p
   connectivity: string; execution_available: boolean};
 export type ModelProfile = {id: string; workspace_id: string; connection_id: string; name: string; model_id: string;
   reasoning_effort: string; timeout_seconds: number; enabled: boolean; version: number;
-  image_input_enabled: boolean; response_model_id: string | null;
+  image_input_enabled: boolean; tool_calling_enabled: boolean; structured_output_enabled: boolean;
+  response_model_id: string | null;
   connection_enabled: boolean; connection_version: number; connection_version_at_registration: number;
   availability: string; execution_available: boolean};
 export type AgentModelBinding = {agent_id: string; model_profile_id: string | null; version: number; execution_available: boolean;
@@ -1018,9 +1019,9 @@ export const api = {
       {method: 'POST', body: JSON.stringify({expected_version: version})}),
   modelProfiles: (wid: string, cid: string, after?: string) => request<{items: ModelProfile[]; next_cursor: string | null}>(
     `/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models${after ? '?after=' + encodeURIComponent(after) : ''}`),
-  createModelProfile: (wid: string, cid: string, body: {request_id: string; expected_connection_version: number; name: string; model_id: string; reasoning_effort: string; timeout_seconds: number}) =>
+  createModelProfile: (wid: string, cid: string, body: {request_id: string; expected_connection_version: number; name: string; model_id: string; reasoning_effort: string; timeout_seconds: number; tool_calling_enabled?:boolean; structured_output_enabled?:boolean; image_input_enabled?:boolean}) =>
     request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models`, {method:'POST', body:JSON.stringify(body)}),
-  updateModelProfile: (wid: string, cid: string, pid: string, body: {expected_version: number; expected_connection_version: number; name: string; reasoning_effort: string; timeout_seconds: number; image_input_enabled?: boolean; response_model_id?: string | null}) =>
+  updateModelProfile: (wid: string, cid: string, pid: string, body: {expected_version: number; expected_connection_version: number; name: string; reasoning_effort: string; timeout_seconds: number; image_input_enabled?: boolean; tool_calling_enabled?:boolean; structured_output_enabled?:boolean; response_model_id?: string | null}) =>
     request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}`, {method:'PUT', body:JSON.stringify(body)}),
   reconfirmModelProfile: (wid: string, cid: string, pid: string, version: number, connectionVersion: number) =>
     request<ModelProfile>(`/workspaces/${encodeURIComponent(wid)}/model-connections/${encodeURIComponent(cid)}/models/${encodeURIComponent(pid)}/reconfirm`, {
