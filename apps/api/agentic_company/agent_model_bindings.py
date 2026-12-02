@@ -193,6 +193,9 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
             ).with_for_update())
             if not agent_row:
                 raise HTTPException(404, "Agent not found")
+            binding = session.get(AgentModelBindingRow, agent_id)
+            if not binding or binding.workspace_id != workspace_id or not binding.model_id:
+                raise HTTPException(409, "Configure the agent's default model binding before adding task presets")
             profile = session.get(ModelProfileRow, str(payload.model_profile_id))
             if not profile or profile.workspace_id != workspace_id:
                 raise HTTPException(404, "Model profile not found")
