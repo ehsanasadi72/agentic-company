@@ -102,16 +102,18 @@ def prepare_priced_model_run(session: Session, workspace_id: str, request_key: s
             output_token_upper_bound % steps):
         raise ModelRunError("TOKEN_BOUND_INVALID")
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
+    config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
+    expected_snapshot = json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":"))
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
                                                         ModelRunRow.request_key == request_key))
     if existing:
         if (existing.agent_id != agent_id or existing.price_revision_id is None or run_call_limit(existing) != steps or
                 existing.input_token_bound != input_token_upper_bound or
-                existing.output_token_bound != output_token_upper_bound):
+                existing.output_token_bound != output_token_upper_bound or
+                existing.config_snapshot_json != expected_snapshot):
             raise ModelRunError("REQUEST_CONFLICT")
         _check_project_replay(session, existing.id, project_binding, advisory_project_binding)
         return existing
-    config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
     price = confirmed_price(session, workspace_id, config.profile_id)
     if not price:
         raise ModelRunError("PRICE_NOT_CONFIGURED")
