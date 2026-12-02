@@ -183,7 +183,8 @@ def mark_model_outcome_unknown(session: Session, workspace_id: str, run_id: str,
 
 def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str,
                                 *, blocked_reason: str = "PROVIDER_NOT_SENT",
-                                proved_unsent_call: bool = False) -> bool:
+                                proved_unsent_call: bool = False,
+                                terminal_state: str = "cancelled") -> bool:
     """Release a claimed reservation only when trusted transport proves no send.
 
     This must never be used for HTTP errors, response validation, timeouts after
@@ -191,9 +192,12 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     """
     if session.new or session.dirty or session.deleted:
         raise ModelRunError("PRE_SEND_REQUIRES_CLEAN_SESSION")
-    if blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
-                              "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE", "RUN_PROMPT_SKILLS_CHANGED",
-                              "ACTIVE_SKILL_INTEGRITY_FAILED"}:
+    if (blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
+                               "RUN_PAUSED", "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
+                               "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
+                               "NATIVE_DECISION_CONTEXT_TOO_LARGE"} or
+            terminal_state not in {"cancelled", "paused"} or
+            (blocked_reason == "RUN_PAUSED") != (terminal_state == "paused")):
         raise ModelRunError("PRE_SEND_REASON_INVALID")
     session.expire_all()
     run_id = _uuid(run_id)
@@ -214,11 +218,11 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     changed = session.execute(update(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id,
         ModelRunRow.state == "dispatching", ModelRunRow.version == run.version)
-        .values(state="cancelled", version=ModelRunRow.version + 1)
+        .values(state=terminal_state, version=ModelRunRow.version + 1)
         .execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         return False
-    record_run_state(session, workspace_id, run_id, run.version + 1, 'cancelled', blocked_reason)
+    record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, blocked_reason)
     settle_model_budget(session, workspace_id, run_id, 0)
     session.execute(update(ConversationTurnRow).where(
         ConversationTurnRow.workspace_id == workspace_id,
@@ -228,8 +232,41 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     return True
 
 
+def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reason: str) -> bool:
+    """Request a safe-boundary pause/cancel without pretending an in-flight send stopped."""
+    if reason not in {"RUN_PAUSED", "RUN_CANCELLED"}:
+        raise ModelRunError("CANCEL_REASON_INVALID")
+    session.expire_all()
+    run_id = _uuid(run_id)
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
+    ).with_for_update())
+    if run is None:
+        raise ModelRunError("RUN_NOT_FOUND")
+    if run.state == "queued":
+        return cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason)
+    if run.state in {"paused", "cancelled"}:
+        return run.state == ("paused" if reason == "RUN_PAUSED" else "cancelled")
+    if run.state != "dispatching":
+        return False
+    if run.stop_requested:
+        if run.stop_reason == "RUN_CANCELLED" or reason == "RUN_PAUSED":
+            return True
+        run.stop_reason = "RUN_CANCELLED"
+        run.version += 1
+        record_run_state(session, workspace_id, run_id, run.version, "dispatching", "RUN_CANCELLED_REQUESTED")
+        return True
+    run.stop_requested = True
+    run.stop_reason = reason
+    run.version += 1
+    record_run_state(session, workspace_id, run_id, run.version, "dispatching", f"{reason}_REQUESTED")
+    session.flush()
+    return True
+
+
 def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str, *,
-                               project_scope_revoked: bool = False) -> bool:
+                               project_scope_revoked: bool = False,
+                               reason: str = "RUN_CANCELLED") -> bool:
     """Cancel only queued runs and release their budget in this transaction.
 
     A successful claim wins over cancellation; a claimed or unknown request may
@@ -245,14 +282,18 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
+    if reason not in {"RUN_CANCELLED", "RUN_PAUSED"}:
+        raise ModelRunError("CANCEL_REASON_INVALID")
+    if project_scope_revoked:
+        reason = "PROJECT_SCOPE_INVALID"
+    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
     changed = session.execute(update(ModelRunRow).where(ModelRunRow.id == run_id,
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.state == "queued")
-        .values(state="cancelled", version=ModelRunRow.version + 1).execution_options(synchronize_session=False))
+        .values(state=terminal_state, version=ModelRunRow.version + 1).execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         session.expire(run)
         return run.state == "cancelled"
-    reason = "PROJECT_SCOPE_INVALID" if project_scope_revoked else "RUN_CANCELLED"
-    record_run_state(session, workspace_id, run_id, run.version + 1, 'cancelled', reason)
+    record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, reason)
     # CAS proves no dispatch was claimed. Settlement and run state commit together.
     settle_model_budget(session, workspace_id, run_id, 0)
     session.execute(update(ConversationTurnRow).where(ConversationTurnRow.workspace_id == workspace_id,
