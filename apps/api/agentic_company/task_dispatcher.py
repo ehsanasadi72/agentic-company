@@ -24,7 +24,7 @@ from agentic_company.db import (
 )
 from agentic_company.mission_tasks import (
     MAX_ATTEMPTS, approved_mission, latest_consultation, lock_task_graph,
-    move, pending_dependencies,
+    move, pending_dependencies, require_task_contract,
 )
 
 LOG = logging.getLogger("agentic_company.task_dispatcher")
@@ -92,6 +92,13 @@ def process_one(factory: sessionmaker) -> bool:
                 task.plan_sha256 != approved_sha or task.state != "pending" or
                 task.version != dispatch.expected_version):
             return block("TASK_CHANGED_BEFORE_DISPATCH")
+        try:
+            contract = require_task_contract(session, task, approved_sha)
+        except HTTPException:
+            return block("TASK_CONTRACT_CHANGED")
+        if (dispatch.contract_revision != (contract.revision if contract else None) or
+                dispatch.contract_sha256 != (contract.contract_sha256 if contract else None)):
+            return block("DISPATCH_CONTRACT_CHANGED")
         if task.attempts >= MAX_ATTEMPTS:
             return block("TASK_ATTEMPTS_EXHAUSTED")
         if pending_dependencies(session, task):
