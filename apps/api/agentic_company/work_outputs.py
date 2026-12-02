@@ -45,7 +45,7 @@ MAX_RECEIPT_BYTES = 65536
 MAX_CODE_BYTES = 1024 * 1024
 KINDS = (
     "task_report", "code_proposal", "applied_edit", "static_qa",
-    "functional_qa", "research_brief",
+    "functional_qa", "research_brief", "document",
 )
 RANK = {kind: index for index, kind in enumerate(KINDS)}
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
@@ -56,6 +56,7 @@ MODELS = {
     "static_qa": QAAuditRow,
     "functional_qa": TaskQAJobRow,
     "research_brief": ConversationTurnRow,
+    "document": None,
 }
 
 
@@ -318,6 +319,14 @@ def _candidates(session, scope, task, after, limit):
             MissionTaskRow.workspace_id == j.workspace_id, MissionTaskRow.mission_id == j.mission_id,
             MissionTaskRow.id == j.task_id, MissionTaskRow.plan_sha256 == j.plan_sha256,
         ).correlate(j).exists())
+    from agentic_company.mission_documents import MissionDocumentOutputRow
+    d = MissionDocumentOutputRow
+    documents = select(d.id, d.created_at).where(*_mission_conditions(scope, d))
+    if scope.task_id:
+        documents = documents.where(d.task_id == scope.task_id)
+    if scope.conversation_id:
+        documents = documents.where(d.conversation_id == scope.conversation_id)
+
     if scope.task_id:
         report = report.where(r.task_id == scope.task_id)
         patch = patch.where(_task_link(p, p.id, scope, patch=True))
@@ -359,6 +368,7 @@ def _candidates(session, scope, task, after, limit):
         (static, "static_qa", q.execution_id, q.created_at),
         (functional, "functional_qa", j.job_id, j.created_at),
         (research, "research_brief", t.id, t.created_at),
+        (documents, "document", d.id, d.created_at),
     ):
         result.extend(_stream(session, statement, kind, id_col, time_col, after, limit))
     return sorted(result, key=lambda item: item.key, reverse=True)[:limit + 1]
@@ -659,6 +669,53 @@ def _research_view(session, scope, candidate, row, task):
     return out
 
 
+def _document_view(session, scope, candidate, row):
+    from agentic_company.mission_documents import (
+        MissionDocumentReviewRow, authorize_document_artifact,
+    )
+    if ((scope.task_id and row.task_id != scope.task_id) or
+            (scope.conversation_id and row.conversation_id != scope.conversation_id)):
+        return None
+    out = _base(scope, candidate, mission_id=row.mission_id, task_id=row.task_id,
+                conversation_id=row.conversation_id)
+    out["detail"] = _route("mission_document_output", mission_id=row.mission_id,
+                           output_id=row.id)
+    try:
+        artifact = visible_artifact(session, scope.workspace_id, row.artifact_id, scope.actor)
+        authorize_document_artifact(session, artifact, scope.actor)
+        raw = verified_content(artifact)
+        if (artifact.sha256 != row.content_sha256 or _hash(raw) != row.content_sha256 or
+                len(raw) != row.size_bytes or artifact.media_type != row.media_type):
+            raise ValueError("Document bytes changed")
+        source_snapshot = json.loads(row.source_refs_json)
+        if not isinstance(source_snapshot, dict) or source_snapshot.get("schema_version") != 1:
+            raise ValueError("Document source manifest invalid")
+    except (HTTPException, ValueError, TypeError, KeyError, AttributeError):
+        return out
+    latest = session.scalar(select(MissionDocumentReviewRow).where(
+        MissionDocumentReviewRow.workspace_id == scope.workspace_id,
+        MissionDocumentReviewRow.output_id == row.id,
+    ).order_by(MissionDocumentReviewRow.review_version.desc()).limit(1))
+    out.update(
+        availability="available", content_sha256=row.content_sha256,
+        hash_basis="artifact_bytes", media_type=row.media_type, size_bytes=row.size_bytes,
+        producer={"kind": "native_document", "run_id": row.run_id, "turn_id": row.turn_id,
+                  "output_id": row.id, "revision": row.revision},
+        source_inputs=source_snapshot,
+        verification="source_run_and_artifact_reauthorized",
+        state="awaiting_review" if latest is None else latest.decision,
+        revision=row.revision, review_version=row.review_version,
+        content_url=f"/api/workspaces/{scope.workspace_id}/artifacts/{row.artifact_id}/content",
+    )
+    if latest:
+        out["review"] = {
+            "kind": "document_revision", "decision": latest.decision,
+            "review_version": latest.review_version, "artifact_sha256": latest.artifact_sha256,
+            "feedback": latest.feedback, "reviewer": latest.reviewer,
+        }
+    return out
+
+
 def research_output_for_run(session: Session, workspace_id: str, turn, run, actor: str) -> dict | None:
     """Attach the same research output reference to the existing native Run view."""
     if (turn.workspace_id != workspace_id or run.workspace_id != workspace_id or
@@ -679,13 +736,16 @@ def collect_work_outputs(session: Session, scope: OutputScope, *, limit=25, afte
     candidates = _candidates(session, scope, task, cursor, limit)
     items = []
     adapters = {"task_report": _report_view, "code_proposal": _patch_view,
-                "applied_edit": _edit_view, "static_qa": _static_view, "functional_qa": _functional_view}
+                "applied_edit": _edit_view, "static_qa": _static_view,
+                "functional_qa": _functional_view, "document": _document_view}
     for candidate in candidates[:limit]:
         row = _scoped(session, MODELS[candidate.kind], candidate.source_id, scope.workspace_id)
         if row is None:
             continue
         if candidate.kind == "research_brief":
             out = _research_view(session, scope, candidate, row, task)
+        elif candidate.kind == "document":
+            out = _document_view(session, scope, candidate, row)
         else:
             if not _scoped(session, MissionRow, row.mission_id, scope.workspace_id):
                 continue
