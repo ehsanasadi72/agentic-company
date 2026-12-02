@@ -72,7 +72,14 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
             paused_run.context_sha256 is None or paused_run.resume_from_run_id is not None):
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     calls = tuple(call_rows(session, paused_run))
-    steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
+    try:
+        steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
+    except (TypeError, ValueError):
+        raise ResumeBoundaryError("RESUME_USAGE_HISTORY_INVALID") from None
+    if (not isinstance(steps, list) or len(steps) > run_call_limit(paused_run) or
+            any(not isinstance(step, list) or len(step) != 2 or
+                any(type(token) is not int or token < 0 for token in step) for step in steps)):
+        raise ResumeBoundaryError("RESUME_USAGE_HISTORY_INVALID")
     recorded_calls = tuple(call for call in calls if call.state == "recorded")
     not_sent_calls = tuple(call for call in calls if call.state == "not_sent")
     if (len(calls) > run_call_limit(paused_run) or
