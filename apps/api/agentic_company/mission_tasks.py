@@ -120,6 +120,8 @@ def dispatch_view(session: Session, row: TaskDispatchRow) -> dict:
         "owner_capabilities": json.loads(row.owner_capabilities_json),
         "specialist_capabilities": json.loads(row.specialist_capabilities_json),
         "expected_version": row.expected_version,
+        "contract_revision": row.contract_revision,
+        "contract_sha256": row.contract_sha256,
     }
 
 
@@ -160,6 +162,29 @@ def approved_mission(session: Session, wid: str, mid: str) -> tuple[MissionRow, 
     if approval.plan_sha256 != sha:
         raise HTTPException(409, "Approved Mission plan changed")
     return mission, sha
+
+def approved_contract(session: Session, wid: str, mid: str, plan_sha: str):
+    from agentic_company.mission_contracts import MissionContractRevisionRow
+    row = session.scalar(select(MissionContractRevisionRow).where(
+        MissionContractRevisionRow.workspace_id == wid,
+        MissionContractRevisionRow.mission_id == mid,
+        MissionContractRevisionRow.state == "approved",
+    ).order_by(MissionContractRevisionRow.revision.desc()).limit(1))
+    if row and row.source_plan_sha256 != plan_sha:
+        raise HTTPException(409, "Approved Mission contract is bound to a different plan")
+    return row
+
+
+def require_task_contract(session: Session, task: MissionTaskRow, plan_sha: str):
+    contract = approved_contract(session, task.workspace_id, task.mission_id, plan_sha)
+    if contract is None:
+        if task.contract_revision is not None or task.contract_sha256 is not None:
+            raise HTTPException(409, "The Task's approved contract is no longer current")
+        return None
+    if (task.contract_revision != contract.revision or
+            task.contract_sha256 != contract.contract_sha256):
+        raise HTTPException(409, "Task is not pinned to the current approved Mission contract")
+    return contract
 
 
 def task_or_404(session: Session, wid: str, mid: str, tid: str) -> MissionTaskRow:
@@ -427,7 +452,10 @@ def task_out(session: Session, task: MissionTaskRow) -> dict:
         readiness = task.state
     return {
         "id": task.id, "mission_id": task.mission_id, "workspace_id": task.workspace_id,
-        "plan_sha256": task.plan_sha256, "task_key": task.task_key,
+        "plan_sha256": task.plan_sha256,
+        "contract_revision": task.contract_revision,
+        "contract_sha256": task.contract_sha256,
+        "task_key": task.task_key,
         "title": task.title, "expected_result": task.expected_result,
         "required_capabilities": json.loads(task.required_capabilities_json),
         "owner_agent_id": task.owner_agent_id, "state": task.state,
@@ -589,6 +617,7 @@ def materialize_approved_tasks(session, mission, plan_sha):
                   "capabilities": [],
                   "depends_on": [f"step-{index:02}"] if index else []}
                  for index, step in enumerate(steps)]
+    contract = approved_contract(session, wid, mid, plan_sha)
     tasks = session.scalars(select(MissionTaskRow).where(
         MissionTaskRow.mission_id == mid, MissionTaskRow.workspace_id == wid
     )).all()
@@ -605,11 +634,25 @@ def materialize_approved_tasks(session, mission, plan_sha):
             if set(prerequisite_ids(session, by_key[spec["key"]].id)) != {
                     by_key[key].id for key in spec["depends_on"]}:
                 raise HTTPException(409, "Previously materialized Task graph changed")
+            task = by_key[spec["key"]]
+            if contract:
+                if (task.contract_revision != contract.revision or
+                        task.contract_sha256 != contract.contract_sha256):
+                    dispatch = session.get(TaskDispatchRow, task.id)
+                    if task.state != "pending" or task.attempts > 0 or dispatch:
+                        raise HTTPException(409, "Started or dispatched Task cannot change its approved contract")
+                    move(session, task, task.version, "contract_bound",
+                         contract_revision=contract.revision,
+                         contract_sha256=contract.contract_sha256)
+            elif task.contract_revision is not None or task.contract_sha256 is not None:
+                raise HTTPException(409, "Task graph requires its approved Mission contract")
         return [by_key[spec["key"]] for spec in specs]
     by_key = {}
     for spec in specs:
         item = MissionTaskRow(
             workspace_id=wid, mission_id=mid, plan_sha256=plan_sha,
+            contract_revision=contract.revision if contract else None,
+            contract_sha256=contract.contract_sha256 if contract else None,
             task_key=spec["key"], title=spec["title"],
             expected_result=spec["deliverable"],
             required_capabilities_json=json.dumps(spec["capabilities"]),
@@ -662,6 +705,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 MissionTaskRow.mission_id == mid).with_for_update())
             if task is None:
                 raise HTTPException(404, "Task not found")
+            require_task_contract(session, task, plan_sha)
             return record_work_report(session, task, plan_sha, principal(request), payload)
 
     @app.post(base + "/{tid}/dispatch", status_code=202)
@@ -685,6 +729,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             if (task.plan_sha256 != plan_sha or task.state != "pending" or
                     task.version != payload.expected_version):
                 raise HTTPException(409, "Approved pending Task version required")
+            contract = require_task_contract(session, task, plan_sha)
             if task.attempts >= MAX_ATTEMPTS or pending_dependencies(session, task):
                 raise HTTPException(409, "Task is not ready for bounded dispatch")
             if latest_consultation(session, task.id):
@@ -692,6 +737,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             row = TaskDispatchRow(
                 task_id=task.id, workspace_id=wid, mission_id=mid,
                 expected_version=task.version,
+                contract_revision=contract.revision if contract else None,
+                contract_sha256=contract.contract_sha256 if contract else None,
                 owner_capabilities_json=json.dumps(owner_caps),
                 specialist_capabilities_json=json.dumps(specialist_caps),
                 state="queued",
@@ -742,6 +789,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 if not same:
                     raise HTTPException(409, "Task key already exists with different content")
                 return task_out(session, prior)
+            if approved_contract(session, wid, mid, plan_sha):
+                raise HTTPException(409, "Mission Tasks must be added through a new approved plan and contract revision")
             # Restrict graph size to keep dependency traversal bounded.
             if len(session.scalars(select(MissionTaskRow.id).where(
                 MissionTaskRow.mission_id == mid
@@ -806,6 +855,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             task = task_or_404(session, wid, mid, tid)
             if task.plan_sha256 != plan_sha or task.state != "pending":
                 raise HTTPException(409, "Only pending approved-plan Tasks can be assigned")
+            require_task_contract(session, task, plan_sha)
             require_task_capabilities(agent_or_409(session, wid, payload.agent_id), task)
             if task.owner_agent_id == payload.agent_id:
                 return task_out(session, task)
@@ -827,6 +877,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             task = task_or_404(session, wid, mid, tid)
             if task.plan_sha256 != plan_sha or task.state != "pending" or task.owner_agent_id:
                 raise HTTPException(409, "Only an unassigned pending Task can be auto-routed")
+            require_task_contract(session, task, plan_sha)
             if task.version != payload.expected_version:
                 raise HTTPException(409, "Task version changed")
             desired = [item.casefold().strip() for item in payload.required_capabilities
@@ -876,6 +927,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             lock_task_graph(session, mid)
             task = task_or_404(session, wid, mid, tid)
             prerequisite = task_or_404(session, wid, mid, payload.prerequisite_id)
+            require_task_contract(session, task, plan_sha)
+            require_task_contract(session, prerequisite, plan_sha)
             if task.plan_sha256 != plan_sha or prerequisite.plan_sha256 != plan_sha:
                 raise HTTPException(409, "Stale Task plan")
             if task.state != "pending" or prerequisite.state == "cancelled":
@@ -906,6 +959,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             task = task_or_404(session, wid, mid, tid)
             if task.plan_sha256 != plan_sha:
                 raise HTTPException(409, "Task plan changed")
+            require_task_contract(session, task, plan_sha)
             if task.state not in {"pending", "needs_changes"}:
                 raise HTTPException(409, "Only pending/rework Tasks can start")
             if not task.owner_agent_id:
@@ -947,6 +1001,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 return {"collaboration_id": request.id, "state": previous.state}
             if task.plan_sha256 != plan_sha or task.state != "active":
                 raise HTTPException(409, "Start the approved Task before consultation")
+            require_task_contract(session, task, plan_sha)
             if task.version != payload.expected_version:
                 raise HTTPException(409, "Task version changed")
             if not task.owner_agent_id:
@@ -1021,6 +1076,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             task = task_or_404(session, wid, mid, tid)
             if task.plan_sha256 != plan_sha or task.state != "review_ready":
                 raise HTTPException(409, "Only submitted advisory evidence can be reviewed")
+            require_task_contract(session, task, plan_sha)
             if task.version != payload.expected_version:
                 raise HTTPException(409, "Task version changed")
             if task.evidence_kind != "consultation" or not task.evidence_ref_id:
@@ -1053,6 +1109,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                     not latest or latest.state not in {"blocked", "invalid"} or
                     latest.error_code == "CONSULTATION_OUTCOME_UNKNOWN"):
                 raise HTTPException(409, "A blocked consultation is required before rework")
+            require_task_contract(session, task, plan_sha)
             if task.attempts >= MAX_ATTEMPTS:
                 raise HTTPException(409, "Task attempt budget exhausted")
             if len(payload.note.strip()) < 10 or "\x00" in payload.note or payload.decision != "changes_required":
@@ -1075,6 +1132,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 transfer.kind != "handoff" or transfer.state != "accepted" or
                 transfer.from_agent_id != task.owner_agent_id):
                 raise HTTPException(409, "Exact accepted handoff from Task owner required")
+            require_task_contract(session, task, plan_sha)
             agent_or_409(session, wid, transfer.to_agent_id)
             current_mission_owner = session.get(MissionOwnerRow, mid)
             if not current_mission_owner or current_mission_owner.agent_id != transfer.to_agent_id:

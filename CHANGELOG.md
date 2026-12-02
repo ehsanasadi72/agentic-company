@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Pin Mission Task materialization and advisory dispatch to the approved contract revision and digest; reject stale Task/dispatch pins and prevent contract replacement after work has started or been dispatched.
+
+- Add immutable Mission contract revisions and criterion-linked evidence (A-03/A-04/A-05/A-08): preserve the exact original request and approved-plan digest, require mandatory requirement/decision/criterion coverage over same-Mission Tasks, version approved changes, and distinguish reported/available evidence from independently accepted PASS evidence.
+
+- Add durable native document revisions and exact human review (DEL-02/API-03/A-10) with migration 0107, completed/settled Run and per-call context provenance, explicit visibility, source reauthorization on every read, immutable artifact hashes, append-only review history and optimistic review versions. Add the document kind to the scoped Work outputs feed.
+
 - Preserve `mission_plan_model_outcomes` while SQLite rebuilds `model_runs` for migration 0104, and keep the missing platform-root error aligned with the explicit parent allow-set contract.
 
 - Clear private Assistant drafts when the authenticated read/session context is invalidated, while preserving them across same-identity permission refreshes and navigation.

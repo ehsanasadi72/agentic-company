@@ -1280,14 +1280,24 @@ class MissionTaskRow(Base):
                       ForeignKeyConstraint(["workspace_id", "origin_turn_id"],
                                            ["conversation_turns.workspace_id", "conversation_turns.id"],
                                            name="fk_task_origin_turn_scope"),
+                      ForeignKeyConstraint(["workspace_id", "mission_id", "contract_revision"],
+                                           ["mission_contract_revisions.workspace_id",
+                                            "mission_contract_revisions.mission_id",
+                                            "mission_contract_revisions.revision"],
+                                           name="fk_task_contract_revision"),
                       CheckConstraint("(origin_turn_id IS NULL AND origin_response_sha256 IS NULL) OR "
                                       "(origin_turn_id IS NOT NULL AND origin_response_sha256 IS NOT NULL)",
-                                      name="ck_task_origin_pair"))
+                                      name="ck_task_origin_pair"),
+                      CheckConstraint("(contract_revision IS NULL AND contract_sha256 IS NULL) OR "
+                                      "(contract_revision IS NOT NULL AND contract_sha256 IS NOT NULL)",
+                                      name="ck_task_contract_revision_pair"))
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     mission_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     plan_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    contract_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    contract_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     request_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     request_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     origin_turn_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
@@ -1544,12 +1554,22 @@ class TaskDispatchRow(Base):
                              ["mission_task_consultations.workspace_id", "mission_task_consultations.mission_id",
                               "mission_task_consultations.task_id", "mission_task_consultations.id"],
                              name="fk_dispatch_consultation_scope"),
+        ForeignKeyConstraint(["workspace_id", "mission_id", "contract_revision"],
+                             ["mission_contract_revisions.workspace_id",
+                              "mission_contract_revisions.mission_id",
+                              "mission_contract_revisions.revision"],
+                             name="fk_task_dispatch_contract_revision"),
+        CheckConstraint("(contract_revision IS NULL AND contract_sha256 IS NULL) OR "
+                        "(contract_revision IS NOT NULL AND contract_sha256 IS NOT NULL)",
+                        name="ck_task_dispatch_contract_revision_pair"),
     )
 
     task_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     expected_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    contract_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    contract_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     owner_capabilities_json: Mapped[str] = mapped_column(Text, nullable=False)
     specialist_capabilities_json: Mapped[str] = mapped_column(Text, nullable=False)
     state: Mapped[str] = mapped_column(String(24), default="queued", index=True, nullable=False)
@@ -1667,3 +1687,5 @@ from agentic_company import site_models  # noqa: E402,F401
 from agentic_company import project_scope_models  # noqa: E402,F401
 from agentic_company import external_operation_models  # noqa: E402,F401
 from agentic_company import goal_schedule_models  # noqa: E402,F401
+from agentic_company import mission_documents  # noqa: E402,F401
+from agentic_company import mission_contracts  # noqa: E402,F401

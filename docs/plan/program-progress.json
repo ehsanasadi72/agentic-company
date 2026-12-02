@@ -63,6 +63,51 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Implementation complete: extension scope, card ownership, dependencies and ledger exit checks are defined. Plan/docs evidence and dependency acceptance remain pending."
+    },
+    "A-03": {
+      "status": "in_progress",
+      "branch": "feat/m2-complete-development",
+      "pr": null,
+      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Implemented immutable Mission contract revision records preserving the exact original request, source approved-plan digest, parent revision chain, change summary and explicit draft/approved/superseded state. Runtime admission pinning to the approved contract remains in progress."
+    },
+    "A-04": {
+      "status": "in_progress",
+      "branch": "feat/m2-complete-development",
+      "pr": null,
+      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Implemented mandatory requirement, decision and criterion coverage validation against exact same-Mission Tasks from the current approved plan, with stable check IDs and fail-closed missing coverage. Codex plan/API evidence remains pending."
+    },
+    "A-05": {
+      "status": "in_progress",
+      "branch": "feat/m2-complete-development",
+      "pr": null,
+      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Implemented append-only contract change revisions with exact parent-approved revision and source-plan digest. Mission Task materialization and advisory dispatch now persist the approved contract revision/digest; task start, assignment, consultation, review, dependency mutation and dispatch revalidate the pin. Pending undispatched Tasks can be rebound only before any attempt/work evidence; started or dispatched work requires a new approved plan. Codex stale/concurrency/API/PostgreSQL evidence remains pending."
+    },
+    "A-08": {
+      "status": "in_progress",
+      "branch": "feat/m2-complete-development",
+      "pr": null,
+      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Implemented criterion-linked evidence records with authoritative verification for Task reports, artifacts, static QA, independently reviewed functional QA, settled model runs and accepted document reviews. Reports and byte availability do not become PASS; only qualifying reviewed evidence satisfies a criterion. Full lifecycle and revocation evidence remains pending."
+    },
+    "A-10": {
+      "status": "in_progress",
+      "branch": "feat/m2-complete-development",
+      "pr": null,
+      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Implemented exact-hash immutable document review history with separate reviewer role, optimistic version fencing, and OIDC author/self-approval separation. Full independent rework and cross-surface review evidence remains pending."
     }
   }
 }
