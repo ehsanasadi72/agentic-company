@@ -220,7 +220,7 @@ type UnknownChargeSource = 'conservative_declared_max'|'operator_reviewed_usage'
 export type ReceiptModelCall = {sequence:number;input_tokens:number;output_tokens:number};
 export type RunInspection = {id:string;state:string;turn_state:string;blocked_reason:string;
   created_at:string;input_tokens_used:number|null;output_tokens_used:number|null;
-  can_cancel?:boolean;can_pause?:boolean;stop_requested?:boolean;stop_reason?:string|null;model_calls?:ModelCallEvidence[];
+  can_cancel?:boolean;can_pause?:boolean;stop_requested?:boolean;stop_reason?:string|null;resume_from_run_id?:string|null;resume_checkpoint_sha256?:string|null;model_calls?:ModelCallEvidence[];
   usage_steps:[number,number][];
   prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
   reservation:({state:string;source:'administrator_declared_price'|UnknownChargeSource} & ReservationAmounts)|null;
