@@ -8,7 +8,7 @@ This ledger-derived snapshot supersedes older progress estimates in this reposit
 |---|---:|---:|---:|---:|---:|
 | M0 — Foundation | 14 | 5 | 8 | 1 | 0 |
 | M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 |
-| M2 — Verified Execution | 36 | 1 | 13 | 22 | 0 |
+| M2 — Verified Execution | 36 | 1 | 14 | 21 | 0 |
 | M3 — Team & Identity | 19 | 0 | 2 | 13 | 4 |
 | M4 — Context & Knowledge | 15 | 0 | 0 | 14 | 1 |
 | M5 — Agent Harness | 18 | 0 | 0 | 0 | 18 |
@@ -16,12 +16,12 @@ This ledger-derived snapshot supersedes older progress estimates in this reposit
 | M7 — Observability & Ops | 12 | 0 | 0 | 3 | 9 |
 | M8 — Ecosystem Integrations | 23 | 0 | 0 | 20 | 3 |
 | M9 — Release & Governance | 5 | 0 | 0 | 3 | 2 |
-| **Total** | **171** | **8** | **31** | **77** | **55** |
+| **Total** | **171** | **8** | **32** | **76** | **55** |
 
-- Accepted completion: **8/171 (4.7%)**. In-progress: **31**. Explicitly not started: **77**. Untracked in the execution ledgers: **55**.
+- Accepted completion: **8/171 (4.7%)**. In-progress: **32**. Explicitly not started: **76**. Untracked in the execution ledgers: **55**.
 - The ledgers currently cover 100 core tasks and 16 additional assurance/ecosystem tasks. The remaining 55 consist of 49 ecosystem-extension tasks and 6 later assurance tasks.
 - M2 now has all 36 cards represented in the ledgers. Its 4 previously untracked assurance cards (A-06, A-07, A-09, A-11) are explicitly registered as not started.
-- RUN-04 is in development on `feat/m2-run-04-native-decisions`; Codex acceptance, migration validation, and the task-version linkage decision are pending. M2 is not complete.
+- RUN-04 and RUN-05 are in development on `feat/m2-run-04-native-decisions`; Codex acceptance, migration validation and PostgreSQL stop-race evidence are pending. M2 is not complete.
 - The assistant owns code development and Git changes. Codex owns tests, builds, and deployments.
 
 
