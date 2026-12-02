@@ -137,3 +137,16 @@ A focused implementation branch, `fix/p0-policy-and-summary-compat`, was created
 The branch also prepares the GATE-00 evidence packet and updates the implementation/changelog/roadmap records. No tests, builds, validators, browser checks, PostgreSQL checks or CI/CD runs are claimed. These changes do not promote any card to accepted. Codex owns the exact-commit execution and evidence update.
 
 The P0-priority slice contains 52 cards (8 done, 12 in progress, 32 not started). The not-started set includes acceptance gates and dependency-blocked work; it is not permission to bypass the dependency graph. The only currently dependency-ready not-started P0 card is QA-02, whose CI/test-source work belongs to the Codex validation owner.
+
+
+## PR #42 — P0 implementation follow-up
+
+[PR #42](https://github.com/ehsanasadi72/agentic-company/pull/42) was squash-merged into `develop` at `684ee482d9cdbf319ddf426e5c825f073fa27b23`, based on `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
+
+The patch changes the Company Constitution hierarchy-validation order and preserves the legacy bounded Work summary label when older projections omit `matched_count`. It also adds the GATE-00 evidence packet and updates README, roadmap, implementation status and changelog. No acceptance status changed.
+
+After the merge, 18 historical non-release refs were fast-forwarded to the new develop head without force: `design/workspace-experience-v2`, `docs/ui-ux-guidance`, `feat/complete-m0-m1`, `feat/m0-m1-code-completion`, `feat/m2-call-context-provenance`, `feat/m2-consultation-context`, `feat/m2-ctx-01-manifest`, `feat/m2-del-01-work-outputs`, `feat/m2-native-read-runtime`, `feat/m2-tool-01-capabilities`, `feat/m3-workspace-invitations`, `feat/native-platform-foundation`, `feat/workspace-design-recovery`, `feat/workspace-first-work`, `fix/ux-home-320-prompt-overlap`, `fix/ux-home-320-prompt-overlap-final`, `fix/ux-home-320-prompt-overlap-reviewed`, and `fix/ux-home-320-prompt-overlap-verified`.
+
+The merged source branch `fix/p0-policy-and-summary-compat` remains at its original PR head because the squash merge commit is not a descendant of that head; it was not force-updated. The repository connector does not expose a branch-delete operation. Preserve this source ref until it can be safely retired through a supported GitHub branch-management path. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`.
+
+The PR used `[skip ci]` by design. No tests, builds, validators, browser checks, PostgreSQL checks or deployments were run. Codex owns validation of the exact merged SHA.
