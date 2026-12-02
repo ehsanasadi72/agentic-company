@@ -134,13 +134,20 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
 
     def preset_view(row, profile, provider):
         required = tuple(json.loads(row.required_capabilities_json))
+        compatible = (
+            profile.enabled and provider.enabled and profile.connection_version == provider.version and
+            ("vision" not in required or profile.image_input_enabled) and
+            ("tools" not in required or profile.tool_calling_enabled) and
+            ("structured_output" not in required or profile.structured_output_enabled)
+        )
         return {
             "id": row.id, "agent_id": row.agent_id, "preset_key": row.preset_key,
             "model_profile_id": row.model_profile_id, "model_name": profile.name,
             "model_id": profile.model_id, "profile_version": profile.version,
             "connection_id": provider.id, "connection_version": provider.version,
-            "required_capabilities": list(required), "enabled": row.enabled,
-            "version": row.version, "execution_available": False,
+            "required_capabilities": list(required), "enabled": bool(row.enabled and compatible),
+            "configured_enabled": row.enabled, "version": row.version,
+            "execution_available": bool(row.enabled and compatible),
         }
 
     @app.get(preset_route)
@@ -170,7 +177,8 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
                     "model_name": default_profile.name, "model_id": default_profile.model_id,
                     "profile_version": default_profile.version, "connection_id": default_provider.id,
                     "connection_version": default_provider.version, "required_capabilities": [],
-                    "enabled": default_profile.enabled and default_provider.enabled,
+                    "enabled": default_profile.enabled and default_provider.enabled and
+                        default_profile.connection_version == default_provider.version,
                     "version": 0, "execution_available": False,
                 }
             return {"default": default, "preset_keys": list(preset_keys), "items": items}
