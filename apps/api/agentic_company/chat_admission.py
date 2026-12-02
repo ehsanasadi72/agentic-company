@@ -33,25 +33,37 @@ class ChatAdmission:
     model_call_limit: int
     currency: BudgetUnit
     config_sha256: str | None = None
+    model_preset: str = "default"
+    model_preset_version: int = 0
 
     @property
     def reservation_confirmation(self) -> dict:
         field = "max_reservation_microcredits" if self.currency == CODEX_CREDIT else "max_reservation_microusd"
         return {field: self.reservation_amount, "reservation_currency": self.currency,
-                "output_tokens": self.output_token_bound // self.model_call_limit}
+                "output_tokens": self.output_token_bound // self.model_call_limit,
+                "model_preset": self.model_preset, "model_preset_version": self.model_preset_version}
 
 
 def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
                         *, tool_grant_id: str | None = None, project_id: str | None = None,
                         output_tokens: int | None = None,
                         default_output_tokens: int = MAX_CHAT_OUTPUT_TOKENS,
-                        capabilities: RunCapabilityManifest | None = None) -> ChatAdmission:
+                        capabilities: RunCapabilityManifest | None = None,
+                        model_preset: str = "default",
+                        requires_vision: bool = False,
+                        requires_structured_output: bool = False) -> ChatAdmission:
     """Reserve full context capacity; never estimate input tokens from text size.
 
     This depends on an explicit operator contract and declared token rates. It
     is a conservative application cap, not provider invoice verification.
     """
-    config = resolve_agent_model(session, workspace_id, agent_id)
+    config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=model_preset)
+    if (tool_grant_id or capabilities is not None) and not config.tool_calling_enabled:
+        raise ModelRunError("MODEL_TOOLS_UNSUPPORTED")
+    if requires_vision and not config.image_input_enabled:
+        raise ModelRunError("MODEL_VISION_UNSUPPORTED")
+    if requires_structured_output and not config.structured_output_enabled:
+        raise ModelRunError("MODEL_STRUCTURED_OUTPUT_UNSUPPORTED")
     capacity = confirmed_capacity(session, workspace_id, config.profile_id)
     if not capacity or capacity.connection_id != config.connection_id:
         raise ModelRunError("CAPACITY_NOT_CONFIGURED")
@@ -91,4 +103,5 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
     return ChatAdmission(config.profile_id, capacity.id, capacity.revision, price.id, price.revision,
                          capacity.context_tokens * steps, output_bound * steps, amount, steps, unit,
                          hashlib.sha256(json.dumps(config.public_snapshot(), sort_keys=True,
-                                                   separators=(",", ":")).encode("utf-8")).hexdigest())
+                                                   separators=(",", ":")).encode("utf-8")).hexdigest(),
+                         config.selection_preset, config.selection_preset_version)
