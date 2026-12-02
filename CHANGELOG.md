@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve `mission_plan_model_outcomes` while SQLite rebuilds `model_runs` for migration 0104, and keep the missing platform-root error aligned with the explicit parent allow-set contract.
+
 - Clear private Assistant drafts when the authenticated read/session context is invalidated, while preserving them across same-identity permission refreshes and navigation.
 
 - Fix Company Constitution validation ordering so a reversed parent/child hierarchy reports the hierarchy violation before checking for the platform root. Preserve the mandatory platform allow-set and all fail-closed authority limits.
