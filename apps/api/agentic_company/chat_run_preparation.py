@@ -1,5 +1,6 @@
 """Atomically reserve a priced run and bind it to one private response turn."""
 from sqlalchemy import select
+from uuid import uuid4
 from sqlalchemy.orm import Session
 
 from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_build_chat_transcript
@@ -19,6 +20,7 @@ from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
 from agentic_company.run_capabilities import resolve_run_capabilities, validate_pinned_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
+from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
 
 
 def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
@@ -79,44 +81,95 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                                                   grant=grant)
     previous = session.scalar(select(ModelRunRow).where(
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.request_key == turn.request_key))
+    resume_parent = None
+    resume_checkpoint_sha256 = None
+    request_key = turn.request_key
+    if previous is not None:
+        if (previous.state != "paused" or turn.run_id != previous.id or
+                turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED"):
+            raise ModelRunError("REQUEST_ALREADY_SETTLED")
+        try:
+            checkpoint = build_resume_checkpoint(session, previous, project_id=scope.project_id if scope else None)
+        except ResumeBoundaryError:
+            raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+        resume_parent = previous
+        resume_checkpoint_sha256 = checkpoint.sha256
+        request_key = str(uuid4())
     call_limit = run_call_limit(previous) if previous else (
         capabilities.model_call_limit if capabilities is not None else admitted_call_limit(grant))
+    prior_policy = checked_native_work_policy(previous) if previous else None
     if previous:
-        prior_policy = checked_native_work_policy(previous)
-        if ((prior_policy is None) != (capabilities is None) or
-                prior_policy is not None and (prior_policy.manifest.sha256 != capabilities.sha256 or
-                                              prior_policy.quote_sha256 != expected_native_quote_sha256)):
-            raise ModelRunError("REQUEST_CONFLICT")
+        if (prior_policy is None) != (capabilities is None):
+            raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
+        if prior_policy is not None:
+            parent_pins = sorted(
+                (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+                for pin in prior_policy.manifest.capabilities
+            )
+            current_pins = sorted(
+                (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+                for pin in capabilities.capabilities
+            )
+            if resume_parent:
+                if parent_pins != current_pins:
+                    raise ModelRunError("RESUME_REVIEW_REQUIRED")
+            elif (prior_policy.manifest.sha256 != capabilities.sha256 or
+                  prior_policy.quote_sha256 != expected_native_quote_sha256):
+                raise ModelRunError("REQUEST_CONFLICT")
     skills = prompt_skills_for_agent(session, workspace_id, conversation.agent_id, skill_scope)
     if previous and (previous.context_sha256 != transcript.sha256 or
                      previous.attachment_manifest_sha256 != attachment_manifest_sha256 or
                      previous.capacity_revision_id != capacity_revision_id or
                      previous.tool_grant_id != tool_grant_id or
                      (previous.prompt_skill_pins_json is not None and previous.prompt_skill_pins_json != skills.pin)):
-        raise ModelRunError("REQUEST_CONFLICT")
-    run = prepare_priced_model_run(session, workspace_id, turn.request_key,
+        raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
+    run = prepare_priced_model_run(session, workspace_id, request_key,
         conversation.agent_id, input_token_upper_bound, output_token_upper_bound,
         steps=call_limit,
         project_binding=(scope.conversation_id, member.version) if scope else None)
-    link_queued_run(session, settings, actor_principal_id, workspace_id,
-                    conversation_id, turn_id, run.id)
-    messages = pin_selected_references(session, run, workspace_id, actor_principal_id,
-        selected_references, transcript, input_token_upper_bound, is_new_run=previous is None,
-        project_id=scope.project_id if scope else None)
-    skills.messages(messages, input_token_upper_bound // call_limit)
     run.capacity_revision_id = capacity_revision_id
     run.tool_grant_id = tool_grant_id
     run.context_sha256 = transcript.sha256
     run.attachment_manifest_sha256 = attachment_manifest_sha256
-    # Even an empty planning skill set identifies this admitted prompt family.
-    if previous is None and (skills.revisions or skill_scope == "planning"):
+    if resume_parent:
+        if (run.config_snapshot_json != resume_parent.config_snapshot_json or
+                run.price_revision_id != resume_parent.price_revision_id or
+                run.capacity_revision_id != resume_parent.capacity_revision_id or
+                run_call_limit(run) != run_call_limit(resume_parent)):
+            raise ModelRunError("RESUME_REVIEW_REQUIRED")
+        run.prompt_skill_pins_json = resume_parent.prompt_skill_pins_json
+    elif skills.revisions or skill_scope == "planning":
         run.prompt_skill_pins_json = skills.pin
-    if capabilities is not None and previous is None:
+    messages = pin_selected_references(session, run, workspace_id, actor_principal_id,
+        selected_references, transcript, input_token_upper_bound, is_new_run=True,
+        project_id=scope.project_id if scope else None)
+    if resume_parent and (
+            run.reference_claims_json != resume_parent.reference_claims_json or
+            run.reference_preview_sha256 != resume_parent.reference_preview_sha256):
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    skills.messages(messages, input_token_upper_bound // call_limit)
+    if capabilities is not None:
         policy = make_native_work_policy(run, turn, capabilities)
         if policy.quote_sha256 != expected_native_quote_sha256:
             raise ModelRunError("NATIVE_POLICY_QUOTE_CHANGED")
+        if resume_parent and prior_policy is not None:
+            parent_pins = sorted(
+                (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+                for pin in prior_policy.manifest.capabilities
+            )
+            current_pins = sorted(
+                (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
+                for pin in policy.manifest.capabilities
+            )
+            if parent_pins != current_pins:
+                raise ModelRunError("RESUME_REVIEW_REQUIRED")
         run.native_policy_json = policy.canonical_json()
         run.native_policy_sha256 = policy.sha256
+    if resume_parent is not None:
+        run.resume_from_run_id = resume_parent.id
+        run.resume_checkpoint_sha256 = resume_checkpoint_sha256
+    link_queued_run(session, settings, actor_principal_id, workspace_id,
+                    conversation_id, turn_id, run.id)
     session.flush()
     return run, transcript
 
