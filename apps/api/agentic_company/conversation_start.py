@@ -113,8 +113,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
                     or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
                 raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
-            if turn.run_id:
-                # The same turn can never request another paid execution.
+            if turn.run_id and not (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED"):
+                # An active or unknown Run cannot be replayed. A paused Run may only resume through a new quoted intent.
                 run = session.get(ModelRunRow, turn.run_id)
                 if not run or run.workspace_id != workspace_id:
                     raise HTTPException(409, "Queued request unavailable")
@@ -194,6 +194,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
             except ModelRunError as error:
+                if error.code in {"RESUME_REVIEW_REQUIRED", "RUN_NOT_RESUMABLE", "RESUME_CHECKPOINT_CHANGED"}:
+                    raise HTTPException(409, "The paused execution boundary or its authority changed. Review the current model, context and permissions before resuming.") from None
                 if error.code in {"TOOL_BUNDLE_CHANGED", "NATIVE_POLICY_QUOTE_CHANGED"}:
                     raise HTTPException(409, "The capability, model, context or cost quote changed; review a fresh quote") from None
                 if error.code == "SKILL_CONTEXT_TOO_LARGE":
