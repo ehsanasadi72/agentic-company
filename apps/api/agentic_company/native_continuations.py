@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import ConversationTurnRow, ModelRunCallRow, ModelRunRow
-from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows
+from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows, run_call_limit
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.project_scope import visible_project_scope
 
@@ -75,7 +75,12 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
     steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
     recorded_calls = tuple(call for call in calls if call.state == "recorded")
     not_sent_calls = tuple(call for call in calls if call.state == "not_sent")
-    if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
+    if (len(calls) > run_call_limit(paused_run) or
+            [call.sequence for call in calls] != list(range(1, len(calls) + 1)) or
+            len(recorded_calls) != len(steps) or
+            tuple((call.input_tokens, call.output_tokens) for call in recorded_calls) !=
+            tuple(tuple(step) for step in steps) or
+            len(not_sent_calls) > 1 or
             (bool(not_sent_calls) and (not calls or calls[-1].id != not_sent_calls[0].id)) or
             any(call.state not in {"recorded", "not_sent"} or not call.context_manifest_json or
                 not call.context_manifest_sha256 for call in calls)):
@@ -84,6 +89,8 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
     receipts: list[ToolInvocationRow] = []
     pending_tool = False
     if recorded_calls:
+        if len({call.tool_call_id for call in recorded_calls}) != len(recorded_calls):
+            raise ResumeBoundaryError("RESUME_TOOL_PROPOSAL_DUPLICATE")
         for index, call in enumerate(recorded_calls):
             if (not call.tool_call_id or not call.tool_key or
                     not call.tool_proposal_sha256 or len(call.tool_proposal_sha256) != 64):
