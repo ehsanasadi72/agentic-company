@@ -319,6 +319,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_work_output_routes(app, factory)
     from agentic_company.mission_documents import register_mission_document_routes
     register_mission_document_routes(app, factory)
+    from agentic_company.mission_contracts import register_mission_contract_routes
+    register_mission_contract_routes(app, factory)
     register_unknown_close_routes(app, factory)
     from agentic_company.operations_api import register_operations_routes
     register_operations_routes(app, factory)
