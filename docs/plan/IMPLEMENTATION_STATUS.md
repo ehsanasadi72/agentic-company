@@ -31,7 +31,7 @@ This document intentionally separates implementation completion from the canonic
 | UX-04 | Complete: scoped command menu, live capability filtering and archived-workspace action suppression | Browser keyboard/focus, permission-change and foreign-project evidence |
 | UX-05 | Complete: first-use outcome composer, model-independent manual task path, optional context/files and mission-source failure recovery | No-model Local journey and browser evidence |
 | UX-06 | Complete: returning-user next-action priority, truthful partial-source states and bounded summary | Populated/partial-failure browser evidence |
-| UX-07 | Complete: shared composer presentation, identity/workspace-scoped draft ownership and same-identity session/permission-refresh continuity | Multi-file failure, setup detour, ambiguous request and session-expiry browser evidence |
+| UX-07 | Complete: shared composer presentation, identity/workspace-scoped draft ownership, permission-refresh continuity and clearing on authenticated read-context invalidation | Multi-file failure, setup detour, ambiguous request and session-expiry browser evidence |
 | UX-09 | Complete: short-lived server-authoritative readiness and actionable in-workspace remediation links | API-unit/API-scope and ready/blocked/forbidden/stale browser evidence |
 | GATE-01 | No additional product code is owned by this gate | Codex plan/API/scope/web/browser evidence and integrated user-journey review |
 
@@ -39,11 +39,13 @@ This document intentionally separates implementation completion from the canonic
 
 The P0 implementation follow-up was merged through [PR #42](https://github.com/ehsanasadi72/agentic-company/pull/42) into develop at `684ee482d9cdbf319ddf426e5c825f073fa27b23`. The implementation branch was based on `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
 
-The current develop documentation checkpoint is `4874f95a56ab9314908ac5ff8022a40d46f64153` after documentation-only PRs #43–#45. The P0 code candidate remains `684ee482d9cdbf319ddf426e5c825f073fa27b23`; no product-code acceptance or test evidence was added by those follow-ups.
+The current develop integration checkpoint is `98e54e38a90e14b52aa7c98e1bb8c2493a6f3eed` after documentation-only PRs #43–#47. The P0 code candidate remains `684ee482d9cdbf319ddf426e5c825f073fa27b23`; no product-code acceptance or test evidence was added by those follow-ups.
 
 - The Company Constitution now checks parent-to-child ordering before platform-root presence. This preserves the explicit platform allow-set and does not widen policy authority.
 - The bounded Work summary keeps the current scanned-versus-matched wording and safely falls back to the legacy label when an older projection omits `matched_count`.
 - The previously observed CI failures were source-inspected. No tests, builds, browser checks, PostgreSQL checks, plan validators or CI jobs were run by the implementation owner. Codex must execute the required checks against the exact merged commit and record receipts.
+
+- UX-07 follow-up in [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) adds the authenticated read-context generation to private Assistant draft scope. Session invalidation clears private draft state; same-identity permission refreshes preserve it. Source commit: `5e952673a1a31dcd7b20c86b15d57be0c47284e8`. The PR is open and exact-head web/browser evidence remains pending.
 
 These are implementation corrections only. The canonical acceptance statuses below remain unchanged until qualifying evidence is recorded.
 
