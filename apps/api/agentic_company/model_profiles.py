@@ -165,9 +165,14 @@ def register_model_profile_routes(app: FastAPI, factory: sessionmaker):
             secret = read_bound_envelope(cipher(), provider)["api_key"]
             if len(secret) >= 8 and (secret in payload.name or secret in (payload.response_model_id or "")):
                 raise HTTPException(422, "Credential must not be supplied as model metadata")
-            compatibility = payload.model_dump(exclude_unset=True,
-                                               include={"image_input_enabled", "tool_calling_enabled",
-                                                        "structured_output_enabled", "response_model_id"})
+            compatibility = {
+                key: value for key, value in payload.model_dump(
+                    exclude_unset=True,
+                    include={"image_input_enabled", "tool_calling_enabled",
+                             "structured_output_enabled", "response_model_id"},
+                ).items()
+                if value is not None or key == "response_model_id"
+            }
             if compatibility and row.connection_version != provider.version:
                 raise HTTPException(409, "Confirm the current connection before editing model compatibility")
             changed = session.execute(update(ModelProfileRow).where(ModelProfileRow.id == profile_id,
