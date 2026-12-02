@@ -1,5 +1,6 @@
 """Explicit user-confirmed admission of one saved private turn to the model queue."""
 import json
+from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
@@ -33,6 +34,8 @@ class StartTurnRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     expected_capacity_revision: int = Field(ge=1)
     expected_price_revision: int = Field(ge=1)
+    model_preset: Literal["default", "economy", "balanced", "vision", "tool_use", "structured_output"] = "default"
+    expected_model_preset_version: int = Field(default=0, ge=0)
     confirm_max_reservation_microusd: int | None = Field(default=None, ge=1)
     confirm_max_reservation_microcredits: int | None = Field(default=None, ge=1)
     output_tokens: int | None = Field(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)
@@ -170,8 +173,10 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
                     project_id=scope.project_id if scope else None, output_tokens=payload.output_tokens,
                     default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS if image_digest else MAX_CHAT_OUTPUT_TOKENS,
-                    capabilities=capabilities)
-                if (admission.capacity_revision != payload.expected_capacity_revision or
+                    capabilities=capabilities, model_preset=payload.model_preset,
+                    requires_vision=bool(image_digest))
+                if (admission.model_preset_version != payload.expected_model_preset_version or
+                        admission.capacity_revision != payload.expected_capacity_revision or
                         admission.price_revision != payload.expected_price_revision or
                         admission.currency != payload.unit or admission.reservation_amount != payload.confirmed_amount):
                     raise HTTPException(409, "Model cost or limits changed; refresh before starting")
@@ -183,12 +188,15 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     attachment_manifest_sha256=image_digest,
                     tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
                     expected_capability_sha256=payload.expected_capability_sha256,
-                    expected_native_quote_sha256=payload.expected_native_quote_sha256)
+                    expected_native_quote_sha256=payload.expected_native_quote_sha256,
+                    selection_preset=payload.model_preset)
                 if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
                 if (run.price_revision_id != admission.price_revision_id or
                         snapshot.get("profile_id") != admission.profile_id or
+                        snapshot.get("selection_preset", "default") != payload.model_preset or
+                        snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version or
                         budget_unit(run.budget_microcredits) != admission.currency or
                         (run.budget_microcredits or run.budget_microusd) != admission.reservation_amount or
                         run_call_limit(run) != admission.model_call_limit):
