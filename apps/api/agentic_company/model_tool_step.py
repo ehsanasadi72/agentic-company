@@ -25,7 +25,19 @@ def execute_read_tool_step(session: Session, workspace_id: str, run_id: str,
     if not isinstance(proposal, ReadToolProposal) or proposal.tool_key not in READ_TOOL_INPUTS:
         raise ToolInvocationError("TOOL_PROPOSAL_INVALID")
     run = session.get(ModelRunRow, run_id)
-    if not run or run.workspace_id != workspace_id or run.tool_grant_id != grant_id:
+    if not run or run.workspace_id != workspace_id:
+        raise ToolInvocationError("TOOL_SCOPE_DENIED")
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.model_runs import ModelRunError
+    try:
+        policy = checked_native_work_policy(run, require_current=True)
+    except ModelRunError as error:
+        raise ToolInvocationError(error.code) from None
+    if policy is not None:
+        pin = next((pin for pin in policy.manifest.capabilities if pin.tool_key == proposal.tool_key), None)
+        if pin is None or str(pin.grant_id) != grant_id:
+            raise ToolInvocationError("TOOL_SCOPE_DENIED")
+    elif run.tool_grant_id != grant_id:
         raise ToolInvocationError("TOOL_SCOPE_DENIED")
     try:
         model_id = json.loads(run.config_snapshot_json)["model_id"]

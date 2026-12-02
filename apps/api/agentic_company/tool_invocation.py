@@ -23,7 +23,8 @@ from agentic_company.tool_models import ToolGrantRow, ToolInvocationRow
 from agentic_company.tool_registry import (APPROVED_HTTP_READ, ARTIFACT_EXCERPT, KNOWLEDGE_SEARCH,
                                     KNOWLEDGE_READ_KEYS, READ_TOOL_INPUTS, REPOSITORY_INSPECT, TOOLS, WOO_CATALOG_READ,
                                     WORKSPACE_READ_SCOPE, ArtifactExcerptArgs, granted_checkout_snapshot,
-                                    granted_catalog_target, granted_http_url, granted_knowledge_scope, valid_read_scope)
+                                    granted_catalog_target, granted_http_url, granted_knowledge_scope,
+                                    function_name, valid_read_scope)
 from agentic_company.woo_catalog import agent_catalog_configured, agent_catalog_origin, agent_catalog_snapshot, inspect_product, read_credential
 
 MAX_RESULT_BYTES = 8_000
@@ -39,6 +40,10 @@ def completed_read_context_is_current(session: Session, workspace_id: str, run_i
                                       grant_id: str, usage_steps_json: str | None, *,
                                       project_id: str | None = None) -> bool:
     """Validate a historical model/tool/model reply without repeating or charging a read."""
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.run_capabilities import validate_pinned_capabilities
+    from agentic_company.model_runs import ModelRunError
+
     try:
         steps = json.loads(usage_steps_json) if usage_steps_json and len(usage_steps_json) <= 256 else None
         if (not isinstance(steps, list) or not 1 <= len(steps) <= MAX_MODEL_CALLS or
@@ -49,8 +54,21 @@ def completed_read_context_is_current(session: Session, workspace_id: str, run_i
             ToolInvocationRow.workspace_id == workspace_id, ToolInvocationRow.run_id == run_id).limit(MAX_MODEL_CALLS)).all()
         if len(receipts) != len(steps) - 1:
             return False
+        run = session.get(ModelRunRow, run_id, populate_existing=True)
+        if run is not None and run.workspace_id != workspace_id:
+            return False
+        policy = checked_native_work_policy(run) if run is not None else None
+        if policy is not None:
+            if (grant_id != run.tool_grant_id or
+                    (str(policy.manifest.project_id) if policy.manifest.project_id else None) != project_id or
+                    len(steps) > policy.model_call_limit):
+                return False
+            grants, _ = validate_pinned_capabilities(session, run, policy.manifest, lock=False)
+            return all(receipt.tool_key in grants and
+                       _read_receipt_is_current(session, workspace_id, grants[receipt.tool_key].id, receipt, project_id)
+                       for receipt in receipts)
         return all(_read_receipt_is_current(session, workspace_id, grant_id, receipt, project_id) for receipt in receipts)
-    except (TypeError, ValueError, HTTPException):
+    except (TypeError, ValueError, HTTPException, ModelRunError, ProjectScopeError):
         return False
 
 
@@ -192,10 +210,23 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
         raise ToolInvocationError("TOOL_ARGUMENTS_INVALID") from None
     now = now or datetime.now(timezone.utc)
     run = session.scalar(select(ModelRunRow).where(ModelRunRow.id == run_id,
-        ModelRunRow.workspace_id == workspace_id).with_for_update())
-    grant = session.scalar(select(ToolGrantRow).where(ToolGrantRow.id == grant_id,
-        ToolGrantRow.workspace_id == workspace_id).with_for_update())
-    if not run or not grant:
+        ModelRunRow.workspace_id == workspace_id).with_for_update().execution_options(populate_existing=True))
+    if not run:
+        raise ToolInvocationError("TOOL_SCOPE_DENIED")
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.run_capabilities import resolve_pinned_read_grant
+    from agentic_company.model_runs import ModelRunError
+    try:
+        policy = checked_native_work_policy(run, require_current=True)
+        if policy is not None:
+            grant = resolve_pinned_read_grant(session, run_id, policy.manifest, policy.manifest.sha256,
+                                              function_name(tool_key), request_key=request_key)
+        else:
+            grant = session.scalar(select(ToolGrantRow).where(ToolGrantRow.id == grant_id,
+                ToolGrantRow.workspace_id == workspace_id).with_for_update().execution_options(populate_existing=True))
+    except (ModelRunError, ProjectScopeError) as error:
+        raise ToolInvocationError(error.code) from None
+    if not grant or grant.id != grant_id:
         raise ToolInvocationError("TOOL_SCOPE_DENIED")
     project_id = None
     try:
@@ -204,7 +235,7 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
                 .join(ConversationTurnRow, ConversationTurnRow.conversation_id == ConversationRow.id)
                 .where(ConversationRow.workspace_id == workspace_id, ConversationTurnRow.workspace_id == workspace_id,
                        ConversationTurnRow.run_id == run_id)).first()
-            if not caller or run.tool_grant_id != grant_id:
+            if not caller or (policy is None and run.tool_grant_id != grant_id):
                 raise ToolInvocationError("TOOL_SCOPE_DENIED")
             scope = validate_project_run(session, workspace_id, run_id, caller.id, caller.owner_principal_id, grant=grant)
             project_id = scope.project_id
@@ -229,8 +260,13 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
         if knowledge:
             scope_ids = frozenset(map(str, knowledge.source_ids))
             allowed_ids = scope_ids if allowed_ids is None else allowed_ids & scope_ids
+    if policy is not None and spec.key in KNOWLEDGE_READ_KEYS:
+        pin = next(pin for pin in policy.manifest.capabilities if pin.tool_key == spec.key)
+        if pin.knowledge_source_ids is not None:
+            pinned_ids = frozenset(map(str, pin.knowledge_source_ids))
+            allowed_ids = pinned_ids if allowed_ids is None else allowed_ids & pinned_ids
     if knowledge:
-        if run.tool_grant_id != grant_id:
+        if policy is None and run.tool_grant_id != grant_id:
             raise ToolInvocationError("TOOL_SCOPE_DENIED")
         request_parts.append(knowledge.model_dump(mode="json", exclude_none=True))
     approved_url = granted_http_url(grant.scope_json) if spec.key == APPROVED_HTTP_READ.key else None

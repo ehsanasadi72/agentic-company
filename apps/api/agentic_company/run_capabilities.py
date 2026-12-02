@@ -142,9 +142,12 @@ def _effective_source_ids(session, workspace_id, agent_id, project_id, row):
     if scope is not None:
         explicit = frozenset(map(str, scope.source_ids))
         effective = explicit if effective is None else explicit & effective
-    # None preserves the existing workspace-visible legacy read restriction;
-    # it does not mean access to private sources or arbitrary tools.
-    return None if effective is None else tuple(sorted(UUID(item) for item in effective))
+    # The bundle is an explicitly reviewed finite source envelope. Preserve
+    # broader Workspace-visible Knowledge grants on the legacy single-grant
+    # path, but do not silently admit them to a new capability bundle.
+    if effective is None:
+        raise ModelRunError("TOOL_BUNDLE_SOURCE_SCOPE_REQUIRED")
+    return tuple(sorted(UUID(item) for item in effective))
 
 
 def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
