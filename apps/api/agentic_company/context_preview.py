@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from agentic_company.agent_knowledge_policy import effective_knowledge
 from agentic_company.conversations import principal
+from agentic_company.context_manifest import reference_preview_manifest
 from agentic_company.db import ConversationRow, MemoryRecordRow, MemoryRevisionRow
 from agentic_company.knowledge_citations import CitationClaim, verify_citation
 from agentic_company.knowledge_search import KnowledgeSearchError, search_visible_knowledge
@@ -91,9 +92,10 @@ def preview_selected_context(session: Session, workspace_id: str, actor: str,
                            separators=(",", ":")).encode("utf-8")
     if len(canonical) > MAX_SELECTED_BYTES:
         raise HTTPException(413, "Selected references exceed preview limit")
+    digest = hashlib.sha256(canonical).hexdigest()
     return {"items": items, "utf8_bytes": len(canonical),
-            "sha256": hashlib.sha256(canonical).hexdigest(),
-            "model_context_granted": False}
+            "sha256": digest, "model_context_granted": False,
+            "context_manifest": reference_preview_manifest(workspace_id, items, digest, len(canonical))}
 
 
 def preview_agent_context(session, workspace_id, actor, selection, *, agent_id, project_id):
@@ -101,8 +103,10 @@ def preview_agent_context(session, workspace_id, actor, selection, *, agent_id, 
     if ((project_id and (not policy.project_reviewed or selection.memory)) or
             not policy.permits(claim.source_id for claim in selection.knowledge)):
         raise HTTPException(409, "Selected references are outside this Agent's knowledge policy")
-    return preview_selected_context(session, workspace_id, actor, selection,
-                                    shared_knowledge_only=policy.sources is not None)
+    preview = preview_selected_context(session, workspace_id, actor, selection,
+                                       shared_knowledge_only=policy.sources is not None)
+    preview["context_manifest"]["scope"].update(agent_id=agent_id, project_id=project_id)
+    return preview
 
 
 def suggested_knowledge(session, workspace_id, actor, agent_id, project_id, message):
