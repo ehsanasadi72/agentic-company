@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import time
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from fastapi import HTTPException
 from pydantic import ValidationError
