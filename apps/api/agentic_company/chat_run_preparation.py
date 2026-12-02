@@ -36,7 +36,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             skill_scope: str = "conversation",
                             tool_grant_ids: tuple[str, ...] | None = None,
                             expected_capability_sha256: str | None = None,
-                            expected_native_quote_sha256: str | None = None) -> tuple[ModelRunRow, ChatTranscript]:
+                            expected_native_quote_sha256: str | None = None,
+                            selection_preset: str = "default") -> tuple[ModelRunRow, ChatTranscript]:
     """One transaction owns membership, transcript, price, reservation and link.
 
     The caller must prove the token bounds. This function is not an API endpoint,
@@ -128,7 +129,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     run = prepare_priced_model_run(session, workspace_id, request_key,
         conversation.agent_id, input_token_upper_bound, output_token_upper_bound,
         steps=call_limit,
-        project_binding=(scope.conversation_id, member.version) if scope else None)
+        project_binding=(scope.conversation_id, member.version) if scope else None,
+        selection_preset=selection_preset)
     run.capacity_revision_id = capacity_revision_id
     run.tool_grant_id = tool_grant_id
     run.context_sha256 = transcript.sha256
@@ -237,7 +239,11 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
         selected_messages(transcript, preview, run.input_token_bound or 0)
     if not claim_model_dispatch(session, workspace_id, run_id, track_calls=True):
         return False, None, None
-    config = resolve_agent_model(session, workspace_id, run.agent_id)
+    try:
+        selection_preset = json.loads(run.config_snapshot_json).get("selection_preset", "default")
+    except (TypeError, ValueError):
+        raise ModelRunError("RUN_CONFIG_CHANGED") from None
+    config = resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=selection_preset)
     current_price = confirmed_price(session, workspace_id, config.profile_id)
     if not current_price or current_price.id != run.price_revision_id:
         raise ModelRunError("PRICE_CHANGED")
