@@ -85,6 +85,19 @@ The repository includes editable docs/assets/program-architecture.svg and docs/a
 
 Keep the working SVG references until the exact PNG bytes can be uploaded. Do not create broken image links or treat conceptual diagrams as UI acceptance evidence. The two images are not part of FND-05 acceptance.
 
+## M2 first integration checkpoint
+
+The M2 implementation began from `1ee1194181ef7b1a746984bc27c7c46070a55eca` on develop. Two focused branches have been merged:
+
+| Card | Implementation commit | Integration |
+| --- | --- | --- |
+| TOOL-01 | `11523a145155b26ea8a95aecb26c1fb603494039` | [PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35), merge `543c18dac9c0e9bfdb9cf1ad184517952f7d5408` |
+| CTX-01 | `9614f8e29a870a362eb53503a6a7c6597925b095` | [PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36), merge `a824963531ec1c6ad7d9dcfee4f2c53c55996050` |
+
+The accepted-card count is unchanged at 8/171. M2 has one accepted card (RUN-01), two in progress and 33 remaining unstarted cards. TOOL-01's internal resolver is not yet a multi-tool runtime; CTX-01's first-call manifest does not yet cover later tool context or mission/task families. DEL-01 remains unstarted. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md). No test, build, CI/CD, PostgreSQL, browser or plan-validation command was executed in this implementation pass. Both merges used the skip-CI marker; workflow definitions were unchanged.
+
+Main remains at `e0197fcdb9d608c71df74bd576756a1586ecf987`. The two M2 feature branches have merged ancestry in develop; no force-push or branch deletion was performed.
+
 ## Ongoing workflow
 
 1. Start every new task from the current develop head.

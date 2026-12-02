@@ -11,7 +11,7 @@ M2 is Verified Execution. Initial integration base: `1ee1194181ef7b1a746984bc27c
 
 The three initial implementation cards depend only on previously accepted FND-02 and, for CTX-01/DEL-01, RUN-01. The other M2 cards follow their actual dependencies in program.json/backlog.json. M0/M1 acceptance remains pending; dependent UX and assurance cards must not be reported dependency-ready merely because their code exists.
 
-Implementation PRs: [#35](https://github.com/ehsanasadi72/agentic-company/pull/35), merged at `543c18dac9c0e9bfdb9cf1ad184517952f7d5408`; [#36](https://github.com/ehsanasadi72/agentic-company/pull/36) contains the initial CTX-01 projection.
+Implementation PRs: [#35](https://github.com/ehsanasadi72/agentic-company/pull/35), merged at `543c18dac9c0e9bfdb9cf1ad184517952f7d5408`; [#36](https://github.com/ehsanasadi72/agentic-company/pull/36), merged at `a824963531ec1c6ad7d9dcfee4f2c53c55996050`, contains the initial CTX-01 projection.
 
 ## TOOL-01 handoff
 
@@ -24,3 +24,7 @@ Codex should cover canonical ordering for two approved native tools, duplicate a
 The existing selected-reference preview digest, transcript hash, reference claims, Skill pins and image manifest remain the admission record. The added response field exposes only a bounded metadata projection after existing Workspace/owner/Project checks and current source verification. There is no new persisted context store, raw prompt/credential output or authorization token. The first-call text-message digest reconstructs the worker's text framing; image parts are verified by actual content hash and size but are not returned or included in that text digest. Historical missing pins and revoked or changed groups remain explicit. Later tool-loop inputs and task/mission families still need additional work; CTX-01 is not marked accepted or fully implemented.
 
 Codex should exercise existing preview/hash compatibility, exact initial worker text framing, selected reference ordering, cross-Workspace/private memory denial, expired or changed sources, Skill reactivation, corrupt or revoked image artifacts, Project revocation and legacy missing pins. Required gates: API-unit and API-scope. No checks have been executed by this implementation pass.
+
+## Current ledger and next implementation
+
+M2: 1/36 accepted, 2 in progress, 33 not started. The next independent card is DEL-01. The canonical JSON ledger is updated; the generated TASKS.md index should be rendered by Codex in its validation/documentation pass. No acceptance receipts were invented.
