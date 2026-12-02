@@ -1,6 +1,10 @@
 import type { ConversationTurn } from './api';
 
 export function responseRequestStatus(turn: Pick<ConversationTurn, 'state' | 'response_available' | 'run_id' | 'blocked_reason'>): string {
+  if (turn.state === 'blocked' && turn.blocked_reason === 'RUN_PAUSED')
+    return 'Run paused at a safe boundary. Its recorded work and usage are preserved.';
+  if (turn.state === 'blocked' && turn.blocked_reason === 'RUN_CANCELLED')
+    return 'Run cancelled at a safe boundary. Its recorded work and usage are preserved.';
   if (turn.state === 'blocked' && !turn.run_id && turn.blocked_reason === 'MODEL_EXECUTION_UNAVAILABLE')
     return 'Review the model setup before starting.';
   if (turn.state === 'unknown' && turn.blocked_reason === 'USAGE_EXCEEDS_BOUND')
