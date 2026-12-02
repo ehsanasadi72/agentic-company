@@ -200,3 +200,14 @@ The decision receipt is immutable and SHA-256-bound to the workspace, conversati
 The current ModelRun schema has no direct task/version relation. The receipt deliberately records null task identifiers rather than inventing a task binding. Actual answer submission and resume remain RUN-06 scope. See [Codex RUN-04 handoff](CODEX_RUN04_HANDOFF.md) and [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
 
 Codex must validate migration 0108, database-role grants, idempotency, transcript behavior, and the focused acceptance cases before this branch is merged. No tests, builds, or deployments were run in this development pass.
+
+
+## M2 RUN-04 / RUN-05 — Native result and safe stop controls
+
+PR [#54](https://github.com/ehsanasadi72/agentic-company/pull/54) remains a draft development PR against `develop`.
+
+RUN-04 adds strict typed native decisions, immutable hash-bound receipts, current scoped output-reference verification, a bounded input-required contract and API/UI projection. Migration 0108 adds the receipt table. Generic chat Runs currently have no direct task/version relation; the implementation records null task identifiers rather than inventing one.
+
+RUN-05 adds durable pause/cancel intent and a `paused` Run state (migration 0109). Stop intent is checked at provider-call and native read-tool fences. A provider call already in flight may complete; ambiguous results remain unknown; known usage is settled at a safe boundary. Worker recovery preserves the requested pause/cancel reason.
+
+Both cards remain in progress. Codex owns test-source additions, API-unit/API-scope/PostgreSQL/migration validation and browser evidence. This implementation pass ran no tests, builds, or deployments.
