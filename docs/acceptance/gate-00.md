@@ -11,6 +11,7 @@
 | Integration base before the P0 follow-up | `develop` at `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4` |
 | Implementation branch | `fix/p0-policy-and-summary-compat` (PR #42, merged) |
 | Follow-up implementation commits | `70443b170e1fc88284a7e33b261496d678617540`, `f7eceb9cacbd03aa1f59389655cdf0e4afe722d2`; merged develop commit `684ee482d9cdbf319ddf426e5c825f073fa27b23` |
+| Current documentation-only integration head | `develop` at `4874f95a56ab9314908ac5ff8022a40d46f64153`; PRs #43–#45 add documentation/branch-history records only, with no product-code change after `684ee48` |
 | Contract source | [CONTRACTS.md](../plan/CONTRACTS.md), C1–C9 |
 | Baseline and action paths | [BASELINE.md](../plan/BASELINE.md), [ACTION_PATHS.md](../plan/ACTION_PATHS.md) |
 | Visual target mapping | [VISUAL_TARGET.md](../plan/VISUAL_TARGET.md) |
