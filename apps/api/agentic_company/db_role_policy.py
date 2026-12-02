@@ -200,6 +200,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
             if not cursor.fetchone()[0]:
                 raise RuntimeError("Database role privileges do not match process policy")
         return
+    # Invitation tokens and identity transitions are API-only data.
+    for permission in ("SELECT", "INSERT", "UPDATE", "DELETE"):
+        _table_privileges(cursor, ("security_workspace_invitations",), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)

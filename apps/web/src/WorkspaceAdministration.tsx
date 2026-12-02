@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {ActionButton, useAccess} from './Access';
 import {api, type MemberRole, type OperationsSnapshot, type WorkspaceAudit, type WorkspaceMember} from './api';
 import './WorkspaceAdministration.css';
+import WorkspaceInvitations from './WorkspaceInvitations';
 
 const roles: {value:MemberRole; label:string; access:string}[] = [
   {value:'viewer',label:'Viewer',access:'Read workspace work and available evidence.'},
@@ -12,6 +13,9 @@ const roles: {value:MemberRole; label:string; access:string}[] = [
 const auditActions = [
   ['membership_grant', 'Member access saved'],
   ['membership_revoke', 'Member access removed'],
+  ['invitation_create', 'Invitation created'],
+  ['invitation_revoke', 'Invitation revoked'],
+  ['invitation_accept', 'Invitation accepted'],
   ['access_denied', 'Access denied'],
   ['credential_profile_denied', 'Credential access denied'],
   ['authorized_mutation', 'Authorized change requested'],
@@ -191,6 +195,7 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
               <button type="button" disabled={saving} onClick={()=>setRemoving(member.principal_id)}>Remove access</button></div>}
         </li>)}</ul>}
       </section>
+      <WorkspaceInvitations key={workspaceId+":"+identityId} workspaceId={workspaceId} roles={roles} onChanged={()=>void refreshAll()}/>
       <section aria-labelledby="workspace-audit-heading"><h3 id="workspace-audit-heading">Security audit</h3>
         <div className="workspace-audit-filters">
           <label>Filter by action <select value={auditAction} disabled={exporting} onChange={event=>{
