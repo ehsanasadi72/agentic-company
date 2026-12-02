@@ -37,7 +37,9 @@ class ChatModelWorker:
                     .where(ModelRunRow.state == "dispatching")
                     .order_by(ModelRunRow.created_at).limit(100)).all()
                 for workspace_id, run_id in rows:
-                    stopped = stop_chat_dispatch(session, workspace_id, run_id, reason="TOOL_CONTINUATION_STOPPED")
+                    run = session.get(ModelRunRow, run_id)
+                    reason = run.stop_reason if run and run.stop_requested else "TOOL_CONTINUATION_STOPPED"
+                    stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=reason)
                     recovered += int(stopped or mark_model_outcome_unknown(session, workspace_id, run_id))
             if len(rows) < 100:
                 return recovered
@@ -68,7 +70,8 @@ class ChatModelWorker:
                         if run.state == "queued":
                             cancel_unstarted_model_run(session, workspace_id, run_id)
                         elif run.state == "dispatching":
-                            if not stop_chat_dispatch(session, workspace_id, run_id, reason="TOOL_CONTINUATION_STOPPED"):
+                            reason = run.stop_reason if run.stop_requested else "TOOL_CONTINUATION_STOPPED"
+                            if not stop_chat_dispatch(session, workspace_id, run_id, reason=reason):
                                 mark_model_outcome_unknown(session, workspace_id, run_id)
             except Exception:
                 LOG.error("Chat run %s recovery requires operator inspection", run_id)
