@@ -23,6 +23,7 @@ NATIVE_DECISION_SYSTEM_PROMPT = """Native execution result contract:
 AGENTIC_COMPANY_DECISION_V1
 {"schema_version":1,"kind":"input_required","question":"One clear question","answer_schema":{"type":"object","properties":{"company_website":{"type":"string","title":"Company website","description":"The public website for the company","minLength":1,"maxLength":255}},"required":["company_website"],"additionalProperties":false}}
 - The answer_schema must contain exactly one required property, use only string, integer, number, or boolean, and include strict bounds. Do not request secrets, credentials, or unnecessary personal data.
+- Use a final envelope only when at least one existing work output can be referenced; include 1–8 verified output references. For ordinary final answers, use normal text.
 - If a final answer must reference an existing work output, return only this envelope:
 AGENTIC_COMPANY_DECISION_V1
 {"schema_version":1,"kind":"final","summary":"User-facing final answer","output_refs":[{"output_ref":"document:00000000-0000-4000-8000-000000000000","content_sha256":"64 lowercase hex characters"}]}
@@ -182,12 +183,14 @@ def _parse_answer_schema(value) -> tuple[dict, str]:
     elif field_type in {"integer", "number"}:
         if any(name in field for name in ("minLength", "maxLength", "enum")):
             raise NativeDecisionError()
-        if "minimum" in field:
-            normalized["minimum"] = _strict_number(field["minimum"])
-        if "maximum" in field:
-            normalized["maximum"] = _strict_number(field["maximum"])
-        if ("minimum" in normalized and "maximum" in normalized and
-                normalized["minimum"] > normalized["maximum"]):
+        if "minimum" not in field or "maximum" not in field:
+            raise NativeDecisionError()
+        normalized["minimum"] = _strict_number(field["minimum"])
+        normalized["maximum"] = _strict_number(field["maximum"])
+        if (field_type == "integer" and
+                (type(normalized["minimum"]) is not int or type(normalized["maximum"]) is not int)):
+            raise NativeDecisionError()
+        if normalized["minimum"] > normalized["maximum"]:
             raise NativeDecisionError()
     elif any(name in field for name in ("minLength", "maxLength", "minimum", "maximum", "enum")):
         raise NativeDecisionError()
@@ -208,7 +211,7 @@ def _parse_payload(payload: dict) -> NativeDecision:
             raise NativeDecisionError()
         summary = _text(payload.get("summary"), minimum=1, maximum=10000)
         raw_refs = payload.get("output_refs")
-        if not isinstance(raw_refs, list) or len(raw_refs) > MAX_OUTPUT_REFS:
+        if not isinstance(raw_refs, list) or not 1 <= len(raw_refs) <= MAX_OUTPUT_REFS:
             raise NativeDecisionError()
         refs = tuple(_parse_output_reference(item) for item in raw_refs)
         if len({item.output_ref for item in refs}) != len(refs):
@@ -225,7 +228,7 @@ def _parse_payload(payload: dict) -> NativeDecision:
             raise NativeDecisionError()
         question = _text(payload.get("question"), minimum=1, maximum=1000)
         if any(term in question.casefold().replace("-", "_") for term in
-               ("password", "passwd", "secret", "token", "credential", "private_key", "access_key")):
+               ("password", "passwd", "secret", "token", "api_key", "apikey", "credential", "private_key", "access_key")):
             raise NativeDecisionError()
         answer_schema, input_key = _parse_answer_schema(payload.get("answer_schema"))
         normalized = {
