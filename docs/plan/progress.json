@@ -13085,7 +13085,7 @@
       "commit": "95340a16348d50db5461f6fe53ae9d9ef1984c31",
       "local_reason": null,
       "evidence": [],
-      "notes": "Typed version-1 native decision envelopes are integrated into chat dispatch, persisted as immutable hash-bound receipts, and projected with current-conversation output verification. Codex API-unit/API-scope and migration/role acceptance remain pending; task-version linkage is explicitly not fabricated."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending."
     },
     "RUN-05": {
       "status": "in_progress",
@@ -13094,25 +13094,25 @@
       "commit": "95340a16348d50db5461f6fe53ae9d9ef1984c31",
       "local_reason": null,
       "evidence": [],
-      "notes": "Durable pause/cancel stop intent, safe-boundary checks before native tool/model steps, worker recovery handling, migration 0109, and UI controls are implemented. Codex API-unit/API-scope/PostgreSQL acceptance remains pending; no external-effect rollback is claimed."
+      "notes": "Durable pause/cancel intents, safe-boundary fences, paused state, worker recovery and UI controls are implemented. Codex concurrency, provider-egress and migration acceptance remain pending."
     },
     "RUN-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "New paid Run continuation is linked to a paused parent using a hash-bound checkpoint. Provider-call manifests, read receipts, current authority, not-sent fences and transcript context are revalidated. Codex concurrency, SQLite/PostgreSQL and resume acceptance remain pending."
     },
     "RUN-07": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Versioned per-agent model presets are mapped to explicit enabled profiles. Tool, vision and structured-output capabilities are operator-declared; preset/version/profile are pinned in Run snapshots and revalidated before dispatch. Codex capability, price/currency, profile-switch and migration acceptance remain pending."
     },
     "TOOL-02": {
       "status": "not_started",
