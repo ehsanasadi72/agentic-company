@@ -27,6 +27,7 @@ from agentic_company.db import (
     RepositoryCheckoutRow, TaskDeliveryRow, WorkspaceRow,
 )
 from agentic_company.managed_artifacts import verified_content, visible_artifact
+from agentic_company.mission_documents import MissionDocumentOutputRow
 from agentic_company.project_scope import (
     ProjectScopeError, require_project_member, visible_project_scope,
 )
@@ -56,7 +57,7 @@ MODELS = {
     "static_qa": QAAuditRow,
     "functional_qa": TaskQAJobRow,
     "research_brief": ConversationTurnRow,
-    "document": None,
+    "document": MissionDocumentOutputRow,
 }
 
 
