@@ -5,7 +5,13 @@ export function workSummaryScopeLabel(summary: WorkInboxSummary): string {
     if (summary.complete && summary.total !== null) {
         return `${summary.total} matching ${summary.total === 1 ? 'task' : 'tasks'} in this view`;
     }
-    return `Checked ${summary.scanned_count} tasks; ${summary.matched_count} match this view. More may exist; counts are not workspace totals.`;
+    const matchedCount = summary.matched_count;
+    if (typeof matchedCount !== 'number' || !Number.isFinite(matchedCount)) {
+        // Older bounded-summary projections only exposed the scanned count.
+        const scannedCount = summary.scanned_count;
+        return `Checked ${scannedCount} matching ${scannedCount === 1 ? 'task' : 'tasks'}; more may exist. Counts are not workspace totals.`;
+    }
+    return `Checked ${summary.scanned_count} tasks; ${matchedCount} match this view. More may exist; counts are not workspace totals.`;
 }
 
 /** Report observed run states only; an assigned or enabled profile is not a running Agent. */

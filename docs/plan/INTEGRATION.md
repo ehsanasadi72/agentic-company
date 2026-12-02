@@ -125,3 +125,15 @@ Current M2 ledger: one accepted card, three in progress, 32 not started. The M2 
 - [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) merged at `893f5ce8f874c3844e242572fcdeb9b915d878f5`. The branch reconciled concurrent ORG-04/ORG-05 changes without rewriting history. Migration 0106 follows 0105_workspace_invitations; both histories are retained.
 - [PR #41](https://github.com/ehsanasadi72/agentic-company/pull/41) merged at `4377b20062d274252cfe52560153df2c26b9edce`: scoped Task consultation context inspection. Existing worker lifecycle restrictions remain unchanged. No raw prompt or credential exposure is added.
 - Production context implementation is present; acceptance and test evidence remain pending. No tests, builds, validators or deployments were run in this implementation pass. The release branch was not changed.
+
+
+## P0 implementation follow-up — 2026-12-02
+
+A focused implementation branch, `fix/p0-policy-and-summary-compat`, was created from the exact develop head `3cfa0c4e2355a39505edb63cc5e3ecca55b30ef4`.
+
+- `70443b170e1fc88284a7e33b261496d678617540`: validate parent-to-child policy ordering before the platform-root check. The platform root must still be first and must still declare its explicit allow-set.
+- `f7eceb9cacbd03aa1f59389655cdf0e4afe722d2`: preserve the legacy bounded Work summary label when `matched_count` is absent, while retaining the current scanned/matched distinction for the current API schema.
+
+The branch also prepares the GATE-00 evidence packet and updates the implementation/changelog/roadmap records. No tests, builds, validators, browser checks, PostgreSQL checks or CI/CD runs are claimed. These changes do not promote any card to accepted. Codex owns the exact-commit execution and evidence update.
+
+The P0-priority slice contains 52 cards (8 done, 12 in progress, 32 not started). The not-started set includes acceptance gates and dependency-blocked work; it is not permission to bypass the dependency graph. The only currently dependency-ready not-started P0 card is QA-02, whose CI/test-source work belongs to the Codex validation owner.
