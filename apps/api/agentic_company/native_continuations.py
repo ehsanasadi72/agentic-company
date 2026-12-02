@@ -51,6 +51,15 @@ def _project_id(session: Session, run: ModelRunRow) -> str | None:
         ConversationTurnRow.run_id == run.id,
     ))
     if turn is None:
+        child_ids = select(ModelRunRow.id).where(
+            ModelRunRow.workspace_id == run.workspace_id,
+            ModelRunRow.resume_from_run_id == run.id,
+        )
+        turn = session.scalar(select(ConversationTurnRow).where(
+            ConversationTurnRow.workspace_id == run.workspace_id,
+            ConversationTurnRow.run_id.in_(child_ids),
+        ))
+    if turn is None:
         raise ResumeBoundaryError()
     project = visible_project_scope(session, run.workspace_id, turn.conversation_id)
     return project.project_id if project else None
