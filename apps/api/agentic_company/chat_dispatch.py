@@ -23,6 +23,7 @@ from agentic_company.model_run_results import finalize_conversation_run, record_
 from agentic_company.native_decisions import (
     NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
 )
+from agentic_company.native_continuations import ResumeBoundaryError, resume_context_message
 from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_run, mark_model_outcome_unknown,
                                  mark_model_pre_send_failure)
 from agentic_company.model_tool_step import execute_read_tool_step, tool_invocation_for_call
@@ -117,6 +118,11 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 reference_owner = conversation.owner_principal_id
             else:
                 messages = [{"role": item.role, "content": item.content} for item in current.items]
+            if run.resume_from_run_id:
+                try:
+                    messages.insert(0, resume_context_message(session, run, project_id=project_id))
+                except ResumeBoundaryError:
+                    raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
             per_call_input = input_bound // call_limit
             prompt_reserve = max(128, (len(NATIVE_DECISION_SYSTEM_PROMPT.encode("utf-8")) + 3) // 4)
             messages = checked_run_prompt_skills(session, run).messages(
@@ -161,6 +167,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             ProjectScopeError, ModelCallError) as error:
         if getattr(error, "code", None) in {"RUN_PAUSED", "RUN_CANCELLED"}:
             reason = error.code
+        elif getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
+                                             "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"}:
+            reason = "RESUME_REVIEW_REQUIRED"
         elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                              "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
                                              "NATIVE_DECISION_CONTEXT_TOO_LARGE"}:
