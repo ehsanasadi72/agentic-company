@@ -73,14 +73,18 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     calls = tuple(call_rows(session, paused_run))
     steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
-    if len(calls) != len(steps) or any(call.state != "recorded" or not call.context_manifest_json or
-                                       not call.context_manifest_sha256 for call in calls):
+    recorded_calls = tuple(call for call in calls if call.state == "recorded")
+    not_sent_calls = tuple(call for call in calls if call.state == "not_sent")
+    if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
+            (not_sent_calls and calls[-1] is not_sent_calls[0]) is False and bool(not_sent_calls) or
+            any(call.state not in {"recorded", "not_sent"} or not call.context_manifest_json or
+                not call.context_manifest_sha256 for call in calls)):
         if calls or steps:
             raise ResumeBoundaryError("RESUME_CALL_HISTORY_INCOMPLETE")
     receipts: list[ToolInvocationRow] = []
     pending_tool = False
-    if calls:
-        for index, call in enumerate(calls):
+    if recorded_calls:
+        for index, call in enumerate(recorded_calls):
             if (not call.tool_call_id or not call.tool_key or
                     not call.tool_proposal_sha256 or len(call.tool_proposal_sha256) != 64):
                 raise ResumeBoundaryError("RESUME_TOOL_PROPOSAL_MISSING")
@@ -94,7 +98,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                     raise ResumeBoundaryError("RESUME_TOOL_RECEIPT_INVALID")
                 receipts.append(receipt)
             else:
-                if index != len(calls) - 1:
+                if index != len(recorded_calls) - 1 or not_sent_calls:
                     raise ResumeBoundaryError("RESUME_TOOL_BOUNDARY_GAP")
                 pending_tool = True
     if len(receipts) > MAX_RESUME_RECEIPTS:
@@ -214,6 +218,8 @@ def resume_context_message(session: Session, run: ModelRunRow, *, project_id: st
         )
     if not checkpoint.calls:
         lines.append("No provider call was sent before the pause; continue from the original user request.")
+    elif checkpoint.calls[-1].state == "not_sent":
+        lines.append("The final provider-call fence was recorded as not sent. It is safe to make a new provider call under this checkpoint.")
     content = "\n".join(lines)
     if len(content.encode("utf-8")) > MAX_RESUME_PACKET_BYTES:
         raise ResumeBoundaryError("RESUME_PACKET_TOO_LARGE")
