@@ -150,6 +150,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 if (not turn or turn.workspace_id != workspace_id or
                         turn.conversation_id != conversation_id):
                     raise HTTPException(404, 'Conversation turn not found')
+                resume_ready = turn.state == 'blocked' and turn.blocked_reason == 'RUN_PAUSED'
                 if admission:
                     try:
                         transcript = build_chat_transcript(session, workspace_id, conversation_id,
@@ -160,7 +161,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         context_summary = {'history_state': 'unavailable'}
                         if error.code == 'PRIOR_TURN_UNRESOLVED':
                             context_summary['history_blocker'] = error.code
-                    if context_summary.get('history_state') == 'available' and not turn.run_id:
+                    if context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                         try:
                             image_quote = quote_assistant_images(session, conv, turn)
                             if image_quote:
@@ -187,7 +188,6 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         except (ModelBudgetError, ModelResolutionError):
                             admission = None
             if capabilities is not None:
-                resume_ready = turn.state == 'blocked' and turn.blocked_reason == 'RUN_PAUSED'
                 if admission and context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                     try:
                         skills = prompt_skills_for_agent(session, workspace_id, conv.agent_id, "conversation")
