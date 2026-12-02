@@ -11613,13 +11613,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "CTX-01": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m2-ctx-01-manifest",
       "pr": null,
-      "commit": null,
-      "local_reason": null,
+      "commit": "9614f8e29a870a362eb53503a6a7c6597925b095",
+      "local_reason": "Focused CTX-01 implementation branch; PR and integration pending.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Initial selected-reference preview and private Run context-manifest projection implemented over existing transcript, references, Skill and image pins, with current Project/owner/Agent authority, safe unavailable groups, declared context budget and text-message digest. Existing pin/admission/dispatch semantics unchanged. Later tool-call and mission/task-family context coverage, test source and API-unit/API-scope evidence remain pending. No new storage or acceptance claim."
     },
     "DEL-01": {
       "status": "not_started",

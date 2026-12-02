@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an additive CTX-01 context manifest to authorized reference previews and private Run inspection. Reconstruct the initial pinned history, reference, Skill and image metadata, redact unavailable groups, and distinguish declared token bounds from actual provider usage. Later tool-call context remains outside this initial projection.
+
 - Add the internal TOOL-01 read-capability manifest and server-side function-to-grant resolver with bounded scope, version/expiry pins, Knowledge policy intersection and per-run receipt limits. Multi-tool admission and dispatch remain RUN-02/RUN-03 work; the current single-grant runtime is unchanged.
 
 - Apply Project-conversation scope before aggregating actor-private Agent model-run counts in the Work summary, preventing a Project-filtered view from including the same Agent's runs from other Projects.
