@@ -209,6 +209,10 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
             except ModelRunError as error:
+                if error.code in {"MODEL_PRESET_NOT_CONFIGURED", "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED",
+                                  "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                                  "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED"}:
+                    raise HTTPException(409, "The selected model preset is unavailable or lacks the required capability. Choose a compatible configured preset and request a new quote.") from None
                 if error.code in {"RESUME_REVIEW_REQUIRED", "RUN_NOT_RESUMABLE", "RESUME_CHECKPOINT_CHANGED"}:
                     raise HTTPException(409, "The paused execution boundary or its authority changed. Review the current model, context and permissions before resuming.") from None
                 if error.code in {"TOOL_BUNDLE_CHANGED", "NATIVE_POLICY_QUOTE_CHANGED"}:
