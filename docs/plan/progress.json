@@ -11614,12 +11614,12 @@
     },
     "CTX-01": {
       "status": "in_progress",
-      "branch": "feat/m2-call-context-provenance",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/40",
-      "commit": "d061ae9e4a79c745f689e083cdb3464376496e58",
-      "local_reason": null,
+      "branch": "feat/m2-consultation-context",
+      "pr": null,
+      "commit": "6fa603d0206dfc3d29ae03c0ea45048ac081d209",
+      "local_reason": "Consultation context reader implementation branch; integration pending.",
       "evidence": [],
-      "notes": "Initial authorized context preview/inspection extended with migration 0106 and immutable per-call metadata captured with the existing send fence for chat, planning and consultation. Private Run inspection validates current scope, pins and exact ordered tool receipts. No raw payload storage; legacy absent manifests explicit. Consultation-specific authorized source inspection and required API-unit/API-scope/PostgreSQL evidence remain pending."
+      "notes": "Production context implementation covers authorized selected-reference preview, committed per-call manifests for native chat/planning/advisory, exact tool receipt provenance, private Run inspection and current-source reauthorization of exact Task consultation Runs. Legacy missing records and changed inputs remain explicit. Required API-unit/API-scope/PostgreSQL evidence remains pending."
     },
     "DEL-01": {
       "status": "in_progress",

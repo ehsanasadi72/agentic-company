@@ -1926,13 +1926,17 @@
         "apps/api/agentic_company/model_run_calls.py",
         "apps/api/agentic_company/chat_dispatch.py",
         "apps/api/agentic_company/advisory_model_bridge.py",
-        "apps/api/agentic_company/run_inspection.py"
+        "apps/api/agentic_company/run_inspection.py",
+        "apps/api/agentic_company/collaboration_worker.py",
+        "apps/api/agentic_company/mission_tasks.py",
+        "apps/api/agentic_company/authorized_routes.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/context_manifest.py",
         "apps/api/tests/test_context_manifest.py",
         "apps/api/agentic_company/call_context.py",
-        "apps/api/migrations/versions/0106_call_context_manifest.py"
+        "apps/api/migrations/versions/0106_call_context_manifest.py",
+        "apps/api/agentic_company/consultation_context.py"
       ],
       "lock_keys": [
         "context-manifest-contract",
@@ -1951,7 +1955,12 @@
         "file:apps/api/agentic_company/advisory_model_bridge.py",
         "file:apps/api/agentic_company/run_inspection.py",
         "file:apps/api/agentic_company/call_context.py",
-        "file:apps/api/migrations/versions/0106_call_context_manifest.py"
+        "file:apps/api/migrations/versions/0106_call_context_manifest.py",
+        "file:apps/api/agentic_company/collaboration_worker.py",
+        "file:apps/api/agentic_company/mission_tasks.py",
+        "file:apps/api/agentic_company/authorized_routes.py",
+        "file:apps/api/agentic_company/consultation_context.py",
+        "auth-route-registry"
       ],
       "steps": [
         "Map current transcript/reference/skill pinning into C7 without duplicating source authority.",
