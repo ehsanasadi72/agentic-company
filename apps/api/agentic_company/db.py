@@ -584,6 +584,36 @@ class ModelRunRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
+
+
+class NativeDecisionRow(Base):
+    """Immutable typed result or input request attached to one completed native Run."""
+    __tablename__ = "native_decisions"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "run_id", name="uq_native_decision_run_scope"),
+        ForeignKeyConstraint(["workspace_id", "turn_id"],
+                             ["conversation_turns.workspace_id", "conversation_turns.id"],
+                             name="fk_native_decision_turn_scope", ondelete="CASCADE"),
+        ForeignKeyConstraint(["workspace_id", "run_id"],
+                             ["model_runs.workspace_id", "model_runs.id"],
+                             name="fk_native_decision_run_scope", ondelete="CASCADE"),
+        CheckConstraint("kind IN ('final', 'input_required')", name="ck_native_decision_kind"),
+        CheckConstraint("schema_version = 1", name="ck_native_decision_schema_version"),
+        CheckConstraint("length(decision_sha256) = 64", name="ck_native_decision_sha256"),
+        Index("ix_native_decisions_workspace_kind_created", "workspace_id", "kind", "created_at"),
+    )
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    turn_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    schema_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    decision_json: Mapped[str] = mapped_column(Text, nullable=False)
+    decision_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
 class ModelRunCallRow(Base):
     """A send fence and its receipt for one bounded provider call."""
     __tablename__ = "model_run_calls"
