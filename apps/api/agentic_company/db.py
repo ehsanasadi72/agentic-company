@@ -554,7 +554,9 @@ class ModelRunRow(Base):
                                       "(reference_claims_json IS NOT NULL AND reference_preview_sha256 IS NOT NULL)",
                                       name="ck_model_run_reference_pair"),
                       CheckConstraint("(native_policy_json IS NULL) = (native_policy_sha256 IS NULL)",
-                                      name="ck_model_run_native_policy_pair"))
+                                      name="ck_model_run_native_policy_pair"),
+                      CheckConstraint("(resume_from_run_id IS NULL) = (resume_checkpoint_sha256 IS NULL)",
+                                      name="ck_model_run_resume_pair"))
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     request_key: Mapped[str] = mapped_column(String(36), nullable=False)
