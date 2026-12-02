@@ -636,8 +636,18 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             if criterion is None:
                 raise HTTPException(404, "Contract criterion not found")
             task_id = str(payload.task_id) if payload.task_id else None
+            if payload.evidence_type == "document_review":
+                from agentic_company.mission_documents import MissionDocumentOutputRow
+                output = session.get(MissionDocumentOutputRow, str(payload.evidence_ref_id))
+                if not output or output.workspace_id != workspace_id or output.mission_id != mission_id:
+                    raise HTTPException(404, "Document review evidence not found")
+                if task_id is None:
+                    task_id = output.task_id
+                elif task_id != output.task_id:
+                    raise HTTPException(409, "Document review Task scope changed")
             if criterion.evidence_class != payload.evidence_type and not (
-                criterion.evidence_class == "human_review" and payload.evidence_type == "document_review"
+                criterion.evidence_class in {"human_review", "artifact"} and
+                payload.evidence_type == "document_review"
             ):
                 raise HTTPException(422, "Evidence type does not match the criterion contract")
             if task_id:
