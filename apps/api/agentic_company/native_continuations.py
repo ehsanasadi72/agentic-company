@@ -60,7 +60,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                             *, project_id: str | None = None) -> ResumeCheckpoint:
     """Revalidate a paused Run's exact model-call and read-receipt boundary."""
     if (paused_run.state != "paused" or paused_run.stop_reason != "RUN_PAUSED" or
-            paused_run.context_sha256 is None or paused_run.resume_from_run_id is not None):
+            paused_run.context_sha256 is None or False):
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     calls = tuple(call_rows(session, paused_run))
     steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
@@ -106,7 +106,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
             session, paused_run, list(calls),
             {"state": "current", "scope": {"project_id": effective_project_id}},
         )
-        if len(contexts) != len(calls) or any(item.get("availability") != "available" for item in contexts):
+        if len(contexts) != len(calls) or any(item.get("state") != "current" for item in contexts):
             raise ResumeBoundaryError("RESUME_CONTEXT_CHANGED")
     payload = {
         "schema_version": 1,
@@ -157,7 +157,8 @@ def resume_context_message(session: Session, run: ModelRunRow) -> dict:
             parent.capacity_revision_id != run.capacity_revision_id or
             parent.prompt_skill_pins_json != run.prompt_skill_pins_json or
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
-            parent.tool_grant_id != run.tool_grant_id):
+            parent.tool_grant_id != run.tool_grant_id or
+            parent.native_policy_sha256 != run.native_policy_sha256):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
     checkpoint = build_resume_checkpoint(session, parent)
     if checkpoint.sha256 != run.resume_checkpoint_sha256:
