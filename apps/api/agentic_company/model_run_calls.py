@@ -1,9 +1,13 @@
 """Bounded send fences and provider-reported usage shared by chat and advice."""
 from datetime import datetime, timezone
+import hashlib
+import re
+from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
 
 from agentic_company.db import ModelRunCallRow, ModelRunRow
+from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.model_prices import MAX_TOKENS
 
 
@@ -79,7 +83,7 @@ def record_model_tool_proposal(session: Session, workspace_id: str, run_id: str,
     """Persist only the identity and digest of a provider tool proposal, never its raw arguments."""
     if (not isinstance(call_id, str) or not 1 <= len(call_id) <= 80 or
             not isinstance(tool_key, str) or not 1 <= len(tool_key) <= 80 or
-            not isinstance(proposal_sha256, str) or len(proposal_sha256) != 64):
+            not isinstance(proposal_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", proposal_sha256)):
         raise ModelCallError("TOOL_PROPOSAL_INVALID")
     run = session.scalar(select(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
@@ -100,21 +104,29 @@ def record_model_tool_proposal(session: Session, workspace_id: str, run_id: str,
 
 def record_model_tool_invocation(session: Session, workspace_id: str, run_id: str, sequence: int,
                                  call_id: str, invocation_id: str) -> None:
-    """Link the exact provider proposal to its durable read receipt."""
+    """Link the exact provider proposal to its deterministic completed read receipt."""
     if not isinstance(invocation_id, str) or not invocation_id:
         raise ModelCallError("TOOL_RECEIPT_INVALID")
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.workspace_id == workspace_id, ModelRunRow.id == run_id
+    ).with_for_update().execution_options(populate_existing=True))
     call = session.scalar(select(ModelRunCallRow).where(
         ModelRunCallRow.workspace_id == workspace_id,
         ModelRunCallRow.run_id == run_id,
         ModelRunCallRow.sequence == sequence,
     ).with_for_update())
-    if (not call or call.state != "recorded" or call.tool_call_id != call_id or
-            call.tool_invocation_id is not None or call.tool_key is None or
-            call.tool_proposal_sha256 is None):
+    receipt = session.get(ToolInvocationRow, invocation_id, populate_existing=True)
+    expected_key = str(uuid5(NAMESPACE_URL, f"{run_id}:{call_id}"))
+    if (not run or run.state != "dispatching" or not call or call.state != "recorded" or
+            call.tool_call_id != call_id or call.tool_invocation_id is not None or
+            call.tool_key is None or call.tool_proposal_sha256 is None or
+            not receipt or receipt.workspace_id != workspace_id or receipt.run_id != run_id or
+            receipt.request_key != expected_key or receipt.tool_key != call.tool_key or
+            receipt.state != "completed" or not receipt.result_json or
+            hashlib.sha256(receipt.result_json.encode("utf-8")).hexdigest() != receipt.result_sha256):
         raise ModelCallError("TOOL_RECEIPT_CONFLICT")
     call.tool_invocation_id = invocation_id
     session.flush()
-
 
 def can_stop_model_run(run, calls):
     # A stop request is durable and takes effect at the next safe boundary.
