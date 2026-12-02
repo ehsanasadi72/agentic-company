@@ -10,6 +10,8 @@ import json
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
+from agentic_company.db import ModelRunRow
+
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 from sqlalchemy import select
@@ -70,10 +72,15 @@ class CallContextManifest(BaseModel):
     reference_preview_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     attachment_manifest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     native_policy_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    resume_from_run_id: UUID | None = None
+    resume_checkpoint_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     tool_inputs: tuple[ToolContextPin, ...] = Field(max_length=3)
 
     @model_validator(mode="after")
     def consistent(self):
+        if ((self.resume_from_run_id is None) != (self.resume_checkpoint_sha256 is None) or
+                (self.resume_from_run_id is not None and self.resume_from_run_id == self.run_id)):
+            raise ValueError("Invalid resume checkpoint identity")
         if len(self.tool_inputs) != self.sequence - 1:
             raise ValueError("Missing or repeated tool context")
         if len({item.receipt_id for item in self.tool_inputs}) != len(self.tool_inputs):
@@ -103,6 +110,19 @@ def capture_call_context(session, run, sequence, payload, kind):
     config = json.loads(run.config_snapshot_json)
     if payload.get("model") != config.get("model_id"):
         raise ValueError("Model payload differs from the admitted configuration")
+    resume_from_run_id = UUID(run.resume_from_run_id) if run.resume_from_run_id else None
+    resume_checkpoint_sha256 = run.resume_checkpoint_sha256
+    if resume_from_run_id is not None:
+        from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
+        parent = session.get(ModelRunRow, str(resume_from_run_id))
+        if parent is None:
+            raise ValueError("Resume parent unavailable")
+        try:
+            checkpoint = build_resume_checkpoint(session, parent)
+        except ResumeBoundaryError:
+            raise ValueError("Resume checkpoint is no longer current") from None
+        if checkpoint.sha256 != resume_checkpoint_sha256:
+            raise ValueError("Resume checkpoint changed")
     tool_inputs = []
     for item in messages:
         if not isinstance(item, dict):
@@ -141,6 +161,8 @@ def capture_call_context(session, run, sequence, payload, kind):
         reference_preview_sha256=run.reference_preview_sha256,
         attachment_manifest_sha256=run.attachment_manifest_sha256,
         native_policy_sha256=run.native_policy_sha256,
+        resume_from_run_id=resume_from_run_id,
+        resume_checkpoint_sha256=resume_checkpoint_sha256,
         tool_inputs=tuple(tool_inputs),
     )
     encoded = manifest.canonical_bytes()
@@ -173,6 +195,8 @@ def checked_call_context(run, call):
             manifest.reference_preview_sha256 != run.reference_preview_sha256 or
             manifest.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
             manifest.native_policy_sha256 != run.native_policy_sha256 or
+            manifest.resume_from_run_id != (UUID(run.resume_from_run_id) if run.resume_from_run_id else None) or
+            manifest.resume_checkpoint_sha256 != run.resume_checkpoint_sha256 or
             manifest.input_token_bound * limit != run.input_token_bound or
             manifest.output_token_bound * limit != run.output_token_bound):
         raise ValueError("Context identity changed")
@@ -215,6 +239,15 @@ def authorized_call_contexts(session, run, calls, initial_context):
     result = []
     current = initial_context.get("state") == "current"
     project_id = initial_context.get("scope", {}).get("project_id")
+    if current and run.resume_from_run_id:
+        from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
+        parent = session.get(ModelRunRow, run.resume_from_run_id)
+        try:
+            checkpoint = build_resume_checkpoint(session, parent) if parent else None
+        except ResumeBoundaryError:
+            checkpoint = None
+        if checkpoint is None or checkpoint.sha256 != run.resume_checkpoint_sha256:
+            current = False
     for call in calls:
         if call.workspace_id != run.workspace_id or call.run_id != run.id:
             continue
