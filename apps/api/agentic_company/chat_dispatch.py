@@ -28,7 +28,7 @@ from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_ru
                                  mark_model_pre_send_failure)
 from agentic_company.model_tool_step import execute_read_tool_step, tool_invocation_for_call
 from agentic_company.chat_tool_grant import require_active_chat_grant
-from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model
+from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model, run_selection_preset
 from agentic_company.oidc import SecuritySettings
 from agentic_company.provider_egress import ProviderEgressError, post_provider_json
 from agentic_company.provider_results import parse_read_tool_proposal, parse_text_result
@@ -138,7 +138,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 messages, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
             if request_size > max(0, per_call_input * 4 - 512):
                 raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
-            config = resolve_agent_model(session, workspace_id, run.agent_id)
+            config = resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run))
             if json.dumps(config.public_snapshot(), sort_keys=True,
                           separators=(",", ":")) != run.config_snapshot_json:
                 raise ModelResolutionError("RUN_CONFIG_CHANGED")
@@ -257,7 +257,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     policy = checked_native_work_policy(run, require_current=True)
                     if (policy is None or policy.sha256 != bundle_policy.sha256 or
                             current.sha256 != run.context_sha256 or
-                            json.dumps(resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                            json.dumps(resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run)).public_snapshot(),
                                        sort_keys=True, separators=(",", ":")) != run.config_snapshot_json):
                         raise ModelRunError("TOOL_CONTINUATION_CHANGED")
                     checked_run_prompt_skills(session, run)
@@ -302,7 +302,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     grant = require_active_chat_grant(session, workspace_id, run.agent_id,
                                                      tool_grant_id, allow_exhausted=True)
                 if current.sha256 != run.context_sha256 or json.dumps(
-                        resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                        resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run)).public_snapshot(),
                         sort_keys=True, separators=(",", ":")) != run.config_snapshot_json:
                     raise ModelRunError("TOOL_CONTINUATION_CHANGED")
                 checked_run_prompt_skills(session, run)
