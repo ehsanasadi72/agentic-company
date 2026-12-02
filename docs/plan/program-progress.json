@@ -89,7 +89,7 @@
       "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implemented append-only contract change revisions with exact parent-approved revision and source-plan digest; only a separately reviewed draft can replace the approved contract. Native Task dispatch binding to the approved contract revision remains in progress."
+      "notes": "Implemented append-only contract change revisions with exact parent-approved revision and source-plan digest. Mission Task materialization and advisory dispatch now persist the approved contract revision/digest; task start, assignment, consultation, review, dependency mutation and dispatch revalidate the pin. Pending undispatched Tasks can be rebound only before any attempt/work evidence; started or dispatched work requires a new approved plan. Codex stale/concurrency/API/PostgreSQL evidence remains pending."
     },
     "A-08": {
       "status": "in_progress",
