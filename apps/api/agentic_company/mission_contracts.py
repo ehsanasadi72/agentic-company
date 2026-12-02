@@ -320,7 +320,8 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
             TaskDeliveryRow.task_id == task_id, TaskDeliveryRow.execution_id == str(payload.evidence_ref_id),
             TaskDeliveryRow.plan_sha256 == plan_sha,
         ))
-        if not audit or not delivery or audit.workspace_id != workspace_id or not audit.report_json:
+        if (not audit or not delivery or audit.workspace_id != workspace_id or
+                audit.plan_sha256 != plan_sha or not audit.report_json):
             raise HTTPException(404, "Static QA evidence not found")
         digest = _hash(audit.report_json.encode("utf-8"))
         if digest != payload.evidence_sha256:
@@ -332,7 +333,8 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
         review = session.get(TaskQAReviewRow, str(payload.evidence_ref_id))
         receipt = session.get(TaskQAReceiptRow, job.receipt_run_id) if job and job.receipt_run_id else None
         if (not job or not receipt or job.workspace_id != workspace_id or job.mission_id != mission_id or
-                job.task_id != task_id or receipt.task_id != task_id or receipt.execution_id != job.execution_id or
+                job.task_id != task_id or job.plan_sha256 != plan_sha or
+                receipt.task_id != task_id or receipt.execution_id != job.execution_id or
                 receipt.receipt_sha256 != payload.evidence_sha256):
             raise HTTPException(404, "Functional QA evidence not found")
         if not review:
@@ -342,7 +344,8 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
         return ("pass" if review.verdict == "accepted" else "fail"), receipt.receipt_sha256, job.test_revision_sha256
     if payload.evidence_type == "document_review":
         output = session.get(MissionDocumentOutputRow, str(payload.evidence_ref_id))
-        if not output or output.workspace_id != workspace_id or output.mission_id != mission_id:
+        if (not output or output.workspace_id != workspace_id or output.mission_id != mission_id or
+                output.task_id != task_id or (task_id and output.task_plan_sha256 != plan_sha)):
             raise HTTPException(404, "Document review evidence not found")
         latest = session.scalar(select(MissionDocumentReviewRow).where(
             MissionDocumentReviewRow.workspace_id == workspace_id,
@@ -402,6 +405,8 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             if existing:
                 if (existing.mission_id != mission_id or existing.source_plan_sha256 != plan_sha or
                         existing.source_plan_sha256 != payload.source_plan_sha256 or
+                        existing.parent_revision != payload.parent_revision or
+                        existing.change_summary != payload.change_summary or
                         existing.contract_sha256 != digest or existing.created_by != actor):
                     raise HTTPException(409, "Contract request ID already used for different content")
                 return {"id": existing.id, "revision": existing.revision,
