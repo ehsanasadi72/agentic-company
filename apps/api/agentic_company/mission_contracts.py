@@ -1,0 +1,593 @@
+"""Immutable mission contracts, dependency coverage and criterion-linked evidence."""
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from typing import Literal
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import CheckConstraint, DateTime, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
+
+from agentic_company.db import (
+    Base, ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow,
+    MissionTaskWorkReportRow, ModelBudgetReservationRow, ModelRunRow,
+    QAAuditRow, TaskDeliveryRow,
+)
+from agentic_company.conversations import principal
+from agentic_company.managed_artifacts import verified_content, visible_artifact
+from agentic_company.security_models import WorkspaceMemberRow
+
+
+ID_PATTERN = r"^[A-Z][A-Z0-9_-]{1,63}$"
+SHA_PATTERN = r"^[0-9a-f]{64}$"
+
+
+class MissionContractRevisionRow(Base):
+    __tablename__ = "mission_contract_revisions"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "mission_id", "revision",
+                         name="uq_mission_contract_revision"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_mission_contract_request"),
+        ForeignKeyConstraint(["workspace_id", "mission_id"],
+                             ["missions.workspace_id", "missions.id"],
+                             name="fk_mission_contract_mission"),
+        CheckConstraint("revision >= 1", name="ck_mission_contract_revision_positive"),
+        CheckConstraint("state IN ('draft','approved','superseded')",
+                        name="ck_mission_contract_state"),
+        CheckConstraint("(approved_by IS NULL AND approved_at IS NULL) OR "
+                        "(approved_by IS NOT NULL AND approved_at IS NOT NULL)",
+                        name="ck_mission_contract_approval_pair"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
+    parent_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source_plan_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    contract_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    contract_json: Mapped[str] = mapped_column(Text, nullable=False)
+    coverage_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    state: Mapped[str] = mapped_column(String(16), nullable=False)
+    change_summary: Mapped[str] = mapped_column(String(1200), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class MissionCriterionEvidenceRow(Base):
+    __tablename__ = "mission_criterion_evidence"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "request_key", name="uq_criterion_evidence_request"),
+        ForeignKeyConstraint(["workspace_id", "mission_id", "contract_revision"],
+                             ["mission_contract_revisions.workspace_id",
+                              "mission_contract_revisions.mission_id",
+                              "mission_contract_revisions.revision"],
+                             name="fk_criterion_evidence_contract"),
+        ForeignKeyConstraint(["workspace_id", "mission_id", "task_id"],
+                             ["mission_tasks.workspace_id", "mission_tasks.mission_id",
+                              "mission_tasks.id"], name="fk_criterion_evidence_task"),
+        CheckConstraint("evidence_type IN ('task_report','artifact','static_qa','functional_qa','model_run','document_review')",
+                        name="ck_criterion_evidence_type"),
+        CheckConstraint("verdict IN ('reported','available','pass','fail','skipped','not_run','partial','unknown')",
+                        name="ck_criterion_evidence_verdict"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    mission_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    contract_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    criterion_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    task_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
+    evidence_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    evidence_ref_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    evidence_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    verdict: Mapped[str] = mapped_column(String(16), nullable=False)
+    check_identity: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    source_revision: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    actor: Mapped[str] = mapped_column(String(64), nullable=False)
+    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class Requirement(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    id: str = Field(pattern=ID_PATTERN)
+    statement: str = Field(min_length=4, max_length=1200)
+    mandatory: bool = True
+
+
+class Criterion(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    id: str = Field(pattern=ID_PATTERN)
+    requirement_id: str = Field(pattern=ID_PATTERN)
+    check_id: str = Field(pattern=ID_PATTERN)
+    description: str = Field(min_length=4, max_length=1200)
+    evidence_class: Literal["artifact", "static_qa", "functional_qa", "human_review", "task_report"]
+    mandatory: bool = True
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    id: str = Field(pattern=ID_PATTERN)
+    statement: str = Field(min_length=4, max_length=1200)
+    check_id: str = Field(pattern=ID_PATTERN)
+    mandatory: bool = True
+
+
+class Assumption(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    id: str = Field(pattern=ID_PATTERN)
+    statement: str = Field(min_length=4, max_length=1200)
+    impact: str = Field(default="", max_length=600)
+
+
+class SourceReference(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    kind: Literal["knowledge", "artifact", "skill", "repository", "decision"]
+    object_id: str = Field(min_length=1, max_length=128)
+    revision: str = Field(min_length=1, max_length=128)
+    sha256: str = Field(pattern=SHA_PATTERN)
+
+
+class MissionContract(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    schema_version: Literal[1] = 1
+    objective: str = Field(min_length=4, max_length=2400)
+    requirements: list[Requirement] = Field(min_length=1, max_length=80)
+    criteria: list[Criterion] = Field(min_length=1, max_length=120)
+    decisions: list[Decision] = Field(default_factory=list, max_length=40)
+    assumptions: list[Assumption] = Field(default_factory=list, max_length=40)
+    constraints: list[str] = Field(default_factory=list, max_length=40)
+    non_goals: list[str] = Field(default_factory=list, max_length=40)
+    source_refs: list[SourceReference] = Field(default_factory=list, max_length=32)
+    output_contract: dict = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def unique_and_linked(self):
+        requirements = [item.id for item in self.requirements]
+        criteria = [item.id for item in self.criteria]
+        decisions = [item.id for item in self.decisions]
+        checks = [item.check_id for item in self.criteria] + [item.check_id for item in self.decisions]
+        if (len(set(requirements)) != len(requirements) or
+                len(set(criteria)) != len(criteria) or
+                len(set(decisions)) != len(decisions) or len(set(checks)) != len(checks)):
+            raise ValueError("Mission contract identifiers must be unique")
+        if any(item.requirement_id not in set(requirements) for item in self.criteria):
+            raise ValueError("Every criterion must reference a declared requirement")
+        if len(set((item.kind, item.object_id, item.revision) for item in self.source_refs)) != len(self.source_refs):
+            raise ValueError("Duplicate source reference")
+        return self
+
+
+class ContractCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    request_id: UUID
+    expected_revision: int = Field(ge=0)
+    source_plan_sha256: str = Field(pattern=SHA_PATTERN)
+    parent_revision: int | None = Field(default=None, ge=1)
+    change_summary: str = Field(min_length=4, max_length=1200)
+    contract: MissionContract
+
+
+class CoverageItem(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    target_kind: Literal["requirement", "decision", "criterion"]
+    target_id: str = Field(pattern=ID_PATTERN)
+    task_ids: list[UUID] = Field(min_length=1, max_length=40)
+    check_ids: list[str] = Field(min_length=1, max_length=40)
+
+
+class ContractCoverage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_contract_sha256: str = Field(pattern=SHA_PATTERN)
+    items: list[CoverageItem] = Field(min_length=1, max_length=240)
+
+
+class CriterionEvidenceCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    request_id: UUID
+    task_id: UUID | None = None
+    evidence_type: Literal["task_report", "artifact", "static_qa", "functional_qa", "model_run", "document_review"]
+    evidence_ref_id: UUID
+    evidence_sha256: str = Field(pattern=SHA_PATTERN)
+    check_identity: str | None = Field(default=None, max_length=160)
+    source_revision: str | None = Field(default=None, max_length=64)
+
+
+def _hash(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _canonical(value) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _mission_and_plan(session, workspace_id: str, mission_id: str, *, lock=False):
+    query = select(MissionRow).where(
+        MissionRow.id == mission_id, MissionRow.workspace_id == workspace_id)
+    mission = session.scalar(query.with_for_update() if lock else query)
+    if not mission or not mission.proposal_json:
+        raise HTTPException(404, "Approved Mission plan not found")
+    approval = session.get(MissionApprovalRow, mission_id)
+    plan_sha = _hash(mission.proposal_json.encode("utf-8"))
+    if not approval or approval.workspace_id != workspace_id or approval.plan_sha256 != plan_sha:
+        raise HTTPException(409, "Mission plan is not currently approved")
+    return mission, plan_sha
+
+
+def _contract(row: MissionContractRevisionRow) -> MissionContract:
+    try:
+        return MissionContract.model_validate_json(row.contract_json)
+    except ValueError:
+        raise HTTPException(503, "Stored Mission contract is invalid") from None
+
+
+def _validate_coverage(session, workspace_id: str, mission_id: str, plan_sha: str,
+                       contract: MissionContract, items: list[CoverageItem]) -> list[dict]:
+    requirements = {item.id: item for item in contract.requirements}
+    decisions = {item.id: item for item in contract.decisions}
+    criteria = {item.id: item for item in contract.criteria}
+    check_ids = {item.check_id for item in contract.criteria} | {item.check_id for item in contract.decisions}
+    normalized = []
+    seen = set()
+    for item in items:
+        key = (item.target_kind, item.target_id)
+        if key in seen:
+            raise HTTPException(422, "Duplicate contract coverage target")
+        seen.add(key)
+        if item.target_kind == "requirement":
+            target = requirements.get(item.target_id)
+            expected_checks = {c.check_id for c in contract.criteria if c.requirement_id == item.target_id}
+        elif item.target_kind == "decision":
+            target = decisions.get(item.target_id)
+            expected_checks = {target.check_id} if target else set()
+        else:
+            target = criteria.get(item.target_id)
+            expected_checks = {target.check_id} if target else set()
+        if target is None or not set(item.check_ids).issubset(check_ids) or not set(item.check_ids).intersection(expected_checks):
+            raise HTTPException(422, "Coverage target or check identity is invalid")
+        task_ids = [str(value) for value in item.task_ids]
+        rows = session.scalars(select(MissionTaskRow).where(
+            MissionTaskRow.workspace_id == workspace_id,
+            MissionTaskRow.mission_id == mission_id,
+            MissionTaskRow.id.in_(task_ids),
+        )).all()
+        if len(rows) != len(set(task_ids)) or any(row.plan_sha256 != plan_sha for row in rows):
+            raise HTTPException(409, "Coverage references a Task outside the approved plan")
+        normalized.append({
+            "target_kind": item.target_kind, "target_id": item.target_id,
+            "task_ids": sorted(task_ids), "check_ids": sorted(set(item.check_ids)),
+        })
+    mandatory = (
+        [("requirement", item.id) for item in contract.requirements if item.mandatory] +
+        [("decision", item.id) for item in contract.decisions if item.mandatory] +
+        [("criterion", item.id) for item in contract.criteria if item.mandatory]
+    )
+    if any(key not in seen for key in mandatory):
+        raise HTTPException(409, "Every mandatory requirement, decision and criterion needs explicit coverage")
+    return sorted(normalized, key=lambda item: (item["target_kind"], item["target_id"]))
+
+
+def _require_reviewer(request: Request, workspace_id: str) -> None:
+    security = request.app.state.security
+    if not security.enabled:
+        return
+    who = request.state.principal
+    if security.role(workspace_id, who) not in {"reviewer", "admin"}:
+        raise HTTPException(403, "Reviewer role required")
+
+
+def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, payload, actor):
+    from agentic_company.mission_documents import MissionDocumentOutputRow, MissionDocumentReviewRow
+    from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow
+    from agentic_company.task_qa_registry import TaskQAReceiptRow
+
+    if payload.evidence_type == "task_report":
+        row = session.get(MissionTaskWorkReportRow, str(payload.evidence_ref_id))
+        if (not row or row.workspace_id != workspace_id or row.mission_id != mission_id or
+                row.task_id != task_id or row.plan_sha256 != plan_sha or
+                row.artifact_sha256 != payload.evidence_sha256):
+            raise HTTPException(404, "Task report evidence not found")
+        artifact = visible_artifact(session, workspace_id, row.artifact_id, actor, owner_only=True)
+        verified_content(artifact)
+        return "reported", row.artifact_sha256, row.source_revision
+    if payload.evidence_type == "artifact":
+        artifact = visible_artifact(session, workspace_id, str(payload.evidence_ref_id), actor, owner_only=True)
+        verified_content(artifact)
+        if artifact.sha256 != payload.evidence_sha256:
+            raise HTTPException(409, "Artifact evidence hash changed")
+        return "available", artifact.sha256, payload.source_revision
+    if payload.evidence_type == "static_qa":
+        audit = session.get(QAAuditRow, str(payload.evidence_ref_id))
+        delivery = session.scalar(select(TaskDeliveryRow).where(
+            TaskDeliveryRow.workspace_id == workspace_id, TaskDeliveryRow.mission_id == mission_id,
+            TaskDeliveryRow.task_id == task_id, TaskDeliveryRow.execution_id == str(payload.evidence_ref_id),
+            TaskDeliveryRow.plan_sha256 == plan_sha,
+        ))
+        if not audit or not delivery or audit.workspace_id != workspace_id or not audit.report_json:
+            raise HTTPException(404, "Static QA evidence not found")
+        digest = _hash(audit.report_json.encode("utf-8"))
+        if digest != payload.evidence_sha256:
+            raise HTTPException(409, "Static QA evidence hash changed")
+        verdict = "pass" if audit.state == "passed" else "fail" if audit.state in {"failed", "invalid"} else "partial"
+        return verdict, digest, audit.applied_sha256
+    if payload.evidence_type == "functional_qa":
+        job = session.get(TaskQAJobRow, str(payload.evidence_ref_id))
+        review = session.get(TaskQAReviewRow, str(payload.evidence_ref_id))
+        receipt = session.get(TaskQAReceiptRow, job.receipt_run_id) if job and job.receipt_run_id else None
+        if (not job or not receipt or job.workspace_id != workspace_id or job.mission_id != mission_id or
+                job.task_id != task_id or receipt.task_id != task_id or receipt.execution_id != job.execution_id or
+                receipt.receipt_sha256 != payload.evidence_sha256):
+            raise HTTPException(404, "Functional QA evidence not found")
+        if not review:
+            return "reported", receipt.receipt_sha256, job.test_revision_sha256
+        if review.receipt_run_id != receipt.run_id:
+            raise HTTPException(409, "Functional QA review no longer matches its receipt")
+        return ("pass" if review.verdict == "accepted" else "fail"), receipt.receipt_sha256, job.test_revision_sha256
+    if payload.evidence_type == "document_review":
+        output = session.get(MissionDocumentOutputRow, str(payload.evidence_ref_id))
+        if not output or output.workspace_id != workspace_id or output.mission_id != mission_id:
+            raise HTTPException(404, "Document review evidence not found")
+        latest = session.scalar(select(MissionDocumentReviewRow).where(
+            MissionDocumentReviewRow.workspace_id == workspace_id,
+            MissionDocumentReviewRow.output_id == output.id,
+        ).order_by(MissionDocumentReviewRow.review_version.desc()).limit(1))
+        if not latest or latest.artifact_sha256 != payload.evidence_sha256 or latest.expected_revision != output.revision:
+            raise HTTPException(409, "Document review does not match the current revision")
+        return ("pass" if latest.decision == "accepted" else "fail"), latest.artifact_sha256, str(output.revision)
+    run = session.get(ModelRunRow, str(payload.evidence_ref_id))
+    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+        ModelBudgetReservationRow.workspace_id == workspace_id,
+        ModelBudgetReservationRow.run_id == str(payload.evidence_ref_id),
+    ))
+    if (not run or run.workspace_id != workspace_id or run.state != "completed" or
+            not reservation or reservation.state != "settled"):
+        raise HTTPException(404, "Settled Model Run evidence not found")
+    digest = _hash(run.config_snapshot_json.encode("utf-8"))
+    if digest != payload.evidence_sha256:
+        raise HTTPException(409, "Model Run evidence hash changed")
+    return "reported", digest, payload.source_revision
+
+
+def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> None:
+    base = "/api/workspaces/{workspace_id}/missions/{mission_id}/contracts"
+
+    @app.get(base)
+    def list_contracts(workspace_id: str, mission_id: str):
+        with factory() as session:
+            _mission_and_plan(session, workspace_id, mission_id)
+            rows = session.scalars(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+            ).order_by(MissionContractRevisionRow.revision)).all()
+            return {"items": [{
+                "id": row.id, "revision": row.revision, "parent_revision": row.parent_revision,
+                "source_plan_sha256": row.source_plan_sha256, "contract_sha256": row.contract_sha256,
+                "state": row.state, "change_summary": row.change_summary,
+                "contract": json.loads(row.contract_json),
+                "coverage": json.loads(row.coverage_json) if row.coverage_json else None,
+                "created_by": row.created_by, "approved_by": row.approved_by,
+                "approved_at": row.approved_at, "created_at": row.created_at,
+            } for row in rows]}
+
+    @app.post(base, status_code=201)
+    def create_contract(workspace_id: str, mission_id: str, payload: ContractCreate, request: Request):
+        actor = principal(request)
+        with factory.begin() as session:
+            mission, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            existing = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.request_key == str(payload.request_id),
+            ))
+            encoded = _canonical(payload.contract.model_dump(mode="json")).decode("utf-8")
+            digest = _hash(encoded.encode("utf-8"))
+            if existing:
+                if (existing.mission_id != mission_id or existing.source_plan_sha256 != payload.source_plan_sha256 or
+                        existing.contract_sha256 != digest or existing.created_by != actor):
+                    raise HTTPException(409, "Contract request ID already used for different content")
+                return {"id": existing.id, "revision": existing.revision,
+                        "contract_sha256": existing.contract_sha256, "state": existing.state}
+            latest = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+            ).order_by(MissionContractRevisionRow.revision.desc()).limit(1))
+            latest_revision = latest.revision if latest else 0
+            approved = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.state == "approved",
+            ).order_by(MissionContractRevisionRow.revision.desc()).limit(1))
+            if (payload.expected_revision != latest_revision or payload.source_plan_sha256 != plan_sha or
+                    (approved and payload.parent_revision != approved.revision) or
+                    (not approved and payload.parent_revision is not None)):
+                raise HTTPException(409, "Contract base changed; refresh the current approved revision")
+            if latest and latest.state == "draft":
+                raise HTTPException(409, "The preceding contract revision still requires review")
+            row = MissionContractRevisionRow(
+                workspace_id=workspace_id, mission_id=mission_id, revision=latest_revision + 1,
+                request_key=str(payload.request_id), parent_revision=payload.parent_revision,
+                source_plan_sha256=plan_sha, contract_sha256=digest, contract_json=encoded,
+                coverage_json=None, state="draft", change_summary=payload.change_summary,
+                created_by=actor,
+            )
+            session.add(row)
+            session.flush()
+            return {"id": row.id, "revision": row.revision,
+                    "contract_sha256": row.contract_sha256, "state": row.state}
+
+    @app.post(base + "/{revision}/coverage")
+    def save_contract_coverage(workspace_id: str, mission_id: str, revision: int,
+                               payload: ContractCoverage, request: Request):
+        actor = principal(request)
+        with factory.begin() as session:
+            _, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            row = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.revision == revision,
+            ).with_for_update())
+            if not row or row.state != "draft" or row.created_by != actor:
+                raise HTTPException(404, "Draft contract not found")
+            if row.source_plan_sha256 != plan_sha or row.contract_sha256 != payload.expected_contract_sha256:
+                raise HTTPException(409, "Contract or approved Mission plan changed")
+            contract = _contract(row)
+            coverage = _validate_coverage(session, workspace_id, mission_id, plan_sha,
+                                          contract, payload.items)
+            row.coverage_json = _canonical(coverage).decode("utf-8")
+            return {"revision": row.revision, "contract_sha256": row.contract_sha256,
+                    "coverage": coverage, "state": "draft"}
+
+    @app.post(base + "/{revision}/approve")
+    def approve_contract(workspace_id: str, mission_id: str, revision: int,
+                         payload: dict, request: Request):
+        _require_reviewer(request, workspace_id)
+        actor = principal(request)
+        expected = payload.get("expected_contract_sha256") if isinstance(payload, dict) else None
+        if not isinstance(expected, str) or not __import__("re").fullmatch(SHA_PATTERN, expected):
+            raise HTTPException(422, "Exact contract hash is required")
+        with factory.begin() as session:
+            _, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            row = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.revision == revision,
+            ).with_for_update())
+            if not row or row.state != "draft":
+                raise HTTPException(404, "Draft contract not found")
+            if row.source_plan_sha256 != plan_sha or row.contract_sha256 != expected or not row.coverage_json:
+                raise HTTPException(409, "Contract, coverage or approved plan changed")
+            contract = _contract(row)
+            try:
+                coverage_items = [CoverageItem.model_validate(item) for item in json.loads(row.coverage_json)]
+            except (ValueError, TypeError):
+                raise HTTPException(503, "Stored contract coverage is invalid") from None
+            _validate_coverage(session, workspace_id, mission_id, plan_sha, contract, coverage_items)
+            previous = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.state == "approved",
+            ).order_by(MissionContractRevisionRow.revision.desc()).limit(1).with_for_update())
+            if previous:
+                previous.state = "superseded"
+            row.state = "approved"
+            row.approved_by = actor
+            row.approved_at = datetime.now(timezone.utc)
+            return {"revision": row.revision, "contract_sha256": row.contract_sha256,
+                    "state": row.state, "approved_at": row.approved_at}
+
+    @app.get(base + "/{revision}/evidence")
+    def list_criterion_evidence(workspace_id: str, mission_id: str, revision: int):
+        with factory() as session:
+            row = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.revision == revision,
+            ))
+            if not row:
+                raise HTTPException(404, "Contract revision not found")
+            contract = _contract(row)
+            evidence = session.scalars(select(MissionCriterionEvidenceRow).where(
+                MissionCriterionEvidenceRow.workspace_id == workspace_id,
+                MissionCriterionEvidenceRow.mission_id == mission_id,
+                MissionCriterionEvidenceRow.contract_revision == revision,
+            ).order_by(MissionCriterionEvidenceRow.created_at, MissionCriterionEvidenceRow.id)).all()
+            items = [{
+                "id": item.id, "criterion_id": item.criterion_id, "task_id": item.task_id,
+                "evidence_type": item.evidence_type, "evidence_ref_id": item.evidence_ref_id,
+                "evidence_sha256": item.evidence_sha256, "verdict": item.verdict,
+                "check_identity": item.check_identity, "source_revision": item.source_revision,
+                "actor": item.actor, "created_at": item.created_at,
+            } for item in evidence]
+            summaries = []
+            for criterion in contract.criteria:
+                rows = [item for item in evidence if item.criterion_id == criterion.id]
+                verdicts = {item.verdict for item in rows}
+                if "pass" in verdicts:
+                    status = "satisfied"
+                elif "fail" in verdicts:
+                    status = "failed"
+                elif verdicts.intersection({"skipped", "not_run", "partial", "unknown"}):
+                    status = "blocked"
+                elif rows:
+                    status = "recorded_unverified"
+                else:
+                    status = "missing"
+                summaries.append({"criterion_id": criterion.id, "check_id": criterion.check_id,
+                                  "mandatory": criterion.mandatory, "status": status,
+                                  "evidence_count": len(rows)})
+            return {"revision": revision, "state": row.state,
+                    "criteria": summaries, "items": items,
+                    "verified_completion": bool(summaries) and all(
+                        not item["mandatory"] or item["status"] == "satisfied" for item in summaries
+                    )}
+
+    @app.post(base + "/{revision}/criteria/{criterion_id}/evidence", status_code=201)
+    def add_criterion_evidence(workspace_id: str, mission_id: str, revision: int,
+                               criterion_id: str, payload: CriterionEvidenceCreate, request: Request):
+        actor = principal(request)
+        with factory.begin() as session:
+            _, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
+            contract_row = session.scalar(select(MissionContractRevisionRow).where(
+                MissionContractRevisionRow.workspace_id == workspace_id,
+                MissionContractRevisionRow.mission_id == mission_id,
+                MissionContractRevisionRow.revision == revision,
+                MissionContractRevisionRow.state == "approved",
+            ).with_for_update())
+            if not contract_row or contract_row.source_plan_sha256 != plan_sha:
+                raise HTTPException(409, "Current approved contract revision required")
+            contract = _contract(contract_row)
+            criterion = next((item for item in contract.criteria if item.id == criterion_id), None)
+            if criterion is None:
+                raise HTTPException(404, "Contract criterion not found")
+            task_id = str(payload.task_id) if payload.task_id else None
+            if criterion.evidence_class != payload.evidence_type and not (
+                criterion.evidence_class == "human_review" and payload.evidence_type == "document_review"
+            ):
+                raise HTTPException(422, "Evidence type does not match the criterion contract")
+            if task_id:
+                task = session.scalar(select(MissionTaskRow).where(
+                    MissionTaskRow.workspace_id == workspace_id,
+                    MissionTaskRow.mission_id == mission_id,
+                    MissionTaskRow.id == task_id,
+                ))
+                if not task or task.plan_sha256 != plan_sha:
+                    raise HTTPException(404, "Evidence Task not found in the approved plan")
+            verdict, evidence_sha, source_revision = _verify_evidence(
+                session, workspace_id, mission_id, plan_sha, task_id, payload, actor)
+            if evidence_sha != payload.evidence_sha256:
+                raise HTTPException(409, "Evidence hash does not match its authoritative source")
+            existing = session.scalar(select(MissionCriterionEvidenceRow).where(
+                MissionCriterionEvidenceRow.workspace_id == workspace_id,
+                MissionCriterionEvidenceRow.request_key == str(payload.request_id),
+            ))
+            if existing:
+                if (existing.mission_id != mission_id or existing.contract_revision != revision or
+                        existing.criterion_id != criterion_id or existing.evidence_ref_id != str(payload.evidence_ref_id) or
+                        existing.actor != actor):
+                    raise HTTPException(409, "Evidence request ID already used for another record")
+                return {"id": existing.id, "verdict": existing.verdict, "evidence_sha256": existing.evidence_sha256}
+            row = MissionCriterionEvidenceRow(
+                workspace_id=workspace_id, mission_id=mission_id, contract_revision=revision,
+                criterion_id=criterion_id, task_id=task_id, request_key=str(payload.request_id),
+                evidence_type=payload.evidence_type, evidence_ref_id=str(payload.evidence_ref_id),
+                evidence_sha256=evidence_sha, verdict=verdict,
+                check_identity=payload.check_identity or criterion.check_id,
+                source_revision=payload.source_revision or source_revision,
+                actor=actor, observed_at=datetime.now(timezone.utc),
+            )
+            session.add(row)
+            session.flush()
+            return {"id": row.id, "criterion_id": row.criterion_id,
+                    "verdict": row.verdict, "evidence_sha256": row.evidence_sha256}
