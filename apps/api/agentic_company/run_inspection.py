@@ -10,9 +10,8 @@ from agentic_company.context_manifest import admitted_context_manifest
 from agentic_company.call_context import authorized_call_contexts
 from agentic_company.conversations import principal
 from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
-from agentic_company.model_runs import ModelRunError, cancel_unstarted_model_run
+from agentic_company.model_runs import ModelRunError, request_model_stop
 from agentic_company.model_run_calls import call_evidence, call_rows, can_stop_model_run
-from agentic_company.model_run_results import stop_chat_dispatch
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.tool_invocation import MAX_RESULT_BYTES
 from agentic_company.tool_registry import approved_http_urls
@@ -84,21 +83,33 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
 
     @app.post('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/cancel')
     def cancel_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+        owner = principal(request)
         with factory.begin() as session:
-            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, principal(request))
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
             try:
-                if run.state == "completed" and turn.blocked_reason == "RUN_CANCELLED":
-                    return turn_view(turn)
-                cancelled = cancel_unstarted_model_run(session, workspace_id, run.id)
-                if not cancelled:
-                    cancelled = stop_chat_dispatch(session, workspace_id, run.id, reason="RUN_CANCELLED")
+                requested = request_model_stop(session, workspace_id, run.id, reason="RUN_CANCELLED")
             except ModelRunError:
                 raise HTTPException(409, 'Run changed. Refresh its status before trying again.') from None
-            if not cancelled:
-                raise HTTPException(409, 'A model call is in flight or the run has ended.')
+            if not requested:
+                raise HTTPException(409, 'The Run has already reached a terminal or unknown state.')
             session.flush()
             session.refresh(turn)
-            return turn_view(turn)
+            return turn_view(turn, session=session, actor=owner)
+
+    @app.post('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/pause')
+    def pause_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+        owner = principal(request)
+        with factory.begin() as session:
+            turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            try:
+                requested = request_model_stop(session, workspace_id, run.id, reason="RUN_PAUSED")
+            except ModelRunError:
+                raise HTTPException(409, 'Run changed. Refresh its status before trying again.') from None
+            if not requested:
+                raise HTTPException(409, 'The Run has already reached a terminal or unknown state.')
+            session.flush()
+            session.refresh(turn)
+            return turn_view(turn, session=session, actor=owner)
 
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run')
     def inspect_run(workspace_id: str, conversation_id: str, turn_id: str, request: Request, response: Response):
@@ -127,6 +138,9 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'blocked_reason': turn.blocked_reason,
                 'created_at': run.created_at,
                 'can_cancel': can_stop_model_run(run, model_calls),
+                'can_pause': can_stop_model_run(run, model_calls),
+                'stop_requested': bool(run.stop_requested),
+                'stop_reason': run.stop_reason,
                 'model_calls': call_evidence(run, model_calls),
                 'input_tokens_used': run.input_tokens_used,
                 'output_tokens_used': run.output_tokens_used,
