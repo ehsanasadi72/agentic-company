@@ -87,6 +87,7 @@ def upgrade() -> None:
         sa.Column("workspace_id", sa.String(36), nullable=False),
         sa.Column("mission_id", sa.String(36), nullable=False),
         sa.Column("task_id", sa.String(36), nullable=True),
+        sa.Column("task_plan_sha256", sa.String(64), nullable=True),
         sa.Column("conversation_id", sa.String(36), nullable=False),
         sa.Column("turn_id", sa.String(36), nullable=False),
         sa.Column("run_id", sa.String(36), nullable=False),
