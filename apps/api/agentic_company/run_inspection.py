@@ -118,8 +118,10 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
             turn, run = _private_run(session, workspace_id, conversation_id, turn_id, owner)
             security = request.app.state.security
             role = security.role(workspace_id, request.state.principal) if security.enabled else 'admin'
-            can_edit = allowed(role, 'POST',
-                '/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/cancel')
+            can_edit = (
+                allowed(role, 'POST', '/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/cancel')
+                and allowed(role, 'POST', '/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/pause')
+            )
             response.headers['Cache-Control'] = 'no-store'
             reservation = session.scalar(select(ModelBudgetReservationRow).where(
                 ModelBudgetReservationRow.workspace_id == workspace_id,
@@ -139,7 +141,7 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'created_at': run.created_at,
                 'can_cancel': can_stop_model_run(run, model_calls),
                 'can_pause': can_stop_model_run(run, model_calls),
-                'stop_requested': bool(run.stop_requested),
+                'stop_requested': bool(run.stop_requested and run.state == 'dispatching'),
                 'stop_reason': run.stop_reason,
                 'model_calls': call_evidence(run, model_calls),
                 'input_tokens_used': run.input_tokens_used,
