@@ -74,6 +74,48 @@ def finish_model_call(session, run, sequence, usage=None):
     row.finished_at = datetime.now(timezone.utc)
 
 
+def record_model_tool_proposal(session: Session, workspace_id: str, run_id: str, sequence: int,
+                               call_id: str, tool_key: str, proposal_sha256: str) -> None:
+    """Persist only the identity and digest of a provider tool proposal, never its raw arguments."""
+    if (not isinstance(call_id, str) or not 1 <= len(call_id) <= 80 or
+            not isinstance(tool_key, str) or not 1 <= len(tool_key) <= 80 or
+            not isinstance(proposal_sha256, str) or len(proposal_sha256) != 64):
+        raise ModelCallError("TOOL_PROPOSAL_INVALID")
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
+    ).with_for_update())
+    call = session.scalar(select(ModelRunCallRow).where(
+        ModelRunCallRow.workspace_id == workspace_id,
+        ModelRunCallRow.run_id == run_id,
+        ModelRunCallRow.sequence == sequence,
+    ).with_for_update())
+    if (not run or run.state != "dispatching" or not call or call.state != "recorded" or
+            call.tool_call_id is not None or call.tool_invocation_id is not None):
+        raise ModelCallError("TOOL_PROPOSAL_CONFLICT")
+    call.tool_call_id = call_id
+    call.tool_key = tool_key
+    call.tool_proposal_sha256 = proposal_sha256
+    session.flush()
+
+
+def record_model_tool_invocation(session: Session, workspace_id: str, run_id: str, sequence: int,
+                                 call_id: str, invocation_id: str) -> None:
+    """Link the exact provider proposal to its durable read receipt."""
+    if not isinstance(invocation_id, str) or not invocation_id:
+        raise ModelCallError("TOOL_RECEIPT_INVALID")
+    call = session.scalar(select(ModelRunCallRow).where(
+        ModelRunCallRow.workspace_id == workspace_id,
+        ModelRunCallRow.run_id == run_id,
+        ModelRunCallRow.sequence == sequence,
+    ).with_for_update())
+    if (not call or call.state != "recorded" or call.tool_call_id != call_id or
+            call.tool_invocation_id is not None or call.tool_key is None or
+            call.tool_proposal_sha256 is None):
+        raise ModelCallError("TOOL_RECEIPT_CONFLICT")
+    call.tool_invocation_id = invocation_id
+    session.flush()
+
+
 def can_stop_model_run(run, calls):
     # A stop request is durable and takes effect at the next safe boundary.
     return run.state == "queued" or (run.state == "dispatching" and not run.stop_requested)
