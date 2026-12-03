@@ -32,6 +32,7 @@ class ManagedMembershipRow(Base):
     workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     principal_id: Mapped[str] = mapped_column(ForeignKey("identity_observations.principal_id"), primary_key=True)
     policy_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    block_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     role: Mapped[str] = mapped_column(String(24), nullable=False)
     session_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     observed_at: Mapped[int] = mapped_column(BigInteger, nullable=False)

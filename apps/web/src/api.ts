@@ -724,8 +724,15 @@ export type WorkSearchResults = {
   knowledge_available:boolean;
   documents: {id:string; task_id:string|null; mission_id:string; title:string; filename:string; revision:number; content_sha256:string; artifact_id:string}[];
 };
+export type ManagedMappingConfig = {issuer:string;version:number;enabled:boolean;rules:unknown[];proposal_sha256:string|null;supported_managed_roles:string[];freshness_seconds:number};
+export type ManagedMember = {principal_id:string;source:"managed";manual_role:MemberRole|null;policy_version:number|null;expires_at:number|null;eligible_lease:boolean;blocked:boolean;block_version:number};
+export type ManagedMemberPage = {items:ManagedMember[];next_cursor:string|null};
 export type IdentityMappingPreviewResult = {version:number;proposal_sha256:string;outcome:"denied"|"conflict"|"matched"|"unmapped";proposed_role:MemberRole|null;matched_rule_indexes:number[];authoritative:false;applied:false};
 export const api = {
+  managedMapping: (wid:string) => request<ManagedMappingConfig>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`),
+  activateManagedMapping: (wid:string,payload:unknown) => request<{version:number;enabled:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`,{method:"PUT",body:JSON.stringify(payload)}),
+  managedMembers: (wid:string,after?:string) => request<ManagedMemberPage>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members${after?"?after="+encodeURIComponent(after):""}`),
+  changeManagedMemberBlock: (wid:string,pid:string,payload:{expected_version:number;blocked:boolean}) => request<{version:number;blocked:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members/${encodeURIComponent(pid)}`,{method:"PUT",body:JSON.stringify(payload)}),
   identityMappingConfiguration: (wid:string) => request<{issuer:string;mode:"preview_only";managed_membership_enabled:false}>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`),
   previewIdentityMapping: (wid:string,payload:unknown) => request<IdentityMappingPreviewResult>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`,{method:"POST",body:JSON.stringify(payload)}),
   workSearch: (wid:string, query:string) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?q=${encodeURIComponent(query)}`),

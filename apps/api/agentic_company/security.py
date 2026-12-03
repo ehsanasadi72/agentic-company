@@ -25,6 +25,7 @@ from agentic_company.security_models import (LoginFlowRow, SecurityAuditRow, Sec
 from agentic_company.security_logging import install_access_log_filter
 from agentic_company.managed_identity import (managed_workspace_ids, reconcile_verified_login,
     register_managed_identity_routes, block_managed_membership)
+from agentic_company.managed_identity_models import ManagedMembershipRow
 from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_member_invitations,
     lock_membership_workspace, register_workspace_invitations, require_membership_admin)
 
@@ -481,7 +482,17 @@ class Security:
                 if getattr(route, "path", "").startswith(("/api/workspaces/{workspace_id}", "/api/workspaces/{wid}"))
                 for method in sorted(getattr(route, "methods", set())) if allowed(role, method, route.path)
                 and (source != "managed" or method == "GET")]
-            return {"mode": self.settings.mode, "role": role, "role_source": source, "operations": operations,
+            freshness = None
+            if source == "managed":
+                now = int(time.time())
+                with self.factory() as session:
+                    expiry = session.scalar(managed_workspace_ids(self.settings.issuer, request.state.principal, now)
+                        .where(WorkspaceRow.id == workspace_id)
+                        .with_only_columns(ManagedMembershipRow.expires_at, maintain_column_froms=True))
+                if expiry is None or expiry <= now:
+                    raise HTTPException(403, "Managed access expired; sign in again")
+                freshness = expiry - now
+            return {"mode": self.settings.mode, "role": role, "role_source": source, "managed_fresh_for": freshness, "operations": operations,
                 "edit": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions"),
                 "review": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions/{mission_id}/approve"),
                 "manage": allowed(role, "POST", "/api/workspaces/{workspace_id}/organization/agents")}

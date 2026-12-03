@@ -24,7 +24,7 @@ from agentic_company.managed_identity_models import (
     IdentityObservationRow, IdentityPolicyRevisionRow as Policy,
     ManagedIdentityBlockRow as Block, ManagedMembershipRow as Grant,
 )
-from agentic_company.security_models import SecurityAuditRow, WorkspaceMemberRow
+from agentic_company.security_models import SecurityAuditRow, SessionRow, WorkspaceMemberRow
 from agentic_company.workspace_invitations import lock_membership_workspace, require_membership_admin
 
 MAX_FRESHNESS_SECONDS = 180
@@ -158,7 +158,8 @@ def reconcile_verified_login(session, issuer, principal_id, session_hash, claims
         if result["proposal_sha256"] != policy.proposal_sha256 or result["proposed_role"] != "viewer":
             continue
         session.add(Grant(workspace_id=policy.workspace_id, principal_id=principal_id,
-                          policy_version=policy.version, role="viewer", session_hash=session_hash,
+                          policy_version=policy.version, block_version=block.version if block else 0,
+                          role="viewer", session_hash=session_hash,
                           observed_at=now, expires_at=expires))
 
 
@@ -174,6 +175,10 @@ def managed_workspace_ids(issuer, who, now=None):
         Grant.expires_at > now, Grant.role == "viewer", Policy.enabled.is_(True),
         Policy.issuer == issuer, IdentityObservationRow.issuer == issuer,
         IdentityObservationRow.conflicted.is_(False), WorkspaceRow.archived_at.is_(None),
+        select(SessionRow.token_hash).where(SessionRow.token_hash == Grant.session_hash,
+            SessionRow.issuer == issuer, SessionRow.expires_at > now).exists(),
+        Grant.block_version == func.coalesce(select(Block.version).where(
+            Block.workspace_id == Grant.workspace_id, Block.principal_id == Grant.principal_id).scalar_subquery(), 0),
         ~select(newer.version).where(newer.workspace_id == Policy.workspace_id,
                                     newer.version > Policy.version).exists(),
         ~select(Block.principal_id).where(Block.workspace_id == Grant.workspace_id,
@@ -284,7 +289,8 @@ def register_managed_identity_routes(app: FastAPI, security):
                     "expires_at": grant.expires_at if grant else None,
                     "eligible_lease": bool(grant and policy and policy.enabled and
                         policy.issuer == security.settings.issuer and grant.policy_version == policy.version and
-                        grant.expires_at > int(time.time()) and not (block and block.blocked)),
+                        grant.expires_at > int(time.time()) and grant.block_version == (block.version if block else 0)
+                        and not (block and block.blocked)),
                     "blocked": bool(block and block.blocked), "block_version": block.version if block else 0})
             return {"items": items, "next_cursor": page[49] if len(page) > 50 else None}
 

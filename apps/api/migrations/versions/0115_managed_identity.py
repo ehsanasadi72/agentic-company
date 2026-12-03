@@ -29,6 +29,7 @@ def upgrade() -> None:
         sa.Column("workspace_id", sa.String(36), primary_key=True),
         sa.Column("principal_id", sa.String(64), sa.ForeignKey("identity_observations.principal_id"), primary_key=True),
         sa.Column("policy_version", sa.Integer(), nullable=False),
+        sa.Column("block_version", sa.Integer(), nullable=False, server_default="0"),
         sa.Column("role", sa.String(24), nullable=False),
         sa.Column("session_hash", sa.String(64), nullable=False),
         sa.Column("observed_at", sa.BigInteger(), nullable=False),

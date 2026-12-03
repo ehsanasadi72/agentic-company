@@ -1,7 +1,7 @@
 """Non-authoritative preview of explicit IdP mapping proposals.
 
-This endpoint never accepts a token, queries a directory, persists a mapping,
-or changes a Workspace membership. It is not an authentication mechanism.
+Preview never accepts a token or changes membership. Reviewed activation and
+verified-login reconciliation are separate operations in managed_identity.py.
 """
 import hashlib
 import json
