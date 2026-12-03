@@ -89,8 +89,9 @@ REPOSITORY_INSPECT = ToolSpec("repository.inspect", 1, "read", "workspace", 5, F
 WOO_CATALOG_READ = ToolSpec("woocommerce.catalog_read", 1, "read", "project", 17, True)
 MCP_READ = ToolSpec("mcp.read", 1, "read", "workspace", 25, False)
 DRAFT_LABEL_SET = ToolSpec("draft.label.set", 1, "write", "project", 7, True)
+DRAFT_SUMMARY_SET = ToolSpec("draft.summary.set", 1, "write", "project", 7, True)
 TOOLS = {spec.key: spec for spec in (
-    KNOWLEDGE_SEARCH, ARTIFACT_EXCERPT, APPROVED_HTTP_READ, REPOSITORY_INSPECT, WOO_CATALOG_READ, MCP_READ, DRAFT_LABEL_SET)}
+    KNOWLEDGE_SEARCH, ARTIFACT_EXCERPT, APPROVED_HTTP_READ, REPOSITORY_INSPECT, WOO_CATALOG_READ, MCP_READ, DRAFT_LABEL_SET, DRAFT_SUMMARY_SET)}
 READ_TOOL_INPUTS = {KNOWLEDGE_SEARCH.key: KnowledgeSearchArgs, ARTIFACT_EXCERPT.key: ArtifactExcerptArgs,
                     APPROVED_HTTP_READ.key: NoReadArguments, REPOSITORY_INSPECT.key: NoReadArguments,
                     WOO_CATALOG_READ.key: CatalogSku, MCP_READ.key: NoReadArguments}

@@ -4,6 +4,7 @@ from datetime import timedelta
 from sqlalchemy import select, update
 
 from agentic_company.draft_label_target import DraftTarget
+from agentic_company.external_target_contract import DraftSummaryTarget
 from agentic_company.external_operation_models import ExternalOperationRow, utcnow
 from agentic_company.external_operations import MAX_READBACKS, OperationError, verify_approval, verify_scope
 from agentic_company.provider_egress import ProviderEgressError
@@ -18,7 +19,12 @@ def _set_state(row, state, code=None, *, next_check=None):
 
 
 def _target(row):
-    target = DraftTarget.provisioned(row)
+    if row.tool_key == "draft.label.set":
+        target = DraftTarget.provisioned(row)
+    elif row.tool_key == "draft.summary.set":
+        target = DraftSummaryTarget.provisioned(row)
+    else:
+        raise OperationError("EXTERNAL_EFFECT_UNSUPPORTED")
     if target is None:
         raise OperationError("STAGING_CREDENTIAL_UNAVAILABLE")
     return target
@@ -67,7 +73,10 @@ def process_one(factory, *, secured, now=utcnow):
             before = target.read()
             if before.revision != row.expected_revision:
                 raise OperationError("DRAFT_REVISION_CHANGED")
-            if before.label == row.label:
+            if row.tool_key == "draft.summary.set":
+                if before.summary == row.label:
+                    raise OperationError("DRAFT_SUMMARY_ALREADY_MATCHES")
+            elif before.label == row.label:
                 raise OperationError("DRAFT_LABEL_ALREADY_MATCHES")
             # Revalidate the approved authority after the bounded network read.
             verify_approval(session, row, secured=secured, now=now())

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — Second reviewed external operation (PR #66)
+
+- Add opt-in conditional draft summary replacement, field-specific credential and receipt verification, through the existing reviewed send/recovery path. No production publishing or actual remote write.
+
 ## 2026-12-03 — Bounded Automation capabilities (PR #65)
 
 - Persist scoped, deduplicated schedule/event occurrence intents and personal attention state; keep execution blocked pending native dispatch.

@@ -1,5 +1,6 @@
 """Propose, review and reconcile a version-bound external operation."""
 from datetime import timedelta, timezone
+from typing import Literal
 import json
 from uuid import UUID, NAMESPACE_URL, uuid5
 
@@ -16,7 +17,9 @@ from agentic_company.external_operation_models import ExternalOperationRow, utcn
 from agentic_company.project_scope_models import ProjectExecutorRow
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.site_models import ProjectSiteLinkRow, SiteEnvironmentRow, SiteRow
-from agentic_company.tool_registry import DRAFT_LABEL_SET
+from agentic_company.tool_registry import DRAFT_LABEL_SET, DRAFT_SUMMARY_SET
+
+SUPPORTED_EFFECTS = {spec.key: spec for spec in (DRAFT_LABEL_SET, DRAFT_SUMMARY_SET)}
 
 OPERATIONS = "/api/workspaces/{workspace_id}/projects/{project_id}/external-operations"
 APPROVAL_WINDOW = timedelta(minutes=15)
@@ -36,13 +39,14 @@ class Propose(BaseModel):
     resource_id: UUID
     expected_revision: int = Field(ge=1, lt=MAX_REVISION, strict=True)
     label: str = Field(min_length=1, max_length=160)
+    tool_key: Literal["draft.label.set", "draft.summary.set"] = "draft.label.set"
 
     @field_validator("label")
     @classmethod
     def label_text(cls, value):
         value.encode("utf-8")
         if any(ord(char) < 32 or ord(char) == 127 for char in value):
-            raise ValueError("Label must be a single line")
+            raise ValueError("Draft field value must be a single line")
         return value
 
 
@@ -94,8 +98,9 @@ def proposal_digest(row):
 
 def verify_scope(session, row):
     site, env = current_target(session, row.workspace_id, row.project_id, row.site_id, row.environment_id)
+    spec = SUPPORTED_EFFECTS.get(row.tool_key)
     if ((site.version, env.version, env.origin) != (row.site_version, row.environment_version, row.origin) or
-            (row.tool_key, row.tool_version) != (DRAFT_LABEL_SET.key, DRAFT_LABEL_SET.version) or
+            spec is None or row.tool_version != spec.version or
             proposal_digest(row) != row.proposal_sha256):
         raise OperationError("OPERATION_PROPOSAL_CHANGED")
 
@@ -194,8 +199,8 @@ def register_external_operation_routes(app: FastAPI, factory) -> None:
                 raise HTTPException(409, "Staging environment changed")
             row = ExternalOperationRow(id=oid, workspace_id=workspace_id, project_id=pid,
                 site_version=site.version, environment_version=env.version, origin=env.origin,
-                tool_key=DRAFT_LABEL_SET.key, tool_version=DRAFT_LABEL_SET.version, proposer=actor,
-                proposer_version=version, **body.model_dump(mode="json", exclude={"expected_environment_version"}))
+                tool_key=body.tool_key, tool_version=SUPPORTED_EFFECTS[body.tool_key].version, proposer=actor,
+                proposer_version=version, **body.model_dump(mode="json", exclude={"expected_environment_version", "tool_key"}))
             row.proposal_sha256 = proposal_digest(row)
             session.add(row)
             try:
