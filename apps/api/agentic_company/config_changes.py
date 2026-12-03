@@ -1,0 +1,261 @@
+"""Review and merge exact native configuration candidates; never activate them."""
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from pydantic import Field
+from sqlalchemy import and_, or_, select, update
+from sqlalchemy.orm import sessionmaker
+
+from agentic_company.agent_revision_codec import canonical_json
+from agentic_company.config_repository import (
+    BranchName, Digest, Identifier, Initialize, ID_PATTERN, add_event, branch_or_404,
+    create_commit, digest, get_commit, move_head, preview_merge, read_tree,
+    replay_event, request_digest, require_workspace, tree_diff, verified_tree, write_actor,
+)
+from agentic_company.security_models import WorkspaceMemberRow
+from agentic_company.version_control_models import WorkspaceConfigChangeRow, WorkspaceConfigReviewRow
+from agentic_company.workspace_invitations import principal_for
+
+
+class ChangeCreate(Initialize):
+    source: BranchName
+    target: BranchName
+    expected_preview_sha256: Digest
+    reason: str = Field(min_length=10, max_length=1000)
+
+
+class ChangeReview(Initialize):
+    expected_version: int = Field(strict=True, ge=1)
+    expected_preview_sha256: Digest
+    expected_candidate_tree_sha256: Digest
+    decision: Literal["accepted", "changes_required"]
+    note: str = Field(min_length=10, max_length=1000)
+
+
+class ChangeMerge(Initialize):
+    expected_version: int = Field(strict=True, ge=1)
+    expected_preview_sha256: Digest
+    expected_candidate_tree_sha256: Digest
+    confirm: Literal[True]
+
+
+def _bounded_note(value):
+    value = unicodedata.normalize("NFC", value.strip())
+    if not 10 <= len(value) <= 1000 or "\x00" in value:
+        raise HTTPException(422, "A meaningful bounded reason is required")
+    return value
+
+
+def get_change(session, wid, cid):
+    if not re.fullmatch(ID_PATTERN, cid):
+        raise HTTPException(404, "Configuration change unavailable")
+    row = session.get(WorkspaceConfigChangeRow, cid, populate_existing=True)
+    if row is None or row.workspace_id != wid:
+        raise HTTPException(404, "Configuration change unavailable")
+    return row
+
+
+def _bound_preview_identity(row):
+    return {"schema_version": 1, "workspace_id": row.workspace_id,
+            "source": {"name": row.source_name, "head_commit_id": row.source_head,
+                "generation": row.source_generation, "protected": row.source_name == "main"},
+            "target": {"name": row.target_name, "head_commit_id": row.target_head,
+                "generation": row.target_generation, "protected": row.target_name == "main"},
+            "base_commit_id": row.base_commit_id, "candidate_tree_sha256": row.candidate_tree_sha256,
+            "conflicts": [], "blocker": None}
+
+
+def _candidate(session, row):
+    if digest(_bound_preview_identity(row)) != row.preview_sha256:
+        raise HTTPException(409, "Configuration change preview binding invalid")
+    return verified_tree(session, row.workspace_id, row.candidate_tree_json, row.candidate_tree_sha256)
+
+
+def _stale(session, row):
+    if row.state == "merged":
+        return False
+    source = branch_or_404(session, row.workspace_id, row.source_name)
+    target = branch_or_404(session, row.workspace_id, row.target_name)
+    return (source.generation != row.source_generation or source.head_commit_id != row.source_head
+        or target.generation != row.target_generation or target.head_commit_id != row.target_head)
+
+
+def _review_view(row):
+    return {"change_id": row.change_id, "decision": row.decision, "authority": row.authority,
+            "reviewer": row.reviewer, "note": row.note, "preview_sha256": row.preview_sha256,
+            "candidate_tree_sha256": row.candidate_tree_sha256, "created_at": row.created_at}
+
+
+def _summary(session, row):
+    return {"id": row.id, "source": row.source_name, "target": row.target_name,
+            "source_head": row.source_head, "target_head": row.target_head,
+            "source_generation": row.source_generation, "target_generation": row.target_generation,
+            "base_commit_id": row.base_commit_id, "preview_sha256": row.preview_sha256,
+            "candidate_tree_sha256": row.candidate_tree_sha256, "state": row.state,
+            "version": row.version, "stale": _stale(session, row),
+            "reason": row.reason, "merge_commit_id": row.merge_commit_id,
+            "created_by": row.created_by, "created_at": row.created_at}
+
+
+def change_view(session, row):
+    candidate = _candidate(session, row)
+    review = session.get(WorkspaceConfigReviewRow, row.id, populate_existing=True)
+    if review and (review.workspace_id != row.workspace_id or review.preview_sha256 != row.preview_sha256
+            or review.candidate_tree_sha256 != row.candidate_tree_sha256):
+        raise HTTPException(409, "Configuration review binding invalid")
+    return {**_summary(session, row), "candidate_tree": candidate,
+            "changes": tree_diff(read_tree(session, row.workspace_id, row.target_head), candidate),
+            "review": _review_view(review) if review else None,
+            "activated": False}
+
+
+def _current_candidate(session, row, payload):
+    if (row.version != payload.expected_version or row.preview_sha256 != payload.expected_preview_sha256
+            or row.candidate_tree_sha256 != payload.expected_candidate_tree_sha256 or _stale(session, row)):
+        raise HTTPException(409, "Configuration change is stale; review a new exact candidate")
+    preview = preview_merge(session, row.workspace_id, row.source_name, row.target_name)
+    if (preview["preview_sha256"] != row.preview_sha256
+            or preview["candidate_tree_sha256"] != row.candidate_tree_sha256
+            or preview["candidate_tree"] is None):
+        raise HTTPException(409, "Configuration candidate changed; review again")
+    candidate = _candidate(session, row)
+    if canonical_json(candidate) != canonical_json(preview["candidate_tree"]):
+        raise HTTPException(409, "Configuration candidate integrity failed")
+    return candidate
+
+
+def _reviewer_live(session, security, row):
+    if not security.enabled:
+        return row.reviewer == "local-operator" and row.authority == "local_confirmation"
+    if row.authority != "human_reviewer":
+        return False
+    member = session.get(WorkspaceMemberRow, (row.workspace_id, row.reviewer), populate_existing=True)
+    platform_admin = any(principal_for(security.settings.issuer, subject) == row.reviewer
+                         for subject in security.settings.admin_subjects)
+    return bool(platform_admin or member and member.role in ("reviewer", "admin"))
+
+
+def _move_change(session, row, expected_version, **values):
+    changed = session.execute(update(WorkspaceConfigChangeRow).where(
+        WorkspaceConfigChangeRow.workspace_id == row.workspace_id, WorkspaceConfigChangeRow.id == row.id,
+        WorkspaceConfigChangeRow.version == expected_version,
+    ).values(**values, version=expected_version + 1))
+    if changed.rowcount != 1:
+        raise HTTPException(409, "Configuration change version changed")
+    session.refresh(row)
+
+
+def register_config_change_routes(app: FastAPI, factory: sessionmaker):
+    base = "/api/workspaces/{wid}/version-control/changes"
+
+    @app.get(base)
+    def changes(wid: str, response: Response, before: str | None = Query(None, pattern=ID_PATTERN),
+                limit: int = Query(20, ge=1, le=50)):
+        response.headers["Cache-Control"] = "no-store"
+        with factory() as session:
+            require_workspace(session, wid)
+            query = select(WorkspaceConfigChangeRow).where(WorkspaceConfigChangeRow.workspace_id == wid)
+            if before:
+                anchor = get_change(session, wid, before)
+                query = query.where(or_(WorkspaceConfigChangeRow.created_at < anchor.created_at,
+                    and_(WorkspaceConfigChangeRow.created_at == anchor.created_at,
+                         WorkspaceConfigChangeRow.id < anchor.id)))
+            rows = session.scalars(query.order_by(WorkspaceConfigChangeRow.created_at.desc(),
+                WorkspaceConfigChangeRow.id.desc()).limit(limit + 1)).all()
+            return {"items": [_summary(session, row) for row in rows[:limit]],
+                    "next_before": rows[limit - 1].id if len(rows) > limit else None}
+
+    @app.post(base, status_code=201)
+    def open_change(wid: str, payload: ChangeCreate, request: Request):
+        with factory.begin() as session:
+            actor = write_actor(session, request, wid, "edit")
+            sha = request_digest("open_change", payload, workspace_id=wid)
+            existing = session.scalar(select(WorkspaceConfigChangeRow).where(
+                WorkspaceConfigChangeRow.workspace_id == wid, WorkspaceConfigChangeRow.request_id == payload.request_id))
+            if existing:
+                if existing.created_by != actor or existing.request_sha256 != sha:
+                    raise HTTPException(409, "Configuration change request identity conflict")
+                return change_view(session, existing)
+            preview = preview_merge(session, wid, payload.source, payload.target)
+            if (preview["preview_sha256"] != payload.expected_preview_sha256
+                    or preview["candidate_tree"] is None or preview["conflicts"] or preview["blocker"]):
+                raise HTTPException(409, "An exact conflict-free configuration preview is required")
+            source, target = preview["source"], preview["target"]
+            row = WorkspaceConfigChangeRow(workspace_id=wid, source_name=payload.source,
+                target_name=payload.target, source_generation=source["generation"], target_generation=target["generation"],
+                source_head=source["head_commit_id"], target_head=target["head_commit_id"],
+                base_commit_id=preview["base_commit_id"], preview_sha256=preview["preview_sha256"],
+                candidate_tree_sha256=preview["candidate_tree_sha256"],
+                candidate_tree_json=canonical_json(preview["candidate_tree"]).decode("utf-8"),
+                reason=_bounded_note(payload.reason), created_by=actor, request_id=payload.request_id,
+                request_sha256=sha, state="open", version=1)
+            session.add(row)
+            session.flush()
+            return change_view(session, row)
+
+    @app.get(base + "/{change_id}")
+    def inspect(wid: str, change_id: str, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with factory() as session:
+            return change_view(session, get_change(session, wid, change_id))
+
+    @app.post(base + "/{change_id}/review")
+    def review(wid: str, change_id: str, payload: ChangeReview, request: Request):
+        with factory.begin() as session:
+            actor = write_actor(session, request, wid, "review")
+            row = get_change(session, wid, change_id)
+            sha = request_digest("review_change", payload, workspace_id=wid, change_id=change_id)
+            existing = session.scalar(select(WorkspaceConfigReviewRow).where(
+                WorkspaceConfigReviewRow.workspace_id == wid, WorkspaceConfigReviewRow.request_id == payload.request_id))
+            if existing:
+                if existing.reviewer != actor or existing.change_id != change_id or existing.request_sha256 != sha:
+                    raise HTTPException(409, "Configuration review request identity conflict")
+                return _review_view(existing)
+            if row.state != "open" or session.get(WorkspaceConfigReviewRow, row.id):
+                raise HTTPException(409, "Configuration candidate already has a decision")
+            _current_candidate(session, row, payload)
+            secured = request.app.state.security.enabled
+            if secured and actor in (row.created_by, get_commit(session, wid, row.source_head).author):
+                raise HTTPException(403, "Independent human reviewer required")
+            decision = WorkspaceConfigReviewRow(change_id=row.id, workspace_id=wid, reviewer=actor,
+                authority="human_reviewer" if secured else "local_confirmation", decision=payload.decision,
+                note=_bounded_note(payload.note), preview_sha256=row.preview_sha256,
+                candidate_tree_sha256=row.candidate_tree_sha256, request_id=payload.request_id, request_sha256=sha)
+            session.add(decision)
+            _move_change(session, row, payload.expected_version,
+                state="approved" if payload.decision == "accepted" else "changes_required")
+            session.flush()
+            return _review_view(decision)
+
+    @app.post(base + "/{change_id}/merge")
+    def merge(wid: str, change_id: str, payload: ChangeMerge, request: Request):
+        with factory.begin() as session:
+            actor = write_actor(session, request, wid, "review")
+            row = get_change(session, wid, change_id)
+            sha = request_digest("merge_change", payload, workspace_id=wid, change_id=change_id)
+            prior = replay_event(session, wid, actor, payload.request_id, sha)
+            if prior is not None:
+                return prior
+            if row.state != "approved":
+                raise HTTPException(409, "Exact approved configuration change required")
+            candidate = _current_candidate(session, row, payload)
+            review = session.get(WorkspaceConfigReviewRow, row.id, populate_existing=True)
+            security = request.app.state.security
+            if (not review or review.workspace_id != wid or review.decision != "accepted"
+                    or review.preview_sha256 != row.preview_sha256
+                    or review.candidate_tree_sha256 != row.candidate_tree_sha256
+                    or not _reviewer_live(session, security, review)
+                    or security.enabled and review.reviewer in (row.created_by, get_commit(session, wid, row.source_head).author)):
+                raise HTTPException(409, "Current independent review is unavailable")
+            target = branch_or_404(session, wid, row.target_name)
+            parents = [row.target_head, row.source_head] if row.target_head else [row.source_head]
+            commit = create_commit(session, wid, actor, "Merge reviewed configuration " + row.id, candidate, parents)
+            move_head(session, target, commit.id, row.target_generation, row.target_head)
+            _move_change(session, row, payload.expected_version, state="merged", merge_commit_id=commit.id)
+            return add_event(session, target, previous=row.target_head, kind="merge", actor=actor,
+                request_id=payload.request_id, request_sha=sha)

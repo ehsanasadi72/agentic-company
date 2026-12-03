@@ -107,3 +107,75 @@ class WorkspaceConfigRefEventRow(Base):
     request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigChangeRow(Base):
+    """Exact immutable candidate binding with a small reviewed lifecycle."""
+    __tablename__ = "workspace_config_changes"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "id", name="uq_config_change_scope"),
+        UniqueConstraint("workspace_id", "request_id", name="uq_config_change_request"),
+        ForeignKeyConstraint(["workspace_id", "source_name"], ["workspace_config_branches.workspace_id", "workspace_config_branches.name"],
+                             name="fk_config_change_source"),
+        ForeignKeyConstraint(["workspace_id", "target_name"], ["workspace_config_branches.workspace_id", "workspace_config_branches.name"],
+                             name="fk_config_change_target"),
+        ForeignKeyConstraint(["workspace_id", "source_head"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_change_source_head"),
+        ForeignKeyConstraint(["workspace_id", "target_head"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_change_target_head"),
+        ForeignKeyConstraint(["workspace_id", "base_commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_change_base"),
+        ForeignKeyConstraint(["workspace_id", "merge_commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_change_merge"),
+        CheckConstraint("source_name <> target_name", name="ck_config_change_branches"),
+        CheckConstraint("version >= 1 AND source_generation >= 1 AND target_generation >= 1",
+                        name="ck_config_change_versions"),
+        CheckConstraint("state IN ('open', 'approved', 'changes_required', 'merged')", name="ck_config_change_state"),
+        CheckConstraint("(state = 'merged' AND merge_commit_id IS NOT NULL) OR (state <> 'merged' AND merge_commit_id IS NULL)",
+                        name="ck_config_change_result"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    source_name: Mapped[str] = mapped_column(String(63), nullable=False)
+    target_name: Mapped[str] = mapped_column(String(63), nullable=False)
+    source_generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    source_head: Mapped[str] = mapped_column(String(36), nullable=False)
+    target_head: Mapped[str | None] = mapped_column(String(36))
+    base_commit_id: Mapped[str | None] = mapped_column(String(36))
+    preview_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    candidate_tree_json: Mapped[str] = mapped_column(Text, nullable=False)
+    candidate_tree_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[str] = mapped_column(String(1000), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    state: Mapped[str] = mapped_column(String(24), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    merge_commit_id: Mapped[str | None] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigReviewRow(Base):
+    """One exact immutable decision; changed candidates need a new request."""
+    __tablename__ = "workspace_config_reviews"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "request_id", name="uq_config_review_request"),
+        ForeignKeyConstraint(["workspace_id", "change_id"], ["workspace_config_changes.workspace_id", "workspace_config_changes.id"],
+                             name="fk_config_review_change"),
+        CheckConstraint("decision IN ('accepted', 'changes_required')", name="ck_config_review_decision"),
+        CheckConstraint("authority IN ('human_reviewer', 'local_confirmation')", name="ck_config_review_authority"),
+    )
+    change_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    reviewer: Mapped[str] = mapped_column(String(64), nullable=False)
+    authority: Mapped[str] = mapped_column(String(24), nullable=False)
+    decision: Mapped[str] = mapped_column(String(24), nullable=False)
+    note: Mapped[str] = mapped_column(String(1000), nullable=False)
+    preview_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    candidate_tree_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))

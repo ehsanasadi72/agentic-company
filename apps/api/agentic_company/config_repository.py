@@ -194,8 +194,15 @@ def read_tree(session, wid, commit_id):
     if commit_id is None:
         return build_tree(session, wid, [])
     row = get_commit(session, wid, commit_id)
+    return verified_tree(session, wid, row.tree_json, row.tree_sha256)
+
+
+def verified_tree(session, wid, raw, expected_sha):
     try:
-        stored = json.loads(row.tree_json)
+        if (not isinstance(raw, str) or len(raw.encode("utf-8")) > MAX_TREE_BYTES
+                or hashlib.sha256(raw.encode("utf-8")).hexdigest() != expected_sha):
+            raise ValueError("Invalid tree digest")
+        stored = json.loads(raw)
         if not isinstance(stored, dict) or set(stored) != {"schema_version", "workspace_id", "entries", "dependency_lock"}:
             raise ValueError("Invalid tree")
         if not isinstance(stored["entries"], list) or len(stored["entries"]) > MAX_ENTRIES:
@@ -204,7 +211,7 @@ def read_tree(session, wid, commit_id):
     except (ValueError, KeyError, TypeError, ValidationError):
         raise HTTPException(409, "Configuration tree schema unavailable") from None
     current = build_tree(session, wid, refs)
-    if canonical_json(current).decode("utf-8") != row.tree_json:
+    if canonical_json(current).decode("utf-8") != raw:
         raise HTTPException(409, "Configuration tree or dependency lock integrity failed")
     return current
 
