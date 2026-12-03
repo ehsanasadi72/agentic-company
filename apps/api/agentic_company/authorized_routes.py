@@ -194,6 +194,8 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/version-control/commits/{}/portable"): "read",
     ("POST", "/api/workspaces/{}/version-control/branches/{}/import-preview"): "read",
     ("POST", "/api/workspaces/{}/version-control/branches/{}/import"): "edit",
+    ("POST", "/api/workspaces/{}/version-control/branches/{}/git-import-preview"): "read",
+    ("POST", "/api/workspaces/{}/version-control/branches/{}/git-import"): "edit",
     ("GET", "/api/workspaces/{}/version-control/releases"): "read",
     ("GET", "/api/workspaces/{}/version-control/releases/{}"): "read",
     ("POST", "/api/workspaces/{}/version-control/releases"): "review",

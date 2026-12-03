@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — Optional offline configuration Git bridge (PR #67)
+
+- Export to a dedicated local Git ref with compare-and-swap and import a verified commit/tree/blob proof into an unprotected native branch. Explicit review and scope checks remain required; no automatic remote transfer or runtime activation.
+
 ## 2026-12-03 — Second reviewed external operation (PR #66)
 
 - Add opt-in conditional draft summary replacement, field-specific credential and receipt verification, through the existing reviewed send/recovery path. No production publishing or actual remote write.

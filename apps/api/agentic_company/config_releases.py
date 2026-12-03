@@ -19,6 +19,7 @@ from agentic_company.config_repository import (
     create_commit, move_head, add_event, verified_tree, digest, tree_diff,
 )
 from agentic_company.config_resource_adapters import extended_refs
+from agentic_company.config_git_bridge import GitProof, verify_git_proof
 from agentic_company.version_control_models import (
     WorkspaceConfigReleaseRow, WorkspaceConfigChannelEventRow, WorkspaceConfigReviewRow,
 )
@@ -51,6 +52,26 @@ class ImportCreate(Initialize):
     expected_generation: int = Field(strict=True, ge=1)
     expected_head: Identifier | None
     message: str = Field(min_length=3, max_length=500)
+
+
+class GitImportCreate(Initialize):
+    proof: GitProof
+    expected_proof_sha256: Digest
+    expected_generation: int = Field(strict=True, ge=1)
+    expected_head: Identifier | None
+    message: str = Field(min_length=3, max_length=150)
+
+
+def _git_candidate(session, wid, proof):
+    try:
+        raw, provenance = verify_git_proof(proof.model_dump(mode="json"))
+        manifest = PortableManifest.model_validate_json(raw)
+        if canonical_json(manifest.model_dump(mode="json")) != raw:
+            raise ValueError("Manifest must use exact canonical bytes")
+    except (ValueError, TypeError, RecursionError, UnicodeError):
+        raise HTTPException(422, "Invalid Git object proof or portable manifest") from None
+    tree, manifest_sha = _portable(session, wid, manifest)
+    return tree, manifest_sha, provenance
 
 
 def _portable(session, wid, manifest):
@@ -158,6 +179,46 @@ def register_release_routes(app: FastAPI, factory):
             if tree == read_tree(session, wid, old):
                 raise HTTPException(409, "No configuration tree change")
             row = create_commit(session, wid, actor, payload.message, tree, [old] if old else [])
+            move_head(session, branch, row.id, payload.expected_generation, payload.expected_head)
+            return add_event(session, branch, previous=old, kind="commit", actor=actor,
+                             request_id=payload.request_id, request_sha=sha)
+
+    @app.post(base + "/branches/{name}/git-import-preview")
+    def git_import_preview(wid: str, name: str, payload: GitProof):
+        with factory() as session:
+            branch = branch_or_404(session, wid, name)
+            tree, manifest_sha, provenance = _git_candidate(session, wid, payload)
+            return {"proof_sha256": digest(payload.model_dump(mode="json")),
+                    "manifest_sha256": manifest_sha, "git_source": provenance,
+                    "generation": branch.generation, "head_commit_id": branch.head_commit_id,
+                    "protected": branch.protected,
+                    "changes": tree_diff(read_tree(session, wid, branch.head_commit_id), tree),
+                    "runtime_activated": False}
+
+    @app.post(base + "/branches/{name}/git-import", status_code=201)
+    def git_import(wid: str, name: str, payload: GitImportCreate, request: Request):
+        with factory.begin() as session:
+            actor = write_actor(session, request, wid, "edit")
+            sha = request_digest("git-import", payload, workspace_id=wid, branch=name)
+            prior = replay_event(session, wid, actor, payload.request_id, sha)
+            if prior is not None:
+                return prior
+            branch = branch_or_404(session, wid, name)
+            if branch.protected:
+                raise HTTPException(403, "Git import requires an unprotected branch")
+            require_head(branch, payload.expected_generation, payload.expected_head)
+            if digest(payload.proof.model_dump(mode="json")) != payload.expected_proof_sha256:
+                raise HTTPException(409, "Review the exact Git object proof")
+            tree, _, provenance = _git_candidate(session, wid, payload.proof)
+            old = branch.head_commit_id
+            if tree == read_tree(session, wid, old):
+                raise HTTPException(409, "No configuration tree change")
+            # Bind external object identity to the immutable native commit. This
+            # proves object consistency, not a remote host, signature or permission.
+            message = (payload.message.strip() + "\nGit source " + provenance["object_format"]
+                       + ":" + provenance["commit_sha"] + "\nGit blob " + provenance["blob_sha"]
+                       + "\nGit proof " + payload.expected_proof_sha256)
+            row = create_commit(session, wid, actor, message, tree, [old] if old else [])
             move_head(session, branch, row.id, payload.expected_generation, payload.expected_head)
             return add_event(session, branch, previous=old, kind="commit", actor=actor,
                              request_id=payload.request_id, request_sha=sha)

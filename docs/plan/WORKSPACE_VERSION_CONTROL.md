@@ -102,3 +102,7 @@ Test simultaneous commits, stale heads and merge targets, cross-scope references
 ## Implementation checkpoint — PR #61
 
 Agent/Skill tree repository, branches and exact reviewed merge have source implementations ([status](M5_IMPLEMENTATION_STATUS.md), [Codex handoff](CODEX_M5_HANDOFF.md)). All remaining resource adapters, run/release pins, owner/publisher rules, releases, protected activation/rollback and external bridge stay planned. Do not equate history or a merge with activation.
+
+### Offline Git bridge implementation checkpoint
+
+[PR #67](https://github.com/ehsanasadi72/agentic-company/pull/67) adds a separate operator-side local bare Git bridge and verified object proof import into the native repository. Only the exact canonical same-workspace reference manifest is supported. See [CONFIG_GIT_BRIDGE.md](CONFIG_GIT_BRIDGE.md). The API never runs Git, stores Git credentials or trusts external Git authors as native reviewers; the native branch and release policy remain authoritative.

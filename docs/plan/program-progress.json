@@ -324,6 +324,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "New screenshot receipt binds source, manifest, sandbox image, viewport, run/workspace and image bytes; status revalidates the identity and PNG. Legacy receipt does not fabricate a snapshot identity. Full visual comparison, revision acceptance and real browser evidence remain open."
+    },
+    "E-GIT-02": {
+      "status": "in_progress",
+      "branch": "feat/e-git-02-config-bridge",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/67",
+      "commit": "2842e227b59bfa790311062354f37af4c0c29840",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Optional actual offline Git bridge: trusted local bare repository, explicit export/import-proof, dedicated single-file ref and fast-forward CAS, exact commit/tree/blob digest verification for SHA-1/SHA-256, native import preview and unprotected-branch CAS commit carrying external source identity. Same-workspace reference-only manifest; no remote fetching/pushing, automatic activation, credentials in API or signature/remote-origin trust inferred. External Git transport is operator-owned; UI integration and Codex acceptance remain open."
     }
   }
 }
