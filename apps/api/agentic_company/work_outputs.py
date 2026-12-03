@@ -322,7 +322,9 @@ def _candidates(session, scope, task, after, limit):
         ).correlate(j).exists())
     from agentic_company.mission_documents import MissionDocumentOutputRow
     d = MissionDocumentOutputRow
-    documents = select(d.id, d.created_at).where(*_mission_conditions(scope, d))
+    from agentic_company.mission_documents import visible_document_candidates
+    documents = visible_document_candidates(select(d.id, d.created_at).where(*_mission_conditions(scope, d)),
+                                            scope.workspace_id, scope.actor)
     if scope.task_id:
         documents = documents.where(d.task_id == scope.task_id)
     if scope.conversation_id:
@@ -672,19 +674,26 @@ def _research_view(session, scope, candidate, row, task):
 
 def _document_view(session, scope, candidate, row):
     from agentic_company.mission_documents import (
-        MissionDocumentReviewRow, authorize_document_artifact,
+        MissionDocumentReviewRow, _require_project_access, document_bytes,
     )
     if ((scope.task_id and row.task_id != scope.task_id) or
             (scope.conversation_id and row.conversation_id != scope.conversation_id)):
         return None
+    try:
+        artifact = visible_artifact(session, scope.workspace_id, row.artifact_id, scope.actor)
+        _require_project_access(session, row, scope.actor)
+    except HTTPException:
+        return None
+    if artifact.owner_principal_id != row.created_by or (
+            row.created_by != scope.actor and artifact.visibility != "workspace"):
+        return None
+    owner = row.created_by == scope.actor
     out = _base(scope, candidate, mission_id=row.mission_id, task_id=row.task_id,
-                conversation_id=row.conversation_id)
+                conversation_id=row.conversation_id if owner else None)
     out["detail"] = _route("mission_document_output", mission_id=row.mission_id,
                            output_id=row.id)
     try:
-        artifact = visible_artifact(session, scope.workspace_id, row.artifact_id, scope.actor)
-        authorize_document_artifact(session, artifact, scope.actor)
-        raw = verified_content(artifact)
+        raw = document_bytes(session, row, scope.actor, artifact=artifact)
         if (artifact.sha256 != row.content_sha256 or _hash(raw) != row.content_sha256 or
                 len(raw) != row.size_bytes or artifact.media_type != row.media_type):
             raise ValueError("Document bytes changed")
@@ -700,9 +709,11 @@ def _document_view(session, scope, candidate, row):
     out.update(
         availability="available", content_sha256=row.content_sha256,
         hash_basis="artifact_bytes", media_type=row.media_type, size_bytes=row.size_bytes,
-        producer={"kind": "native_document", "run_id": row.run_id, "turn_id": row.turn_id,
-                  "output_id": row.id, "revision": row.revision},
-        source_inputs=source_snapshot,
+        title=row.title,
+        producer={"kind": "native_document", "output_id": row.id, "revision": row.revision,
+                  **({"run_id": row.run_id, "turn_id": row.turn_id} if owner else {})},
+        source_inputs=source_snapshot if owner else [],
+        source_manifest_sha256=_hash(row.source_refs_json.encode("utf-8")),
         verification="source_run_and_artifact_reauthorized",
         state="awaiting_review" if latest is None else latest.decision,
         revision=row.revision, review_version=row.review_version,

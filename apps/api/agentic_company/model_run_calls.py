@@ -5,6 +5,7 @@ import re
 from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from agentic_company.db import ModelRunCallRow, ModelRunRow
 from agentic_company.tool_models import ToolInvocationRow

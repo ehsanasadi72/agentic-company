@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Native document workflow (PR #57)
+
+- Add exact native response selection and inspection, immutable document preview/download, visibility consent and independent revision review/history to Mission and Task screens.
+- Scope document candidates before limits; isolate private source metadata and strengthen replay and current write-authority checks.
+- Link Work search results to exact document views and correct continuation call and history bindings.
+- No new acceptance evidence; M2/M3 implementation remains incomplete.
+
 ## 2026-12-03 — M2/M3 bounded execution hardening (PR #56)
 
 - Add versioned bounded advisory Task context packets and migration 0118 with exact handoff/approved plan/contract/Project/prerequisite proof fences.

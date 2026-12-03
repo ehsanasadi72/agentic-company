@@ -12,6 +12,7 @@ import TaskFunctionalQAPanel from './TaskFunctionalQAPanel';
 import TaskDependencyMap from './TaskDependencyMap';
 import TaskTags from './TaskTags';
 import TaskWorkReports, { WorkReportAttachment } from './TaskWorkReports';
+import MissionDocuments from './MissionDocuments';
 import { SkillImprovementDraft } from './SkillImprovements';
 
 type Props = { workspaceId: string; missionId: string; taskId?: string; navigate: (path: string) => void };
@@ -98,6 +99,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
   useLinkedSection('task-review-', !!selected, taskId);
   useLinkedSection('task-qa-', !!selected && detailView === 'evidence', taskId);
   useLinkedSection('task-reports-', !!selected && detailView === 'evidence', taskId);
+  useLinkedSection('documents-', !!selected && detailView === 'evidence', taskId);
   return <section className="mission-task-board" aria-label={taskId ? 'Task detail' : 'Mission Tasks'}>
     <div className="mission-task-content">
       <div className="mission-task-heading">
@@ -201,6 +203,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
             <nav className="task-detail-tabs" aria-label="Task detail sections">{(['evidence','relations','activity'] as const).map(item=><button key={item} type="button" aria-pressed={detailView===item} onClick={()=>setDetailView(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
             {detailView === 'evidence' && <div id={'task-reports-' + task.id} tabIndex={-1}>
               <TaskWorkReports key={task.id} task={task} refresh={() => refresh(false)}/>
+              <MissionDocuments key={workspaceId+':'+task.id} workspaceId={workspaceId} missionId={missionId} taskId={task.id} refreshKey={task.version}/>
             </div>}
             {(task.waiting_for_ids.length > 0 || !!task.dependency_blockers?.length) && <div><strong>Prerequisites awaiting required evidence</strong><ul>{linkedTasks(task.waiting_for_ids)}</ul>{task.dependency_blockers?.map(blocker => <p key={blocker.prerequisite_id ?? blocker.prerequisite_key ?? blocker.code}>{blocker.kind?.replaceAll('_', ' ') ?? 'Dependency'} · {blocker.code.replaceAll('_', ' ').toLowerCase()}</p>)}</div>}
             {task.waiting_for_delegated_child_ids.length > 0 && <section className="task-delegated-work" aria-label="Delegated subtasks">

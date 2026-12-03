@@ -132,7 +132,10 @@ def register_managed_artifact_routes(app: FastAPI, factory: sessionmaker):
     def get_artifact(workspace_id: str, artifact_id: str, request: Request):
         actor = principal(request)
         with factory() as session:
-            return artifact_view(visible_artifact(session, workspace_id, artifact_id, actor), actor)
+            artifact = visible_artifact(session, workspace_id, artifact_id, actor)
+            from agentic_company.mission_documents import authorize_document_artifact
+            authorize_document_artifact(session, artifact, actor)
+            return artifact_view(artifact, actor)
 
     @app.get(base + "/{artifact_id}/content")
     def download_artifact(workspace_id: str, artifact_id: str, request: Request):

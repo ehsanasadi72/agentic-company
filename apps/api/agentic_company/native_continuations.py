@@ -88,7 +88,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
             tuple((call.input_tokens, call.output_tokens) for call in recorded_calls) !=
             tuple(tuple(step) for step in steps) or
             len(not_sent_calls) > 1 or
-            (bool(not_sent_calls) and (not calls or calls[-1].id != not_sent_calls[0].id)) or
+            (bool(not_sent_calls) and (not calls or calls[-1].sequence != not_sent_calls[0].sequence)) or
             any(call.state not in {"recorded", "not_sent"} or not call.context_manifest_json or
                 not call.context_manifest_sha256 for call in calls)):
         if calls or steps:
@@ -134,7 +134,7 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
             session, paused_run, list(calls),
             {"state": "current", "scope": {"project_id": effective_project_id}},
         )
-        if len(contexts) != len(calls) or any(item.get("state") != "current" for item in contexts):
+        if len(contexts) != len(calls) or any(item.get("availability") != "current" for item in contexts):
             raise ResumeBoundaryError("RESUME_CONTEXT_CHANGED")
     payload = {
         "schema_version": 1,
@@ -188,7 +188,8 @@ def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow) -> bool:
         (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
         for pin in current_policy.manifest.capabilities
     )
-    return parent_pins == current_pins
+    return (parent_pins == current_pins and
+            parent_policy.manifest.harness_profile == current_policy.manifest.harness_profile)
 
 
 def resume_context_message(session: Session, run: ModelRunRow, *, project_id: str | None = None) -> dict:

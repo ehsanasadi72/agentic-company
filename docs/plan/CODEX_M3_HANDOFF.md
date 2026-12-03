@@ -34,3 +34,7 @@ Use PR #55 development integration on develop. Apply migration 0117 after 0116 o
 - Verify managed read denial on expired/revoked lease, deleted session, changed role source/mapping, DB unavailability and permission change after handler authorization but before response; repeat during bounded streaming with chunks separated by revocation. No post-denial content or automatic retry; already sent bytes cannot be recalled. Preserve manual, service, local and public behavior. Use real IdP only in separate authorized acceptance; record observed timing, not a guessed SLA.
 - Verify exact one-shot test result read through Agent Studio, queued/complete/blocked/unknown states, stale Turn/Run race, no duplicate dispatch on read, recorded usage/price/capacity and context references, empty/denied evidence, workspace/Agent switch and permission/session refresh.
 - Apply and validate 0118 as part of the integrated migration sequence. Record exact source commit/tree and executed/failed/skipped counts. No acceptance or test/build/deploy executed by implementation owner. Remaining privileged role, directory refresh, queued/workload revocation, credential broker and UX implementation still open; do not close GATE-03.
+
+## PR #57 source checkpoint — 3b8f9d688288b9c0de700dfd3c3daf944ffcdaca
+
+Verify exact Work search document navigation, unauthorized or revoked scope denial, current revision/hash preview and private-source isolation. Existing identity implementation gaps remain open; do not close GATE-03.

@@ -129,12 +129,12 @@
     },
     "A-09": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-runtime-hardening",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
-      "commit": "453958ae4d86538277b81f7c9817d69ad6cc0046",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: owner- and current Project-authorized inspection of exact recorded continuation lineage, attempt cost/call data and paged state events; reject unrelated/cyclic/changed lineage. No replay, fresh fork, multi-resume or reproduction authorization; no acceptance."
+      "notes": "Partial: owner- and current Project-authorized inspection of exact recorded continuation lineage, attempt cost/call data and paged state events; reject unrelated/cyclic/changed lineage. No replay, fresh fork, multi-resume or reproduction authorization; no acceptance.\nPR #57: Fix continuation history request-key binding to the current recorded attempt rather than the root. Preserve existing exact lineage, actor and Project authorization. Replay, fresh fork, multi-resume and reproduction remain open; Codex acceptance pending."
     },
     "A-11": {
       "status": "in_progress",
