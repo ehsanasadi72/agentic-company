@@ -724,7 +724,10 @@ export type WorkSearchResults = {
   knowledge_available:boolean;
   documents: {id:string; task_id:string|null; mission_id:string; title:string; filename:string; revision:number; content_sha256:string; artifact_id:string}[];
 };
+export type IdentityMappingPreviewResult = {version:number;proposal_sha256:string;outcome:"denied"|"conflict"|"matched"|"unmapped";proposed_role:MemberRole|null;matched_rule_indexes:number[];authoritative:false;applied:false};
 export const api = {
+  identityMappingConfiguration: (wid:string) => request<{issuer:string;mode:"preview_only";managed_membership_enabled:false}>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`),
+  previewIdentityMapping: (wid:string,payload:unknown) => request<IdentityMappingPreviewResult>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`,{method:"POST",body:JSON.stringify(payload)}),
   workSearch: (wid:string, query:string) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?q=${encodeURIComponent(query)}`),
   workDiscussion: (wid: string, tid: string, after?: string) => request<WorkDiscussionPage>(
     `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion${after ? '?after=' + encodeURIComponent(after) : ''}`),

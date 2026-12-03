@@ -3,6 +3,7 @@ import {ActionButton, useAccess} from './Access';
 import {api, type MemberRole, type OperationsSnapshot, type WorkspaceAudit, type WorkspaceMember} from './api';
 import './WorkspaceAdministration.css';
 import WorkspaceInvitations from './WorkspaceInvitations';
+import IdentityMappingPreview from './IdentityMappingPreview';
 
 const roles: {value:MemberRole; label:string; access:string}[] = [
   {value:'viewer',label:'Viewer',access:'Read workspace work and available evidence.'},
@@ -27,7 +28,7 @@ export default function WorkspaceAdministration({workspaceId,identityId}:{worksp
   const [open,setOpen] = useState(false);
   if (!access?.manage) return null;
   return <details className="settings-disclosure" onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary>Access, audit and operations</summary>
+    <summary>Members, identity, audit and operations</summary>
     {open && <Administration workspaceId={workspaceId} identityId={identityId} currentRole={access.role} oidc={access.mode==='oidc'}/>}
   </details>;
 }
@@ -170,6 +171,7 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
       {operations.failures.length>0&&<div><h4>Run diagnostics in the last 24 hours</h4><ul>{operations.failures.map(item=><li key={item.reason}><code>{item.reason}</code> · {item.count}</li>)}</ul></div>}</>}
     </section>
     {oidc?<>
+      <IdentityMappingPreview workspaceId={workspaceId}/>
       <section aria-labelledby="workspace-members-heading"><h3 id="workspace-members-heading">Workspace members</h3>
         <p>Your effective role is <strong>{roles.find(option=>option.value===currentRole)?.label??currentRole}</strong>.</p>
         <form className="workspace-member-form" onSubmit={event=>{

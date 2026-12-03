@@ -294,6 +294,8 @@ class Security:
 
     def register(self, app: FastAPI) -> None:
         register_workspace_invitations(app, self)
+        from agentic_company.identity_mapping_preview import register_identity_mapping_preview
+        register_identity_mapping_preview(app)
 
         @app.middleware("http")
         async def security_headers(request, call_next):
