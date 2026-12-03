@@ -178,6 +178,8 @@ def _commit_identity(row):
 
 
 def get_commit(session, wid, commit_id):
+    if not isinstance(commit_id, str) or not re.fullmatch(ID_PATTERN, commit_id):
+        raise HTTPException(404, "Configuration commit unavailable")
     row = session.get(WorkspaceConfigCommitRow, commit_id, populate_existing=True)
     if not row or row.workspace_id != wid:
         raise HTTPException(404, "Configuration commit unavailable")
@@ -238,8 +240,11 @@ def _event_view(row):
 
 
 def request_digest(action, payload, **scope):
-    return digest({"schema_version": 1, "action": action,
-                   "scope": scope, "request": payload.model_dump(mode="json")})
+    try:
+        return digest({"schema_version": 1, "action": action,
+                       "scope": scope, "request": payload.model_dump(mode="json")})
+    except (ValueError, TypeError, UnicodeError):
+        raise HTTPException(422, "Invalid configuration request encoding") from None
 
 
 def replay_event(session, wid, actor, request_id, request_sha):
@@ -468,20 +473,20 @@ def register_config_repository_routes(app: FastAPI, factory: sessionmaker):
                 request_id=payload.request_id, request_sha=sha)
 
     @app.get(base + "/commits/{commit_id}")
-    def inspect_commit(wid: str, commit_id: Identifier, response: Response):
+    def inspect_commit(wid: str, commit_id: str, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             return commit_view(session, wid, get_commit(session, wid, commit_id))
 
     @app.get(base + "/compare")
-    def compare(wid: str, response: Response, from_id: Identifier, to_id: Identifier):
+    def compare(wid: str, response: Response, from_id: str = Query(pattern=ID_PATTERN), to_id: str = Query(pattern=ID_PATTERN)):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             return {"from_commit_id": from_id, "to_commit_id": to_id,
                     "changes": tree_diff(read_tree(session, wid, from_id), read_tree(session, wid, to_id))}
 
     @app.get(base + "/merge-preview")
-    def merge_preview(wid: str, response: Response, source: BranchName, target: BranchName):
+    def merge_preview(wid: str, response: Response, source: str = Query(pattern=BRANCH_PATTERN), target: str = Query(pattern=BRANCH_PATTERN)):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             return preview_merge(session, wid, source, target)
