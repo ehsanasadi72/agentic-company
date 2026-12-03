@@ -126,8 +126,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions"),
 }
 
 
@@ -202,7 +202,7 @@ def check_process_role_privileges(cursor, role: str) -> None:
         return
     # Invitation tokens and identity transitions are API-only data.
     for permission in ("SELECT", "INSERT", "UPDATE", "DELETE"):
-        _table_privileges(cursor, ("security_workspace_invitations",), permission, allowed=False)
+        _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions"), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)

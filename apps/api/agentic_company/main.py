@@ -267,6 +267,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_task_routes(app, factory)
     from agentic_company.manual_tasks import register_manual_task_routes
     register_manual_task_routes(app, factory)
+    from agentic_company.work_discussion import register_work_discussion_routes
+    register_work_discussion_routes(app, factory)
     from agentic_company.manual_task_relationships import register_manual_task_relationship_routes
     register_manual_task_relationship_routes(app, factory)
     from agentic_company.manual_task_progress import register_manual_task_progress_routes
