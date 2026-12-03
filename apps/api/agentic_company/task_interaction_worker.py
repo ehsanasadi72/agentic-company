@@ -18,6 +18,7 @@ from agentic_company.mission_tasks import (
     MAX_DELEGATION_HOPS, MAX_TASKS, approved_mission, delegated_child_evidence,
     delegation_depth,
     delegation_return_digest, event, lock_task_graph, move,
+    require_task_contract, require_inheritable_delegation,
 )
 
 LOG = logging.getLogger("agentic_company.task_interaction_worker")
@@ -79,6 +80,8 @@ def process_interaction_one(factory: sessionmaker) -> bool:
                 return invalid("TASK_DELEGATION_OWNER_CHANGED")
             lock_task_graph(session, link.mission_id)
             try:
+                require_task_contract(session, task, plan_sha)
+                require_inheritable_delegation(session, task)
                 depth = delegation_depth(session, task)
             except HTTPException:
                 return invalid("TASK_DELEGATION_LINEAGE_INVALID")
@@ -94,6 +97,7 @@ def process_interaction_one(factory: sessionmaker) -> bool:
             child = MissionTaskRow(
                 workspace_id=link.workspace_id, mission_id=link.mission_id,
                 plan_sha256=plan_sha,
+                contract_revision=task.contract_revision, contract_sha256=task.contract_sha256,
                 task_key="delegate-" + request.id.replace("-", "")[:14],
                 title=request.purpose[:160], expected_result=request.expected_result[:600],
                 owner_agent_id=recipient.id, state="pending", attempts=0, version=1,

@@ -21,7 +21,7 @@ from agentic_company.db import (
 from agentic_company.mission_tasks import (
     MAX_DELEGATION_HOPS, agent_or_409, approved_mission, delegation_depth,
     event, lock_task_graph, task_or_404,
-    verified_delegation_return,
+    verified_delegation_return, require_task_contract, require_inheritable_delegation,
 )
 
 KINDS = {"delegate", "handoff", "escalate", "report"}
@@ -94,6 +94,7 @@ def register_task_interaction_routes(app: FastAPI, factory: sessionmaker) -> Non
                     {"pending", "active", "review_ready", "needs_changes"} or
                     task.version != body.expected_version or not task.owner_agent_id):
                 raise HTTPException(409, "Current accountable Task owner and version required")
+            require_task_contract(session, task, sha)
             actor = agent_or_409(session, wid, task.owner_agent_id)
             recipient = agent_or_409(session, wid, body.to_agent_id)
             if actor.id == recipient.id:
@@ -117,6 +118,7 @@ def register_task_interaction_routes(app: FastAPI, factory: sessionmaker) -> Non
                 raise HTTPException(409, "Collaboration request key already belongs to another action")
             hops = 1
             if body.kind == "delegate":
+                require_inheritable_delegation(session, task)
                 depth = delegation_depth(session, task)
                 if depth >= MAX_DELEGATION_HOPS:
                     raise HTTPException(409, "Delegation hop limit reached")
