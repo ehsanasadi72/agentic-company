@@ -11,6 +11,8 @@ GRANT USAGE ON SCHEMA public TO agentic_company_api, agentic_company_model_worke
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO agentic_company_api;
 REVOKE INSERT, UPDATE, DELETE ON TABLE alembic_version FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE work_discussion_revisions, identity_policy_revisions FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
+GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO agentic_company_api;
 -- Only the operator may pin private archives or write signed receipts.
 REVOKE ALL ON TABLE task_qa_recipe_pins FROM agentic_company_api;

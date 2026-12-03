@@ -15,6 +15,8 @@ from agentic_company.db import WorkspaceRow
 
 
 ARCHIVED_OPERATIONS = frozenset({
+    ("PUT", "/api/workspaces/{}/identity/managed-mapping/members/{}"),
+    ("POST", "/api/workspaces/{}/identity/service-grants/{}/revoke"),
     ("POST", "/api/workspaces/{}/memory/summaries/preview"),
     ("PATCH", "/api/workspaces/{}/lifecycle"),
     ("DELETE", "/api/workspaces/{}/artifacts/{}"),

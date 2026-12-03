@@ -32,6 +32,7 @@ class SecuritySettings:
     admin_subjects: frozenset[str] = frozenset()
     api_scope: str = "agentic-company-api"
     session_seconds: int = 3600
+    service_audience: str = ""
 
     def validate(self) -> None:
         if self.mode not in {"local", "oidc"}:
@@ -47,6 +48,9 @@ class SecuritySettings:
                 raise ValueError("Public URL must be an origin without a path")
         except ValueError as exc:
             raise RuntimeError(str(exc)) from None
+        if self.service_audience and (self.service_audience in {self.client_id, self.audience} or
+                len(self.service_audience) > 255 or self.service_audience != self.service_audience.strip()):
+            raise RuntimeError("Service audience must be distinct from the browser and human API")
         if self.client_id == self.audience:
             raise RuntimeError("OIDC browser client ID and API audience must differ")
         if not 300 <= self.session_seconds <= 28800:
@@ -66,6 +70,7 @@ class SecuritySettings:
             client_secret=read_secret("AGENTIC_COMPANY_OIDC_CLIENT_SECRET") or "",
             admin_subjects=frozenset(x.strip() for x in os.getenv("AGENTIC_COMPANY_OIDC_ADMIN_SUBJECTS", "").split(",") if x.strip()),
             api_scope=os.getenv("AGENTIC_COMPANY_OIDC_API_SCOPE", "agentic-company-api"),
+            service_audience=os.getenv("AGENTIC_COMPANY_OIDC_SERVICE_AUDIENCE", ""),
         )
         settings.validate()
         return settings
@@ -129,7 +134,8 @@ class OIDCProvider:
             self._expires, self._refreshed = now + 300, now
             return data
 
-    def verify(self, token: str, *, audience: str, nonce: str | None = None) -> dict:
+    def verify(self, token: str, *, audience: str, nonce: str | None = None,
+               required_scope: str | None = None) -> dict:
         if not token or len(token) > 16384:
             raise InvalidIdentity()
         try:
@@ -162,7 +168,7 @@ class OIDCProvider:
                     raise InvalidIdentity()
                 if isinstance(claims["aud"], list) and len(claims["aud"]) > 1 and not claims.get("azp"):
                     raise InvalidIdentity()
-            elif self.settings.api_scope not in str(claims.get("scope", "")).split():
+            elif (required_scope or self.settings.api_scope) not in str(claims.get("scope", "")).split():
                 raise InvalidIdentity()
             return claims
         except (jwt.PyJWTError, ValueError, KeyError, TypeError):

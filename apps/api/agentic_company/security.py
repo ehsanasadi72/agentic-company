@@ -26,6 +26,7 @@ from agentic_company.security_logging import install_access_log_filter
 from agentic_company.managed_identity import (managed_workspace_ids, reconcile_verified_login,
     register_managed_identity_routes, block_managed_membership)
 from agentic_company.managed_identity_models import ManagedMembershipRow
+from agentic_company.service_identity import authenticate_service_request, register_service_identity_routes
 from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_member_invitations,
     lock_membership_workspace, register_workspace_invitations, require_membership_admin)
 
@@ -202,6 +203,9 @@ class Security:
                 raise HTTPException(503, "Identity provider unavailable") from None
             except InvalidIdentity:
                 raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"}) from None
+            if (claims.get("agentic_principal_type") == "service" or
+                    (self.settings.service_audience and claims.get("azp") != self.settings.client_id)):
+                raise HTTPException(401, "Human API requires a human-client token")
             return Principal(principal_id(self.settings.issuer, claims["sub"]), claims["sub"],
                              str(claims.get("name", claims["sub"]))[:120])
         if raw_session:
@@ -240,6 +244,11 @@ class Security:
         return self.role_source(workspace_id, who)[0]
 
     def authorize(self, request: Request) -> None:
+        if request.scope["route"].path.startswith("/api/service/"):
+            who = authenticate_service_request(self, request)
+            self.rate_limit(who.id, "service-read", 120)
+            request.state.service_principal = who
+            return
         if not self.enabled:
             route = request.scope["route"].path
             if route.startswith("/api/workspaces/") and not allowed("admin", request.method, route):
@@ -310,6 +319,7 @@ class Security:
         from agentic_company.identity_mapping_preview import register_identity_mapping_preview
         register_identity_mapping_preview(app)
         register_managed_identity_routes(app, self)
+        register_service_identity_routes(app, self)
 
         @app.middleware("http")
         async def security_headers(request, call_next):
@@ -394,6 +404,8 @@ class Security:
                 tokens = self.provider.exchange(code, flow.verifier)
                 claims = self.provider.verify(tokens.get("id_token", ""), audience=self.settings.client_id,
                                               nonce=flow.nonce)
+                if claims.get("agentic_principal_type") == "service":
+                    raise InvalidIdentity()
             except OIDCUnavailable:
                 self.audit(request, "login_failed", 503)
                 raise HTTPException(503, "Identity provider unavailable") from None
