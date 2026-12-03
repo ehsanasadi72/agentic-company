@@ -13412,13 +13412,13 @@
       "notes": "Optional operator-classified no-argument MCP read tool, exact server/version/catalog and input schema pin, fresh catalog/grant revalidation, bounded text and existing native receipt path. Preserves pinned 2025-11-25 JSON-only stateless subset; wider schemas, admin UI and protocol acceptance remain open."
     },
     "TOOL-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/tool-05-draft-summary-effect",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/66",
+      "commit": "89567f13c861468795032c5fe82d09188c2c6537",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Second concrete Staging operation draft.summary.set integrated through the existing proposal, exact tool/payload/target digest, independent review, committed dispatch fence and GET-only recovery. Separate summary credential and receipt namespace, conditional PUT with If-Match/Idempotency-Key, exact field digest/readback, and explicit UI effect selection. Opt-in provider contract requires implementation by the Staging endpoint; compatibility, live transport and acceptance are unverified. No writes or deployment performed."
     },
     "GATE-05": {
       "status": "not_started",

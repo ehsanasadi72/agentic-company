@@ -10,19 +10,19 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 | 90.9% | 18.2% |
 | M2 — Verified Execution | 36 | 1 | 33 | 2 | 0 | 94.4% | 2.8% |
 | M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 | 89.5% | 0.0% |
-| M4 — Automation | 15 | 0 | 12 | 3 | 0 | 80.0% | 0.0% |
+| M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
 | M5 — Workspace GitOps | 18 | 0 | 15 | 0 | 3 | 83.3% | 0.0% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 | 0.0% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 | 0.0% | 0.0% |
 | M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 | 0.0% | 0.0% |
 | M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
-| **Total** | 171 | 8 | 93 | 35 | 35 | 59.1% | 4.7% |
+| **Total** | 171 | 8 | 94 | 34 | 35 | 59.6% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **101/171 (59.1%)**. No new acceptance is claimed.
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **102/171 (59.6%)**. No new acceptance is claimed.
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
 - M2: **34/36** cards started or accepted (94.4% coverage, not implementation completion). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds substantive source work across six previously unstarted UX cards: native Assistant labels/layout, Work/Attention return context, task form and access fencing, Mission navigation, and exact review revision/control/evidence binding. TOOL-02 Workbench integration and GATE-02 remain unstarted; partially implemented cards retain their open scope and Codex acceptance.
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.
-- M4: **12/15** cards started (80.0% canonical coverage; 12/13 development-only cards = 92.3%, excluding GATE-04 and AUTO-06 verification). [PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65) adds blocked occurrence intents, signed event ingress, attention preferences, scoped MCP reads, bounded Workbench document profiles, reviewed public HTML capture, screenshot identity and multi-file proposal/overlay helpers. Full native integration, scheduled dispatch, TOOL-05 and acceptance remain open.
+- M4: **13/15** cards started (86.7% canonical; 13/13 implementation-bearing cards, excluding GATE-04 and AUTO-06 verification). [PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65) adds occurrence, attention, Workbench, MCP and multi-file source work. [PR #66](https://github.com/ehsanasadi72/agentic-company/pull/66) adds a second reviewed conditional Staging draft field operation. Full native integration, scheduled dispatch, provider verification and acceptance remain open.
 - M5: **15/18** cards started (83.3% official coverage; 15/16 code-bearing cards = 93.8%, excluding two acceptance gates). [PR #64](https://github.com/ehsanasadi72/agentic-company/pull/64) adds actual private Run configuration pins, Routine and custom Blueprint revision adapters, reference-only portable manifests, reviewed release candidates and validation-channel selection/restore. E-GIT-02 external Git transport and E-GATE-01/02 remain unstarted. Runtime activation, full resource coverage and acceptance remain incomplete.
 - Development integration: [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55), [PR #56](https://github.com/ehsanasadi72/agentic-company/pull/56) and [PR #57](https://github.com/ehsanasadi72/agentic-company/pull/57) target develop; neither M2 nor M3 is declared code-complete or release-ready. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md), [M3 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M3_IMPLEMENTATION_STATUS.md) and their Codex handoffs. Tests, builds, deployment and acceptance remain Codex-owned.
 
