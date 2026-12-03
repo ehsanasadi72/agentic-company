@@ -247,3 +247,9 @@ Draft [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) on `feat
 ## 2026-12-03 — Native document workflow checkpoint
 
 [PR #57](https://github.com/ehsanasadi72/agentic-company/pull/57), branch `feat/m2-m3-document-workflow`, base `727a9f323e4e90126158c51e51815e97d077d2d6`, implementation head `3b8f9d688288b9c0de700dfd3c3daf944ffcdaca`. Source commits b5b951a55e2ae4d05595690e41043a400991d4b8, 8def032e12d49e4e49decec5fe6cffe33e80f9a5 and 3b8f9d688288b9c0de700dfd3c3daf944ffcdaca. Both progress ledgers, all roadmap snapshots, status and Codex handoffs are synchronized. No tests, builds, deployment or new acceptance evidence. Main is not a target. Delete only merged feature refs after verifying ancestry; the connected API lacks branch-delete.
+
+## 2026-12-03 — Branch audit and Knowledge pagination (PR #58)
+
+At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector returned 37 branches (main, develop and 35 historical refs) and zero open PRs. All 35 historical refs were compared by their 18 unique head SHAs against develop; each was strictly behind, with zero ahead commits. No branch had unique unintegrated commits at that checkpoint. The connector does not expose branch deletion; retain refs without rewriting history. Main is not a target.
+
+[PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) continues KNW-03 on `feat/knw-03-knowledge-search-pagination` from the exact develop base, with source commit `045bbe5f2bc2ef735d273a0c1a10f76040800140`. The actual reserved source paths are knowledge_search.py, work_search.py, apps/web/src/api.ts and WorkSearch.tsx (federated-search-contract). Existing acceptance evidence and dependency gates remain unchanged. No migration, tests, builds, deployment or CI execution by the implementation owner; Codex owns the validation handoff.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Scoped Knowledge pagination (PR #58)
+
+- Page current authorized Knowledge matches independently from Tasks and documents; bind the cursor to workspace, actor, query, category and exact citation, and reject stale or revoked anchors.
+- Preserve the existing candidate ceiling, relevance rules and standalone search/model-context limits; no migration or authority change.
+- Record branch audit and exact Codex handoff; KNW-03 remains in progress pending acceptance. No test/build/deploy or new acceptance evidence.
+
 ## 2026-12-03 — Native document workflow (PR #57)
 
 - Add exact native response selection and inspection, immutable document preview/download, visibility consent and independent revision review/history to Mission and Task screens.

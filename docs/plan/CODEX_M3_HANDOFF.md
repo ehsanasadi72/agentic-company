@@ -38,3 +38,7 @@ Use PR #55 development integration on develop. Apply migration 0117 after 0116 o
 ## PR #57 source checkpoint — 3b8f9d688288b9c0de700dfd3c3daf944ffcdaca
 
 Verify exact Work search document navigation, unauthorized or revoked scope denial, current revision/hash preview and private-source isolation. Existing identity implementation gaps remain open; do not close GATE-03.
+
+## PR #58 source checkpoint — 045bbe5f2bc2ef735d273a0c1a10f76040800140
+
+Codex: exercise 0, 20, 21 and more authorized exact matches, lexical/conceptual fallback ordering, foreign and private sources before candidate limits, cursor query/workspace/actor/category mismatch, malformed cursor, revision/hash/rank change and revoked anchor, bounded corpus overflow and corrupt/stale index behavior. Verify current citation reauthorization on every page and the independent Task/document/Knowledge page controls, permission/session invalidation, route-to-exact-source behavior, keyboard focus and desktop/mobile states. Preserve existing independent Knowledge search limit and model-context semantics. Pages are live, not a frozen snapshot; inserted or reranked results can change ordering. Run API-unit, API-scope, PostgreSQL and browser evidence on the exact integrated candidate; do not close KNW-03 or GATE-03 without qualifying receipts. No test/build/deploy/validator invocation by the implementation owner.
