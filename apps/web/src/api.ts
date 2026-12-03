@@ -301,7 +301,8 @@ export type KnowledgeImprovement = KnowledgeImprovementReceipt & {
   state:'ready'|'stale'|'conflicting'|'applied'|'reverted'; review_sha256:string; evidence_available:boolean;
   before?:string;after?:string;reason?:string;evidence?:(KnowledgeImprovementProof & {source_title:string})[]};
 export type KnowledgeImportJob = {id:string;title:string;state:'queued'|'processing'|'completed'|'failed'|'cancelled';
-  attempts:number;source_id:string|null;error_code:string|null;created_at:string};
+  attempts:number;source_id:string|null;error_code:string|null;created_at:string;
+  target_source_id?:string|null;expected_source_version?:number|null;result_revision?:number|null};
 export type MemoryNoteKind = 'fact'|'preference'|'procedure';
 export type MemoryExcerpt = {message_id:string;start:number;end:number};
 export type MemorySummarySelection = {conversation_id:string;excerpts:MemoryExcerpt[];expires_at:string|null};
@@ -841,9 +842,9 @@ export const api = {
     {method:'POST',body:JSON.stringify(referenceClaims(references.knowledge,references.memory))}),
   knowledgeImportJobs: (wid:string) => request<{items:KnowledgeImportJob[]}>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`),
-  queueKnowledgeImport: (wid:string,artifactId:string,requestId:string,title:string) => request<KnowledgeImportJob>(
+  queueKnowledgeImport: (wid:string,artifactId:string,requestId:string,title:string, replacement?: {target_source_id:string;expected_source_version:number}) => request<KnowledgeImportJob>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`,{method:'POST',
-      body:JSON.stringify({artifact_id:artifactId,request_id:requestId,title})}),
+      body:JSON.stringify({artifact_id:artifactId,request_id:requestId,title,...replacement})}),
   cancelKnowledgeImport: (wid:string,jobId:string) => request<KnowledgeImportJob>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs/${encodeURIComponent(jobId)}/cancel`,{method:'POST'}),
   verifyKnowledgeCitation: (wid:string,hit:KnowledgeHit) => request<{verified:true;source_id:string;revision:number;quote:string}>(
