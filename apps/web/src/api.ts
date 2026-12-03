@@ -613,6 +613,10 @@ export type ResourceRevisionRef = {
   schema_version: 1; workspace_id: string; resource_kind: 'agent' | 'skill';
   resource_id: string; revision_id: string; revision_number: number; content_sha256: string;
 };
+export type RoutineDefinition = {title:string;objective:string;output_contract:string;agent_id:string;model_preset:'default'|'economy'|'balanced'|'structured_output';schedule:{cadence:'daily'|'weekly';zone:string;start_on:string;local_time:string;weekday:number|null};input_tokens:number;output_tokens:number;budget_unit:'USD'|'codex_credit';per_occurrence_limit:number;aggregate_limit:number;max_occurrences:number;confirm_workspace_visibility:true};
+export type RoutineRecord = {id:string;owner:string;generation:number;latest_version:number;version_sha256:string;title:string;state:string;definition:RoutineDefinition;pins:Record<string,unknown>;execution_ready:false;execution_blocker:string;schedule_preview:{items:{local_date:string;utc:string;local:string}[];skipped_gap_dates:string[];gap_policy:string;fold_policy:string;missed_policy:string;overlap_limit:number;preview_only:true;evaluated_at:string}};
+export type RoutineEvent = {id:string;routine_id:string;routine_version:number;generation:number;version_sha256:string;kind:string;authority:string;actor:string;note:string|null;created_at:string};
+export type RoutineBinding = {request_id:string;expected_generation:number;expected_version_sha256:string};
 export type ConfigBranch = {name:string;head_commit_id:string|null;generation:number;protected:boolean};
 export type ConfigTree = {schema_version:1;workspace_id:string;entries:{path:string;revision:ResourceRevisionRef}[];dependency_lock:{agent_id:string;skill_revision:ResourceRevisionRef}[]};
 export type ConfigCommit = {id:string;commit_sha256:string;tree_sha256:string;parents:string[];message:string;tree:ConfigTree};
@@ -1259,6 +1263,14 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revisions${before===undefined?'':'?before_version='+before}`),
   skillResourceDiff: (wid:string, slug:string, from:string, to:string) => request<ResourceDiff>(
     `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revision-diff?${new URLSearchParams({from_revision:from,to_revision:to})}`),
+  routines: (wid:string,before?:string) => request<{items:RoutineRecord[];next_before:string|null}>(`/workspaces/${encodeURIComponent(wid)}/routines${before?'?before='+encodeURIComponent(before):''}`),
+  routine: (wid:string,id:string) => request<RoutineRecord>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}`),
+  routineVersion: (wid:string,id:string,version:number) => request<{version:number;definition:RoutineDefinition;pins:Record<string,unknown>;content_sha256:string}>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}/versions/${version}`),
+  routineEvents: (wid:string,id:string,before?:number) => request<{items:RoutineEvent[];next_before:number|null}>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}/events${before===undefined?'':'?before='+before}`),
+  routineCreate: (wid:string,body:{request_id:string;definition:RoutineDefinition}) => request<RoutineEvent>(`/workspaces/${encodeURIComponent(wid)}/routines`,{method:'POST',body:JSON.stringify(body)}),
+  routineRevise: (wid:string,id:string,body:RoutineBinding&{definition:RoutineDefinition}) => request<RoutineEvent>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}/versions`,{method:'POST',body:JSON.stringify(body)}),
+  routineReview: (wid:string,id:string,body:RoutineBinding&{decision:'accepted'|'changes_required';note:string}) => request<RoutineEvent>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}/review`,{method:'POST',body:JSON.stringify(body)}),
+  routineTransition: (wid:string,id:string,kind:'pause'|'archive',body:RoutineBinding&{note:string}) => request<RoutineEvent>(`/workspaces/${encodeURIComponent(wid)}/routines/${encodeURIComponent(id)}/${kind}`,{method:'POST',body:JSON.stringify(body)}),
   configBranches: (wid:string) => request<{items:ConfigBranch[];initialized:boolean;partial:boolean}>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches`),
   configInitialize: (wid:string, request_id:string) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/initialize`, {method:'POST',body:JSON.stringify({request_id})}),
   configBranchCreate: (wid:string, body:{request_id:string;name:string;source:string;expected_source_generation:number;expected_source_head:string|null}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches`, {method:'POST',body:JSON.stringify(body)}),

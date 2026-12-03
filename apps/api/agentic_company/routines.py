@@ -43,6 +43,7 @@ class RoutineDefinition(BaseModel):
     schedule: RoutineSchedule
     input_tokens: int = Field(ge=1, le=10_000_000, strict=True)
     output_tokens: int = Field(ge=1, le=10_000_000, strict=True)
+    budget_unit: Literal["USD", "codex_credit"]
     per_occurrence_limit: int = Field(ge=1, le=MAX_ALLOWANCE, strict=True)
     aggregate_limit: int = Field(ge=1, le=MAX_ALLOWANCE, strict=True)
     max_occurrences: int = Field(ge=1, le=366, strict=True)
@@ -99,6 +100,8 @@ def _snapshot(session, wid, definition):
     if amount > definition.per_occurrence_limit:
         raise HTTPException(409, "ROUTINE_ESTIMATE_EXCEEDS_OCCURRENCE_LIMIT")
     unit = budget_unit(price.input_microcredits_per_million)
+    if definition.budget_unit != unit:
+        raise HTTPException(409, "ROUTINE_BUDGET_UNIT_MISMATCH")
     try:
         remaining = budget_remaining(session.get(ModelBudgetRow, wid, populate_existing=True), unit)
     except ModelBudgetError:
