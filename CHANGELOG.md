@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Work and review continuity (PR #63)
+
+- Preserve scoped Work/Attention queue return context, synchronize applied filters and draft, bound page restoration, and improve task cancellation and asynchronous access fences.
+- Distinguish Assistant/specialist/private-note mode and saved requests from native output-reference integrity; retain reference composition and improve mobile transcript layout.
+- Prevent stale review links from silently authorizing newer records. Secured execution review binds exact ID/control version/evidence hash with approved-plan and CAS checks. No QA or release authority is granted.
+
 ## 2026-12-03 — Native resource history (PR #60)
 
 - Introduce immutable Agent profile snapshots, actual current-profile migration baseline and transactional creation/edit/template revision capture (0119).

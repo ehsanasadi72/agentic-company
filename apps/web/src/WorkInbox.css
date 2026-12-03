@@ -334,3 +334,7 @@
   font-size: var(--ux-type-meta);
   font-weight: 400;
 }
+
+.work-board { overflow-x:auto; min-width:0; max-width:100%; }
+.work-selected-outcome { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+@media(max-width:360px){.work-inbox-quick-views{flex-wrap:wrap}.work-inbox-quick-views .ux-button{white-space:normal}}

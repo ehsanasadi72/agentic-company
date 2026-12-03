@@ -3,7 +3,7 @@ import { ActionButton, ActionForm } from './Access';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type Checkout, type GitWorktree, type PatchProposal } from './api';
 import './PatchProposalPanel.css';
-import ReviewRevision from './ReviewRevision';
+import ReviewRevision, {reviewRevisionMatches} from './ReviewRevision';
 import { codeReadiness } from './codeReadiness';
 import { workspacePath } from './routes';
 
@@ -89,7 +89,7 @@ export default function PatchProposalPanel({ workspaceId, missionId, onQueued }:
   }
 
   async function apply() {
-    if (busy || !loaded || loadError || error || !reviewed || !proposal?.proposed_sha256 || proposal.replacement === null) return;
+    if (busy || !loaded || loadError || error || !reviewed || !proposal?.proposed_sha256 || proposal.replacement === null || !reviewRevisionMatches('patch',proposal.proposed_sha256)) return;
     setBusy(true);
     setError(null);
     try {
@@ -160,7 +160,7 @@ export default function PatchProposalPanel({ workspaceId, missionId, onQueued }:
           <input type="checkbox" checked={reviewed} onChange={e => setReviewedIdentity(e.target.checked ? proposalIdentity : null)} />
           I reviewed the original and proposed code and explicitly approve this file edit.
         </label>
-        <ActionButton permission="review" type="button" disabled={!reviewed || busy || !loaded || !!loadError || !!error} onClick={() => { void apply(); }}>
+        <ActionButton permission="review" type="button" disabled={!reviewed || busy || !loaded || !!loadError || !!error || !reviewRevisionMatches('patch',proposal.proposed_sha256)} onClick={() => { void apply(); }}>
           {busy ? 'Queueing…' : 'Apply reviewed change (no tests or release)'}
         </ActionButton>
       </>}

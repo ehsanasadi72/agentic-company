@@ -1,6 +1,7 @@
 import TaskDiscussion from './TaskDiscussion';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ActionButton, ActionForm } from './Access';
+import { ActionButton, ActionForm, useAccess } from './Access';
+import { readContextVersion } from './pendingReads';
 import ActionReadiness from './ui/ActionReadiness';
 import { api, type ManualTask, type ManualTaskFilters, type OrgAgent } from './api';
 import './ManualTasks.css';
@@ -10,15 +11,19 @@ import TaskTags from './TaskTags';
 import { conversationPath, manualTaskPath, workspaceAssistantPath, workspacePath } from './routes';
 import { workCardState } from './workBoard';
 
-export default function ManualTasks({workspaceId, taskId, navigate, showList=true, onCreated, onChanged}: {
+export default function ManualTasks({workspaceId, taskId, navigate, showList=true, onCreated, onChanged, returnPath}: {
   workspaceId: string;
   taskId?: string;
   navigate: (path: string) => void;
   showList?: boolean;
   onCreated?: (taskId: string) => void;
   onChanged?: () => void;
+  returnPath?: string;
 }) {
   const fieldId = useId();
+  const access = useAccess();
+  const writeLock = useRef(false);
+  const scopeGeneration = useRef(0);
   const [validation, setValidation] = useState(false);
   const errorSummary = useRef<HTMLDivElement>(null);
   const [tasks, setTasks] = useState<ManualTask[]>([]);
@@ -57,29 +62,41 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
   function validFields(taskTitle: string, outcome: string) {
     const valid = taskTitle.trim().length >= 3 && outcome.trim().length >= 10;
     setValidation(!valid);
-    if (!valid) window.requestAnimationFrame(() => errorSummary.current?.focus());
+    if (!valid) window.requestAnimationFrame(() => (document.getElementById(fieldId + (taskTitle.trim().length < 3 ? '-title' : '-result')) ?? errorSummary.current)?.focus());
     return valid;
   }
 
   async function refresh(after?: string, filters: ManualTaskFilters = appliedFilters.current) {
-    const ticket = ++generation.current;
+    const ticket = ++generation.current, context = readContextVersion();
+    const live = () => ticket === generation.current && context === readContextVersion();
     setLoading(true);
     if (!after) setCursor(null);
     try {
       const page = taskId ? {items:[await api.manualTask(workspaceId,taskId)],next_cursor:null} : await api.manualTasks(workspaceId, after, filters);
-      if (ticket !== generation.current) return;
+      if (!live()) return;
       setTasks(existing => after ? [...existing, ...page.items.filter(item => !existing.some(row => row.id === item.id))] : page.items);
       setCursor(page.next_cursor); setError(null);
-    } catch (cause) { if (ticket === generation.current) {setTasks([]);setCursor(null);setError(cause instanceof Error ? cause.message : 'Unable to load tasks.');} }
-    finally { if (ticket === generation.current) setLoading(false); }
+    } catch (cause) { if (live()) {setTasks([]);setCursor(null);setError(cause instanceof Error ? cause.message : 'Unable to load tasks.');} }
+    finally { if (live()) setLoading(false); }
   }
   useEffect(() => {
     let active = true;
+    const context = readContextVersion();
+    const live = () => active && context === readContextVersion();
+    const invalidate = () => {
+      active=false; generation.current++; scopeGeneration.current++; writeLock.current=false;
+      setTasks([]); setAgents([]); setEditing(null); setTitle(''); setResult(''); setOwner(''); setDueOn('');
+      setPriority('normal'); setAttempted(false); setBusy(false); setError(null); setNotice(''); requestId.current=crypto.randomUUID();
+    };
     setTasks([]); setAgents([]); setAgentsError(false); setLoading(true); setError(null); setEditing(null); setNotice('');
-    if (taskId || showList) void refresh(); else setLoading(false);
-    void api.orgAgents(workspaceId).then(items => {if (active) setAgents(items);}).catch(() => {if (active) setAgentsError(true);});
-    return () => { active = false; generation.current++; };
-  }, [workspaceId,taskId,showList]);
+    if (access) {
+      if (taskId || showList) void refresh(); else setLoading(false);
+      void api.orgAgents(workspaceId).then(items => {if (live()) setAgents(items);}).catch(() => {if (live()) setAgentsError(true);});
+    }
+    window.addEventListener('agentic_company:permissions-refresh',invalidate);
+    window.addEventListener('agentic_company:session-expired',invalidate);
+    return () => { active = false; generation.current++; scopeGeneration.current++; window.removeEventListener('agentic_company:permissions-refresh',invalidate); window.removeEventListener('agentic_company:session-expired',invalidate); };
+  }, [workspaceId,taskId,showList,access]);
   useEffect(() => {
     if (taskId && !loading && detailHeading.current && focusedTask.current !== taskId) {
       detailHeading.current.focus({ preventScroll: true });
@@ -88,24 +105,32 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
   }, [taskId, loading]);
 
   async function refreshAfterUpdate() {
+    const epoch=scopeGeneration.current, context=readContextVersion();
     await refresh();
-    onChanged?.();
+    if(epoch===scopeGeneration.current && context===readContextVersion())onChanged?.();
   }
   async function submit() {
-    if (busy || (!attempted && !validFields(title, result))) return;
+    if (!access?.edit || writeLock.current || busy || (!attempted && !validFields(title, result))) return;
+    writeLock.current=true;
+    const epoch=scopeGeneration.current, context=readContextVersion();
+    const live=()=>epoch===scopeGeneration.current&&context===readContextVersion();
     setBusy(true); setAttempted(true); setError(null);
     try {
       const created = await api.createManualTask(workspaceId, {request_id: requestId.current, title: title.trim(),
         expected_result: result.trim(), owner_agent_id: owner && owner !== 'self' ? owner : null, assign_to_self: owner === 'self',
         priority, due_on: dueOn || null});
+      if (!live()) return;
       requestId.current = crypto.randomUUID(); setTitle(''); setResult(''); setOwner(''); setPriority('normal'); setDueOn(''); setAttempted(false);
       setNotice(`Task “${created.title}” saved. Current filters may hide it.`);
       if (showList) await refresh(); else onCreated?.(created.id);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create task.'); }
-    finally { setBusy(false); }
+    } catch (cause) { if(live()) setError(cause instanceof Error ? cause.message : 'Unable to create task.'); }
+    finally { if(live()){writeLock.current=false;setBusy(false);} }
   }
   async function saveEdit() {
-    if (!editing || busy || (editing.state === 'pending' && !validFields(editing.title, editing.expected_result))) return;
+    if (!access?.edit || !editing || writeLock.current || busy || (editing.state === 'pending' && !validFields(editing.title, editing.expected_result))) return;
+    writeLock.current=true;
+    const epoch=scopeGeneration.current, context=readContextVersion();
+    const live=()=>epoch===scopeGeneration.current&&context===readContextVersion();
     setBusy(true); setError(null);
     try {
       const updated = await api.updateManualTask(workspaceId, editing.id, {expected_version: editing.version,
@@ -113,12 +138,25 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
         owner_agent_id: editingOwner && editingOwner !== 'self' && editingOwner !== 'existing-human' ? editingOwner : null,
         assign_to_self: editingOwner === 'existing-human' ? null : editingOwner === 'self',
         priority: editing.priority, due_on: editing.due_on});
+      if (!live()) return;
       setNotice(taskId ? `Task “${updated.title}” updated.` : `Task “${updated.title}” updated. Current filters may hide it.`); setEditing(null); await refreshAfterUpdate();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update task.'); }
-    finally { setBusy(false); }
+    } catch (cause) { if(live())setError(cause instanceof Error ? cause.message : 'Unable to update task.'); }
+    finally { if(live()){writeLock.current=false;setBusy(false);} }
   }
+  const back=returnPath ?? workspacePath(workspaceId,'tasks');
+  function dismiss() {
+    if (busy || writeLock.current) return;
+    if (attempted && !window.confirm('The save outcome may be unknown. Leave this request and reconcile it in the inbox?')) return;
+    if (!attempted && (editing || (!taskId && (title.trim() || result.trim()))) && !window.confirm('Discard unsaved task changes?')) return;
+    navigate(back);
+  }
+  useEffect(()=>{
+    const key=(event:KeyboardEvent)=>{if(event.key==='Escape' && !event.defaultPrevented && taskId && !document.querySelector('dialog[open]')){event.preventDefault();dismiss();}};
+    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
+  });
+  if(!access)return <p role="status">Confirm workspace access to load this task.</p>;
   return <section className="manual-tasks" aria-label="Standalone tasks">
-    {taskId ? <a className="manual-task-back" href={workspacePath(workspaceId,'tasks')} onClick={event=>{if(event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey){event.preventDefault();navigate(workspacePath(workspaceId,'tasks'));}}}>← All tasks</a> : <>
+    {taskId ? <a className="manual-task-back" href={back} onClick={event=>{if(event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey){event.preventDefault();dismiss();}}}>← Back to work</a> : <>
     <ActionForm noValidate className="manual-task-form manual-task-create" permission="edit" onSubmit={event => {event.preventDefault(); void submit();}}>
        <ActionReadiness workspaceId={workspaceId} action="save_task" title="Manual task readiness"/>
       {validationSummary}
@@ -138,7 +176,7 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
       <label>Due date (optional) <input type="date" value={dueOn} disabled={attempted} onChange={event => setDueOn(event.target.value)}/></label>
       </div></details>
       {agentsError && <p role="status">Agent profiles could not be loaded; tasks can be created without an owner.</p>}
-      <div className="manual-task-create-footer"><small>For an Agent run, start from a Mission or conversation.</small><ActionButton permission="edit" type="submit" disabled={busy}>{busy ? 'Saving…' : attempted ? 'Retry same request' : 'Create task'}</ActionButton></div>
+      <div className="manual-task-create-footer"><small>For an Agent run, start from a Mission or conversation.</small>{!showList&&<button type="button" disabled={busy} onClick={dismiss}>Cancel</button>}<ActionButton permission="edit" type="submit" disabled={busy}>{busy ? 'Saving…' : attempted ? 'Retry same request' : 'Create task'}</ActionButton></div>
     </ActionForm>
     {!showList && <p className="manual-task-assistant"><a href={workspaceAssistantPath(workspaceId)}>Plan work with Assistant</a>
       <span> Describe an outcome and have Assistant propose tasks or specialists.</span></p>}

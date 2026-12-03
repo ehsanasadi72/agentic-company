@@ -424,7 +424,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
                 {!evidence?.response && <p role="status">Read the submitted response before deciding. Refresh Tasks to retrieve its evidence.</p>}
                 {decision === 'accepted' && task.waiting_for_delegated_child_ids.length > 0 &&
                   <p role="status">Review delegated child Tasks before accepting this advice.</p>}
-                <ActionButton permission="review" disabled={busy || !evidence?.response || !decision || note.trim().length < 10 ||
+                <ActionButton permission="review" disabled={busy || !evidence?.response || !decision || note.trim().length < 10 || !reviewRevisionMatches('task',task.version) ||
                   (decision === 'accepted' && task.waiting_for_delegated_child_ids.length > 0)}
                   onClick={() => void act(() => api.taskReview(
                     workspaceId, missionId, task.id, task.version, decision as 'accepted' | 'changes_required', note.trim()))}>
@@ -461,5 +461,5 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
     </div>
   </section>;
 }
-import ReviewRevision from './ReviewRevision';
+import ReviewRevision, {reviewRevisionMatches} from './ReviewRevision';
 import { useLinkedSection } from './useLinkedSection';

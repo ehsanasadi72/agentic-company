@@ -1,7 +1,7 @@
 import WorkSearch from './WorkSearch';
 import { useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { api, ApiError, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem, type WorkInboxSummary } from './api';
-import { manualTaskPath, newManualTaskPath, workspacePath } from './routes';
+import { inboxAttentionPath, manualTaskPath, newManualTaskPath, workspacePath } from './routes';
 import { taskEvidencePath } from './reviewLinks';
 import { ActionButton, useAccess } from './Access';
 import { readContextVersion } from './pendingReads';
@@ -12,8 +12,9 @@ import {WorkSummaryBody} from './ui/WorkSummary';
 import { boardColumns, workItemStatus, workOwnerLabel } from './workBoard';
 import { currentWorkSnapshot, normalizeWorkFilters, removeWorkFilter, retainWorkAfterFailure, selectWorkQuickView, workFilterChips, workInboxResultState, workQuickView, workReadScopeMatches, workSummaryScopeLabel, type WorkFilterKey, type WorkQuickView, type WorkReadScope, type WorkSnapshot } from './workInboxPresentation';
 const inboxFilterCache = new Map<string, WorkInboxFilters>();
+const MAX_RETURN_PAGES = 20;
 type WorkView = 'list' | 'board';
-export type WorkPosition = {scope: string; id: string; pages: number; scrollY: number; rowTop: number; listTop: number};
+export type WorkPosition = {scope: string; context: number; id: string; returnPath: string; pages: number; scrollY: number; rowTop: number; listTop: number; boardLeft: number; view: WorkView; filters: WorkInboxFilters};
 export default function WorkInbox({ workspaceId, identityId, selectedTaskId, refreshKey, navigate, position, attentionOnly = false }: {
     workspaceId: string;
     identityId: string;
@@ -46,6 +47,8 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     function scopeIsCurrent(scope: WorkReadScope) {
         return !pausedAccess.current && workReadScopeMatches(scope, currentReadScope());
     }
+    const savedPosition = position?.current;
+    const returnPosition = savedPosition && savedPosition.scope === cacheKey && savedPosition.context === readContextVersion() ? savedPosition : null;
     const viewKey = 'agentic_company:work-view:' + cacheKey;
     const tagsListId = useId();
     const filterPanelId = useId();
@@ -68,10 +71,11 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const projects = projectChoices?.items ?? [];
     const projectCursor = projectChoices?.cursor ?? null;
     const knownTags = currentWorkSnapshot(tagSnapshot, readScope) ?? [];
-    const [draft, setDraft] = useState<WorkInboxFilters>(() => inboxFilterCache.get(cacheKey) ?? {});
+    const [draft, setDraft] = useState<WorkInboxFilters>(() => returnPosition?.filters ?? inboxFilterCache.get(cacheKey) ?? {});
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [view, setView] = useState<WorkView>(() => {
         if (attentionOnly) return 'list';
+        if (returnPosition) return returnPosition.view;
         try { return window.localStorage.getItem(viewKey) === 'board' ? 'board' : 'list'; }
         catch { return 'list'; }
     });
@@ -84,10 +88,10 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     const agentsGeneration = useRef(0);
     const receiptGeneration = useRef(0);
     const previousRefreshKey = useRef(refreshKey);
-    const filters = useRef<WorkInboxFilters>(attentionOnly ? {attention: 'true'} : inboxFilterCache.get(cacheKey) ?? {});
+    const filters = useRef<WorkInboxFilters>(attentionOnly ? {attention: 'true'} : returnPosition?.filters ?? inboxFilterCache.get(cacheKey) ?? {});
     const loadedPages = useRef(0);
     const inbox = useRef<HTMLElement>(null);
-    const [returning, setReturning] = useState(() => position?.current?.scope === cacheKey);
+    const [returning, setReturning] = useState(() => !!returnPosition);
     const [readingCue,setReadingCue] = useState('');
     const [readError,setReadError] = useState('');
     function invalidateRequests() {
@@ -228,7 +232,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         setAccessPaused(false);
         setSessionExpired(false);
         setLoadedScope(readScope);
-        void load(undefined, position?.current?.scope === cacheKey ? position.current.pages : loadedPages.current || 1);
+        void load(undefined, Math.min(MAX_RETURN_PAGES, returnPosition?.pages ?? (loadedPages.current || 1)));
         if (!attentionOnly) {
             void loadProjects();
             void loadTags();
@@ -240,6 +244,9 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         const pause = (expired: boolean) => {
             pausedAccess.current = true;
             accessEpoch.current++;
+            if (position?.current?.scope === cacheKey) position.current = null;
+            setReturning(false);
+            if (expired) { inboxFilterCache.delete(cacheKey); filters.current = attentionOnly ? {attention:'true'} : {}; setDraft({}); loadedPages.current = 0; }
             invalidateRequests();
             clearMetadata();
             setLoadedScope(null);
@@ -267,9 +274,11 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     }, [refreshKey]);
     useEffect(() => {
         const saved = position?.current;
-        if (!canShowWork || !position || !saved || saved.scope !== cacheKey || selectedTaskId || loading || error || !returning) return;
+        if (!canShowWork || !position || !saved || saved.scope !== cacheKey || saved.context !== readContextVersion() || selectedTaskId || loading || error || !returning) return;
         const frame = window.requestAnimationFrame(() => {
             const row = inbox.current?.querySelector<HTMLAnchorElement>(`[data-task-id="${CSS.escape(saved.id)}"]`);
+            const board = inbox.current?.querySelector('.work-board');
+            if (board) board.scrollLeft = saved.boardLeft;
             const list = row?.closest('.work-inbox-list');
             if (list) list.scrollTop = saved.listTop;
             if (row) {
@@ -294,12 +303,14 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         void load();
     }
     function chooseQuickView(next: WorkQuickView) {
-        setDraft(current => selectWorkQuickView(current, next));
-        apply(selectWorkQuickView(filters.current, next));
+        const applied = selectWorkQuickView(filters.current, next);
+        setDraft(applied);
+        apply(applied);
     }
     function clearFilter(key: WorkFilterKey) {
-        setDraft(current => removeWorkFilter(current, key));
-        apply(removeWorkFilter(filters.current, key));
+        const applied = removeWorkFilter(filters.current, key);
+        setDraft(applied);
+        apply(applied);
         searchInput.current?.focus();
     }
     function clearFilters() {
@@ -355,13 +366,17 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
             if (!scopeIsCurrent(readScope)) { event.preventDefault(); return; }
             if (position && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 const row = event.currentTarget;
-                position.current = {scope:cacheKey, id:item.id, pages:loadedPages.current, scrollY:window.scrollY,
-                    rowTop:row.getBoundingClientRect().top, listTop:row.closest('.work-inbox-list')?.scrollTop ?? 0};
+                position.current = {scope:cacheKey, context:readContextVersion(), id:item.id,
+                    returnPath:attentionOnly ? inboxAttentionPath(workspaceId) : workspacePath(workspaceId,'tasks'),
+                    pages:Math.min(MAX_RETURN_PAGES,loadedPages.current), scrollY:window.scrollY,
+                    rowTop:row.getBoundingClientRect().top, listTop:row.closest('.work-inbox-list')?.scrollTop ?? 0,
+                    boardLeft:row.closest('.work-board')?.scrollLeft ?? 0, view, filters:{...filters.current}};
                 setReturning(true);
             }
             open(path)(event);
           }}>
           <div className="work-inbox-summary"><strong dir="auto">{item.title}</strong>
+            {item.id===selectedTaskId && item.expected_result && <small className="work-selected-outcome" dir="auto">{item.expected_result}</small>}
             {(item.kind === 'mission' || item.priority !== 'normal' || item.due_on) && <small>
               {[item.kind === 'mission' && 'Mission', item.priority !== 'normal' && `${item.priority} priority`, item.due_on && `Due ${item.due_on}`].filter(Boolean).join(' · ')}
             </small>}
@@ -463,7 +478,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         <p>{error}</p>
         {!!items.length && <p>Showing previously loaded tasks.</p>}
       </div>
-      <UiButton onClick={() => void load(undefined, returning && position?.current?.scope === cacheKey ? position.current.pages : loadedPages.current || 1)}>Retry</UiButton>
+      <UiButton onClick={() => void load(undefined, Math.min(MAX_RETURN_PAGES, returning && returnPosition ? returnPosition.pages : loadedPages.current || 1))}>Retry</UiButton>
     </div>}
     {loading && <p className="work-inbox-loaded" role="status">{items.length ? 'Refreshing tasks…' : 'Loading tasks…'}</p>}
     {resultState === 'empty' && <div className="work-inbox-empty"><span className="work-inbox-empty-icon" aria-hidden="true"><Icon name="tasks"/></span><h3>{attentionOnly ? 'No work needs attention' : filtered ? 'No matching tasks' : 'No tasks yet'}</h3>

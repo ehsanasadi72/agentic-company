@@ -435,6 +435,7 @@ export type MissionExecution = {
   error_code: string | null;
   attempts: number;
   control_version?: number;
+  evidence_sha256?: string | null;
   evidence: {
     verification: string;
     functional_tests: string;
@@ -1509,10 +1510,10 @@ export const api = {
   executionStatus: (wid: string, mid: string) => request<MissionExecution | null>(
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution`,
   ),
-  reviewExecution: (wid: string, mid: string, decision: 'accepted' | 'changes_required', note: string) =>
+  reviewExecution: (wid: string, mid: string, decision: 'accepted' | 'changes_required', note: string, execution: MissionExecution) =>
     request<MissionExecution>(
       `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/execution/review`,
-      { method: 'POST', body: JSON.stringify({ decision, note }) },
+      { method: 'POST', body: JSON.stringify({ decision, note, execution_id: execution.id, expected_control_version: execution.control_version, expected_evidence_sha256: execution.evidence_sha256 }) },
     ),
   missionPlanQuote: (wid: string, mid: string, agent: string) => request<MissionPlanQuote>(
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/plan/readiness?agent_id=${encodeURIComponent(agent)}`,

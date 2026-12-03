@@ -12953,13 +12953,13 @@
       "notes": "Production resolver integrated with native admission, server-owned persisted policy, sequential dispatch and exact receipt replay. Finite Knowledge scope and live authority rechecked; new tool receipt requires a recorded provider call. Legacy single-grant path retained. Acceptance and test-source work pending."
     },
     "UX-08": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Assistant and specialist/private-note history labels distinguish actual thread mode, saved request/note and native output reference integrity from QA/release; mobile transcript sizing avoids the previous viewport/page-scroll conflict. Existing creation/action paths preserved. Broader visual acceptance pending."
     },
     "UX-10": {
       "status": "in_progress",
@@ -12971,31 +12971,31 @@
       "notes": "Partial: recorded Run attempt lineage and state-event pages on the existing inspector; show recorded reservation, usage, stop and recovery state without replay. Browser and API control-version acceptance and remaining presentation work pending."
     },
     "UX-11": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Work List/Board now preserve applied filters and view with exact scoped return state; quick view and chip actions synchronize draft and server-applied filters, board overflow contained, bounded restore paging. Remaining browser acceptance pending."
     },
     "UX-12": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Task detail return records scope, context generation, task identity, source queue, applied filters, view, page count, row focus and vertical/horizontal scroll. Return from Attention supported; stale position not reused after access changes. Manual task Escape/back protects unsaved or unknown save outcomes. Browser and mission-detail edge cases pending."
     },
     "UX-14": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Mission detail does not substitute other Missions for missing exact ID, exposes overview/plan/Tasks/results/documents/evidence navigation, restores parent Tasks section, blocks stale plan inbox links from approval. Full outcome/owner composition and visual acceptance remain open."
     },
     "UX-15": {
       "status": "in_progress",
@@ -13007,13 +13007,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending."
     },
     "UX-16": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Review queue clears unauthorized/stale read responses; exposes exact recorded version/hash and decision effect. Stale revision links block plan/patch/task/execution action until explicitly opening current revision. Execution review now binds record ID/control generation/evidence hash, checks approved plan and performs CAS; secured callers require exact binding, Local legacy payload preserved. Browser/API/concurrency acceptance pending."
     },
     "DEL-02": {
       "status": "in_progress",
@@ -13124,13 +13124,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "UX-13": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-work-review-continuity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/63",
+      "commit": "e909321b0c4f246d3cb2597fa8cd109b8dd84ca5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Manual Task form validates and focuses first invalid field, provides Cancel beside save, keeps same idempotency key on uncertain create, serializes writes and fences async results across access invalidation. Other entity form harmonization and acceptance remain open."
     },
     "GATE-03": {
       "status": "not_started",
