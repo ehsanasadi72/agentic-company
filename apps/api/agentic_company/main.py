@@ -333,6 +333,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_attention_preferences(app, factory)
     register_tool_grant_routes(app, factory)
     register_run_inspection_routes(app, factory)
+    from agentic_company.workbench_jobs import register_workbench_routes
+    register_workbench_routes(app, factory)
     register_work_output_routes(app, factory)
     from agentic_company.mission_documents import register_mission_document_routes
     register_mission_document_routes(app, factory)

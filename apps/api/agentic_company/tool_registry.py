@@ -88,10 +88,12 @@ APPROVED_HTTP_READ = ToolSpec("http.read", 1, "read", "workspace", 5, False)
 REPOSITORY_INSPECT = ToolSpec("repository.inspect", 1, "read", "workspace", 5, False)
 WOO_CATALOG_READ = ToolSpec("woocommerce.catalog_read", 1, "read", "project", 17, True)
 MCP_READ = ToolSpec("mcp.read", 1, "read", "workspace", 25, False)
+# Human-authorized fixed offline job grant; never a model-callable function.
+WORKBENCH_FIXED = ToolSpec("workbench.fixed", 1, "read", "workspace", 25, False)
 DRAFT_LABEL_SET = ToolSpec("draft.label.set", 1, "write", "project", 7, True)
 DRAFT_SUMMARY_SET = ToolSpec("draft.summary.set", 1, "write", "project", 7, True)
 TOOLS = {spec.key: spec for spec in (
-    KNOWLEDGE_SEARCH, ARTIFACT_EXCERPT, APPROVED_HTTP_READ, REPOSITORY_INSPECT, WOO_CATALOG_READ, MCP_READ, DRAFT_LABEL_SET, DRAFT_SUMMARY_SET)}
+    KNOWLEDGE_SEARCH, ARTIFACT_EXCERPT, APPROVED_HTTP_READ, REPOSITORY_INSPECT, WOO_CATALOG_READ, MCP_READ, WORKBENCH_FIXED, DRAFT_LABEL_SET, DRAFT_SUMMARY_SET)}
 READ_TOOL_INPUTS = {KNOWLEDGE_SEARCH.key: KnowledgeSearchArgs, ARTIFACT_EXCERPT.key: ArtifactExcerptArgs,
                     APPROVED_HTTP_READ.key: NoReadArguments, REPOSITORY_INSPECT.key: NoReadArguments,
                     WOO_CATALOG_READ.key: CatalogSku, MCP_READ.key: NoReadArguments}
@@ -140,6 +142,8 @@ def granted_http_url(scope_json: str) -> str | None:
 
 
 def valid_read_scope(tool_key: str, scope_json: str) -> bool:
+    if tool_key == WORKBENCH_FIXED.key:
+        return False  # Separate operator job admission only.
     if tool_key == MCP_READ.key:
         from agentic_company.mcp_read_invocation import granted_mcp_target
         return granted_mcp_target(scope_json) is not None
@@ -195,4 +199,4 @@ def public_tools() -> list[dict]:
     http_available = bool(approved_http_urls())
     from agentic_company.mcp_read_invocation import approved_read_tools
     return [spec.__dict__.copy() for spec in TOOLS.values()
-            if (spec != APPROVED_HTTP_READ or http_available) and (spec != MCP_READ or approved_read_tools())]
+            if spec != WORKBENCH_FIXED and (spec != APPROVED_HTTP_READ or http_available) and (spec != MCP_READ or approved_read_tools())]

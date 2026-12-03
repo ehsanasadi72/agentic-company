@@ -154,6 +154,8 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'usage_steps': json.loads(run.usage_steps_json) if run.usage_steps_json else [],
                 'prompt_skills': json.loads(run.prompt_skill_pins_json) if run.prompt_skill_pins_json else None,
                 'configuration_pin': inspect_admission_pin(session, run),
+                # Explicit human-associated jobs, not model tool invocations.
+                'workbench_jobs_href': f'/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/workbench-jobs',
                 'reservation': None if reservation is None else {
                     'state': reservation.state,
                     **reservation_amounts(reservation),
