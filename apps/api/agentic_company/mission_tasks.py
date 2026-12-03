@@ -23,6 +23,7 @@ from agentic_company.db import (
     MissionApprovalRow, MissionOwnerRow, MissionRow, MissionTaskConsultationRow,
     MissionTaskDependencyRow, MissionTaskEventRow, MissionTaskRow, ModelBudgetReservationRow, ModelRunRow,
     TaskDelegationReturnRow, TaskDispatchRow, TaskInteractionRow, WorkspaceRow,
+    ProjectMissionLinkRow, ProjectTaskLinkRow,
 )
 from agentic_company.mission_graph import PlanDraft
 from agentic_company.model_budget_units import CODEX_CREDIT
@@ -230,6 +231,26 @@ def pending_dependencies(session: Session, task: MissionTaskRow,
     return [item["prerequisite_id"] or task.id for item in dependency_blockers(session, task, ids, actor=actor)]
 
 
+def delegation_projects(session: Session, task: MissionTaskRow) -> set[str]:
+    mission_projects = session.scalars(select(ProjectMissionLinkRow.project_id).where(
+        ProjectMissionLinkRow.workspace_id == task.workspace_id,
+        ProjectMissionLinkRow.mission_id == task.mission_id))
+    task_projects = session.scalars(select(ProjectTaskLinkRow.project_id).where(
+        ProjectTaskLinkRow.workspace_id == task.workspace_id, ProjectTaskLinkRow.task_id == task.id))
+    return set(mission_projects) | set(task_projects)
+
+
+def require_inheritable_delegation(session: Session, parent: MissionTaskRow) -> None:
+    # The restricted interaction worker creates a child in the same Mission,
+    # but cannot create or expand Project links. Reject a Task-specific scope
+    # that the child would not inherit through that Mission.
+    inherited = set(session.scalars(select(ProjectMissionLinkRow.project_id).where(
+        ProjectMissionLinkRow.workspace_id == parent.workspace_id,
+        ProjectMissionLinkRow.mission_id == parent.mission_id)))
+    if delegation_projects(session, parent) != inherited or len(inherited) > 1:
+        raise HTTPException(409, "Delegation requires one inheritable Mission Project scope")
+
+
 def delegated_child_evidence(session: Session, link: TaskInteractionRow,
                              child: MissionTaskRow) -> str | None:
     """Re-derive exact, independently reviewed child advice from canonical rows.
@@ -256,6 +277,15 @@ def delegated_child_evidence(session: Session, link: TaskInteractionRow,
             child.evidence_kind != "consultation" or
             not child.evidence_ref_id or not child.evidence_sha256 or
             not child.review_note or len(child.review_note.strip()) < 10):
+        return None
+    try:
+        require_task_contract(session, parent, parent.plan_sha256)
+        require_task_contract(session, child, child.plan_sha256)
+        if delegation_projects(session, parent) != delegation_projects(session, child):
+            return None
+        if delegation_depth(session, child) != request.hops:
+            return None
+    except HTTPException:
         return None
     consultation = session.get(CollaborationRequestRow, child.evidence_ref_id)
     if (consultation is None or consultation.workspace_id != child.workspace_id or
@@ -286,6 +316,10 @@ def delegation_return_digest(link: TaskInteractionRow, child: MissionTaskRow) ->
         "evidence_sha256": child.evidence_sha256,
         "review_level": child.review_level,
     }
+    # Preserve the digest of historical unbound advisory receipts.
+    if child.contract_revision is not None:
+        envelope["contract_revision"] = child.contract_revision
+        envelope["contract_sha256"] = child.contract_sha256
     return hashlib.sha256(json.dumps(
         envelope, sort_keys=True, separators=(",", ":"),
     ).encode("utf-8")).hexdigest()

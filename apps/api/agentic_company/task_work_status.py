@@ -130,8 +130,21 @@ def current_qa(session, wid, *, task_ids=None, awaiting_review=False):
         )
     statement = statement.order_by(job.created_at.desc(), job.job_id).execution_options(yield_per=128)
     for row, title, verdict, proposal in session.execute(statement):
-        if proposal and hashlib.sha256(proposal.encode()).hexdigest() == row.plan_sha256:
-            yield row, title, verdict
+        if not proposal or hashlib.sha256(proposal.encode()).hexdigest() != row.plan_sha256:
+            continue
+        if row.receipt_run_id:
+            # Every current surface, including the review inbox, must derive
+            # its status from the same authoritative live-generation proof.
+            # Import lazily because the QA bridge uses this query.
+            from agentic_company.task_qa_bridge import current_task_qa_proof
+            task = session.get(MissionTaskRow, row.task_id, populate_existing=True)
+            proof, _ = current_task_qa_proof(session, task) if task else (None, None)
+            if not proof or proof["job"].job_id != row.job_id:
+                continue
+            verdict = proof["review"].verdict if proof["review"] else None
+        elif awaiting_review or row.state in QA_REVIEW_STATES | {"review_accepted", "rework_required"}:
+            continue
+        yield row, title, verdict
 
 
 def qa_summary(job, verdict):
