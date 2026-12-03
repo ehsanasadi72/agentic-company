@@ -26,6 +26,7 @@ services:
       AGENTIC_COMPANY_OIDC_ADMIN_SUBJECTS: ${AGENTIC_COMPANY_OIDC_ADMIN_SUBJECTS:?set exact bootstrap admin sub values}
       AGENTIC_COMPANY_OIDC_CLIENT_SECRET_FILE: /run/secrets/agentic-company-oidc-client
       AGENTIC_COMPANY_OIDC_API_SCOPE: ${AGENTIC_COMPANY_OIDC_API_SCOPE:-agentic-company-api}
+      AGENTIC_COMPANY_OIDC_SERVICE_AUDIENCE: ${AGENTIC_COMPANY_OIDC_SERVICE_AUDIENCE:-}
     volumes:
       - type: bind
         source: ${AGENTIC_COMPANY_OIDC_SECRET_PATH:?set the owner-only secret file path}

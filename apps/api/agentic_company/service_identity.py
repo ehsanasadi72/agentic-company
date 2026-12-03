@@ -8,13 +8,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import json
 import time
 from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from agentic_company.db import MissionTaskRow, ProjectRow, ProjectMissionLinkRow, ProjectTaskLinkRow, WorkspaceRow
 from agentic_company.oidc import InvalidIdentity, OIDCUnavailable
@@ -82,6 +83,7 @@ class ScopedCredentialBroker(Protocol):
 
 class CreateServiceGrant(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    request_id: UUID
     client_id: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9._:-]+$")
     subject: str = Field(min_length=1, max_length=255)
     operation: Operation
@@ -92,6 +94,11 @@ class CreateServiceGrant(BaseModel):
 
     @model_validator(mode="after")
     def check_scope(self):
+        try:
+            self.subject.encode("utf-8")
+            self.purpose.encode("utf-8")
+        except UnicodeError:
+            raise ValueError("Invalid service identity text") from None
         if "\x00" in self.subject or "\x00" in self.purpose:
             raise ValueError("Invalid service identity text")
         if self.operation == "project.task.read":
@@ -180,6 +187,33 @@ def current_service_intent(session, who, wid, grant_id, operation, *, project_id
     return CredentialIntent(who.id, row.id, row.version, child)
 
 
+def revalidate_credential_intent(session, intent: CredentialIntent):
+    """Reusable pre-dispatch fence; issuing actual downstream credentials is separate."""
+    now = int(time.time())
+    row = session.get(ServiceGrantRow, intent.grant_id, populate_existing=True)
+    workspace = session.get(WorkspaceRow, intent.scope.workspace_id, populate_existing=True)
+    if (not row or not workspace or workspace.archived_at is not None or not row.enabled or
+            row.version != intent.grant_version or row.service_principal_id != intent.service_principal_id):
+        raise HTTPException(403, "Service grant revoked or changed")
+    parent = DelegationScope(row.workspace_id, frozenset({row.operation}), row.audience,
+        row.expires_at, row.project_id, task_id=row.task_id)
+    if not parent.contains(intent.scope, now):
+        raise HTTPException(403, "Service delegation expired or changed")
+    if row.operation == "project.task.read":
+        _task_scope(session, row.workspace_id, row.project_id, row.task_id)
+    return intent
+
+
+class DatabaseCredentialAuthority:
+    """No secret retrieval or minting; this is the current durable scope check."""
+    def __init__(self, factory):
+        self.factory = factory
+
+    def authorize_intent(self, intent: CredentialIntent) -> None:
+        with self.factory() as session:
+            revalidate_credential_intent(session, intent)
+
+
 def _view(row):
     return {"id": row.id, "client_id": row.client_id, "subject": row.subject,
             "service_principal_id": row.service_principal_id, "audience": row.audience,
@@ -222,6 +256,18 @@ def register_service_identity_routes(app: FastAPI, security):
         with security.factory.begin() as session:
             lock_membership_workspace(session, workspace_id)
             require_membership_admin(session, security, workspace_id, request)
+            digest = hashlib.sha256(json.dumps(payload.model_dump(mode="json", exclude={"request_id"}),
+                ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            previous = session.scalar(select(ServiceGrantRow).where(ServiceGrantRow.workspace_id == workspace_id,
+                ServiceGrantRow.request_id == str(payload.request_id)))
+            if previous:
+                if previous.request_sha256 != digest:
+                    raise HTTPException(409, "Request ID already used for a different service grant")
+                return _view(previous)
+            if session.scalar(select(func.count()).select_from(ServiceGrantRow).where(
+                    ServiceGrantRow.workspace_id == workspace_id, ServiceGrantRow.enabled.is_(True),
+                    ServiceGrantRow.expires_at > int(time.time()))) >= 100:
+                raise HTTPException(409, "Active service grant limit reached")
             if session.get(WorkspaceMemberRow, (workspace_id, principal_id(security.settings.issuer, payload.subject))):
                 raise HTTPException(409, "Subject already has a human grant")
             project_id = str(payload.project_id) if payload.project_id else None
@@ -229,7 +275,8 @@ def register_service_identity_routes(app: FastAPI, security):
             if project_id:
                 _task_scope(session, workspace_id, project_id, task_id)
             now = int(time.time())
-            row = ServiceGrantRow(id=str(uuid4()), workspace_id=workspace_id, issuer=security.settings.issuer,
+            row = ServiceGrantRow(id=str(uuid4()), workspace_id=workspace_id,
+                request_id=str(payload.request_id), request_sha256=digest, issuer=security.settings.issuer,
                 client_id=payload.client_id, subject=payload.subject, audience=security.settings.service_audience,
                 service_principal_id=service_principal_id(security.settings.issuer, payload.client_id, payload.subject),
                 operation=payload.operation, project_id=project_id, task_id=task_id, purpose=payload.purpose,
@@ -263,8 +310,9 @@ def register_service_identity_routes(app: FastAPI, security):
     def service_workspace(workspace_id: str, grant_id: UUID, request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with security.factory() as session:
-            current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
-                                   "workspace.metadata.read")
+            intent = current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
+                                            "workspace.metadata.read")
+            revalidate_credential_intent(session, intent)
             row = session.get(WorkspaceRow, workspace_id, populate_existing=True)
             return {"id": row.id, "version": row.version, "status": "active"}
 
@@ -273,7 +321,8 @@ def register_service_identity_routes(app: FastAPI, security):
                      request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with security.factory() as session:
-            current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
+            intent = current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
                 "project.task.read", project_id=str(project_id), task_id=str(task_id))
+            revalidate_credential_intent(session, intent)
             task = _task_scope(session, workspace_id, str(project_id), str(task_id))
             return {"id": task.id, "project_id": str(project_id), "state": task.state, "version": task.version}

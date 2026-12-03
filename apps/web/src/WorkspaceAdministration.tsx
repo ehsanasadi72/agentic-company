@@ -4,6 +4,7 @@ import {api, type MemberRole, type OperationsSnapshot, type WorkspaceAudit, type
 import './WorkspaceAdministration.css';
 import WorkspaceInvitations from './WorkspaceInvitations';
 import IdentityMappingPreview from './IdentityMappingPreview';
+import ServiceIdentityPanel from './ServiceIdentityPanel';
 
 const roles: {value:MemberRole; label:string; access:string}[] = [
   {value:'viewer',label:'Viewer',access:'Read workspace work and available evidence.'},
@@ -17,6 +18,10 @@ const auditActions = [
   ['invitation_create', 'Invitation created'],
   ['invitation_revoke', 'Invitation revoked'],
   ['invitation_accept', 'Invitation accepted'],
+  ['identity_mapping_activate', 'Identity mapping revision activated'],
+  ['identity_managed_block', 'Managed identity block changed'],
+  ['identity_service_grant', 'Service grant created'],
+  ['identity_service_revoke', 'Service grant revoked'],
   ['access_denied', 'Access denied'],
   ['credential_profile_denied', 'Credential access denied'],
   ['authorized_mutation', 'Authorized change requested'],
@@ -172,6 +177,7 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
     </section>
     {oidc?<>
       <IdentityMappingPreview workspaceId={workspaceId}/>
+      <ServiceIdentityPanel workspaceId={workspaceId}/>
       <section aria-labelledby="workspace-members-heading"><h3 id="workspace-members-heading">Workspace members</h3>
         <p>Your effective role is <strong>{roles.find(option=>option.value===currentRole)?.label??currentRole}</strong>.</p>
         <form className="workspace-member-form" onSubmit={event=>{

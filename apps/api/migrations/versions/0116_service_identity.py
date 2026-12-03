@@ -12,6 +12,8 @@ def upgrade() -> None:
     op.create_table("identity_service_grants",
         sa.Column("id", sa.String(36), primary_key=True),
         sa.Column("workspace_id", sa.String(36), sa.ForeignKey("workspaces.id"), nullable=False),
+        sa.Column("request_id", sa.String(36), nullable=False),
+        sa.Column("request_sha256", sa.String(64), nullable=False),
         sa.Column("issuer", sa.String(512), nullable=False),
         sa.Column("client_id", sa.String(120), nullable=False),
         sa.Column("subject", sa.String(255), nullable=False),
@@ -26,6 +28,7 @@ def upgrade() -> None:
         sa.Column("created_by", sa.String(64), nullable=False),
         sa.Column("created_at", sa.BigInteger(), nullable=False),
         sa.Column("expires_at", sa.BigInteger(), nullable=False),
+        sa.UniqueConstraint("workspace_id", "request_id", name="uq_service_grant_request"),
         sa.ForeignKeyConstraint(["workspace_id", "project_id"], ["projects.workspace_id", "projects.id"], name="fk_service_grant_project"),
         sa.ForeignKeyConstraint(["workspace_id", "task_id"], ["mission_tasks.workspace_id", "mission_tasks.id"], name="fk_service_grant_task"),
         sa.CheckConstraint("(operation = 'workspace.metadata.read' AND project_id IS NULL AND task_id IS NULL) OR "

@@ -196,7 +196,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
         _column_privileges(cursor, "task_qa_jobs", "UPDATE", {"state": True, "version": True, "receipt_run_id": False})
         _column_privileges(cursor, "identity_service_grants", "UPDATE", {"enabled": True, "version": True,
             "issuer": False, "client_id": False, "subject": False, "operation": False, "audience": False,
-            "expires_at": False, "project_id": False, "task_id": False})
+            "expires_at": False, "project_id": False, "task_id": False,
+            "request_id": False, "request_sha256": False})
         cursor.execute("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public'")
         for (sequence,) in cursor.fetchall():
             cursor.execute("SELECT has_sequence_privilege(current_user, %s, 'USAGE')", (sequence,))

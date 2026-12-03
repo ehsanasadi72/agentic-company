@@ -725,11 +725,17 @@ export type WorkSearchResults = {
   knowledge_available:boolean;
   documents: {id:string; task_id:string|null; mission_id:string; title:string; filename:string; revision:number; content_sha256:string; artifact_id:string}[];
 };
+export type ServiceGrant = {id:string;client_id:string;subject:string;service_principal_id:string;audience:string;operation:"workspace.metadata.read"|"project.task.read";project_id:string|null;task_id:string|null;purpose:string;version:number;enabled:boolean;created_at:number;expires_at:number;expired:boolean};
+export type ServiceGrantPage = {audience:string;scope:string;token_max_seconds:number;items:ServiceGrant[];next_cursor:string|null};
+export type ServiceGrantCreate = {request_id:string;client_id:string;subject:string;operation:ServiceGrant["operation"];project_id:string|null;task_id:string|null;purpose:string;expires_in_seconds:number};
 export type ManagedMappingConfig = {issuer:string;version:number;enabled:boolean;rules:unknown[];proposal_sha256:string|null;supported_managed_roles:string[];freshness_seconds:number};
 export type ManagedMember = {principal_id:string;source:"managed";manual_role:MemberRole|null;policy_version:number|null;expires_at:number|null;eligible_lease:boolean;blocked:boolean;block_version:number};
 export type ManagedMemberPage = {items:ManagedMember[];next_cursor:string|null};
 export type IdentityMappingPreviewResult = {version:number;proposal_sha256:string;outcome:"denied"|"conflict"|"matched"|"unmapped";proposed_role:MemberRole|null;matched_rule_indexes:number[];authoritative:false;applied:false};
 export const api = {
+  serviceGrants: (wid:string,after?:string) => request<ServiceGrantPage>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants${after?"?after="+encodeURIComponent(after):""}`),
+  createServiceGrant: (wid:string,payload:ServiceGrantCreate) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants`,{method:"POST",body:JSON.stringify(payload)}),
+  revokeServiceGrant: (wid:string,id:string,version:number) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants/${encodeURIComponent(id)}/revoke`,{method:"POST",body:JSON.stringify({expected_version:version})}),
   managedMapping: (wid:string) => request<ManagedMappingConfig>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`),
   activateManagedMapping: (wid:string,payload:unknown) => request<{version:number;enabled:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`,{method:"PUT",body:JSON.stringify(payload)}),
   managedMembers: (wid:string,after?:string) => request<ManagedMemberPage>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members${after?"?after="+encodeURIComponent(after):""}`),
