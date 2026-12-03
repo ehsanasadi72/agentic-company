@@ -108,8 +108,9 @@ class Repository:
         else:
             previous = self.oid(expected_head)
             self.proof(previous)  # Never discard unrelated Git files.
-        current = self.call("show-ref", "--verify", "--hash", REF, allow_missing=True)
-        if (current.decode("ascii").strip() if current else "0" * self.width) != previous:
+        refs = self.call("for-each-ref", "--format=%(refname) %(objectname)", REF).decode("ascii").splitlines()
+        exact = [line.split(" ", 1)[1] for line in refs if line.startswith(REF + " ")]
+        if len(exact) > 1 or (exact[0] if exact else "0" * self.width) != previous:
             raise BridgeError("Bridge ref diverged; inspect current head")
         blob = self.oid(self.call("hash-object", "-w", "--stdin", data=manifest).decode("ascii").strip())
         tree = self.oid(self.call("mktree", data=f"100644 blob {blob}\t{FILENAME}\n".encode()).decode("ascii").strip())
