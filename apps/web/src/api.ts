@@ -41,11 +41,12 @@ export type StoreSite = {id:string; slug:string; name:string; status:'active'|'a
 export type ExternalOperationProposal = {
   request_id:string; site_id:string; environment_id:string; expected_environment_version:number;
   resource_id:string; expected_revision:number; label:string;
+  tool_key?:'draft.label.set'|'draft.summary.set';
 };
 export type ExternalOperation = {
   id:string; state:'proposed'|'queued'|'dispatching'|'verified'|'blocked'|'unknown';
   origin:string; environment_id:string; environment_version:number; resource_id:string;
-  label:string; expected_revision:number; version:number; proposal_sha256:string; error_code:string|null;
+  label:string; tool_key?:'draft.label.set'|'draft.summary.set'; expected_revision:number; version:number; proposal_sha256:string; error_code:string|null;
   applied_revision:number|null; observed_revision:number|null; receipt_sha256:string|null;
   reconcile_attempts:number; next_check_at:string|null;
 };

@@ -19,6 +19,7 @@ export default function ProjectExternalOperations({ workspaceId, projectId, arch
     const [resourceId, setResourceId] = useState('');
     const [revision, setRevision] = useState('');
     const [label, setLabel] = useState('');
+    const [effect,setEffect]=useState<'draft.label.set'|'draft.summary.set'>('draft.label.set');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [loaded, setLoaded] = useState(false);
@@ -51,7 +52,7 @@ export default function ProjectExternalOperations({ workspaceId, projectId, arch
         if (!target || !uuid.test(resourceId) || !label.trim() || !Number.isInteger(Number(revision)) ||
             Number(revision) < 1 || Number(revision) >= 2147483647) return;
         const body = {site_id:target.siteId, environment_id:target.id, expected_environment_version:target.version,
-            resource_id:resourceId, expected_revision:Number(revision), label:label.trim()};
+            resource_id:resourceId, expected_revision:Number(revision), label:label.trim(), tool_key:effect};
         const intent = JSON.stringify(body);
         const key = pending.current?.intent === intent ? pending.current.key : crypto.randomUUID();
         pending.current = { intent, key };
@@ -88,10 +89,12 @@ export default function ProjectExternalOperations({ workspaceId, projectId, arch
                 onChange={event => setResourceId(event.target.value)}/></label>
             <label>Current draft revision <input type="number" min={1} max={2147483646} required value={revision}
                 onChange={event => setRevision(event.target.value)}/></label>
-            <label>New draft label <input value={label} maxLength={160} required
+            <label>Operation <select value={effect} disabled={busy} onChange={event=>{setEffect(event.target.value as typeof effect);setLabel('');pending.current=null;}}><option value="draft.label.set">Set draft label</option><option value="draft.summary.set">Set draft summary</option></select></label>
+            <p className="quiet">Summary updates require a separately provisioned Staging target. Neither operation publishes the draft.</p>
+            <label>{effect==='draft.summary.set'?'New draft summary':'New draft label'} <input value={label} maxLength={160} required
                 onChange={event => setLabel(event.target.value)}/></label>
             <button type="submit" disabled={busy || !target || !uuid.test(resourceId) || !label.trim()}>
-                Propose label change
+                Propose {effect==='draft.summary.set'?'summary':'label'} change
             </button>
         </ActionForm>}
         {loaded && !operations.length && <p>No external operations recorded.</p>}
@@ -99,7 +102,7 @@ export default function ProjectExternalOperations({ workspaceId, projectId, arch
             <h4>{labels[operation.state]}</h4>
             <p>{operation.origin} · Environment version {operation.environment_version}</p>
             <p>Draft <code>{operation.resource_id}</code> · Expected revision {operation.expected_revision}</p>
-            <p>New label <strong dir="auto">{operation.label}</strong></p>
+            <p>{operation.tool_key==='draft.summary.set'?'New summary':'New label'} <strong dir="auto">{operation.label}</strong></p>
             {operation.error_code && <small>{operation.error_code}</small>}
             {operation.receipt_sha256 && <details>
                 <summary>Readback receipt</summary>
