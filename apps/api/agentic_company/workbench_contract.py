@@ -187,7 +187,8 @@ def verify_signed_result(payload, manifest, manifest_sha, source, public_key):
     if receipt["capability"] == "terminal.inspect":
         if len(artifact) > 1024:
             raise ValueError("Metadata limit")
-        observed = json.loads(artifact)
+        from agentic_company.agent_revision_codec import _strict_pairs, _invalid_constant
+        observed = json.loads(artifact, object_pairs_hook=_strict_pairs, parse_constant=_invalid_constant)
         text = source.decode("utf-8")
         expected_metadata = {"command": "inspect_text_v1", "source_sha256": sha(source),
                              "bytes": len(source),

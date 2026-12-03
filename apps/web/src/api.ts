@@ -227,6 +227,7 @@ export type RunInspection = {id:string;state:string;turn_state:string;blocked_re
   usage_steps:[number,number][];
   prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
   configuration_pin?:{sha256:string;identity:{agent:ResourceRevisionRef;skills:ResourceRevisionRef[];configuration_sha256:string;skill_pins_sha256:string}}|null;
+  workbench_jobs_href?:string;
   reservation:({state:string;source:'administrator_declared_price'|UnknownChargeSource} & ReservationAmounts)|null;
   unknown_close:({created_at:string} & ChargeAmounts)|null;
   tool_calls:{id:string;tool_key:string;state:string;created_at:string;
@@ -234,6 +235,9 @@ export type RunInspection = {id:string;state:string;turn_state:string;blocked_re
       {kind:'repository';revision_sha:string}|{kind:'knowledge';revision:number}|
       {kind:'catalog';sku:string;status:'found'|'not_found';environment_id:string;report_sha256:string}}[];
   tool_calls_truncated:boolean};
+export type WorkbenchTarget = {capability:'terminal.inspect'|'browser.screenshot';artifact_id:string;source_sha256:string;image_id:string};
+export type WorkbenchJob = {id:string;state:string;run_id?:string;capability?:WorkbenchTarget['capability'];manifest_sha256?:string;source_sha256?:string;receipt_sha256?:string|null;receipt?:{error_code:string|null;artifact:{name:string;sha256:string;size_bytes:number}|null}|null;model_tool_invocation:false};
+export type WorkbenchJobList = {run_id:string;items:WorkbenchJob[];truncated:boolean;eligible_grants:{id:string;version:number;target:WorkbenchTarget;remaining_calls:number}[];blocker:string|null};
 export type RunHistoryAttempt = {id:string;version:number;state:string;created_at:string;resume_from_run_id:string|null;resume_checkpoint_sha256:string|null;configuration_sha256:string;price_revision_id:string|null;capacity_revision_id:string|null;input_tokens_used:number|null;output_tokens_used:number|null;model_calls:ModelCallEvidence[];reservation:RunInspection["reservation"];historical_only:true;replay_available:false;reproduction_available:false};
 export type RunHistory = {schema_version:1;current_run_id:string;attempts:RunHistoryAttempt[];historical_only:true;replay_available:false;reproduction_available:false};
 export type RunHistoryEventPage = {run_id:string;items:{cursor:number;run_id:string;run_version:number;state:string;reason:string|null;occurred_at:string}[];next_cursor:number|null;history_complete:boolean;historical_only:true};
@@ -1061,6 +1065,9 @@ export const api = {
   }),
   conversationTurns: (wid: string, cid: string, after?: string, signal?: AbortSignal) => request<{items: ConversationTurn[]; next_cursor: string | null}>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns${after ? '?after=' + encodeURIComponent(after) : ''}`, {signal}),
   inspectConversationRun: (wid:string,cid:string,tid:string) => request<RunInspection>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run`),
+  workbenchJobs: (wid:string,cid:string,tid:string) => request<WorkbenchJobList>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/workbench-jobs`),
+  workbenchQueue: (wid:string,cid:string,tid:string,body:{request_id:string;grant_id:string;expected_grant_version:number;expected_run_id:string;confirm_offline_runner_transfer:true}) => request<WorkbenchJob>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/workbench-jobs`,{method:'POST',body:JSON.stringify(body)}),
+  workbenchResult: (wid:string,id:string,body:unknown) => request<WorkbenchJob>(`/workspaces/${encodeURIComponent(wid)}/workbench-jobs/${encodeURIComponent(id)}/result`,{method:'POST',body:JSON.stringify(body)}),
   cancelConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
     `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/cancel`,
     {method:'POST'}),

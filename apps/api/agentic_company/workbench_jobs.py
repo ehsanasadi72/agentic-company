@@ -18,7 +18,7 @@ from sqlalchemy import select
 from agentic_company.agent_revision_codec import canonical_json
 from agentic_company.config_repository import write_actor
 from agentic_company.conversations import principal
-from agentic_company.db import AgentProfileRow, WorkspaceRow
+from agentic_company.db import AgentProfileRow, ConversationRow, WorkspaceRow
 from agentic_company.project_scope_models import ProjectConversationRow, ProjectRunRow
 from agentic_company.run_inspection import _private_run
 from agentic_company.tool_models import ToolGrantRow
@@ -60,8 +60,11 @@ def _grant(session, wid, run, gid, version, actor, *, lock=False):
 
 def _run(session, wid, cid, tid, actor):
     _, run = _private_run(session, wid, cid, tid, actor)
+    conversation = session.get(ConversationRow, cid, populate_existing=True)
     # First profile is limited to private, non-Project native conversation work.
-    if (session.get(ProjectRunRow, run.id) is not None
+    if (not conversation or conversation.test_agent_version is not None
+            or conversation.agent_id != run.agent_id
+            or session.get(ProjectRunRow, run.id) is not None
             or session.get(ProjectConversationRow, cid) is not None
             or run.state not in ("completed", "paused")):
         raise HTTPException(409, "WORKBENCH_REQUIRES_SETTLED_OR_PAUSED_UNSCOPED_RUN")
@@ -188,16 +191,40 @@ def register_workbench_routes(app, factory):
             _, run = _private_run(session, workspace_id, conversation_id, turn_id, actor)
             rows = session.scalars(select(WorkbenchJobRow).where(
                 WorkbenchJobRow.workspace_id == workspace_id, WorkbenchJobRow.run_id == run.id,
-                WorkbenchJobRow.owner == actor).order_by(WorkbenchJobRow.created_at.desc(), WorkbenchJobRow.id).limit(51)).all()
+                WorkbenchJobRow.owner == actor).order_by(WorkbenchJobRow.created_at.desc(), WorkbenchJobRow.id).limit(11)).all()
             items = []
-            for row in rows[:50]:
+            for row in rows[:10]:
                 try:
                     current, manifest, key, source = _current(session, workspace_id, row.id, actor)
                     items.append(_view(current, manifest, _result(session, current, manifest, key, source)))
                 except HTTPException:
                     # Do not expose stale source/receipt metadata after revocation.
                     items.append({"id": row.id, "state": "unavailable", "model_tool_invocation": False})
-            return {"items": items, "truncated": len(rows) > 50}
+            eligible = []
+            security = request.app.state.security
+            role = security.role(workspace_id, request.state.principal) if security.enabled else "admin"
+            blocked = None
+            try:
+                current_run = _run(session, workspace_id, conversation_id, turn_id, actor)
+                if role in ("editor", "admin"):
+                    grants = session.scalars(select(ToolGrantRow).where(
+                        ToolGrantRow.workspace_id == workspace_id, ToolGrantRow.agent_id == current_run.agent_id,
+                        ToolGrantRow.tool_key == "workbench.fixed", ToolGrantRow.state == "active",
+                        ToolGrantRow.used_calls < ToolGrantRow.max_calls,
+                        ToolGrantRow.expires_at > datetime.now(timezone.utc)
+                    ).order_by(ToolGrantRow.created_at.desc()).limit(20)).all()
+                    for grant in grants:
+                        try:
+                            _, target, _, _, _ = _grant(session, workspace_id, current_run, grant.id, grant.version, actor)
+                            eligible.append({"id": grant.id, "version": grant.version,
+                                             "target": target.model_dump(mode="json"),
+                                             "remaining_calls": grant.max_calls - grant.used_calls})
+                        except HTTPException:
+                            continue
+            except HTTPException as error:
+                blocked = str(error.detail)
+            return {"run_id": run.id, "items": items, "truncated": len(rows) > 10,
+                    "eligible_grants": eligible, "blocker": blocked}
 
     @app.get(job_path)
     def inspect(workspace_id: str, job_id: UUID, request: Request, response: Response):
@@ -209,6 +236,7 @@ def register_workbench_routes(app, factory):
     @app.get(job_path + "/bundle")
     def bundle(workspace_id: str, job_id: UUID, request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Disposition"] = 'attachment; filename="workbench-job.json"'
         with factory() as session:
             row, manifest, key, source = _current(session, workspace_id, str(job_id), principal(request))
             if session.get(WorkbenchJobResultRow, (workspace_id, row.id)):
