@@ -136,7 +136,7 @@ export type ProjectCheckout = {checkout_id:string; revision_sha:string; enabled:
 export type ProjectExecution = {can_execute:boolean; own_executor:ProjectExecutor|null; budget_configured:boolean;
   checkouts:ProjectCheckout[]; has_more_checkouts:boolean};
 export type Conversation = {id: string; workspace_id: string; title: string; agent_id: string | null; visibility: 'private'; response_available: boolean; created_at: string;
-  project_id?:string; checkout_id?:string|null; checkout_revision_sha?:string|null; assistant_mode?:boolean};
+  project_id?:string; checkout_id?:string|null; checkout_revision_sha?:string|null; assistant_mode?:boolean; test_agent_version?:number|null};
 export type MessageAttachmentRef = {artifact_id:string;sha256:string};
 export type MessageAttachment = {artifact_id:string;available:true;filename:string;media_type:string;size_bytes:number}|
   {artifact_id:string;available:false};
@@ -1020,7 +1020,7 @@ export const api = {
       `/workspaces/${encodeURIComponent(wid)}/conversations${query.size ? '?' + query : ''}`);
   },
   conversation: (wid: string, cid: string) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}`),
-  createConversation: (wid: string, body: {request_id: string; title: string; agent_id: string | null; project_id?: string; checkout_id?: string}) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations`, {method:'POST', body:JSON.stringify(body)}),
+  createConversation: (wid: string, body: {request_id: string; title: string; agent_id: string | null; project_id?: string; checkout_id?: string; test_agent_version?:number}) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations`, {method:'POST', body:JSON.stringify(body)}),
   conversationMessages: (wid: string, cid: string, after?: number) => request<{items: ConversationMessage[]; next_cursor: number | null}>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages${after ? '?after=' + after : ''}`),
   createConversationMessage: (wid: string, cid: string, body: {request_id: string; content: string;attachments?:MessageAttachmentRef[]}) => request<ConversationMessage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages`, {method:'POST', body:JSON.stringify(body)}),
   agentModelPresets: (wid:string,aid:string) => request<{

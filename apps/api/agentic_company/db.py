@@ -148,6 +148,7 @@ class ConversationRow(Base):
     agent_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     next_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     assistant_mode: Mapped[bool] = mapped_column(default=False, server_default=false(), nullable=False)
+    test_agent_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 

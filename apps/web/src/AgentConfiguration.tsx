@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import AgentTestSession from './AgentTestSession';
 import ToolGrantsPanel from './ToolGrantsPanel';
 import AgentModelAssignment from './AgentModelAssignment';
 import AgentKnowledgePolicyPanel from './AgentKnowledgePolicyPanel';
@@ -37,6 +38,7 @@ export default function AgentConfiguration({workspaceId, agent, binding, skills,
   const readiness = binding?.consultation_readiness;
   const assigned = [...new Set(agent.skills)];
   return <div className="ux-agent-detail-grid">
+    <UiPanel><h3>Role and capability</h3><p dir="auto">{agent.role}</p><p>Saved profile v{agent.version} · {agent.enabled?"Enabled":"Disabled"}</p><p dir="auto">{agent.capabilities.join(" · ") || "No capabilities declared"}</p><p>Profile capability labels are not execution permissions.</p></UiPanel>
     <UiPanel>
       <h3>Model</h3>
       {binding?.model_id && <p><code dir="ltr">{binding.model_id}</code></p>}
@@ -82,6 +84,7 @@ export default function AgentConfiguration({workspaceId, agent, binding, skills,
         <ToolGrantsPanel workspaceId={workspaceId} agents={[agent]} onChange={onRefresh}/>
       </details>}
     </UiPanel>
+    <UiPanel><h3>Test session</h3><AgentTestSession workspaceId={workspaceId} agent={agent}/></UiPanel>
     <button className="ux-agent-config-refresh" type="button" onClick={onRefresh}>Refresh configuration</button>
   </div>;
 }

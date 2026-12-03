@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type OrgAgent, type OrgTeam, type OrgTemplate, type OrgTemplatePreview, type OrgRelation, type OrgCollaboration, type Mission, type SkillSummary, type WorkInboxSummary } from './api';
 import SkillBuilderPanel from './SkillBuilderPanel';
 import ToolGrantsPanel from './ToolGrantsPanel';
-import { agentConfigurationPath, agentPath, newAgentConversationPath } from './routes';
+import { agentConfigurationPath, agentPath, newAgentConversationPath, workspacePath } from './routes';
+import ActionReadiness from './ui/ActionReadiness';
 import TeamStructureExplorer from './TeamStructureExplorer';
 import TeamCollaboration from './TeamCollaboration';
 import TeamTemplateFiles from './TeamTemplateFiles';
@@ -158,7 +159,7 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
         {!loaded && !error && <p role="status">Loading profiles…</p>}
         {!loaded && error && <p>Profiles are unavailable. Refresh activity to try again.</p>}
         {loaded && error && <p role="status">Showing the last loaded profiles; information may be out of date.</p>}
-        {loaded && !agents.length && <p>No Agent profiles have been created in this workspace.</p>}
+        {loaded && !agents.length && <p>No Agent profiles have been created. <a href={workspacePath(workspaceId,"tasks")}>Continue with manual Work</a> or create a profile when needed.</p>}
         <div className="organization-agent-grid">{agents.map(agent => {
                 const memberships = teams.filter(team => team.member_ids.includes(agent.id));
                 const chatPath = newAgentConversationPath(workspaceId, agent.id);
@@ -168,6 +169,8 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
                     navigate(agentPath(workspaceId, agent.id));
                 } }}>{agent.name}</a></strong><small>{agent.role}</small></span>
               <span className="organization-agent-state">{agent.enabled ? 'Profile enabled' : 'Profile disabled'}</span></div>
+            <p dir="auto">{agent.capabilities.length?agent.capabilities.join(" · "):"No capabilities declared"}</p>
+            {agent.enabled&&<details><summary>Check current response readiness</summary><ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{agent_id:agent.id}}/></details>}
             <AgentWorkSummary summary={agentWorkSummary} agentId={agent.id} loading={agentWorkLoading}/>
             <div className="organization-agent-actions">{agent.enabled && <a href={chatPath} onClick={event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                     event.preventDefault();
@@ -190,7 +193,7 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
           </article>;
             })}</div>
       </section>}
-      {loaded && agents.length > 0 && <TeamStructureExplorer workspaceId={workspaceId} agents={agents} teams={teams} relations={relations} stale={!!error} navigate={navigate}/>}
+      {loaded && agents.length > 0 && <details><summary>Explore configured team structure</summary><p>Configured relationships are not recorded execution or collaboration.</p><TeamStructureExplorer workspaceId={workspaceId} agents={agents} teams={teams} relations={relations} stale={!!error} navigate={navigate}/></details>}
       {loaded && agents.length > 0 && <TeamCollaboration workspaceId={workspaceId} agents={agents} relations={relations} requests={requests} navigate={navigate}/>}
       {!teams.length && <div className="organization-templates">
         {templates.filter(t => t.builtin).map(template => (<ActionButton permission="manage" type="button" key={template.id} disabled={busy} onClick={() => void reviewTemplate(template.id)}>

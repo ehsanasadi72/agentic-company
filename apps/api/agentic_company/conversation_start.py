@@ -112,6 +112,13 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
+            if conversation.test_agent_version is not None:
+                if (payload.output_tokens is None or payload.output_tokens > 256 or not payload.expected_context_sha256 or
+                        payload.model_preset != "default" or payload.selected_references or payload.tool_grant_id or
+                        payload.tool_grant_ids or payload.confirm_image_manifest_sha256 or payload.prepare_repair_plan or
+                        payload.save_proposed_task or payload.start_repair_after_scope or
+                        turn.blocked_reason == "RUN_PAUSED"):
+                    raise HTTPException(409, "Agent test requires one bounded quoted response without tools or references")
             work_kind = "repair" if payload.prepare_repair_plan else "task" if payload.save_proposed_task else None
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
                     or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
