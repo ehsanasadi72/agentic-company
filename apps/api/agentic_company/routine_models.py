@@ -75,3 +75,51 @@ class RoutineEventRow(Base):
     request_id: Mapped[str] = mapped_column(String(36), nullable=False)
     request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class RoutineOccurrenceRow(Base):
+    """Deduplicated immutable occurrence intent, not an execution admission."""
+    __tablename__ = "routine_occurrences"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "source", "event_id", name="uq_routine_occurrence_event"),
+        ForeignKeyConstraint(["workspace_id", "routine_id", "routine_version"],
+            ["routine_versions.workspace_id", "routine_versions.routine_id", "routine_versions.version"]),
+        CheckConstraint("trigger_kind IN ('schedule', 'event')", name="ck_routine_occurrence_trigger"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    routine_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    routine_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    routine_generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    version_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    source: Mapped[str] = mapped_column(String(96), nullable=False)
+    event_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    payload_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    trigger_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class AttentionPreferenceEventRow(Base):
+    __tablename__ = "attention_preference_events"
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    principal_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    generation: Mapped[int] = mapped_column(Integer, primary_key=True)
+    show_optional: Mapped[bool] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    __table_args__ = (
+        ForeignKeyConstraint(["workspace_id"], ["workspaces.id"]),
+        CheckConstraint("generation >= 1", name="ck_attention_pref_generation"),
+    )
+
+
+class RoutineAttentionReadRow(Base):
+    __tablename__ = "routine_attention_reads"
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    principal_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    routine_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    cue: Mapped[str] = mapped_column(String(64), primary_key=True)
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    __table_args__ = (
+        ForeignKeyConstraint(["workspace_id", "routine_id"], ["routines.workspace_id", "routines.id"]),
+    )
