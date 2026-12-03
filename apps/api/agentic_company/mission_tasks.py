@@ -1088,7 +1088,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 workspace_id=wid, mission_id=mid, task_id=tid,
                 collaboration_id=relation.id,
                 delegation_return_id=payload.delegation_return_id,
-                review_version=feedback.version if feedback else None, state="waiting"))
+                review_version=feedback.version if feedback else None, state="waiting", context_packet_version=1))
             event(session, task, "consultation_queued", task.state)
             try:
                 session.commit()

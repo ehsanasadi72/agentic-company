@@ -8,6 +8,7 @@ from uuid import uuid4
 from sqlalchemy import select, text, update
 
 from agentic_company.advisory_payload import advisory_messages_sha256
+from agentic_company.task_context_packet import checked_handoff_packet, check_current_handoff_packet, packet_json, packet_suffix, text_sha256
 from agentic_company.chat_admission import admission_for_agent
 from agentic_company.collaboration_graph import AdvisoryAnswer
 from agentic_company.db import (AdvisoryModelHandoffRow, CollaborationRequestRow, CollaborationRunRow,
@@ -30,15 +31,19 @@ MAX_PROVIDER_SECONDS = 30
 LOG = logging.getLogger(__name__)
 
 
-def write_intent(session, run, agent_id, agent_version, messages, expires_at):
+def write_intent(session, run, agent_id, agent_version, messages, expires_at, *, task_context=None):
     raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":"))
     if len(raw.encode("utf-8")) > MAX_ADVISORY_MESSAGE_BYTES:
         raise RuntimeError("ADVISORY_CONTEXT_LIMIT")
+    packet_raw = packet_json(task_context) if task_context is not None else None
+    if task_context is not None and not messages[-1]["content"].endswith(packet_suffix(task_context)):
+        raise RuntimeError("ADVISORY_CONTEXT_CHANGED")
     # Core INSERT uses only the limited submission columns granted to Advisory.
     session.execute(AdvisoryModelHandoffRow.__table__.insert().values(
         id=run.claim_token, workspace_id=run.workspace_id, collaboration_id=run.collaboration_id,
         agent_id=agent_id, agent_version=agent_version, payload_sha256=advisory_messages_sha256(messages),
-        messages_json=raw, expires_at=expires_at))
+        messages_json=raw, expires_at=expires_at, task_context_json=packet_raw,
+        task_context_sha256=text_sha256(packet_raw) if packet_raw is not None else None))
 
 
 def close_before_send(session, workspace_id, collaboration_id, token):
@@ -69,7 +74,10 @@ def _messages(row):
                 for role, item in zip(("system", "user"), messages, strict=True)) or
                 advisory_messages_sha256(messages) != row.payload_sha256):
             raise ValueError()
-    except (ValueError, RecursionError):
+        packet = checked_handoff_packet(row)
+        if packet is not None and not messages[-1]["content"].endswith(packet_suffix(packet)):
+            raise ValueError()
+    except (ValueError, TypeError, RecursionError, UnicodeError):
         raise ModelRunError("ADVISORY_CONTEXT_INVALID") from None
     return raw, messages
 
@@ -100,6 +108,10 @@ def _reserve(session, row, admission, config, *, secured):
             consultation.state != "pending" or consultation.to_agent_id != row.agent_id or not claim or
             claim.workspace_id != row.workspace_id or claim.state != "running" or claim.claim_token != row.id):
         raise ModelRunError("ADVISORY_CLAIM_STALE")
+    try:
+        check_current_handoff_packet(session, row, consultation)
+    except ValueError:
+        raise ModelRunError("TASK_CONTEXT_PACKET_CHANGED") from None
     binding = validate_advisory_project(session, consultation, secured=secured)
     run = prepare_priced_model_run(session, row.workspace_id, row.id, row.agent_id,
                                    admission.input_token_bound, admission.output_token_bound,
