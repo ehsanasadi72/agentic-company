@@ -8,7 +8,7 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M0 — Foundation | 14 | 5 | 8 | 1 | 0 | 92.9% | 35.7% |
 | M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 | 90.9% | 18.2% |
-| M2 — Verified Execution | 36 | 1 | 33 | 2 | 0 | 94.4% | 2.8% |
+| M2 — Verified Execution | 36 | 1 | 34 | 1 | 0 | 97.2% | 2.8% |
 | M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 | 89.5% | 0.0% |
 | M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
 | M5 — Workspace GitOps | 18 | 0 | 16 | 0 | 2 | 88.9% | 0.0% |
@@ -16,11 +16,11 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 | 0.0% | 0.0% |
 | M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 | 0.0% | 0.0% |
 | M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
-| **Total** | 171 | 8 | 95 | 34 | 34 | 60.2% | 4.7% |
+| **Total** | 171 | 8 | 96 | 33 | 34 | 60.8% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **103/171 (60.2%)**. No new acceptance is claimed.
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **104/171 (60.8%)**. No new acceptance is claimed.
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
-- M2: **34/36** cards started or accepted (94.4% coverage, not implementation completion). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds substantive source work across six previously unstarted UX cards: native Assistant labels/layout, Work/Attention return context, task form and access fencing, Mission navigation, and exact review revision/control/evidence binding. TOOL-02 Workbench integration and GATE-02 remain unstarted; partially implemented cards retain their open scope and Codex acceptance.
+- M2: **35/36** cards started or accepted (97.2% canonical; 35/35 implementation-bearing cards, excluding GATE-02). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds Work/Assistant/Mission and review continuity. [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) adds a durable human-associated native Run Workbench job/receipt bridge, exact artifact/image/grant pins and a separate operator runner. Automatic model invocation and wider native integration remain open. No new acceptance is claimed.
 - M3: **17/19** cards started. PR #57 adds exact document navigation from Work search. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.
 - M4: **13/15** cards started (86.7% canonical; 13/13 implementation-bearing cards, excluding GATE-04 and AUTO-06 verification). [PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65) adds occurrence, attention, Workbench, MCP and multi-file source work. [PR #66](https://github.com/ehsanasadi72/agentic-company/pull/66) adds a second reviewed conditional Staging draft field operation. Full native integration, scheduled dispatch, provider verification and acceptance remain open.
 - M5: **16/18** cards started (88.9% canonical; 16/16 implementation-bearing cards, excluding E-GATE-01/02). [PR #64](https://github.com/ehsanasadi72/agentic-company/pull/64) adds release candidates, provenance and portable reference manifests. [PR #67](https://github.com/ehsanasadi72/agentic-company/pull/67) adds a dedicated offline local Git bridge, verified object proof, native preview and unprotected-branch import. Runtime activation, cross-workspace content portability, wider resource coverage and acceptance remain incomplete.

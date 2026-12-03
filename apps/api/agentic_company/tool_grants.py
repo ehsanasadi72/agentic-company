@@ -20,13 +20,14 @@ from agentic_company.tool_registry import (APPROVED_HTTP_READ, KNOWLEDGE_READ_KE
                                     approved_http_urls, granted_checkout_snapshot, public_tools)
 from agentic_company.woo_catalog import CatalogTarget, agent_catalog_origin
 from agentic_company.mcp_read_invocation import McpReadTarget, current_mcp_target
+from agentic_company.workbench_contract import WorkbenchTarget, checked_source, checked_runner
 
 
 class GrantCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: UUID
     tool_key: Literal["knowledge.search", "knowledge.artifact_excerpt", "http.read", "repository.inspect",
-                      "woocommerce.catalog_read", "mcp.read"]
+                      "woocommerce.catalog_read", "mcp.read", "workbench.fixed"]
     max_calls: int = Field(ge=1, le=20)
     expires_in_minutes: int = Field(ge=1, le=1440)
     confirm_workspace_data_to_agent: Literal[True]
@@ -36,9 +37,12 @@ class GrantCreate(BaseModel):
     knowledge_scope: KnowledgeReadScope | None = None
     catalog_target: CatalogTarget | None = None
     mcp_target: McpReadTarget | None = None
+    workbench_target: WorkbenchTarget | None = None
 
     @model_validator(mode="after")
     def validate_tool_scope(self):
+        if (self.tool_key == "workbench.fixed") != (self.workbench_target is not None):
+            raise ValueError("An exact offline Workbench source and approved image are required")
         if (self.tool_key == "mcp.read") != (self.mcp_target is not None):
             raise ValueError("An exact operator-approved MCP tool and catalog pin are required")
         if (self.tool_key == WOO_CATALOG_READ.key) != (self.catalog_target is not None):
@@ -123,6 +127,9 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
         if payload.mcp_target is not None:
             scope = payload.mcp_target.model_dump_json()
             values.append(scope)
+        if payload.workbench_target is not None:
+            scope = payload.workbench_target.model_dump_json()
+            values.append(scope)
         request_sha = hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
         with factory() as session:
             profile = agent(session, workspace_id, agent_id)
@@ -143,6 +150,9 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
                 sources = {str(source) for source in knowledge.source_ids}
                 if shared_source_ids(session, workspace_id, sources) != sources:
                     raise HTTPException(404, "One or more knowledge sources are unavailable")
+            if payload.workbench_target:
+                checked_runner(payload.workbench_target)
+                checked_source(session, workspace_id, actor, payload.workbench_target)
             if payload.mcp_target and not current_mcp_target(session, workspace_id, payload.mcp_target):
                 raise HTTPException(409, "MCP catalog or read approval changed")
             if payload.catalog_target and not agent_catalog_origin(session, workspace_id, payload.catalog_target):

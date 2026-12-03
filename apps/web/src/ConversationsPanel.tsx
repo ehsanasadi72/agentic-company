@@ -5,6 +5,7 @@ import { formatModelAmount } from './budgetAmounts';
 import './ConversationsPanel.css';
 import ConversationReadiness from './ConversationReadiness';
 import RunHistory from './RunHistory';
+const WorkbenchJobsPanel = lazy(() => import('./WorkbenchJobsPanel'));
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
@@ -1095,6 +1096,7 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
         {call.source_ref?.kind === 'catalog' && <> · SKU <bdi>{call.source_ref.sku}</bdi> · {call.source_ref.status === 'found' ? 'Found' : 'Missing'} · receipt <code>{call.source_ref.report_sha256.slice(0,12)}</code></>}
       </li>)}</ul>}
       {data.tool_calls_truncated && <p>Only the first 50 tool calls are shown.</p>}
+      {open && data.workbench_jobs_href && ['completed','paused'].includes(data.state) && <Suspense fallback={<p role="status">Loading Workbench controls…</p>}><WorkbenchJobsPanel key={data.id} workspaceId={workspaceId} conversationId={conversationId} turnId={turnId} runId={data.id}/></Suspense>}
       <h4>Run state history</h4>
       {!historyComplete && <p>Earlier transitions were not recorded for this Run.</p>}
       {events.length ? <ol>{events.map(event => <li key={event.id} className={recentEventIds.has(event.id) ? 'ux-run-event-enter' : undefined}>{event.state}

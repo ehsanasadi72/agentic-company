@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — Native Workbench job and signed receipt bridge (PR #68)
+
+- Add an immutable scoped job bound to an existing native Run, exact fixed-capability grant, source and image; expose operator bundle and verified receipt/artifact in Run details. The separate runner signs the exact outcome; API/model processes do not receive Docker access. No automatic model tool invocation or acceptance.
+
 ## 2026-12-03 — Optional offline configuration Git bridge (PR #67)
 
 - Export to a dedicated local Git ref with compare-and-swap and import a verified commit/tree/blob proof into an unprotected native branch. Explicit review and scope checks remain required; no automatic remote transfer or runtime activation.
