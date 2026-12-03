@@ -23,7 +23,7 @@ def capture(*, workspace_id: str, run_id: str, url: str, image_id: str,
     if url not in approved_https_urls("AGENTIC_COMPANY_APPROVED_BROWSER_URLS"):
         raise WorkbenchError("LIVE_CAPTURE_NOT_APPROVED")
     # Manifest validation before constructing any path or making a request.
-    checked = Manifest.review({"workspace_id": workspace_id, "run_id": run_id,
+    checked = Manifest(**{"workspace_id": workspace_id, "run_id": run_id,
         "capability": "browser.screenshot", "source_path": "page.html",
         "source_sha256": "0" * 64, "image_id": image_id})
     root = _private_directory(output_root.resolve(strict=True))
@@ -38,10 +38,10 @@ def capture(*, workspace_id: str, run_id: str, url: str, image_id: str,
     if not data or content_type.split(";", 1)[0].strip().lower() != "text/html":
         raise WorkbenchError("LIVE_CAPTURE_HTML_REQUIRED")
     source_sha = hashlib.sha256(data).hexdigest()
-    manifest = Manifest.review({"workspace_id": workspace_id, "run_id": run_id,
+    manifest = Manifest(**{"workspace_id": workspace_id, "run_id": run_id,
         "capability": "browser.screenshot", "source_path": "page.html",
         "source_sha256": source_sha, "image_id": image_id})
-    manifest_sha = hashlib.sha256(json.dumps(manifest.__dict__, sort_keys=True,
+    manifest_sha = hashlib.sha256(json.dumps({"version": 1, **manifest.__dict__}, sort_keys=True,
         separators=(",", ":")).encode()).hexdigest()
     with TemporaryDirectory(prefix="agentic-live-capture-") as temporary:
         tree = Path(temporary)
