@@ -420,7 +420,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             custom = session.scalars(select(OrganizationTemplateRow).where(
                 OrganizationTemplateRow.workspace_id == wid)).all()
             return [
-                {"id": key, "builtin": True, "definition": definition.model_dump()}
+                {"id": key, "builtin": True, "version": 1, "definition": definition.model_dump()}
                 for key, definition in BUILTINS.items()
             ] + [{"id": t.id, "builtin": False, "version": t.version,
                    "definition": json.loads(t.definition_json)} for t in custom]
@@ -511,7 +511,9 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             name = (payload.team_name or template.team_name).strip()
             if not name or len(name) > 90:
                 raise HTTPException(422, "Invalid team name")
-            agents = [{**role.model_dump(), "name": f"{name}: {role.title}"[:120]} for role in template.roles]
+            from agentic_company.organization_templates import native_preset_guidance
+            agents = [{**role.model_dump(), "name": f"{name}: {role.title}"[:120],
+                       **native_preset_guidance(template_id, role.key)} for role in template.roles]
             edges = list(dict.fromkeys((edge.source, edge.target, edge.kind) for edge in template.edges))
             plan = {"template_id": template_id, "version": version, "team_name": name, "agents": agents,
                     "relations": [{"source": source, "target": target, "kind": kind}
@@ -537,6 +539,23 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             if payload.expected_plan_sha256 and payload.expected_plan_sha256 != digest:
                 raise HTTPException(409, "Template plan changed; preview it again")
             if conflicts:
+                from agentic_company.organization_templates import NATIVE_PRESET_GUIDANCE
+                if template_id in NATIVE_PRESET_GUIDANCE and payload.expected_plan_sha256 == digest:
+                    existing_team = session.scalar(select(OrganizationTeamRow).where(
+                        OrganizationTeamRow.workspace_id == wid, OrganizationTeamRow.name == name))
+                    origin = template_origin(existing_team) if existing_team else None
+                    if (origin and origin.template_id == template_id and origin.version == version and
+                            origin.definition == template):
+                        members = set(session.scalars(select(OrganizationMembershipRow.agent_id).where(
+                            OrganizationMembershipRow.workspace_id == wid,
+                            OrganizationMembershipRow.team_id == existing_team.id)))
+                        profiles = set(session.scalars(select(AgentProfileRow.id).where(
+                            AgentProfileRow.workspace_id == wid,
+                            AgentProfileRow.id.in_(list(origin.role_agents.values())))))
+                        if set(origin.role_agents.values()).issubset(members & profiles):
+                            return JSONResponse({"team_id": existing_team.id, "team_name": existing_team.name,
+                                                 "agent_ids": origin.role_agents, "template_id": template_id,
+                                                 "version": version}, status_code=200)
                 raise HTTPException(409, conflicts[0])
             role_to_id: dict[str, str] = {}
             team = OrganizationTeamRow(workspace_id=wid, name=name)

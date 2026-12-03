@@ -27,7 +27,7 @@ GRANT SELECT ON TABLE
   workspaces, conversations, conversation_messages, conversation_turns,
   model_runs, model_budgets, model_budget_reservations,
   model_price_revisions, model_capacity_revisions, model_profiles,
-  model_connections, agent_model_bindings, organization_agents,
+  model_connections, agent_model_bindings, agent_model_presets, organization_agents,
   security_workspace_members, knowledge_sources, knowledge_revisions,
   knowledge_chunks, tool_grants, tool_invocations,
   memory_records, memory_revisions, worker_observations, active_skills, skill_revisions
@@ -38,7 +38,7 @@ GRANT UPDATE ON TABLE
 REVOKE UPDATE ON TABLE conversation_turns, model_runs FROM agentic_company_model_worker;
 GRANT UPDATE (state, blocked_reason, response_text, grounding_state, response_evidence_json)
   ON TABLE conversation_turns TO agentic_company_model_worker;
-GRANT UPDATE (state, version, dispatch_protocol, input_tokens_used, output_tokens_used, usage_steps_json)
+GRANT UPDATE (state, version, dispatch_protocol, input_tokens_used, output_tokens_used, usage_steps_json, stop_requested, stop_reason)
   ON TABLE model_runs TO agentic_company_model_worker;
 -- PostgreSQL SELECT ... FOR UPDATE needs UPDATE on at least one column. The
 -- dedicated inert column preserves row-lock conflict without config writes.
@@ -52,7 +52,8 @@ GRANT SELECT (id) ON TABLE model_run_state_events TO agentic_company_model_worke
 GRANT SELECT, INSERT ON TABLE model_run_calls TO agentic_company_model_worker;
 GRANT SELECT, INSERT ON TABLE native_decisions TO agentic_company_model_worker;
 REVOKE UPDATE, DELETE ON TABLE native_decisions FROM agentic_company_model_worker;
-GRANT UPDATE (state, input_tokens, output_tokens, finished_at) ON TABLE model_run_calls TO agentic_company_model_worker;
+REVOKE INSERT, UPDATE, DELETE ON TABLE agent_model_presets FROM agentic_company_model_worker;
+GRANT UPDATE (state, input_tokens, output_tokens, finished_at, tool_call_id, tool_key, tool_proposal_sha256, tool_invocation_id) ON TABLE model_run_calls TO agentic_company_model_worker;
 REVOKE ALL ON FUNCTION public.agentic_company_assistant_images(text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.agentic_company_assistant_images(text,text) TO agentic_company_model_worker;
 GRANT USAGE, SELECT ON SEQUENCE model_run_state_events_id_seq TO agentic_company_model_worker;

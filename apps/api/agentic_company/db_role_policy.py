@@ -14,7 +14,7 @@ MODEL_READ = (
     "workspaces", "conversations", "conversation_messages", "conversation_turns", "native_decisions",
     "model_runs", "model_run_calls", "model_budgets", "model_budget_reservations",
     "model_price_revisions", "model_capacity_revisions", "model_profiles",
-    "model_connections", "agent_model_bindings", "organization_agents",
+    "model_connections", "agent_model_bindings", "agent_model_presets", "organization_agents",
     "security_workspace_members", "knowledge_sources", "knowledge_revisions",
     "knowledge_chunks", "tool_grants", "tool_invocations",
     "memory_records", "memory_revisions", "worker_observations", "advisory_model_handoffs",
@@ -208,6 +208,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)
         for permission, tables in MODEL_WRITE.items():
             _table_privileges(cursor, tables, permission, allowed=True)
+        for permission in ("INSERT", "UPDATE", "DELETE"):
+            _table_privileges(cursor, ("agent_model_presets",), permission, allowed=False)
         _table_privileges(cursor, ("native_decisions",), "UPDATE", allowed=False)
         _table_privileges(cursor, ("native_decisions",), "DELETE", allowed=False)
         _table_privileges(cursor, ("model_runs",), "INSERT", allowed=False)
@@ -232,7 +234,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
                 "attachment_manifest_sha256": False, "context_sha256": False, "agent_id": False,
                 "workspace_id": False, "config_snapshot_json": False,
                 "input_token_bound": False, "output_token_bound": False,
-                "native_policy_json": False, "native_policy_sha256": False}),
+                "native_policy_json": False, "native_policy_sha256": False,
+                "stop_requested": True, "stop_reason": True,
+                "resume_from_run_id": False, "resume_checkpoint_sha256": False}),
             ("conversation_turns", "UPDATE", {"state": True, "blocked_reason": True, "response_text": True,
                 "grounding_state": True, "response_evidence_json": True, "run_id": False,
                 "message_id": False, "conversation_id": False}),
@@ -248,7 +252,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
                 "subject": False, "role": False, "worker_lock": True}),
             ("model_run_calls", "UPDATE", {"run_id": False, "workspace_id": False, "sequence": False,
                 "started_at": False, "context_manifest_json": False, "context_manifest_sha256": False,
-                "state": True, "input_tokens": True, "output_tokens": True, "finished_at": True}),
+                "state": True, "input_tokens": True, "output_tokens": True, "finished_at": True,
+                "tool_call_id": True, "tool_key": True, "tool_proposal_sha256": True,
+                "tool_invocation_id": True}),
         ):
             for column, expected in columns.items():
                 cursor.execute("SELECT has_column_privilege(current_user, %s, %s, %s)",

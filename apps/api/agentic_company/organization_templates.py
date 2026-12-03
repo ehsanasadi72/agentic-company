@@ -176,5 +176,45 @@ BUILTINS: dict[str, OrganizationTemplate] = {
         ],
         edges=[TemplateEdge(source="executor", target="coordinator", kind="reports_to")],
     ),
+    "research-writing-v1": OrganizationTemplate(
+        name="Research and Writing", team_name="Research Studio",
+        roles=[
+            TemplateRole(key="researcher", title="Researcher", capabilities=["research", "source-analysis"]),
+            TemplateRole(key="writer", title="Writer", capabilities=["writing", "synthesis"]),
+        ],
+        edges=[TemplateEdge(source="writer", target="researcher", kind="consults")],
+    ),
+    "engineering-verification-v1": OrganizationTemplate(
+        name="Engineering and Verification", team_name="Engineering Studio",
+        roles=[
+            TemplateRole(key="engineer", title="Engineer", capabilities=["coding", "analysis"]),
+            TemplateRole(key="reviewer", title="Independent Reviewer", capabilities=["review", "verification"]),
+        ],
+        edges=[TemplateEdge(source="engineer", target="reviewer", kind="reviews_for")],
+    ),
     "custom": OrganizationTemplate(name="Blank Organization", team_name="New Team"),
 }
+
+
+# Versioned preset IDs are immutable; a new declaration must receive a new ID.
+# Guidance is a reviewed suggestion, not an instruction, grant or active Skill.
+NATIVE_PRESET_GUIDANCE = {
+    "research-writing-v1": {
+        "researcher": ("tool_use", "Collect scoped, cited sources and distinguish evidence from inference."),
+        "writer": ("balanced", "Synthesize accepted sources into an exact, reviewable document."),
+    },
+    "engineering-verification-v1": {
+        "engineer": ("tool_use", "Produce a bounded change and preserve exact revision evidence."),
+        "reviewer": ("structured_output", "Review independently against the approved criteria; never self-approve."),
+    },
+}
+
+
+def native_preset_guidance(template_id: str, role_key: str) -> dict:
+    entry = NATIVE_PRESET_GUIDANCE.get(template_id, {}).get(role_key)
+    if entry is None:
+        return {}
+    preset, guidance = entry
+    return {"suggested_model_preset": preset, "suggested_guidance": guidance,
+            "setup_required": ["Configure an enabled compatible model and price/capacity", 
+                               "Review tool grants and Skill activation separately"]}

@@ -29,8 +29,8 @@ from agentic_company.task_qa_flow import (
     QAWorkflowBlocked, TaskQAJobRow, TaskQAReviewRow, TrustedQAInputs, job_summary,
     matches_task_qa_generation, queue_task_qa, review_task_qa,
 )
-from agentic_company.task_qa_gate import UntrustedQAReceipt
-from agentic_company.task_qa_registry import TaskQAExpected, TaskQAReceiptRow, TaskQARecipeRow, recipe_manifest
+from agentic_company.task_qa_gate import UntrustedQAReceipt, _canonical, _valid_hash
+from agentic_company.task_qa_registry import TaskQAExpected, TaskQAReceiptRow, TaskQARecipeRow, _pin_expected, recipe_manifest
 
 
 class TaskQARequest(BaseModel):
@@ -143,6 +143,80 @@ def trusted_task_inputs(session: Session, wid: str, mid: str, tid: str) -> Trust
     )
 
 
+def current_task_qa_proof(session: Session, task) -> tuple[dict | None, str | None]:
+    """Rebind a persisted trusted-runner receipt to the live Task generation.
+
+    Signatures are verified at the trusted ingestion boundary. This reader
+    checks the append-only receipt hash and every current authority pin; it
+    never obtains runner signing keys or treats job status as proof.
+    """
+    try:
+        authority = trusted_task_inputs(session, task.workspace_id, task.mission_id, task.id)
+        expected = authority.expected
+        pins = _pin_expected(session, expected)
+        recipe = session.get(TaskQARecipeRow, (task.id, expected.execution_id))
+        recipe_manifest(recipe)
+        job = session.scalar(select(TaskQAJobRow).where(
+            TaskQAJobRow.workspace_id == task.workspace_id,
+            TaskQAJobRow.mission_id == task.mission_id,
+            TaskQAJobRow.task_id == task.id,
+            TaskQAJobRow.execution_id == expected.execution_id,
+        ))
+        if not job:
+            return None, "QA_TRUSTED_RUN_REQUIRED"
+        if not matches_task_qa_generation(job, expected) or any(
+            getattr(job, key) != pins[key] for key in (
+                "test_revision_sha256", "recipe_sha256", "snapshot_sha256", "sandbox_image_id",
+            )
+        ):
+            return None, "QA_ARTIFACT_STALE"
+        if not job.receipt_run_id:
+            return None, "QA_VERIFIED_RECEIPT_REQUIRED"
+        receipt = session.get(TaskQAReceiptRow, job.receipt_run_id)
+        if (not receipt or receipt.workspace_id != task.workspace_id or
+                receipt.mission_id != task.mission_id or receipt.task_id != task.id or
+                receipt.execution_id != job.execution_id):
+            return None, "QA_EVIDENCE_NO_LONGER_PRESENT"
+        signed = json.loads(receipt.receipt_json)
+        if (not isinstance(signed, dict) or signed.get("run_id") != receipt.run_id or
+                hashlib.sha256(_canonical(signed)).hexdigest() != receipt.receipt_sha256 or
+                any(signed.get(key) != value for key, value in pins.items()) or
+                signed.get("attestation", {}).get("key_id") != receipt.signer_key_id or
+                not _valid_hash(signed.get("result_sha256")) or
+                receipt.functional_tests != job.functional_tests):
+            return None, "QA_RECEIPT_CHANGED"
+        counters = tuple(signed.get(key) for key in (
+            "tests_collected", "tests_passed", "tests_failed", "tests_skipped",
+        ))
+        if (any(type(value) is not int or value < 0 for value in counters) or
+                counters[0] != sum(counters[1:])):
+            return None, "QA_TEST_COUNTERS_INVALID"
+        if receipt.functional_tests == "passed" and (
+            receipt.result_state != "functional_qa_ready_for_independent_review" or
+            signed.get("status") != "passed" or signed.get("exit_code") != 0 or
+            counters[0] < 1 or counters[1] != counters[0] or counters[2] or counters[3]
+        ):
+            return None, "QA_FALSE_TEST_PASS"
+        review = session.get(TaskQAReviewRow, job.job_id)
+        if review:
+            expected_state = {"accepted": "review_accepted", "changes_required": "rework_required"}.get(review.verdict)
+            delivery = session.get(TaskDeliveryRow, task.id)
+            patch = session.get(MissionPatchDraftRow, delivery.patch_id) if delivery else None
+            if (review.receipt_run_id != receipt.run_id or not expected_state or job.state != expected_state or
+                    not review.reviewer_subject.startswith("human:") or not patch or
+                    not patch.requested_by_principal_id or not patch.accepted_by_principal_id or
+                    review.reviewer_subject[6:] in (patch.requested_by_principal_id, patch.accepted_by_principal_id) or
+                    (review.verdict == "accepted" and receipt.functional_tests != "passed")):
+                return None, "QA_REVIEW_EVIDENCE_CHANGED"
+        elif job.state != receipt.result_state:
+            return None, "QA_RECEIPT_STATE_CHANGED"
+        return {"job": job, "receipt": receipt, "review": review}, None
+    except (QAWorkflowBlocked, UntrustedQAReceipt) as exc:
+        return None, exc.code
+    except (HTTPException, ValueError, TypeError, KeyError, AttributeError):
+        return None, "QA_CURRENT_EVIDENCE_UNAVAILABLE"
+
+
 def _review_blocker(session: Session, job: TaskQAJobRow, actor) -> str | None:
     if actor is None:
         return "QA_AUTHENTICATED_HUMAN_REQUIRED"
@@ -201,7 +275,7 @@ def register_task_functional_qa_routes(app: FastAPI, factory: sessionmaker) -> N
     @app.get(base)
     def get_task_functional_qa(wid: str, mid: str, tid: str, request: Request, execution_id: UUID | None = None):
         with factory() as session:
-            task_or_404(session, wid, mid, tid)
+            task = task_or_404(session, wid, mid, tid)
             query = select(TaskQAJobRow).where(
                 TaskQAJobRow.workspace_id == wid,
                 TaskQAJobRow.mission_id == mid,
@@ -218,6 +292,10 @@ def register_task_functional_qa_routes(app: FastAPI, factory: sessionmaker) -> N
                         raise HTTPException(409, "QA evidence belongs to an earlier revision")
                     return None
                 row = current[0]
+                if row.receipt_run_id:
+                    proof, blocker = current_task_qa_proof(session, task)
+                    if not proof or proof["job"].job_id != row.job_id:
+                        raise HTTPException(409, blocker or "QA_CURRENT_EVIDENCE_UNAVAILABLE")
             try:
                 return _job_evidence(session, row, getattr(request.state, "principal", None))
             except UntrustedQAReceipt as exc:

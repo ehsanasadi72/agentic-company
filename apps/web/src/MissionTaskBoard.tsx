@@ -201,7 +201,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
             {detailView === 'evidence' && <div id={'task-reports-' + task.id} tabIndex={-1}>
               <TaskWorkReports key={task.id} task={task} refresh={() => refresh(false)}/>
             </div>}
-            {task.waiting_for_ids.length > 0 && <div><strong>Prerequisites awaiting reviewed advice</strong><ul>{linkedTasks(task.waiting_for_ids)}</ul></div>}
+            {(task.waiting_for_ids.length > 0 || !!task.dependency_blockers?.length) && <div><strong>Prerequisites awaiting required evidence</strong><ul>{linkedTasks(task.waiting_for_ids)}</ul>{task.dependency_blockers?.map(blocker => <p key={blocker.prerequisite_id ?? blocker.prerequisite_key ?? blocker.code}>{blocker.kind?.replaceAll('_', ' ') ?? 'Dependency'} · {blocker.code.replaceAll('_', ' ').toLowerCase()}</p>)}</div>}
             {task.waiting_for_delegated_child_ids.length > 0 && <section className="task-delegated-work" aria-label="Delegated subtasks">
               <h4>Delegated work awaiting independent review</h4>
               <ul>{task.waiting_for_delegated_child_ids.map(id => {
@@ -259,7 +259,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
                 Find matching Agent
               </ActionButton>
             </div>}
-            {task.state === 'pending' && task.waiting_for_ids.length === 0 && <div className="mission-task-actions">
+            {task.state === 'pending' && task.waiting_for_ids.length === 0 && !task.dependency_blockers?.length && <div className="mission-task-actions">
               <label>Owner capabilities <input aria-label={'Dispatch owner capability ' + task.task_key}
                 value={dispatchOwner} maxLength={300}
                 onChange={e => setDispatchOwnerCap(s => ({ ...s, [task.id]: e.target.value }))}

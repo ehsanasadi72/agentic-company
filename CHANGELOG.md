@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — M0–M2 development integration
+
+- Reconcile native continuation ORM mappings with migration 0110 and the model profile capability default with migration 0111; keep worker model presets read-only and grant only required stop/receipt update columns.
+- Preserve approved dependency edges, reject unreviewed additions to contract-bound Tasks and cap active advisory dispatches at two per Mission under the graph lock. Uncertain linked Runs retain their slots.
+- Offer native research/writing and engineering/review role presets with explicit outstanding setup, no implicit authority or model enablement.
+- Preserve prior development and integrated branch histories. M2 remains incomplete; no product tests, builds, deployments or acceptance runs were performed by the implementation owner.
+
+## Unreleased — M2 offline typed dependencies / delivery proof
+
+- Add approved-plan typed dependency evidence and explicit manual-start/task-board blockers, preserving legacy advisory prerequisites.
+- Recheck mission state and approved queued owner/specialist authority without widening worker grants. New typed automatic dispatch remains blocked pending reviewed execution policy.
+- Rebind persisted functional-QA evidence to current Task generation, exact artifact/recipe/owner pins and independent review; withhold stale evidence from current delivery and QA detail.
+- DEL-03, DEL-04 and DEL-06 remain in progress. Update the roadmap, ledger and Codex handoff; no product tests, builds, deployments or remote Git writes performed.
+
 ## Unreleased — M2 RUN-06 / RUN-07
 
 - Add hash-bound native Run continuation checkpoints, immutable parent linkage, provider-call context pins, verified read-receipt restoration, and safe handling of proven-unsent versus unknown provider calls. Resume creates a new paid Run and revalidates model/config/price/capacity/budget, references, attachments, skills and grant authority. Migration 0110 adds continuation and tool-call checkpoint fields.

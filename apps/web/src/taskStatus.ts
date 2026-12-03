@@ -32,8 +32,8 @@ export function taskStatus(task: MissionTask, agents: OrgAgent[]): Step {
         : 'Assign one of the eligible agents to this task.';
       return {label: ownerIssueLabel(task.owner_issue), next, tone: 'attention'};
     }
-    if (task.waiting_for_ids.length > 0) return {
-      label: waitingForPrerequisites, next: 'Open the prerequisite Tasks below and resolve their advisory reviews first.', tone: 'attention',
+    if (task.waiting_for_ids.length > 0 || !!task.dependency_blockers?.length) return {
+      label: waitingForPrerequisites, next: 'Open the prerequisite Tasks below and resolve the required evidence first.', tone: 'attention',
     };
     const report = task.work_reports?.[0];
     if (report) return report.artifact ? {

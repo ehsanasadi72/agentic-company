@@ -14,8 +14,8 @@ from agentic_company.secrets import database_url as resolve_database_url
 import time
 
 from fastapi import HTTPException
-from sqlalchemy import select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, aliased, sessionmaker
 
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
@@ -23,11 +23,29 @@ from agentic_company.db import (
     TaskDispatchRow, make_session_factory,
 )
 from agentic_company.mission_tasks import (
-    MAX_ATTEMPTS, approved_mission, latest_consultation, lock_task_graph,
+    MAX_ATTEMPTS, approved_mission, clean_capabilities, latest_consultation, lock_task_graph,
     move, pending_dependencies, require_task_contract,
 )
 
 LOG = logging.getLogger("agentic_company.task_dispatcher")
+MAX_ACTIVE_DISPATCHES = 2
+# An unknown send or missing linked Run continues to occupy its slot.
+SETTLED_DISPATCH_RUNS = ("completed", "blocked", "failed", "invalid", "cancelled")
+
+
+def active_dispatches(wid, mid):
+    intent = aliased(TaskDispatchRow)
+    link = aliased(MissionTaskConsultationRow)
+    run = aliased(CollaborationRunRow)
+    return (select(func.count()).select_from(intent)
+            .outerjoin(link, (link.id == intent.consultation_id) &
+                       (link.workspace_id == intent.workspace_id) &
+                       (link.mission_id == intent.mission_id) & (link.task_id == intent.task_id))
+            .outerjoin(run, (run.collaboration_id == link.collaboration_id) &
+                       (run.workspace_id == intent.workspace_id))
+            .where(intent.workspace_id == wid, intent.mission_id == mid,
+                   intent.state == "dispatched",
+                   or_(run.state.is_(None), run.state.notin_(SETTLED_DISPATCH_RUNS))))
 
 
 def capabilities_match(agent: AgentProfileRow, required: list[str]) -> bool:
@@ -66,13 +84,19 @@ def process_one(factory: sessionmaker) -> bool:
     """Claim and dispatch one intent atomically; no model call in this transaction."""
     with factory.begin() as session:
         dispatch = session.scalar(
-            select(TaskDispatchRow).where(TaskDispatchRow.state == "queued")
-            .order_by(TaskDispatchRow.created_at, TaskDispatchRow.task_id)
+            select(TaskDispatchRow).where(
+                TaskDispatchRow.state == "queued",
+                active_dispatches(TaskDispatchRow.workspace_id, TaskDispatchRow.mission_id)
+                .correlate(TaskDispatchRow).scalar_subquery() < MAX_ACTIVE_DISPATCHES,
+            ).order_by(TaskDispatchRow.created_at, TaskDispatchRow.task_id)
             .with_for_update(skip_locked=True).limit(1)
         )
         if dispatch is None:
             return False
         lock_task_graph(session, dispatch.mission_id)
+        if session.scalar(active_dispatches(dispatch.workspace_id, dispatch.mission_id)) >= MAX_ACTIVE_DISPATCHES:
+            # Keep the durable intent queued; a concurrent claim filled the wave.
+            return False
 
         def block(reason: str) -> bool:
             dispatch.state = "blocked"
@@ -80,11 +104,14 @@ def process_one(factory: sessionmaker) -> bool:
             return True
 
         try:
-            _, approved_sha = approved_mission(
+            mission, approved_sha = approved_mission(
                 session, dispatch.workspace_id, dispatch.mission_id
             )
         except HTTPException:
             return block("TASK_PLAN_NOT_APPROVED")
+
+        if mission.state not in {"approved", "review_ready", "reviewed"}:
+            return block("MISSION_DISPATCH_NOT_ALLOWED")
 
         task = session.get(MissionTaskRow, dispatch.task_id)
         if (not task or task.workspace_id != dispatch.workspace_id or
@@ -106,8 +133,16 @@ def process_one(factory: sessionmaker) -> bool:
         if latest_consultation(session, task.id):
             return block("TASK_ALREADY_HAS_CONSULTATION")
 
-        owner_required = json.loads(dispatch.owner_capabilities_json)
-        specialist_required = json.loads(dispatch.specialist_capabilities_json)
+        try:
+            owner_required = clean_capabilities(json.loads(dispatch.owner_capabilities_json))
+            specialist_required = clean_capabilities(json.loads(dispatch.specialist_capabilities_json))
+            planned = json.loads(task.required_capabilities_json)
+            if (not owner_required or not specialist_required or len(owner_required) > 5 or
+                    len(specialist_required) > 5 or not isinstance(planned, list) or
+                    not set(planned).issubset(owner_required)):
+                return block("DISPATCH_CAPABILITY_SCOPE_CHANGED")
+        except (HTTPException, TypeError, ValueError, AttributeError):
+            return block("DISPATCH_CAPABILITY_SCOPE_INVALID")
         if task.owner_agent_id:
             owner = session.get(AgentProfileRow, task.owner_agent_id)
             if not owner or owner.workspace_id != dispatch.workspace_id or not capabilities_match(owner, owner_required):

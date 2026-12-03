@@ -211,3 +211,15 @@ RUN-04 adds strict typed native decisions, immutable hash-bound receipts, curren
 RUN-05 adds durable pause/cancel intent and a `paused` Run state (migration 0109). Stop intent is checked at provider-call and native read-tool fences. A provider call already in flight may complete; ambiguous results remain unknown; known usage is settled at a safe boundary. Worker recovery preserves the requested pause/cancel reason.
 
 Both cards remain in progress. Codex owns test-source additions, API-unit/API-scope/PostgreSQL/migration validation and browser evidence. This implementation pass ran no tests, builds, or deployments.
+
+## Offline development handoff — 2026-12-03
+
+- Imported full user-supplied Git bundle, retaining original branch tips, remote-tracking refs, stash and archived worktree heads. Original feature head: `9e396dfd645e36d98a4832f3a320614303f2ac84`, 128 commits ahead of the supplied `develop` head `f44f6a9f1f337d2f4edf584e33bce1e27b938042`.
+- Continued on `feat/m2-offline-delivery`; initial source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44` implements partial DEL-03/04/06. Follow-up documentation records only verified Git changes, not acceptance results.
+- The supplied bundle had 33 local branch refs. At this handoff, 21 original refs (including develop/main) are ancestors of develop; 12 are not. Keep them all until the remaining histories and live remote state can be reconciled. No remote deletion or merge was attempted. Both develop and main remain at the original supplied head.
+- PR #54 is the previous development reference; its live status was not verified. Import the new branch by fetching only its named ref from the updated bundle. Preserve existing local work and do not force-update develop or main.
+- The bundle is an offline source handoff, not Codex acceptance. No product tests, build or deployment was performed.
+
+## 2026-12-03 — Development integration candidate
+
+The complete supplied PR #54 source and the offline follow-up are reconciled on the develop lineage. Eleven superseded divergent branch heads were reviewed: each tree is identical to the already integrated historical checkpoint `051bfa081dce721cb7f9153455ca7df59f99cbde`. Their histories are preserved in an explicit merge without reverting the current source. No force update or main change is authorized. The integration uses a development-only checkpoint, not a release or an acceptance claim. Remote publication must compare the exact live base/head and verify the resulting tree; keep remote aliases if deletion is unavailable. The local bundle preserves archived heads and stash refs. See M2_IMPLEMENTATION_STATUS.md and CODEX_M2_HANDOFF.md for remaining work.

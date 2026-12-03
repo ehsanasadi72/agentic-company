@@ -514,6 +514,9 @@ export type TaskDevelopment = {
   static_qa_state: string | null;
   functional_tests: string;
   functional_qa: TaskFunctionalQA | null;
+  functional_qa_blocker?: string | null;
+  reviewed_functional_evidence?: boolean;
+  artifact?: {worktree_id: string; file_path: string; plan_sha256: string; source_sha256: string | null};
   release_ready: boolean;
 };
 
@@ -538,6 +541,7 @@ export type MissionTask = {
   state: 'pending' | 'active' | 'review_ready' | 'reviewed' | 'needs_changes';
   readiness: string; attempts: number; attempt_limit: number; version: number;
   prerequisite_ids: string[]; waiting_for_ids: string[];
+  dependency_blockers?: {prerequisite_id: string | null; prerequisite_key?: string; kind: 'advisory' | 'reviewed_document' | 'functional_qa' | null; code: string}[];
   work_reports?: TaskWorkReport[];
   waiting_for_delegated_child_ids: string[];
   delegation_depth?: number; delegation_hop_limit?: number;
@@ -625,7 +629,8 @@ export type OrgTemplatePreview = {
   template_id: string;
   version: number;
   team_name: string;
-  agents: { key: string; name: string; title: string; capabilities: string[]; skills: string[] }[];
+  agents: { key: string; name: string; title: string; capabilities: string[]; skills: string[];
+    suggested_model_preset?: string; suggested_guidance?: string; setup_required?: string[] }[];
   relations: { source: string; target: string; kind: OrgRelation['kind'] }[];
   plan_sha256: string;
   conflicts: string[];

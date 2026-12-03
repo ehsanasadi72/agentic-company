@@ -222,10 +222,11 @@ def lock_and_resolve_agent_model(session: Session, workspace_id: str, agent_id: 
     if not model or model.connection_id != connection_id or not binding:
         raise ModelResolutionError("MODEL_NOT_CONFIGURED")
     if selection_preset != "default":
-        preset = locked(AgentModelPresetRow,
+        # Preset writers serialize on the already locked agent row. Keep worker preset access read-only.
+        preset = session.scalar(select(AgentModelPresetRow).where(
             AgentModelPresetRow.workspace_id == workspace_id,
             AgentModelPresetRow.agent_id == agent_id,
-            AgentModelPresetRow.preset_key == selection_preset)
+            AgentModelPresetRow.preset_key == selection_preset).execution_options(populate_existing=True))
         if (not preset or not preset.enabled or not preset_candidate or
                 preset.version != preset_candidate.version or preset.model_profile_id != model_id):
             raise ModelResolutionError("MODEL_PRESET_CHANGED")

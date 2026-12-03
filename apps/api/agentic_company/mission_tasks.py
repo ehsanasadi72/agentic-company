@@ -219,33 +219,15 @@ def prerequisite_ids(session: Session, tid: str) -> list[str]:
 
 
 def pending_dependencies(session: Session, task: MissionTaskRow,
-                         dependencies: list[str] | None = None) -> list[str]:
-    """Only unmodified, accepted evidence can unblock a dependent Task."""
-    if dependencies is None:
-        dependencies = prerequisite_ids(session, task.id)
-    blocked = []
-    for depid in dependencies:
-        prerequisite = session.get(MissionTaskRow, depid)
-        if (not prerequisite or prerequisite.workspace_id != task.workspace_id or
-                prerequisite.mission_id != task.mission_id or
-                prerequisite.state != "reviewed" or
-                prerequisite.review_level != "advisory_only" or
-                prerequisite.evidence_kind != "consultation" or
-                not prerequisite.evidence_ref_id or not prerequisite.evidence_sha256):
-            blocked.append(depid)
-            continue
-        request = session.get(CollaborationRequestRow, prerequisite.evidence_ref_id)
-        if (not request or request.workspace_id != task.workspace_id or
-                request.mission_id != task.mission_id or
-                request.from_agent_id != prerequisite.owner_agent_id):
-            blocked.append(depid)
-            continue
-        try:
-            if advisory_proof(session, request) != prerequisite.evidence_sha256:
-                blocked.append(depid)
-        except HTTPException:
-            blocked.append(depid)
-    return blocked
+                         dependencies: list[str] | None = None, *,
+                         actor: str | None = None) -> list[str]:
+    """Keep legacy IDs while deriving satisfaction from declared evidence kinds."""
+    from agentic_company.task_evidence_policy import dependency_blockers
+
+    ids = prerequisite_ids(session, task.id) if dependencies is None else dependencies
+    # The current Task ID is a conservative internal sentinel for a missing
+    # approved graph edge; the API exposes the actual graph blocker separately.
+    return [item["prerequisite_id"] or task.id for item in dependency_blockers(session, task, ids, actor=actor)]
 
 
 def delegated_child_evidence(session: Session, link: TaskInteractionRow,
@@ -430,25 +412,29 @@ def consultation_run_summary(session, link):
     }
 
 
-def work_task_views(session, wid, rows):
+def work_task_views(session, wid, rows, *, actor=None):
     issues = assignment_issues(session, wid, rows)
     plans = approved_plans(session, wid, rows)
     qa = qa_summaries(session, wid, rows)
     result = []
     for task in rows:
-        view = task_out(session, task)
+        view = task_out(session, task, actor=actor)
         issue = issues.get(task.id)
         view.update(owner_issue=issue, functional_qa=qa.get(task.id), work_readiness=work_readiness(
-            task, plans, issue, view["waiting_for_ids"], MAX_ATTEMPTS))
+            task, plans, issue, view["dependency_blockers"], MAX_ATTEMPTS))
         result.append(view)
     return result
 
 
-def task_out(session: Session, task: MissionTaskRow) -> dict:
-    waiting = pending_dependencies(session, task)
+def task_out(session: Session, task: MissionTaskRow, *, actor: str | None = None) -> dict:
+    from agentic_company.task_evidence_policy import dependency_blockers
+
+    prerequisites = prerequisite_ids(session, task.id)
+    blockers = dependency_blockers(session, task, prerequisites, actor=actor)
+    waiting = [item["prerequisite_id"] for item in blockers if item["prerequisite_id"]]
     link = latest_consultation(session, task.id)
     if task.state == "pending":
-        readiness = "waiting_for_dependencies" if waiting else (
+        readiness = "waiting_for_dependencies" if blockers else (
             "owner_required" if not task.owner_agent_id else "ready_to_start")
     elif task.state == "needs_changes":
         readiness = "rework_required" if task.attempts < MAX_ATTEMPTS else "attempts_exhausted"
@@ -465,8 +451,9 @@ def task_out(session: Session, task: MissionTaskRow) -> dict:
         "owner_agent_id": task.owner_agent_id, "state": task.state,
         "readiness": readiness, "attempts": task.attempts,
         "attempt_limit": MAX_ATTEMPTS, "version": task.version,
-        "prerequisite_ids": prerequisite_ids(session, task.id),
+        "prerequisite_ids": prerequisites,
         "waiting_for_ids": waiting,
+        "dependency_blockers": blockers,
         "work_reports": reports_for_task(session, task),
         "waiting_for_delegated_child_ids": outstanding_delegated_children(session, task),
         "delegation_depth": delegation_depth(session, task),
@@ -679,7 +666,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
     base = "/api/workspaces/{wid}/missions/{mid}/tasks"
 
     @app.get(base)
-    def list_tasks(wid: str, mid: str):
+    def list_tasks(wid: str, mid: str, request: Request):
         with factory() as session:
             if session.get(WorkspaceRow, wid) is None:
                 raise HTTPException(404, "Workspace not found")
@@ -690,7 +677,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 MissionTaskRow.workspace_id == wid,
                 MissionTaskRow.mission_id == mid,
             ).order_by(MissionTaskRow.created_at, MissionTaskRow.task_key)).all()
-            return work_task_views(session, wid, rows)
+            return work_task_views(session, wid, rows, actor=principal(request))
 
     @app.get(base + "/{tid}/dispatch")
     def read_dispatch(wid: str, mid: str, tid: str):
@@ -716,8 +703,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
     def queue_dispatch(wid: str, mid: str, tid: str, payload: DispatchTask):
         """Queue an explicit DB-only dispatcher; no code/QA/release authority."""
         with factory() as session:
-            _, plan_sha = approved_mission(session, wid, mid)
             lock_task_graph(session, mid)
+            mission, plan_sha = approved_mission(session, wid, mid)
             task = task_or_404(session, wid, mid, tid)
             owner_caps = clean_capabilities(payload.owner_capabilities)
             specialist_caps = clean_capabilities(payload.specialist_capabilities)
@@ -734,6 +721,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                     task.version != payload.expected_version):
                 raise HTTPException(409, "Approved pending Task version required")
             contract = require_task_contract(session, task, plan_sha)
+            if mission.state not in {"approved", "review_ready", "reviewed"}:
+                raise HTTPException(409, "Mission is not accepting new advisory dispatch")
             if task.attempts >= MAX_ATTEMPTS or pending_dependencies(session, task):
                 raise HTTPException(409, "Task is not ready for bounded dispatch")
             if latest_consultation(session, task.id):
@@ -823,10 +812,10 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             return task_out(session, row)
 
     @app.get(base + "/{tid}")
-    def get_task(wid: str, mid: str, tid: str):
+    def get_task(wid: str, mid: str, tid: str, request: Request):
         with factory() as session:
             task = task_or_404(session, wid, mid, tid)
-            return work_task_views(session, wid, [task])[0]
+            return work_task_views(session, wid, [task], actor=principal(request))[0]
 
     @app.get(base + "/{tid}/consultations/{collaboration_id}/runs/{run_id}/context")
     def inspect_consultation_context(wid: str, mid: str, tid: str, collaboration_id: UUID,
@@ -941,6 +930,8 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                 raise HTTPException(409, "Task version changed; reload")
             if payload.prerequisite_id in prerequisite_ids(session, tid):
                 return task_out(session, task)
+            if task.contract_revision is not None:
+                raise HTTPException(409, "Change contract-bound dependencies through a reviewed plan revision")
             if len(prerequisite_ids(session, tid)) >= MAX_DEPS:
                 raise HTTPException(409, "Task prerequisite limit reached")
             if would_cycle(session, tid, prerequisite.id):
@@ -957,8 +948,9 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             return task_out(session, task)
 
     @app.post(base + "/{tid}/start")
-    def start_task(wid: str, mid: str, tid: str, payload: VersionedAction):
+    def start_task(wid: str, mid: str, tid: str, payload: VersionedAction, request: Request):
         with factory() as session:
+            lock_task_graph(session, mid)
             _, plan_sha = approved_mission(session, wid, mid)
             task = task_or_404(session, wid, mid, tid)
             if task.plan_sha256 != plan_sha:
@@ -969,7 +961,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             if not task.owner_agent_id:
                 raise HTTPException(409, "Assign an accountable Agent first")
             require_task_capabilities(agent_or_409(session, wid, task.owner_agent_id), task)
-            if pending_dependencies(session, task):
+            if pending_dependencies(session, task, actor=principal(request)):
                 raise HTTPException(409, "Task prerequisites have not been reviewed")
             if task.attempts >= MAX_ATTEMPTS:
                 raise HTTPException(409, "Task attempt budget exhausted")
@@ -978,7 +970,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                  evidence_kind=None, evidence_ref_id=None,
                  evidence_sha256=None, review_note=None, review_level=None)
             session.commit()
-            return task_out(session, task)
+            return task_out(session, task, actor=principal(request))
 
     @app.post(base + "/{tid}/consult", status_code=202)
     def request_consultation(wid: str, mid: str, tid: str, payload: ConsultationCreate, http_request: Request):

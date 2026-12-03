@@ -122,3 +122,22 @@ Still open: Codex must add/run queued-claim race, in-flight provider, stop-befor
 - The selected preset key/version and profile capability snapshot are pinned in the Run config and revalidated under the dispatch lock. A changed mapping requires a fresh quote and cannot switch a model after execution starts.
 - Admission uses the existing confirmed price/capacity revisions and budget currency; no live price scraping or token-accounting changes were introduced.
 - Codex acceptance remains pending for capability mismatch, disabled profile/connection, price/currency mismatch, model identity mismatch, preset CAS/version changes, and migration/UI/API tests.
+
+## 2026-12-03 — Offline typed dependency and delivery proof (partial)
+
+Branch: `feat/m2-offline-delivery`; source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44`.
+
+- **DEL-03:** Approved-plan dependency declarations distinguish advisory consultation, reviewed document and functional QA evidence. Existing undeclared edges retain advisory semantics. Typed evidence requires current scoped provenance, exact contract/plan binding and actor authorization. Task detail/board exposes required evidence and explicit blockers. Native production and attachment of every typed evidence kind remains open.
+- **DEL-04:** Manual start and queued dispatch reject invalid mission state; the queued owner and specialist set must still match the approved plan. Typed dependencies remain blocked for the restricted dispatcher when it lacks the actor authorization needed to revalidate evidence. No automatic wave authority or broader database role was added. Reviewed execution policy, bounded waves, claim/budget fences and recovery remain open.
+- **DEL-06:** Current delivery and QA detail rebind persisted trusted-runner receipts and independent reviews to current Task/artifact/recipe/owner generation. A stale receipt does not establish current functional success. This does not grant release readiness or complete the Task. Other historical projections and full delivery/criterion gates still need review.
+- **DEL-05, ORG-01, TOOL-02, remaining UX and assurance:** not completed by this offline pass. Existing RUN-04–07 changes are preserved, not newly accepted.
+- All three changed cards remain `in_progress`; no evidence PASS is claimed. No product tests, build, deployment, generated-plan validator or CI run was executed by the implementation owner.
+
+## 2026-12-03 — M0–M2 integration review (development only)
+
+- RUN-05/06/07: repair missing ORM continuation/call fields, matching pair constraint, SQLAlchemy capability default import, narrow worker column grants and read-only preset lookup. Preset writes serialize on the same agent lock.
+- DEL-03: preserve every approved prerequisite, including default advisory edges; require reviewed change before adding edges to a contract-bound Task. Explicit evidence requires matching plan and contract pins.
+- DEL-04/A-07: bound advisory dispatch to two active intents per Mission; check under graph lock, retain queued intents and count missing/unknown linked Runs as active. This is not a general resource-lock or native wave scheduler.
+- ORG-01: add research/writing and engineering/review native role templates, setup metadata and exact-repeat mapping reuse. These do not configure live models or grant authority.
+- M0/M1 existing implementation records were reviewed and prior source preserved; Codex acceptance remains outstanding. M2 acceptance remains 1/36; 21 cards in progress and 14 not started. The started count is not completed development.
+- Remaining implementation: typed document production/attachment and reviewed automatic dispatch, DEL-05 reviewed delegation, DEL-06 end-to-end delivery, TOOL-02 native workbench, remaining UX, A-06/A-07/A-09/A-11 and integration gates. This is a partial development integration, not M2 completion or a release candidate.

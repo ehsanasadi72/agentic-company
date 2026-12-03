@@ -5,7 +5,7 @@ from decimal import Decimal
 import re
 from uuid import uuid4
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 from agentic_company.db_role_policy import check_process_role_privileges
@@ -610,6 +610,8 @@ class ModelRunRow(Base):
     tool_grant_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     native_policy_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     native_policy_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    resume_from_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    resume_checkpoint_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     input_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     output_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     input_tokens_used: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -669,6 +671,10 @@ class ModelRunCallRow(Base):
             name="ck_model_run_call_receipt"),
         CheckConstraint("(context_manifest_json IS NULL) = (context_manifest_sha256 IS NULL)",
                         name="ck_model_call_context_pair"),
+        CheckConstraint(
+            "(tool_call_id IS NULL AND tool_key IS NULL AND tool_proposal_sha256 IS NULL AND tool_invocation_id IS NULL) OR "
+            "(tool_call_id IS NOT NULL AND tool_key IS NOT NULL AND tool_proposal_sha256 IS NOT NULL)",
+            name="ck_model_call_tool_proposal_pair"),
     )
     run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -681,6 +687,10 @@ class ModelRunCallRow(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     context_manifest_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     context_manifest_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tool_call_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    tool_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    tool_proposal_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tool_invocation_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class ModelPriceRevisionRow(Base):

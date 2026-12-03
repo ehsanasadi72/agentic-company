@@ -58,3 +58,20 @@ For each command, record exact commit SHA, command, environment, test count, pas
 - Verify selected profile, preset key/version, capability snapshot, price revision, capacity revision and currency are pinned through preparation and dispatch. A profile switch after claim must be rejected.
 - Verify the provider-reported model identity matches the configured model ID; mismatch remains withheld/unknown according to the existing egress contract.
 - Confirm the economy preset uses only its explicitly mapped enabled compatible profile and confirmed price/capacity; do not scrape live prices or alter full-context token accounting.
+
+## Offline DEL-03 / DEL-04 / DEL-06 — partial implementation acceptance (2026-12-03)
+
+Source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44` on `feat/m2-offline-delivery`. Use the actual integrated source tree and record its exact commit and tree hashes when running acceptance. Do not close cards based on this document alone.
+
+- Verify legacy advisory dependencies, explicit typed edges, duplicate/unknown edge declarations, approved-plan hash/contract revision mismatch, wrong workspace/project/mission, stale Task generation, stale or unreviewed document version, revoked source access and missing graph edges. Check both task list/detail and manual start. A functional-QA requirement must reject advisory/static-only evidence.
+- Verify actorless dispatcher reads remain least privilege and fail closed for new typed dependencies; manual start requires current authenticated authorization. Check queued owner/specialist mismatch, stopped/changed mission state, duplicate claims, concurrency and graph locks on PostgreSQL. Full reviewed automatic-wave execution remains future development, not a passed gate.
+- Verify QA current proof against trusted receipt ingestion: changed source/patch/static QA/test revision/recipe/snapshot/image/owner pins, changed receipt/hash, invalid counters, mismatched run/signer, missing or self-review, and job-state mismatch. Exercise independent human review and current delivery/UI state; ensure no release-ready or task-done promotion from functional PASS alone. Include Docker runner isolation and API-scope evidence where relevant.
+- Run the repository's documented migration, role-scope, API-unit/API-scope, PostgreSQL and browser acceptance for the integrated M2 source; regenerate the derived TASKS view through the normal Codex workflow. Review historical projections for stale evidence and complete remaining implementation before accepting DEL cards or GATE-02.
+- The implementation owner did not run tests, builds, deployments or plan validators. Do not mark any card done without actual evidence according to the existing evidence schema.
+
+## Integrated development candidate — additional acceptance scope
+
+- Verify ORM/migration parity for continuation parent/checkpoint and tool-call checkpoint columns; exercise both database engines and ensure the worker may update only the necessary stop/receipt fields, never continuation lineage or preset configuration.
+- Exercise two concurrent allowed advisory dispatches, third queued, terminal slot release, unknown/missing linked Run retaining a slot, simultaneous graph locks and independent Missions. Ensure every approved dependency remains required and contract-bound graph additions fail closed.
+- Review native role-template preview/setup, repeat application, changed profile/mapping, unauthorized operator and absence of implicit live model/authority provisioning.
+- Run M0/M1 acceptance against the exact integrated head, not an earlier branch. M2 still requires the implementation work listed in M2_IMPLEMENTATION_STATUS.md; do not close GATE-02 or mark a card accepted based only on integration.

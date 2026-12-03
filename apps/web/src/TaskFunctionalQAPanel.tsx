@@ -146,6 +146,9 @@ export default function TaskFunctionalQAPanel({ workspaceId, missionId, taskId, 
         {busy ? 'Requesting QA…' : 'Request trusted Functional QA'}
       </ActionButton>}
     </>}
+    {development?.functional_qa_blocker && <p>QA evidence: {development.functional_qa_blocker.replaceAll('_', ' ').toLowerCase()}.</p>}
+    {development?.artifact && <p>Delivery artifact: <code dir="ltr">{development.artifact.file_path}</code>{development.artifact.source_sha256 && <> · Revision <code dir="ltr">{development.artifact.source_sha256}</code></>}</p>}
+    {development?.reviewed_functional_evidence && <p>Independent functional evidence accepted for the recorded revision. This is not deployment or release approval.</p>}
     {development&&<details><summary>Recorded code references</summary>{development.patch_id&&<p>Proposal: <code dir="ltr">{development.patch_id}</code></p>}{development.execution_id&&<p>Execution: <code dir="ltr">{development.execution_id}</code></p>}{development.error_code&&<p>Reason: <code dir="ltr">{development.error_code}</code></p>}<p>An execution reference alone does not prove a successful change.</p></details>}
     </>}
     {(error || actionError) && <p role="alert">{error || actionError}</p>}
