@@ -44,7 +44,7 @@ class RevisionRef(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal[1]
     workspace_id: Identifier
-    resource_kind: Literal["agent", "skill"]
+    resource_kind: Literal["agent", "skill", "routine", "blueprint"]
     resource_id: str = Field(min_length=1, max_length=64)
     revision_id: Identifier
     revision_number: int = Field(strict=True, ge=1)
@@ -124,7 +124,7 @@ def _scope_ref(session, wid, ref):
         actual = agent_ref(row)
         path = "agents/" + row.agent_id + ".json"
         definition = _agent_content(row)["definition"]
-    else:
+    elif ref.resource_kind == "skill":
         if not SLUG.fullmatch(ref.resource_id):
             raise HTTPException(404, "Configuration revision unavailable")
         row = session.get(SkillRevisionRow, ref.revision_id, populate_existing=True)
@@ -133,6 +133,9 @@ def _scope_ref(session, wid, ref):
         actual = skill_ref(row)
         path = "skills/" + row.slug + ".json"
         definition = None
+    else:
+        from agentic_company.config_resource_adapters import resolve_extended_ref
+        path, actual, definition = resolve_extended_ref(session, wid, ref)
     if actual != ref.model_dump(mode="json"):
         raise HTTPException(409, "Configuration revision identity changed")
     return path, actual, definition
@@ -142,7 +145,7 @@ def build_tree(session, wid, refs):
     """Validate a full typed tree and derive exact Skill dependency locks."""
     if len(refs) > MAX_ENTRIES:
         raise HTTPException(422, "Configuration tree entry limit reached")
-    entries, agents, skills = {}, {}, {}
+    entries, agents, skills, extended = {}, {}, {}, {}
     for ref in refs:
         path, actual, definition = _scope_ref(session, wid, ref)
         if path in entries:
@@ -150,8 +153,10 @@ def build_tree(session, wid, refs):
         entries[path] = actual
         if ref.resource_kind == "agent":
             agents[ref.resource_id] = definition
-        else:
+        elif ref.resource_kind == "skill":
             skills[ref.resource_id] = actual
+        else:
+            extended[path] = (ref.resource_kind, definition)
     dependencies = []
     for agent_id, definition in sorted(agents.items()):
         for slug in sorted(set(definition["skills"])):
@@ -161,6 +166,9 @@ def build_tree(session, wid, refs):
     tree = {"schema_version": 1, "workspace_id": wid,
             "entries": [{"path": path, "revision": entries[path]} for path in sorted(entries)],
             "dependency_lock": dependencies}
+    if extended:
+        from agentic_company.config_resource_adapters import extended_dependencies
+        tree["resource_dependencies"] = extended_dependencies(extended, entries, skills)
     raw = canonical_json(tree)
     if len(raw) > MAX_TREE_BYTES:
         raise HTTPException(422, "Configuration tree byte limit reached")
@@ -203,7 +211,7 @@ def verified_tree(session, wid, raw, expected_sha):
                 or hashlib.sha256(raw.encode("utf-8")).hexdigest() != expected_sha):
             raise ValueError("Invalid tree digest")
         stored = json.loads(raw)
-        if not isinstance(stored, dict) or set(stored) != {"schema_version", "workspace_id", "entries", "dependency_lock"}:
+        if not isinstance(stored, dict) or set(stored) not in ({"schema_version", "workspace_id", "entries", "dependency_lock"}, {"schema_version", "workspace_id", "entries", "dependency_lock", "resource_dependencies"}):
             raise ValueError("Invalid tree")
         if not isinstance(stored["entries"], list) or len(stored["entries"]) > MAX_ENTRIES:
             raise ValueError("Invalid entries")

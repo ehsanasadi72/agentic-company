@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
+from agentic_company.config_run_pins import inspect_admission_pin
 from agentic_company.conversation_turns import view as turn_view
 from agentic_company.context_manifest import admitted_context_manifest
 from agentic_company.call_context import authorized_call_contexts
@@ -152,6 +153,7 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'output_tokens_used': run.output_tokens_used,
                 'usage_steps': json.loads(run.usage_steps_json) if run.usage_steps_json else [],
                 'prompt_skills': json.loads(run.prompt_skill_pins_json) if run.prompt_skill_pins_json else None,
+                'configuration_pin': inspect_admission_pin(session, run),
                 'reservation': None if reservation is None else {
                     'state': reservation.state,
                     **reservation_amounts(reservation),

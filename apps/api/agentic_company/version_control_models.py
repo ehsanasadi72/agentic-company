@@ -179,3 +179,58 @@ class WorkspaceConfigReviewRow(Base):
     request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigReleaseRow(Base):
+    """Reviewed, immutable configuration artifact; not a deployment receipt."""
+    __tablename__ = "workspace_config_releases"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "id", name="uq_config_release_scope"),
+        UniqueConstraint("workspace_id", "tag", name="uq_config_release_tag"),
+        UniqueConstraint("workspace_id", "request_id", name="uq_config_release_request"),
+        ForeignKeyConstraint(["workspace_id", "commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"]),
+        ForeignKeyConstraint(["workspace_id", "change_id"], ["workspace_config_changes.workspace_id", "workspace_config_changes.id"]),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    tag: Mapped[str] = mapped_column(String(80), nullable=False)
+    commit_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    change_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    manifest_json: Mapped[str] = mapped_column(Text, nullable=False)
+    manifest_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    actor: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigChannelEventRow(Base):
+    """Append-only CAS selection history for validation, never runtime activation."""
+    __tablename__ = "workspace_config_channel_events"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "channel", "generation", name="uq_config_channel_generation"),
+        UniqueConstraint("workspace_id", "request_id", name="uq_config_channel_request"),
+        ForeignKeyConstraint(["workspace_id", "release_id"], ["workspace_config_releases.workspace_id", "workspace_config_releases.id"]),
+        CheckConstraint("generation >= 1 AND channel IN ('sandbox', 'staging')", name="ck_config_channel_selection"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    channel: Mapped[str] = mapped_column(String(16), nullable=False)
+    generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    release_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    actor: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class NativeRunConfigurationPinRow(Base):
+    """Admission-time provenance for new private native Runs."""
+    __tablename__ = "native_run_configuration_pins"
+    __table_args__ = (
+        ForeignKeyConstraint(["workspace_id", "run_id"], ["model_runs.workspace_id", "model_runs.id"]),
+    )
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    content_json: Mapped[str] = mapped_column(Text, nullable=False)
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
