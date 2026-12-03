@@ -10,7 +10,8 @@ GRANT USAGE ON SCHEMA public TO agentic_company_api, agentic_company_model_worke
 -- Its DB role can mutate business tables but cannot own or migrate the schema.
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO agentic_company_api;
 REVOKE INSERT, UPDATE, DELETE ON TABLE alembic_version FROM agentic_company_api;
-REVOKE UPDATE, DELETE ON TABLE work_discussion_revisions, identity_policy_revisions, agent_profile_revisions FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE work_discussion_revisions, identity_policy_revisions, agent_profile_revisions, workspace_config_commits, workspace_config_ref_events, workspace_config_branches FROM agentic_company_api;
+GRANT UPDATE (head_commit_id, generation) ON TABLE workspace_config_branches TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
 GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO agentic_company_api;

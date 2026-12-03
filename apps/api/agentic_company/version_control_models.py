@@ -32,3 +32,78 @@ class AgentProfileRevisionRow(Base):
     reason: Mapped[str] = mapped_column(String(24), nullable=False)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigCommitRow(Base):
+    """Immutable native configuration tree; not a runtime activation."""
+    __tablename__ = "workspace_config_commits"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "id", name="uq_config_commit_scope"),
+        UniqueConstraint("workspace_id", "commit_sha256", name="uq_config_commit_sha"),
+        ForeignKeyConstraint(["workspace_id"], ["workspaces.id"], name="fk_config_commit_workspace"),
+        ForeignKeyConstraint(["workspace_id", "parent_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_commit_parent"),
+        ForeignKeyConstraint(["workspace_id", "merge_parent_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_commit_merge_parent"),
+        CheckConstraint("merge_parent_id IS NULL OR (parent_id IS NOT NULL AND parent_id <> merge_parent_id)",
+                        name="ck_config_commit_parents"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    parent_id: Mapped[str | None] = mapped_column(String(36))
+    merge_parent_id: Mapped[str | None] = mapped_column(String(36))
+    tree_json: Mapped[str] = mapped_column(Text, nullable=False)
+    tree_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    commit_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    author: Mapped[str] = mapped_column(String(64), nullable=False)
+    message: Mapped[str] = mapped_column(String(500), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigBranchRow(Base):
+    __tablename__ = "workspace_config_branches"
+    __table_args__ = (
+        ForeignKeyConstraint(["workspace_id"], ["workspaces.id"], name="fk_config_branch_workspace"),
+        ForeignKeyConstraint(["workspace_id", "head_commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_branch_head"),
+        CheckConstraint("generation >= 1", name="ck_config_branch_generation"),
+        CheckConstraint("(name = 'main' AND protected) OR (name <> 'main' AND NOT protected)",
+                        name="ck_config_branch_protection"),
+    )
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    name: Mapped[str] = mapped_column(String(63), primary_key=True)
+    head_commit_id: Mapped[str | None] = mapped_column(String(36))
+    generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    protected: Mapped[bool] = mapped_column(nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))
+
+
+class WorkspaceConfigRefEventRow(Base):
+    __tablename__ = "workspace_config_ref_events"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "request_id", name="uq_config_ref_request"),
+        UniqueConstraint("workspace_id", "branch_name", "generation", name="uq_config_ref_generation"),
+        ForeignKeyConstraint(["workspace_id", "branch_name"], ["workspace_config_branches.workspace_id", "workspace_config_branches.name"],
+                             name="fk_config_ref_event_branch"),
+        ForeignKeyConstraint(["workspace_id", "previous_commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_ref_event_previous"),
+        ForeignKeyConstraint(["workspace_id", "head_commit_id"], ["workspace_config_commits.workspace_id", "workspace_config_commits.id"],
+                             name="fk_config_ref_event_head"),
+        CheckConstraint("generation >= 1", name="ck_config_ref_event_generation"),
+        CheckConstraint("kind IN ('initialize', 'branch', 'commit', 'merge')", name="ck_config_ref_event_kind"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    branch_name: Mapped[str] = mapped_column(String(63), nullable=False)
+    generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    previous_commit_id: Mapped[str | None] = mapped_column(String(36))
+    head_commit_id: Mapped[str | None] = mapped_column(String(36))
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    actor: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))
