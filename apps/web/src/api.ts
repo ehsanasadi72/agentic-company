@@ -708,7 +708,23 @@ function metadataRead<T>(path: string): Promise<T> {
   return coalesceRead(path, () => request<T>(path));
 }
 
+export type WorkDiscussionComment = {
+  id: string; version: number; author_name: string; author_is_current_user: boolean;
+  body: string | null; tombstone: boolean; created_at: string; updated_at: string;
+  artifact: {id: string; filename: string; sha256: string} | null; reference_unavailable: boolean;
+};
+export type WorkDiscussionPage = {items: WorkDiscussionComment[]; next_cursor: string | null};
+type WorkCommentPayload = {request_id: string; body: string; artifact_id: string | null};
+
 export const api = {
+  workDiscussion: (wid: string, tid: string, after?: string) => request<WorkDiscussionPage>(
+    `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion${after ? '?after=' + encodeURIComponent(after) : ''}`),
+  createWorkComment: (wid: string, tid: string, payload: WorkCommentPayload) => request<WorkDiscussionComment>(
+    `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion`, {method: 'POST', body: JSON.stringify(payload)}),
+  changeWorkComment: (wid: string, tid: string, cid: string, payload: WorkCommentPayload & {expected_version: number; tombstone?: boolean}) =>
+    request<WorkDiscussionComment>(`/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion/${encodeURIComponent(cid)}`,
+      {method: 'PUT', body: JSON.stringify(payload)}),
+
   goals: (wid:string,after?:string,includeArchived=false) => request<{items:Goal[];next_cursor:string|null}>(
     `/workspaces/${encodeURIComponent(wid)}/goals?include_archived=${includeArchived}${after?'&after='+encodeURIComponent(after):''}`),
   goal: (wid:string,gid:string) => request<Goal>(

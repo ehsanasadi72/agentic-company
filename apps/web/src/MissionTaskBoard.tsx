@@ -1,3 +1,4 @@
+import TaskDiscussion from './TaskDiscussion';
 import { ActionButton, ActionForm, useAccess } from './Access';
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { api, type MissionTaskEvent, type TaskInteraction } from './api';
@@ -433,6 +434,8 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
             {task.state === 'reviewed' && <p className="mission-task-reviewed">
               Advice reviewed. Functional QA and release have separate decisions.
             </p>}
+            {detailView==='activity'&&<TaskDiscussion key={workspaceId + ':' + task.id} workspaceId={workspaceId} taskId={task.id}
+              artifacts={(task.work_reports ?? []).flatMap(report => report.artifact ? [report.artifact] : [])}/>}
             {detailView==='activity'&&<div className="mission-task-history">
               <button type="button" aria-expanded={!!events[task.id]} onClick={() => { void loadEvents(task.id); }}>
                 {events[task.id] ? 'Hide event history' : 'Show event history'}
