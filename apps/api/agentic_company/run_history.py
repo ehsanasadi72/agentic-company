@@ -31,7 +31,7 @@ def authorized_lineage(session, conversation, turn, current, actor):
     Project pins must match current authorized scope; no old membership grants
     present access. Reject inconsistent, cyclic or unbounded lineage.
     """
-    if (conversation.owner_principal_id != actor or
+    if (conversation is None or conversation.owner_principal_id != actor or
             turn.workspace_id != conversation.workspace_id or
             turn.conversation_id != conversation.id or turn.run_id != current.id):
         raise HTTPException(404, "Run history unavailable")
