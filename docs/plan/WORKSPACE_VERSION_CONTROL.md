@@ -98,3 +98,7 @@ Preserve accepted visual reference and existing application routes. Use the exis
 ## 9. Required failure evidence
 
 Test simultaneous commits, stale heads and merge targets, cross-scope references and list/diff leakage, malformed or oversized imports, revoked skill/tool/source, stale approval and check, failed evaluation, activation atomicity, interrupted promotion, running old release, expired credential, unknown external effect, restoration after upgrade and deterministic export. Add PostgreSQL concurrency/role tests and a real-browser path: branch -> edit -> commit -> change request -> checks -> review -> release -> activate -> inspect a run -> safe rollback. Test a multi-resource change, not only one prompt. No phase gate passes until the named required evidence exists.
+
+## Implementation checkpoint — PR #61
+
+Agent/Skill tree repository, branches and exact reviewed merge have source implementations ([status](M5_IMPLEMENTATION_STATUS.md), [Codex handoff](CODEX_M5_HANDOFF.md)). All remaining resource adapters, run/release pins, owner/publisher rules, releases, protected activation/rollback and external bridge stay planned. Do not equate history or a merge with activation.

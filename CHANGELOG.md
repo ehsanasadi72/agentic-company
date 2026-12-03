@@ -205,3 +205,5 @@
 - Declared Blueprint manifests preview and import through the existing workspace template flow.
 - Workspace MCP registry with operator-approved stateless HTTPS discovery and versioned tool catalogs. Unavailable discovery preserves the most recent successful catalog.
 - Docker Compose setup, GitHub-hosted CI for fork contributions, and tag-based OCI build workflow.
+
+- M5: native Agent/Skill configuration repository, immutable commit trees, exact declared Skill locks, branch CAS/history, conflict preview, reviewed merge and Settings workflow ([#61](https://github.com/ehsanasadi72/agentic-company/pull/61)). No live activation or external Git bridge.

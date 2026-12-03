@@ -26,3 +26,7 @@ The work domain, native admission, scoped context, run state, external effects a
 ![Native-first target architecture](assets/program-architecture.svg)
 
 The target extends the current implementation with [mission contracts and verified delivery](plan/EXECUTION_ASSURANCE.md), [workspace version control](plan/WORKSPACE_VERSION_CONTROL.md), [registries and protocol gateways](plan/INTEROPERABILITY.md) and [Keycloak integration](plan/KEYCLOAK_IDENTITY.md). See the [unified roadmap](plan/PROGRAM_ROADMAP.md). This diagram is a target, not a deployment topology or claim of current capability. The mission contract, native harness and verified delivery define the core flow; Workspace GitOps, native registries, AgentOps and identity/policy govern it. Protocol adapters are optional and do not own the work state.
+
+### Native configuration version control (M5)
+
+`config_repository.py` and `config_changes.py` use scoped immutable revision refs and hashed trees, bounded DAG traversal, serialized workspace writes, CAS and immutable human/local decision records. 0120/0121 add dedicated history tables. The API role can move only narrow pointers/state; workers have no new grant. No configuration repository commit or merge modifies active domain configuration, runtime authority, external Git, or release state.

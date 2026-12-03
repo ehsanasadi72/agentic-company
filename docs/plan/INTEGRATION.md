@@ -263,3 +263,5 @@ At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector retu
 ## 2026-12-03 — Native resource history (M5)
 
 [PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60), branch `feat/m5-native-resource-history`, base `b87a5d8011126f2c0ca405f28b86c9c2b5bb3281`, source `69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda`. Adds migration 0119, transactional profile revisions, typed Agent/Skill reads and contextual comparisons. Exact file/lock ownership and acceptance boundaries: [M5 implementation status](M5_IMPLEMENTATION_STATUS.md) and [Codex M5 handoff](CODEX_M5_HANDOFF.md). Preserve prior acceptance evidence; no tests, builds, validators or deployment performed. Main remains the published branch.
+
+- [PR #61](https://github.com/ehsanasadi72/agentic-company/pull/61) — M5 native configuration repository and reviewed merge. Base `d1d50f2`; source `95b4b8e2592a71e3b431034d350f175a486794df`; migrations 0120/0121. Code and docs only, acceptance pending; no test/build/deploy initiated.
