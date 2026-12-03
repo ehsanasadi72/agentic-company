@@ -89,6 +89,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/goals/{}/schedule"): "read",
     ("GET", "/api/workspaces/{}/goals/{}/schedule/check-ins"): "read",
     ("GET", "/api/workspaces/{}/work-inbox"): "read",
+    ("GET", "/api/workspaces/{}/work-search"): "read",
     ("PUT", "/api/workspaces/{}/work-inbox/{}/attention-read"): "read",
     ("GET", "/api/workspaces/{}/work-tags"): "read",
     ("GET", "/api/workspaces/{}/work-inbox/{}/tags"): "read",

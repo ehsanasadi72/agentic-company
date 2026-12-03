@@ -334,6 +334,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_action_readiness_routes(app, factory)
     from agentic_company.task_inbox import register_task_inbox_routes
     register_task_inbox_routes(app, factory)
+    from agentic_company.work_search import register_work_search_routes
+    register_work_search_routes(app, factory)
     register_skill_routes(app, factory)
     from agentic_company.skill_improvements import register_skill_improvement_routes
     register_skill_improvement_routes(app, factory)

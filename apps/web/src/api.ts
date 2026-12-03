@@ -717,7 +717,15 @@ export type WorkDiscussionComment = {
 export type WorkDiscussionPage = {items: WorkDiscussionComment[]; next_cursor: string | null};
 type WorkCommentPayload = {request_id: string; body: string; artifact_id: string | null};
 
+export type WorkSearchResults = {
+  coverage: 'bounded';
+  tasks: {id:string; mission_id:string|null; title:string; state:string; version:number}[];
+  knowledge: {source_id:string; source_title:string; revision:number; content_sha256:string; start:number; end:number; quote:string}[];
+  knowledge_available:boolean;
+  documents: {id:string; task_id:string|null; mission_id:string; title:string; filename:string; revision:number; content_sha256:string; artifact_id:string}[];
+};
 export const api = {
+  workSearch: (wid:string, query:string) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?q=${encodeURIComponent(query)}`),
   workDiscussion: (wid: string, tid: string, after?: string) => request<WorkDiscussionPage>(
     `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion${after ? '?after=' + encodeURIComponent(after) : ''}`),
   createWorkComment: (wid: string, tid: string, payload: WorkCommentPayload) => request<WorkDiscussionComment>(
