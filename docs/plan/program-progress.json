@@ -144,6 +144,24 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "E-IDN-01": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Optional isolated Keycloak fixture generator, compose and compatibility matrix. Requires explicitly selected digest and real OIDC evidence; no fixture was launched."
+    },
+    "E-IDN-02": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Admin-only deterministic non-authoritative mapping preview with exact issuer, groups/client roles, deny/conflict semantics and proposal digest. No persisted reviewed rule, automatic membership grant or reconciliation; authoritative implementation open."
     }
   }
 }

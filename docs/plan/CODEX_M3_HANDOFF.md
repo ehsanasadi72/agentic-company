@@ -1,0 +1,19 @@
+# M3 Codex handoff — 2026-12-03
+
+Code checkpoint: `9ba11361e6144f37f18d5c189cc4c4a642cad8b8`; [draft PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55); base develop `07b73469bec07a350719c38d5da3618d2eab538b`.
+
+This is an incomplete development candidate. No test/build/deploy/acceptance was run by the implementation owner. Codex owns execution and evidence. Do not mark the M3 cards accepted from code or this document alone.
+
+## Required verification of the available slice
+
+- Migrations: retain the existing 0104–0111 history and apply 0112 (work discussion), 0113 (knowledge import replacement), 0114 (synthetic Agent test sessions) in order on fresh and upgraded SQLite and PostgreSQL. Verify downgrade behavior, ORM registration, composite foreign keys, API-only discussion table writes, worker least privilege and role grants. Check exact migration head against installed code.
+- Discussion: exercise Workspace and Project membership boundaries, viewer read/editor write/reviewer restrictions, browser identity vs bearer, cross-task identifiers, private/revoked artifact references, stale version edit, request-id replay/conflict, tombstones, limits, cursor order and simultaneous edits. Confirm that comments do not authorize any Agent run or deliverable approval. Browser-check session expiration, permission refresh and drafts.
+- Knowledge: run the existing baseline and the new retrieval v2 fixture under the documented benchmark command. Capture actual executed/failed counts, authorized precision/recall, exact identifier, paraphrase, multiple sources, revoked and stale citation cases. A failed paraphrase is a quality gap, not a passing metric. Check file import size and queue caps, stale target/source visibility, cancellation and lease recovery, duplicate request IDs, failures preserving prior source, and revision/index atomicity.
+- Work search: verify allowed/denied Tasks, Knowledge and delivered documents, stale source/version, cross-workspace/project data, quoted text and artifact downloads after access revocation. Current implementation is bounded discovery rather than exhaustive pagination.
+- Agent Studio: verify exact profile version, model availability, private fixed synthetic prompt, explicit quote and 256-output-token limit, replay and single-run restrictions, no selected tools/project/attachments/resume, no unexpected task/memory/document promotion, worker claim-time checks and actual receipt/usage under an explicitly configured provider. No live provider result is recorded. Inspect ordinary conversation and test-session entry points.
+- Identity: use the optional fixture in KEYCLOAK_FIXTURE.md only with an explicitly chosen reviewed pinned digest and external disposable credentials/TLS. Record actual issuer, audience, session and scope outcomes. Preview must be admin-only, exact-issuer, deterministic, deny/conflict-aware and must not persist a rule or mutate membership. Include local mode regression and cross-workspace access tests. Do not enable group-driven membership from preview output.
+- UI: cover Team, Agent Studio, Work, Knowledge, Settings, skill revision labels, memory and invitation administration at desktop/mobile viewports, keyboard navigation, empty/error/loading states and permission changes. Record actual screenshots and browser results.
+
+## Remaining development, not acceptance work
+
+E-IDN-02 authoritative reviewed rules and managed-membership reconciliation, E-IDN-03 revocation/revalidation, E-IDN-04 scoped service/workload principal and delegation, KNW-03 scope-before-limit and complete search/navigation, and remaining UX/Agent Studio journeys. GATE-03 and UX-22 remain open. M2/GATE-02 and prior dependency receipts must be accepted before final M3 acceptance. Report defects and exact reproduction evidence to the implementation owner; preserve the draft integration boundary until resolved.

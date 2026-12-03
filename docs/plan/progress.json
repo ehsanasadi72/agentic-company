@@ -13142,13 +13142,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "UX-18": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Agent Studio configuration and one-shot test UI with version and cost confirmation. Full editing/readiness and result-inspection coverage pending."
     },
     "UX-22": {
       "status": "not_started",
@@ -13160,49 +13160,49 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "KNW-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Retrieval benchmark v2 fixture and runner cover exact identifiers, paraphrases, multiple sources, revocation and stale citation replay; authorized hits only. No benchmark was executed; quality improvements and evidence remain open."
     },
     "KNW-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Version-checked file replacement through queued import, bounded per-owner/workspace capacity, atomic revision/index publication, failed replacement preserves prior source. Migration 0113; concurrency and failure evidence pending."
     },
     "KNW-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Bounded authorized discovery across Work Tasks, current Knowledge and delivered documents. Scope-before-limit improvements, exhaustive pagination and navigation coverage remain open."
     },
     "ORG-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Scoped append-only human Task discussion, version guards, request replay and authorized artifact references. Migration 0112; API-only write boundary. Scope and concurrency evidence pending."
     },
     "ORG-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Discussion UI for manual and mission Tasks, cursor pagination, author-only revisions and tombstones, in-memory drafts cleared on access changes. Browser/access evidence pending."
     },
     "ORG-04": {
       "status": "in_progress",
@@ -13223,49 +13223,49 @@
       "notes": "Invitation UI integrated into existing human Workspace Administration: role/subject/expiry selection, explicit create/copy/revoke, bounded state listing, no recoverable secret, role and local-mode explanation, changed-session clearing and dedicated authenticated acceptance landing. UX-17/UX-21 broader journeys remain separate dependencies; browser/API acceptance pending."
     },
     "ORG-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Private one-shot synthetic Agent test conversation pinned to exact profile version, explicit quote and output bound, no tool grants or project context. Migration 0114. Real provider and source-isolation evidence pending."
     },
     "UX-17": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Team readiness/capabilities and manual work entry, human discussion integration. Remaining full team setup and handoff journeys pending."
     },
     "UX-19": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Version-bound source replacement UI and import lifecycle, safer visibility defaults and draft resets. Full search/source navigation and visual acceptance pending."
     },
     "UX-20": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Distinguish active/latest skill revisions and reset memory view on permission/session changes. Remaining full knowledge/skill/memory journeys pending."
     },
     "UX-21": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Settings navigation and identity mapping preview, explicit MCP discovery-only status. Full organization/identity/admin journeys pending."
     },
     "GATE-04": {
       "status": "not_started",

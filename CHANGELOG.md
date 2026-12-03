@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — M3 development checkpoint
+
+- Add human Task discussion with append-only revisions, exact membership checks and shared-artifact references (0112), with manual and Mission Task UI.
+- Add retrieval benchmark v2, version-bound file replacement and bounded import capacity (0113), scoped Work discovery and safer source drafts.
+- Add private one-shot Agent Studio test sessions (0114), version/quote checks, team/settings/skill/memory UX improvements.
+- Add admin-only, non-authoritative identity mapping preview and optional isolated Keycloak fixture. Authoritative reconciliation, revocation and workload identity remain open.
+- Draft PR #55 targets develop; 15/19 M3 cards in progress, zero accepted. No tests/build/deployment/acceptance performed by the implementation owner.
+
 ## Unreleased — M0–M2 development integration
 
 - Reconcile native continuation ORM mappings with migration 0110 and the model profile capability default with migration 0111; keep worker model presets read-only and grant only required stop/receipt update columns.
