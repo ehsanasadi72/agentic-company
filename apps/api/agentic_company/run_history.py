@@ -33,7 +33,8 @@ def authorized_lineage(session, conversation, turn, current, actor):
     """
     if (conversation is None or conversation.owner_principal_id != actor or
             turn.workspace_id != conversation.workspace_id or
-            turn.conversation_id != conversation.id or turn.run_id != current.id):
+            turn.conversation_id != conversation.id or turn.run_id != current.id or
+            turn.request_key != current.request_key):
         raise HTTPException(404, "Run history unavailable")
     wid = conversation.workspace_id
     try:
@@ -74,7 +75,9 @@ def authorized_lineage(session, conversation, turn, current, actor):
         seen.add(run.id)
         chain.append(run)
         if run.resume_from_run_id is None:
-            if run.resume_checkpoint_sha256 is not None or run.request_key != turn.request_key:
+            # link_queued_run moves the Turn request key to the latest attempt.
+            # The root is proven by the exact durable parent chain, not that moving key.
+            if run.resume_checkpoint_sha256 is not None:
                 raise HTTPException(409, "Run lineage is inconsistent")
             break
         if not SHA256.fullmatch(run.resume_checkpoint_sha256 or ""):

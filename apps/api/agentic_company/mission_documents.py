@@ -411,6 +411,61 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             return {"items": items, "partial": len(rows) > SOURCE_CANDIDATE_LIMIT,
                     "blocker": None if items else "linked_response_required"}
 
+    @app.get(base + "/sources/{turn_id}")
+    def preview_document_source(workspace_id: str, mission_id: str, turn_id: UUID,
+                                request: Request, response: Response,
+                                sha256: str = Query(pattern=r"^[0-9a-f]{64}$"),
+                                task_id: UUID | None = None):
+        actor = principal(request)
+        response.headers["Cache-Control"] = "no-store"
+        with factory() as session:
+            mission = session.get(MissionRow, mission_id)
+            approval = session.get(MissionApprovalRow, mission_id)
+            if (not mission or mission.workspace_id != workspace_id or not mission.proposal_json or
+                    not approval or approval.workspace_id != workspace_id or
+                    approval.plan_sha256 != _hash(mission.proposal_json.encode("utf-8"))):
+                raise HTTPException(409, "A currently approved Mission plan is required")
+            turn = session.get(ConversationTurnRow, str(turn_id), populate_existing=True)
+            conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
+            run = session.get(ModelRunRow, turn.run_id) if turn and turn.run_id else None
+            if (not turn or turn.workspace_id != workspace_id or turn.state != "completed" or
+                    not turn.response_text or not conversation or conversation.workspace_id != workspace_id or
+                    conversation.owner_principal_id != actor or conversation.test_agent_version is not None or
+                    not run or run.workspace_id != workspace_id or run.agent_id != conversation.agent_id or
+                    run.state != "completed"):
+                raise HTTPException(404, "Response unavailable")
+            if task_id is not None:
+                task = session.get(MissionTaskRow, str(task_id), populate_existing=True)
+                if (not task or task.workspace_id != workspace_id or task.mission_id != mission_id or
+                        task.plan_sha256 != approval.plan_sha256 or task.origin_turn_id != turn.id or
+                        task.origin_response_sha256 != sha256):
+                    raise HTTPException(404, "Response unavailable")
+            elif not session.scalar(select(AssistantActionReceiptRow.turn_id).where(
+                    AssistantActionReceiptRow.workspace_id == workspace_id,
+                    AssistantActionReceiptRow.turn_id == turn.id,
+                    AssistantActionReceiptRow.target_id == mission_id).limit(1)):
+                raise HTTPException(404, "Response unavailable")
+            reservation = session.scalar(select(ModelBudgetReservationRow).where(
+                ModelBudgetReservationRow.workspace_id == workspace_id,
+                ModelBudgetReservationRow.run_id == run.id))
+            if not reservation or reservation.state != "settled":
+                raise HTTPException(409, "Response is not settled")
+            from agentic_company.project_scope import validate_project_run
+            try:
+                raw = turn.response_text.encode("utf-8")
+                if not 1 <= len(raw) <= MAX_DOCUMENT_BYTES or _hash(raw) != sha256:
+                    raise HTTPException(409, "Response bytes changed")
+                valid_text(turn.response_text)
+                validate_project_run(session, workspace_id, run.id, conversation.id, actor)
+                target = MissionDocumentOutputRow(workspace_id=workspace_id, mission_id=mission_id,
+                    task_id=str(task_id) if task_id else None, conversation_id=conversation.id)
+                _require_project_access(session, target, actor)
+                _context_snapshot(session, turn, run, actor)
+            except (ProjectScopeError, ValueError, UnicodeError):
+                raise HTTPException(409, "Response source unavailable") from None
+            return {"turn_id": turn.id, "response_sha256": sha256, "size_bytes": len(raw),
+                    "content": turn.response_text}
+
     @app.post(base, status_code=201)
     def create_document(workspace_id: str, mission_id: str, payload: DocumentCreate, request: Request):
         actor = principal(request)
@@ -539,7 +594,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             return _output_view(session, output, actor)
 
     @app.get(base + "/{output_id}")
-    def get_document(workspace_id: str, mission_id: str, output_id: UUID, request: Request):
+    def get_document(workspace_id: str, mission_id: str, output_id: UUID, request: Request, response: Response):
+        response.headers["Cache-Control"] = "no-store"
         actor = principal(request)
         with factory() as session:
             output = session.get(MissionDocumentOutputRow, str(output_id), populate_existing=True)
@@ -570,7 +626,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     "size_bytes": len(raw), "content": content}
 
     @app.get(base + "/{output_id}/reviews")
-    def list_document_reviews(workspace_id: str, mission_id: str, output_id: UUID, request: Request):
+    def list_document_reviews(workspace_id: str, mission_id: str, output_id: UUID, request: Request, response: Response):
+        response.headers["Cache-Control"] = "no-store"
         actor = principal(request)
         with factory() as session:
             output = session.get(MissionDocumentOutputRow, str(output_id), populate_existing=True)

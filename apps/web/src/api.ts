@@ -756,6 +756,8 @@ export const api = {
   missionDocuments: (wid:string,mid:string,tid?:string,after?:string) => request<DocumentPage>(documentPath(wid,mid)+'?'+new URLSearchParams({...(tid?{task_id:tid}:{}),...(after?{after}:{})})),
   missionDocument: (wid:string,mid:string,id:string) => request<MissionDocument>(documentPath(wid,mid,id)),
   missionDocumentSources: (wid:string,mid:string,tid?:string) => request<DocumentSourcePage>(documentPath(wid,mid)+'/sources'+(tid?'?task_id='+encodeURIComponent(tid):'')),
+  missionDocumentSourcePreview: (wid:string,mid:string,turnId:string,sha:string,tid?:string) =>
+    request<{turn_id:string;response_sha256:string;size_bytes:number;content:string}>(documentPath(wid,mid)+'/sources/'+encodeURIComponent(turnId)+'?'+new URLSearchParams({sha256:sha,...(tid?{task_id:tid}:{})})),
   createMissionDocument: (wid:string,mid:string,body:DocumentCreate) => request<MissionDocument>(documentPath(wid,mid),{method:'POST',body:JSON.stringify(body)}),
   missionDocumentPreview: (wid:string,mid:string,id:string,revision:number,sha:string) => request<DocumentPreview>(documentPath(wid,mid,id)+'/preview?'+new URLSearchParams({revision:String(revision),sha256:sha})),
   missionDocumentReviews: (wid:string,mid:string,id:string) => request<{items:DocumentReview[]}>(documentPath(wid,mid,id)+'/reviews'),
