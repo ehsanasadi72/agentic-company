@@ -79,6 +79,9 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
     else:
         grant = require_active_chat_grant(session, workspace_id, agent_id, tool_grant_id) if tool_grant_id else None
         steps = admitted_call_limit(grant)
+    harness = capabilities.harness_profile if capabilities is not None else None
+    if harness is not None and capacity.context_tokens > harness.max_context_tokens:
+        raise ModelRunError("HARNESS_CONTEXT_LIMIT")
     if capacity.context_tokens * steps > 10_000_000:
         raise ModelRunError("TOKEN_BOUND_INVALID")
     price = confirmed_price(session, workspace_id, config.profile_id)
@@ -87,6 +90,8 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
     output_bound = min(default_output_tokens, capacity.output_tokens) if output_tokens is None else output_tokens
     if not 1 <= output_bound <= min(MAX_REQUEST_OUTPUT_TOKENS, capacity.output_tokens):
         raise ModelRunError("OUTPUT_LIMIT_INVALID")
+    if harness is not None and output_bound > harness.max_output_tokens:
+        raise ModelRunError("HARNESS_OUTPUT_LIMIT")
     unit = budget_unit(price.input_microcredits_per_million)
     amount = max(1, steps * estimate_revision_cost(price, capacity.context_tokens, output_bound))
     remaining = budget_remaining(session.get(ModelBudgetRow, workspace_id), unit)

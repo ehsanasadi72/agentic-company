@@ -22,6 +22,7 @@ from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
 from agentic_company.run_capabilities import resolve_run_capabilities, validate_pinned_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
+from agentic_company.harness_profiles import HarnessName
 from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
                                                    resume_context_message)
 
@@ -39,7 +40,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             tool_grant_ids: tuple[str, ...] | None = None,
                             expected_capability_sha256: str | None = None,
                             expected_native_quote_sha256: str | None = None,
-                            selection_preset: str = "default") -> tuple[ModelRunRow, ChatTranscript]:
+                            selection_preset: str = "default",
+                            harness_name: HarnessName | None = None) -> tuple[ModelRunRow, ChatTranscript]:
     """One transaction owns membership, transcript, price, reservation and link.
 
     The caller must prove the token bounds. This function is not an API endpoint,
@@ -77,12 +79,15 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         workspace_id, conversation_id, turn.message_id)
     grant = None
     capabilities = None
+    if harness_name is not None and tool_grant_ids is None:
+        raise ModelRunError("HARNESS_PROFILE_INVALID")
     if tool_grant_ids is not None:
         if (not tool_grant_ids or tool_grant_id or selected_references is not None
                 or attachment_manifest_sha256 is not None):
             raise ModelRunError("TOOL_BUNDLE_INVALID")
         capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
-                                                conversation_id, actor_principal_id, tool_grant_ids)
+                                                conversation_id, actor_principal_id, tool_grant_ids,
+                                                harness_name=harness_name)
         if capabilities.sha256 != expected_capability_sha256 or not expected_native_quote_sha256:
             raise ModelRunError("TOOL_BUNDLE_CHANGED")
         # Retain the legacy marker for accounting and the existing call fence.
@@ -118,6 +123,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         if (prior_policy is None) != (capabilities is None):
             raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
         if prior_policy is not None:
+            if prior_policy.manifest.harness_profile != capabilities.harness_profile:
+                raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
             parent_pins = sorted(
                 (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
                 for pin in prior_policy.manifest.capabilities
