@@ -206,7 +206,13 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
         {templatePreview.upgrade
           ? <TeamTemplateUpgrade review={templatePreview.upgrade} version={templatePreview.version}/>
           : <p>Template version {templatePreview.version}. {templatePreview.agents.length} Agent profiles and {templatePreview.relations.length} relationships.</p>}
-        {templatePreview.agents.length > 0 && <ul>{templatePreview.agents.map(agent => <li key={agent.key}>{agent.name}</li>)}</ul>}
+        {templatePreview.agents.length > 0 && <ul>{templatePreview.agents.map(agent => <li key={agent.key}>
+          <strong>{agent.name}</strong>
+          {agent.capabilities.length > 0 && <p>Declared capabilities: {agent.capabilities.join(', ')}</p>}
+          {agent.suggested_guidance && <p>{agent.suggested_guidance}</p>}
+          {agent.suggested_model_preset && <p>Suggested model preset: {agent.suggested_model_preset.replaceAll('_', ' ')}</p>}
+          {agent.setup_required && <><p>Setup required before execution:</p><ul>{agent.setup_required.map(item => <li key={item}>{item}</li>)}</ul></>}
+        </li>)}</ul>}
         {templatePreview.relations.length > 0 && <details><summary>Review relationships</summary>
           <ul>{templatePreview.relations.map(edge => <li key={`${edge.source}:${edge.kind}:${edge.target}`}>
             {templatePreview.agents.find(agent => agent.key === edge.source)?.title} {edge.kind.replaceAll('_', ' ')} {templatePreview.agents.find(agent => agent.key === edge.target)?.title}

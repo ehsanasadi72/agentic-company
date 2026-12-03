@@ -29,6 +29,7 @@ PLAN_OUTPUT_TOKENS = 1024
 TASK_OUTPUT_RULES = (
     "Use distinct lowercase kebab-case task keys and only those keys in depends_on. "
     "Use an empty required_capabilities list unless the input names exact capability IDs. "
+    "Declare dependency_evidence only for existing depends_on keys; reviewed_document and functional_qa must be explicitly required, otherwise use advisory review. "
     "Capability IDs must match ^[a-z][a-z0-9_.:-]{1,59}$. "
 )
 

@@ -108,6 +108,42 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Implemented exact-hash immutable document review history with separate reviewer role, optimistic version fencing, and OIDC author/self-approval separation. Full independent rework and cross-surface review evidence remains pending."
+    },
+    "A-06": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "A-07": {
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
+      "commit": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
+      "evidence": [],
+      "notes": "Partial: bounded advisory dispatch wave with graph-lock recheck; unknown outcomes retain slots. Reviewed native waves, resource locks, durable recovery and Codex acceptance remain open."
+    },
+    "A-09": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "A-11": {
+      "status": "not_started",
+      "branch": null,
+      "pr": null,
+      "commit": null,
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
     }
   }
 }

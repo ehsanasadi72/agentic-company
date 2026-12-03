@@ -4,6 +4,7 @@ This service does not create runs or establish token bounds. A committed claim
 is never replayed, including after a process crash or an ambiguous response.
 """
 from dataclasses import dataclass, replace
+import hashlib
 import json
 import time
 from typing import Callable
@@ -16,13 +17,18 @@ from agentic_company.chat_transcript import ChatTranscriptError, reauthorize_and
 from agentic_company.conversation_context import ConversationContextError
 from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.grounded_response import GroundedResponse, parse_grounded_response
-from agentic_company.model_run_calls import ModelCallError, run_call_limit, start_model_call
+from agentic_company.model_run_calls import (ModelCallError, record_model_tool_invocation,
+                                             record_model_tool_proposal, run_call_limit, start_model_call)
 from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
+from agentic_company.native_decisions import (
+    NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
+)
+from agentic_company.native_continuations import ResumeBoundaryError, resume_context_message
 from agentic_company.model_runs import (ModelRunError, cancel_unstarted_model_run, mark_model_outcome_unknown,
                                  mark_model_pre_send_failure)
-from agentic_company.model_tool_step import execute_read_tool_step
+from agentic_company.model_tool_step import execute_read_tool_step, tool_invocation_for_call
 from agentic_company.chat_tool_grant import require_active_chat_grant
-from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model
+from agentic_company.model_runtime_config import ModelResolutionError, resolve_agent_model, run_selection_preset
 from agentic_company.oidc import SecuritySettings
 from agentic_company.provider_egress import ProviderEgressError, post_provider_json
 from agentic_company.provider_results import parse_read_tool_proposal, parse_text_result
@@ -112,8 +118,27 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 reference_owner = conversation.owner_principal_id
             else:
                 messages = [{"role": item.role, "content": item.content} for item in current.items]
-            messages = checked_run_prompt_skills(session, run).messages(messages, input_bound // call_limit)
-            config = resolve_agent_model(session, workspace_id, run.agent_id)
+            if run.resume_from_run_id:
+                try:
+                    messages.insert(0, resume_context_message(session, run, project_id=project_id))
+                except ResumeBoundaryError:
+                    raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+            per_call_input = input_bound // call_limit
+            prompt_reserve = max(128, (len(NATIVE_DECISION_SYSTEM_PROMPT.encode("utf-8")) + 3) // 4)
+            messages = checked_run_prompt_skills(session, run).messages(
+                messages, max(1, per_call_input - prompt_reserve))
+            messages = list(messages)
+            system_index = next((index for index, item in enumerate(messages)
+                                 if item.get("role") != "system"), len(messages))
+            messages.insert(system_index, {
+                "role": "system",
+                "content": NATIVE_DECISION_SYSTEM_PROMPT,
+            })
+            request_size = len(json.dumps(
+                messages, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            if request_size > max(0, per_call_input * 4 - 512):
+                raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
+            config = resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run))
             if json.dumps(config.public_snapshot(), sort_keys=True,
                           separators=(",", ":")) != run.config_snapshot_json:
                 raise ModelResolutionError("RUN_CONFIG_CHANGED")
@@ -124,7 +149,6 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 image_input = True
             if bundle_policy is not None and bundle_policy.remaining_seconds() < 5:
                 raise ModelRunError("NATIVE_POLICY_EXPIRED")
-            per_call_input = input_bound // call_limit
             per_call_output = output_bound // call_limit
             payload = {"model": config.model_id, "messages": messages,
                        "max_completion_tokens": per_call_output, "stream": False}
@@ -141,8 +165,14 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                              context_payload=payload, context_kind=context_kind)
     except (ModelRunError, ConversationContextError, ChatTranscriptError, ModelResolutionError,
             ProjectScopeError, ModelCallError) as error:
-        if getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
-                                             "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED"}:
+        if getattr(error, "code", None) in {"RUN_PAUSED", "RUN_CANCELLED"}:
+            reason = error.code
+        elif getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
+                                             "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"}:
+            reason = "RESUME_REVIEW_REQUIRED"
+        elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
+                                             "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
+                                             "NATIVE_DECISION_CONTEXT_TOO_LARGE"}:
             reason = error.code
         elif isinstance(error, ProjectScopeError):
             reason = "PROJECT_SCOPE_INVALID"
@@ -150,7 +180,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             reason = ("REFERENCE_INVALID" if has_references and not isinstance(error, ModelResolutionError)
                       else "PROVIDER_NOT_SENT")
         with factory.begin() as session:
-            released = mark_model_pre_send_failure(session, workspace_id, run_id, blocked_reason=reason)
+            released = mark_model_pre_send_failure(
+                session, workspace_id, run_id, blocked_reason=reason,
+                terminal_state="paused" if reason == "RUN_PAUSED" else "cancelled")
         return ChatDispatchOutcome("blocked" if released else "unknown", run_id, reason)
     sending_call = 1
     response_received = False
@@ -184,10 +216,29 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             proposal = parse_read_tool_proposal(response, config.model_id,
                                                 response_model_id=config.response_model_id, tool_key=tool_key,
                                                 allowed_tool_keys=offered_keys if bundle_policy is not None else None)
+            proposal_sha256 = hashlib.sha256(json.dumps(
+                {"tool_key": proposal.tool_key, "arguments": proposal.arguments},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")).hexdigest()
             with factory.begin() as session:
                 record_partial_model_usage(session, workspace_id, run_id,
                     proposal.input_tokens, proposal.output_tokens, sequence=sending_call)
+                record_model_tool_proposal(
+                    session, workspace_id, run_id, sending_call,
+                    proposal.call_id, proposal.tool_key, proposal_sha256,
+                )
             usage.append((proposal.input_tokens, proposal.output_tokens))
+            with factory() as session:
+                current_run = session.get(ModelRunRow, run_id)
+                stop_reason = current_run.stop_reason if current_run and current_run.stop_requested else None
+            if stop_reason:
+                with factory.begin() as session:
+                    stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason)
+                if stopped:
+                    return ChatDispatchOutcome("blocked", run_id, stop_reason)
+                with factory.begin() as session:
+                    mark_model_outcome_unknown(session, workspace_id, run_id)
+                return ChatDispatchOutcome("unknown", run_id, stop_reason)
             arguments = json.dumps(proposal.arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             signature = (proposal.tool_key, arguments)
             if signature in signatures or proposal.call_id in call_ids:
@@ -206,7 +257,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     policy = checked_native_work_policy(run, require_current=True)
                     if (policy is None or policy.sha256 != bundle_policy.sha256 or
                             current.sha256 != run.context_sha256 or
-                            json.dumps(resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                            json.dumps(resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run)).public_snapshot(),
                                        sort_keys=True, separators=(",", ":")) != run.config_snapshot_json):
                         raise ModelRunError("TOOL_CONTINUATION_CHANGED")
                     checked_run_prompt_skills(session, run)
@@ -215,6 +266,13 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     if min(deadline - time.monotonic(), policy.remaining_seconds()) < TOOLS[proposal.tool_key].timeout_seconds + 5:
                         raise ModelRunError("TOOL_DEADLINE_EXCEEDED")
                 tool_message = execute_read_tool_step(session, workspace_id, run_id, selected_grant_id, proposal)
+                invocation = tool_invocation_for_call(session, workspace_id, run_id, proposal.call_id)
+                if invocation is None:
+                    raise ModelRunError("TOOL_RECEIPT_MISSING")
+                record_model_tool_invocation(
+                    session, workspace_id, run_id, sending_call,
+                    proposal.call_id, invocation.id,
+                )
             read_results.append((selected_grant_id, proposal, tool_message))
             assistant_call = {"role": "assistant", "content": None, "tool_calls": [{
                 "id": proposal.call_id, "type": "function", "function": {
@@ -244,7 +302,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     grant = require_active_chat_grant(session, workspace_id, run.agent_id,
                                                      tool_grant_id, allow_exhausted=True)
                 if current.sha256 != run.context_sha256 or json.dumps(
-                        resolve_agent_model(session, workspace_id, run.agent_id).public_snapshot(),
+                        resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run)).public_snapshot(),
                         sort_keys=True, separators=(",", ":")) != run.config_snapshot_json:
                     raise ModelRunError("TOOL_CONTINUATION_CHANGED")
                 checked_run_prompt_skills(session, run)
@@ -277,6 +335,13 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         if result.input_tokens > input_bound or result.output_tokens > output_bound:
             raise ModelRunError("USAGE_EXCEEDS_BOUND")
         grounding = parse_grounded_response(result.content, preview) if has_references else None
+        native_decision = None
+        native_decision_invalid = False
+        if not has_references:
+            try:
+                native_decision = parse_native_decision(result.content)
+            except NativeDecisionError:
+                native_decision_invalid = True
         with factory.begin() as session:
             withheld = None
             if visible_project_scope(session, workspace_id, conversation_id):
@@ -314,33 +379,50 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                                                          json.dumps(usage_steps, separators=(",", ":")),
                                                          project_id=project_id):
                     withheld = "TOOL_SOURCE_INVALID"
+            if native_decision_invalid and withheld is None:
+                withheld = "NATIVE_DECISION_INVALID"
+            response_text = (
+                None if withheld else
+                native_decision.display_text if native_decision is not None else
+                grounding.text if grounding is not None else result.content
+            )
             finalize_conversation_run(session, workspace_id, run_id, turn_id,
-                                      None if withheld else grounding.text if grounding else result.content,
+                                      response_text,
                                       result.input_tokens, result.output_tokens,
-                                      grounding=grounding, withheld=withheld, usage_steps=usage_steps,
+                                      grounding=grounding,
+                                      decision=native_decision if withheld is None else None,
+                                      withheld=withheld, usage_steps=usage_steps,
                                       received_call=sending_call)
         return ChatDispatchOutcome("completed", run_id)
     except ProviderEgressError as error:
         if not error.outcome_unknown and not response_received:
+            with factory() as session:
+                current_run = session.get(ModelRunRow, run_id)
+                stop_reason = current_run.stop_reason if current_run and current_run.stop_requested else None
             with factory.begin() as session:
                 if sending_call == 1:
-                    released = mark_model_pre_send_failure(session, workspace_id, run_id, proved_unsent_call=True)
+                    reason = stop_reason or "PROVIDER_NOT_SENT"
+                    released = mark_model_pre_send_failure(
+                        session, workspace_id, run_id, blocked_reason=reason,
+                        proved_unsent_call=True,
+                        terminal_state="paused" if reason == "RUN_PAUSED" else "cancelled")
                 else:
                     released = stop_chat_dispatch(session, workspace_id, run_id,
-                        reason="TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
+                        reason=stop_reason or "TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
                 if released:
-                    return ChatDispatchOutcome("blocked", run_id, error.code, error.http_status)
+                    return ChatDispatchOutcome("blocked", run_id, stop_reason or error.code, error.http_status)
         with factory.begin() as session:
             mark_model_outcome_unknown(session, workspace_id, run_id)
         return ChatDispatchOutcome("unknown", run_id, error.code, error.http_status)
     except Exception as error:
         reason = getattr(error, "code", "DISPATCH_FAILED")
         with factory.begin() as session:
-            stop_reason = "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED"
+            stop_reason = reason if reason in {"RUN_PAUSED", "RUN_CANCELLED"} else (
+                "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED")
             if stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason):
                 return ChatDispatchOutcome("blocked", run_id, stop_reason)
             run = session.get(ModelRunRow, run_id)
-            if run and run.workspace_id == workspace_id and run.state in {"cancelled", "completed"}:
+            if run and run.workspace_id == workspace_id and run.state in {"cancelled", "paused", "completed"}:
                 return ChatDispatchOutcome("blocked", run_id, getattr(error, "code", "DISPATCH_STOPPED"))
             mark_model_outcome_unknown(session, workspace_id, run_id, reason=(
                 "USAGE_EXCEEDS_BOUND" if reason == "USAGE_EXCEEDS_BOUND" else "PROVIDER_OUTCOME_UNKNOWN"))

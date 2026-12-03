@@ -5,7 +5,7 @@ from decimal import Decimal
 import re
 from uuid import uuid4
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, Numeric, String, Text, UniqueConstraint, create_engine, event, false, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 from agentic_company.db_role_policy import check_process_role_privileges
@@ -460,6 +460,8 @@ class ModelProfileRow(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     model_id: Mapped[str] = mapped_column(String(200), nullable=False)
     image_input_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=false())
+    tool_calling_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=true())
+    structured_output_enabled: Mapped[bool] = mapped_column(nullable=False, server_default=false())
     response_model_id: Mapped[str | None] = mapped_column(String(200))
     connection_version: Mapped[int] = mapped_column(Integer, nullable=False)
     minimum_price_revision: Mapped[int | None] = mapped_column(Integer)
@@ -486,6 +488,37 @@ class AgentModelBindingRow(Base):
     model_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     worker_lock: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+
+class AgentModelPresetRow(Base):
+    """An operator-reviewed task preset mapped to one explicit model profile."""
+    __tablename__ = "agent_model_presets"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "agent_id", "preset_key", name="uq_agent_model_preset_key"),
+        UniqueConstraint("workspace_id", "id", name="uq_agent_model_preset_scope_id"),
+        CheckConstraint(
+            "preset_key IN ('economy','balanced','vision','tool_use','structured_output')",
+            name="ck_agent_model_preset_key",
+        ),
+        ForeignKeyConstraint(["workspace_id", "agent_id"],
+                             ["organization_agents.workspace_id", "organization_agents.id"],
+                             name="fk_agent_model_preset_agent_scope"),
+        ForeignKeyConstraint(["workspace_id", "model_profile_id"],
+                             ["model_profiles.workspace_id", "model_profiles.id"],
+                             name="fk_agent_model_preset_profile_scope"),
+        Index("ix_agent_model_presets_agent_enabled", "workspace_id", "agent_id", "enabled"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    agent_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    preset_key: Mapped[str] = mapped_column(String(24), nullable=False)
+    model_profile_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    required_capabilities_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    enabled: Mapped[bool] = mapped_column(default=True, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc),
+    )
 
 
 class ModelBudgetRow(Base):
@@ -550,11 +583,16 @@ class ModelRunRow(Base):
                       ForeignKeyConstraint(["workspace_id", "tool_grant_id"],
                                            ["tool_grants.workspace_id", "tool_grants.id"],
                                            name="fk_model_run_tool_grant_scope"),
+                      ForeignKeyConstraint(["workspace_id", "resume_from_run_id"],
+                                           ["model_runs.workspace_id", "model_runs.id"],
+                                           name="fk_model_run_resume_scope", ondelete="RESTRICT"),
                       CheckConstraint("(reference_claims_json IS NULL AND reference_preview_sha256 IS NULL) OR "
                                       "(reference_claims_json IS NOT NULL AND reference_preview_sha256 IS NOT NULL)",
                                       name="ck_model_run_reference_pair"),
                       CheckConstraint("(native_policy_json IS NULL) = (native_policy_sha256 IS NULL)",
-                                      name="ck_model_run_native_policy_pair"))
+                                      name="ck_model_run_native_policy_pair"),
+                      CheckConstraint("(resume_from_run_id IS NULL) = (resume_checkpoint_sha256 IS NULL)",
+                                      name="ck_model_run_resume_pair"))
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     request_key: Mapped[str] = mapped_column(String(36), nullable=False)
@@ -572,6 +610,8 @@ class ModelRunRow(Base):
     tool_grant_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     native_policy_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     native_policy_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    resume_from_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    resume_checkpoint_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     input_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     output_token_bound: Mapped[int | None] = mapped_column(Integer, nullable=True)
     input_tokens_used: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -581,8 +621,40 @@ class ModelRunRow(Base):
     dispatch_protocol: Mapped[int | None] = mapped_column(Integer)
     state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued")
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    stop_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    stop_reason: Mapped[str | None] = mapped_column(String(24), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
+
+
+
+class NativeDecisionRow(Base):
+    """Immutable typed result or input request attached to one completed native Run."""
+    __tablename__ = "native_decisions"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "run_id", name="uq_native_decision_run_scope"),
+        ForeignKeyConstraint(["workspace_id", "turn_id"],
+                             ["conversation_turns.workspace_id", "conversation_turns.id"],
+                             name="fk_native_decision_turn_scope", ondelete="CASCADE"),
+        ForeignKeyConstraint(["workspace_id", "run_id"],
+                             ["model_runs.workspace_id", "model_runs.id"],
+                             name="fk_native_decision_run_scope", ondelete="CASCADE"),
+        CheckConstraint("kind IN ('final', 'input_required')", name="ck_native_decision_kind"),
+        CheckConstraint("schema_version = 1", name="ck_native_decision_schema_version"),
+        CheckConstraint("length(decision_sha256) = 64", name="ck_native_decision_sha256"),
+        Index("ix_native_decisions_workspace_kind_created", "workspace_id", "kind", "created_at"),
+    )
+    workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    turn_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    schema_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    decision_json: Mapped[str] = mapped_column(Text, nullable=False)
+    decision_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
 
 class ModelRunCallRow(Base):
     """A send fence and its receipt for one bounded provider call."""
@@ -599,6 +671,10 @@ class ModelRunCallRow(Base):
             name="ck_model_run_call_receipt"),
         CheckConstraint("(context_manifest_json IS NULL) = (context_manifest_sha256 IS NULL)",
                         name="ck_model_call_context_pair"),
+        CheckConstraint(
+            "(tool_call_id IS NULL AND tool_key IS NULL AND tool_proposal_sha256 IS NULL AND tool_invocation_id IS NULL) OR "
+            "(tool_call_id IS NOT NULL AND tool_key IS NOT NULL AND tool_proposal_sha256 IS NOT NULL)",
+            name="ck_model_call_tool_proposal_pair"),
     )
     run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -611,6 +687,10 @@ class ModelRunCallRow(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     context_manifest_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     context_manifest_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tool_call_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    tool_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    tool_proposal_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tool_invocation_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class ModelPriceRevisionRow(Base):

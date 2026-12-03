@@ -1,5 +1,29 @@
 # Agentic Company
 
+## Execution snapshot — 2026-12-03
+
+This ledger-derived snapshot supersedes older progress estimates in this repository. Done means accepted evidence, not merely written code.
+
+| Milestone | Total | Done | In progress | Not started | Untracked |
+|---|---:|---:|---:|---:|---:|
+| M0 — Foundation | 14 | 5 | 8 | 1 | 0 |
+| M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 |
+| M2 — Verified Execution | 36 | 1 | 21 | 14 | 0 |
+| M3 — Team & Identity | 19 | 0 | 2 | 13 | 4 |
+| M4 — Automation | 15 | 0 | 0 | 14 | 1 |
+| M5 — Workspace GitOps | 18 | 0 | 0 | 0 | 18 |
+| M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 |
+| M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 |
+| M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 |
+| M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 |
+| **Total** | **171** | **8** | **39** | **69** | **55** |
+
+- Accepted completion: **8/171 (4.7%)**. In-progress: **39**. Explicitly not started: **69**. Untracked: **55**.
+- M0/M1 previously reported coding complete in the implementation ledger; both remain pending their Codex acceptance gates. M2 development is incomplete; 22/36 cards have been accepted or started (not a development-completion percentage).
+- This integration candidate preserves RUN-04–07, adds continuation ORM/worker fixes, partial DEL-03/04/06, bounded advisory waves and native role presets. Reviewed native execution, DEL-05, TOOL-02, remaining UX and assurance work remain open.
+- Development and Git are implementation-owner scope; tests, builds, deployment and acceptance are Codex scope. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md) and the Codex handoff. No new acceptance is claimed.
+
+
 **Build. Run. Govern. Evolve.**
 
 A self-hosted, native-first workspace for building and operating an agentic organization. Define an outcome, organize specialists, delegate scoped work, inspect evidence and review the exact result. A fluent completion report is not proof of completion.

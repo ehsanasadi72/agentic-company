@@ -19,6 +19,7 @@ from agentic_company.db import (
     QAAuditRow, RepositoryCheckoutRow, TaskDeliveryRow,
 )
 from agentic_company.task_qa_flow import job_summary
+from agentic_company.task_qa_bridge import _job_evidence, current_task_qa_proof
 from agentic_company.task_work_status import current_qa
 from agentic_company.mission_patch_api import PatchRequest
 from agentic_company.mission_tasks import (
@@ -32,12 +33,24 @@ class DevelopTask(PatchRequest):
     confirm: Literal[True]
 
 
-def delivery_view(session, record: TaskDeliveryRow):
+def delivery_view(session, record: TaskDeliveryRow, *, actor=None):
     patch = session.get(MissionPatchDraftRow, record.patch_id)
     execution = session.get(MissionExecutionRow, record.execution_id) if record.execution_id else None
     qa = session.get(QAAuditRow, record.execution_id) if record.execution_id else None
     current = next(current_qa(session, record.workspace_id, task_ids=[record.task_id]), None) if execution else None
     functional = current[0] if current else None
+    task = task_or_404(session, record.workspace_id, record.mission_id, record.task_id)
+    proof, blocker = current_task_qa_proof(session, task) if record.state == "functional_qa_required" else (None, None)
+    if proof:
+        qa_projection = _job_evidence(session, proof["job"], actor)
+        qa_projection["evidence_current"] = True
+    elif functional and not functional.receipt_run_id:
+        qa_projection = job_summary(functional)
+        qa_projection["functional_tests"] = "not_run"
+        qa_projection["evidence_current"] = False
+    else:
+        # Historical/stale or unavailable proof cannot be presented as current PASS.
+        qa_projection = None
     return {
         "task_id": record.task_id, "mission_id": record.mission_id,
         "patch_id": record.patch_id, "patch_state": patch.state if patch else "missing",
@@ -46,8 +59,13 @@ def delivery_view(session, record: TaskDeliveryRow):
         "static_qa_state": qa.state if qa else None,
         "state": record.state, "error_code": record.error_code,
         "qa_evidence_sha256": record.qa_evidence_sha256,
-        "functional_tests": functional.functional_tests if functional else "not_run",
-        "functional_qa": job_summary(functional) if functional else None,
+        "functional_tests": proof["receipt"].functional_tests if proof else "not_run",
+        "functional_qa": qa_projection,
+        "functional_qa_blocker": blocker,
+        "reviewed_functional_evidence": bool(proof and proof["review"] and proof["review"].verdict == "accepted"),
+        "artifact": {"worktree_id": record.worktree_id, "file_path": record.file_path,
+                     "plan_sha256": record.plan_sha256,
+                     "source_sha256": execution.replacement_sha256 if execution else None},
         "release_ready": False,
         "note": "Static checks and byte hashes are not functional QA or Task completion.",
     }
@@ -57,11 +75,11 @@ def register_task_delivery_routes(app: FastAPI, factory: sessionmaker) -> None:
     base = "/api/workspaces/{wid}/missions/{mid}/tasks/{tid}/develop"
 
     @app.get(base)
-    def read_task_development(wid: str, mid: str, tid: str):
+    def read_task_development(wid: str, mid: str, tid: str, request: Request):
         with factory() as session:
             task_or_404(session, wid, mid, tid)
             row = session.get(TaskDeliveryRow, tid)
-            return delivery_view(session, row) if row else None
+            return delivery_view(session, row, actor=getattr(request.state, "principal", None)) if row else None
 
     @app.post(base, status_code=202)
     def request_task_development(wid: str, mid: str, tid: str, payload: DevelopTask, request: Request):
@@ -81,7 +99,7 @@ def register_task_delivery_routes(app: FastAPI, factory: sessionmaker) -> None:
                         existing.worktree_id == payload.worktree_id and
                         existing.file_path == payload.file_path and
                         patch.instruction == payload.instruction.strip()):
-                    return delivery_view(session, existing)
+                    return delivery_view(session, existing, actor=getattr(request.state, "principal", None))
                 raise HTTPException(409, "Task already has a different Development request")
             if session.scalar(select(MissionPatchDraftRow.id).where(
                 MissionPatchDraftRow.mission_id == mid,
@@ -115,4 +133,4 @@ def register_task_delivery_routes(app: FastAPI, factory: sessionmaker) -> None:
             except IntegrityError:
                 session.rollback()
                 raise HTTPException(409, "Concurrent code proposal or Task delivery") from None
-            return delivery_view(session, delivery)
+            return delivery_view(session, delivery, actor=getattr(request.state, "principal", None))

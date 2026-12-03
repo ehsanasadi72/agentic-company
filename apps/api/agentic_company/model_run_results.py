@@ -5,7 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agentic_company.db import (ConversationTurnRow, ModelBudgetRow, ModelPriceRevisionRow,
-                         ModelRunRow)
+                         ModelRunRow, NativeDecisionRow)
+from agentic_company.native_decisions import (
+    NativeDecision, persist_native_decision, repeated_input_request, same_native_decision,
+)
 from agentic_company.grounded_response import GroundedResponse, has_conflict_evidence
 from agentic_company.model_budgets import settle_model_budget
 from agentic_company.model_prices import MAX_TOKENS, estimate_revision_cost
@@ -56,7 +59,8 @@ def _serialized_usage_steps(input_tokens: int, output_tokens: int,
 def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
                                   input_tokens: int, output_tokens: int, *,
                                   usage_steps: tuple[tuple[int, int], ...] | None = None,
-                                  completion_reason: str = "") -> None:
+                                  completion_reason: str = "",
+                                  terminal_state: str = "completed") -> None:
     """Settle a locked Run at its pinned price without relying on a business reply.
 
     The caller holds the Workspace budget and Run locks in that order. A
@@ -65,7 +69,8 @@ def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
     if (type(input_tokens) is not int or type(output_tokens) is not int or
             not 0 <= input_tokens <= MAX_TOKENS or not 0 <= output_tokens <= MAX_TOKENS):
         raise ModelRunError("RESULT_INVALID")
-    if run.state != "dispatching" or not run.price_revision_id:
+    if (run.state != "dispatching" or not run.price_revision_id or
+            terminal_state not in {"completed", "paused", "cancelled"}):
         raise ModelRunError("RESULT_NOT_ELIGIBLE")
     if run.tool_grant_id is not None and usage_steps is None:
         raise ModelRunError("RESULT_USAGE_STEPS_REQUIRED")
@@ -95,16 +100,18 @@ def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
     run.input_tokens_used = input_tokens
     run.output_tokens_used = output_tokens
     run.usage_steps_json = steps_json
-    run.state = "completed"
+    run.state = terminal_state
     run.version += 1
-    record_run_state(session, run.workspace_id, run.id, run.version, 'completed', completion_reason)
+    record_run_state(session, run.workspace_id, run.id, run.version, terminal_state, completion_reason)
 
 
 def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
                               turn_id: str, response_text: str | None, input_tokens: int,
                               output_tokens: int, *,
                               grounding: GroundedResponse | None = None,
-                              withheld: Literal["REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"] | None = None,
+                              decision: NativeDecision | None = None,
+                              withheld: Literal["REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
+                                                "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"] | None = None,
                               usage_steps: tuple[tuple[int, int], ...] | None = None,
                               received_call: int | None = None) -> ModelRunRow:
     """Settle a known provider result and its linked turn in one DB transaction.
@@ -125,9 +132,14 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
             response_text.encode("utf-8")
         except UnicodeError:
             raise ModelRunError("RESULT_INVALID") from None
-    elif (withheld not in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"} or response_text is not None or
+    elif (withheld not in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
+                                  "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"} or response_text is not None or
           (withheld == "REFERENCE_INVALID" and grounding != GroundedResponse("", "unverified", "[]")) or
-          (withheld in {"TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"} and grounding is not None)):
+          (withheld in {"TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID", "NATIVE_DECISION_INVALID",
+                        "NATIVE_DECISION_REPEAT_LIMIT"} and grounding is not None)):
+        raise ModelRunError("RESULT_INVALID")
+    if decision is not None and (withheld is not None or grounding is not None or
+                                 response_text != decision.display_text):
         raise ModelRunError("RESULT_INVALID")
     run_id, turn_id = _uuid(run_id), _uuid(turn_id)
     budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
@@ -138,6 +150,8 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
     if not budget or not run or not turn:
         raise ModelRunError("RESULT_TARGET_NOT_FOUND")
     if (run.reference_claims_json is None) != (grounding is None):
+        raise ModelRunError("RESULT_GROUNDING_MISMATCH")
+    if decision is not None and run.reference_claims_json is not None:
         raise ModelRunError("RESULT_GROUNDING_MISMATCH")
     if withheld == "TOOL_SOURCE_INVALID" and (not run.tool_grant_id or not usage_steps or len(usage_steps) < 2):
         raise ModelRunError("RESULT_USAGE_STEPS_INVALID")
@@ -156,21 +170,44 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
             raise ModelRunError("RESULT_GROUNDING_INVALID")
     if run.state == "completed" and turn.state == "completed":
         steps_json = _serialized_usage_steps(input_tokens, output_tokens, usage_steps)
+        existing_decision = session.get(NativeDecisionRow, (workspace_id, turn_id))
+        repeat_limited = (
+            turn.blocked_reason == "NATIVE_DECISION_REPEAT_LIMIT" and decision is not None and
+            response_text == decision.display_text and withheld is None and existing_decision is None
+        )
+        expected_response = None if repeat_limited else response_text
+        expected_withheld = "NATIVE_DECISION_REPEAT_LIMIT" if repeat_limited else (withheld or "")
+        expected_decision = None if repeat_limited else decision
         if (run.input_tokens_used == input_tokens and run.output_tokens_used == output_tokens and
-                turn.response_text == response_text and
-                turn.blocked_reason == (withheld or "") and
+                turn.response_text == expected_response and turn.blocked_reason == expected_withheld and
                 run.usage_steps_json == steps_json and
                 turn.grounding_state == (grounding.state if grounding else None) and
-                turn.response_evidence_json == (grounding.evidence_json if grounding else None)):
+                turn.response_evidence_json == (grounding.evidence_json if grounding else None) and
+                same_native_decision(existing_decision, expected_decision, run, turn)):
             return run
         raise ModelRunError("RESULT_CONFLICT")
     if (run.state != "dispatching" or turn.state != "queued" or turn.response_text is not None or
             not run.price_revision_id):
         raise ModelRunError("RESULT_NOT_ELIGIBLE")
+    if session.get(NativeDecisionRow, (workspace_id, turn_id)) is not None:
+        raise ModelRunError("RESULT_NOT_ELIGIBLE")
+    if decision is not None and repeated_input_request(session, workspace_id, turn.conversation_id, decision):
+        decision = None
+        response_text = None
+        withheld = "NATIVE_DECISION_REPEAT_LIMIT"
     if run.dispatch_protocol == CALL_PROTOCOL and received_call is not None:
         usage = usage_steps[received_call - 1] if usage_steps else (input_tokens, output_tokens)
         finish_model_call(session, run, received_call, usage)
+    decision_record = None
+    if decision is not None:
+        decision_json, decision_sha256 = persist_native_decision(decision, run, turn)
+        decision_record = NativeDecisionRow(
+            workspace_id=workspace_id, turn_id=turn_id, run_id=run_id, kind=decision.kind,
+            schema_version=1, decision_json=decision_json, decision_sha256=decision_sha256,
+        )
     settle_dispatched_model_usage(session, run, input_tokens, output_tokens, usage_steps=usage_steps)
+    if decision_record is not None:
+        session.add(decision_record)
     turn.response_text = response_text
     turn.grounding_state = grounding.state if grounding else None
     turn.response_evidence_json = grounding.evidence_json if grounding else None
@@ -197,8 +234,12 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
         return False
     calls = call_rows(session, run)
     if not calls:
-        return not continuation_proved_unsent and mark_model_pre_send_failure(
-            session, workspace_id, run_id, blocked_reason="RUN_CANCELLED" if reason == "RUN_CANCELLED" else "PROVIDER_NOT_SENT")
+        if continuation_proved_unsent:
+            return False
+        stop_reason = reason if reason in {"RUN_CANCELLED", "RUN_PAUSED"} else "PROVIDER_NOT_SENT"
+        terminal_state = "paused" if stop_reason == "RUN_PAUSED" else "cancelled"
+        return mark_model_pre_send_failure(
+            session, workspace_id, run_id, blocked_reason=stop_reason, terminal_state=terminal_state)
     if not run.tool_grant_id or calls[0].state != "recorded":
         return False
     if continuation_proved_unsent and calls[-1].state == "started" and all(call.state == "recorded" for call in calls[:-1]):
@@ -207,7 +248,12 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
     elif continuation_proved_unsent or any(call.state != "recorded" for call in calls):
         return False
     steps = tuple((call.input_tokens, call.output_tokens) for call in calls)
+    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled" if reason == "RUN_CANCELLED" else "completed"
     settle_dispatched_model_usage(session, run, sum(step[0] for step in steps), sum(step[1] for step in steps),
-                                  usage_steps=steps, completion_reason=reason)
-    turn.state, turn.blocked_reason = "completed", reason
+                                  usage_steps=steps, completion_reason=reason, terminal_state=terminal_state)
+    turn.state = "blocked" if terminal_state in {"paused", "cancelled"} else "completed"
+    turn.blocked_reason = (
+        "RESUME_REVIEW_REQUIRED" if terminal_state == "paused" and run.resume_from_run_id is not None
+        else reason
+    )
     return True

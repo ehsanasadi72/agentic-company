@@ -187,3 +187,39 @@ No tests, test fixtures, builds, browser checks or CI jobs were run by the imple
 ## P0 branch alignment — after PR #50
 
 At code checkpoint `a51dd48d1fe371361c3c6c5078c96f36bdf9cab4`, all 18 historical aliases were fast-forwarded (without force) to develop. Nine retained squash-source refs were connected to the same develop tree `abb576c8555e15853491cba9661183e9028d3907` using non-force merge commits: `docs/final-p0-branch-alignment` (`dbc33761a4376a0ef8a9df519bedf9eb10be7922`), `docs/p0-current-develop-checkpoint` (`738973f9a9b86374d7486285b75e986a9c24a0d7`), `docs/p0-post-merge-housekeeping` (`2ee1b6fa6f9ea99ee3c018be63413419dcbe53ed`), `docs/p0-pr46-integration-record` (`3c899e2a22045b5e3f1159bd62315be456c00255`), `docs/p0-pr48-integration-record` (`f7de5968f8d0e1b02315c684759ff2f71c163e28`), `docs/record-squash-branch-alignment` (`82b90a1462e3d59b8943e0bf6a9cc18afb9154d7`), `fix/p0-policy-and-summary-compat` (`3f74858f0519e89c31a27dbfcbe69c95319883e3`), `fix/session-scoped-assistant-drafts` (`97d7722ac6971d9303600b55a5217840c95ca591`) and `fix/sqlite-model-run-view-migration` (`1286c5e3537617e640116123807f401a44ed005d`). Each has zero file differences from the code checkpoint and includes develop as a parent. `main` remains unchanged at `e0197fcdb9d608c71df74bd576756a1586ecf987`. Branch deletion is not available through the connected operations; retained refs preserve PR provenance. No open PRs remained after PR #50.
+
+
+## M2 RUN-04 — Native decision integration
+
+Branch: `feat/m2-run-04-native-decisions`
+
+The native chat path now recognizes a strict version-1 decision envelope for two cases only: a final answer with references to existing Work Outputs, or one missing required input represented by a bounded single-property answer schema. Ordinary free text and the existing reference-grounded response path remain separate.
+
+The decision receipt is immutable and SHA-256-bound to the workspace, conversation, turn, message, Run, Run version, and context hash. Output references are independently resolved against the current conversation's authorized Work Outputs and must match the stored content hash. Invalid or unavailable references withhold the final response. The model-worker database role receives SELECT/INSERT only on the receipt table.
+
+The current ModelRun schema has no direct task/version relation. The receipt deliberately records null task identifiers rather than inventing a task binding. Actual answer submission and resume remain RUN-06 scope. See [Codex RUN-04 handoff](CODEX_RUN04_HANDOFF.md) and [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
+
+Codex must validate migration 0108, database-role grants, idempotency, transcript behavior, and the focused acceptance cases before this branch is merged. No tests, builds, or deployments were run in this development pass.
+
+
+## M2 RUN-04 / RUN-05 — Native result and safe stop controls
+
+PR [#54](https://github.com/ehsanasadi72/agentic-company/pull/54) remains a draft development PR against `develop`.
+
+RUN-04 adds strict typed native decisions, immutable hash-bound receipts, current scoped output-reference verification, a bounded input-required contract and API/UI projection. Migration 0108 adds the receipt table. Generic chat Runs currently have no direct task/version relation; the implementation records null task identifiers rather than inventing one.
+
+RUN-05 adds durable pause/cancel intent and a `paused` Run state (migration 0109). Stop intent is checked at provider-call and native read-tool fences. A provider call already in flight may complete; ambiguous results remain unknown; known usage is settled at a safe boundary. Worker recovery preserves the requested pause/cancel reason.
+
+Both cards remain in progress. Codex owns test-source additions, API-unit/API-scope/PostgreSQL/migration validation and browser evidence. This implementation pass ran no tests, builds, or deployments.
+
+## Offline development handoff — 2026-12-03
+
+- Imported full user-supplied Git bundle, retaining original branch tips, remote-tracking refs, stash and archived worktree heads. Original feature head: `9e396dfd645e36d98a4832f3a320614303f2ac84`, 128 commits ahead of the supplied `develop` head `f44f6a9f1f337d2f4edf584e33bce1e27b938042`.
+- Continued on `feat/m2-offline-delivery`; initial source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44` implements partial DEL-03/04/06. Follow-up documentation records only verified Git changes, not acceptance results.
+- The supplied bundle had 33 local branch refs. At this handoff, 21 original refs (including develop/main) are ancestors of develop; 12 are not. Keep them all until the remaining histories and live remote state can be reconciled. No remote deletion or merge was attempted. Both develop and main remain at the original supplied head.
+- PR #54 is the previous development reference; its live status was not verified. Import the new branch by fetching only its named ref from the updated bundle. Preserve existing local work and do not force-update develop or main.
+- The bundle is an offline source handoff, not Codex acceptance. No product tests, build or deployment was performed.
+
+## 2026-12-03 — Development integration candidate
+
+The complete supplied PR #54 source and the offline follow-up are reconciled on the develop lineage. Eleven superseded divergent branch heads were reviewed: each tree is identical to the already integrated historical checkpoint `051bfa081dce721cb7f9153455ca7df59f99cbde`. Their histories are preserved in an explicit merge without reverting the current source. No force update or main change is authorized. The integration uses a development-only checkpoint, not a release or an acceptance claim. Remote publication must compare the exact live base/head and verify the resulting tree; keep remote aliases if deletion is unavailable. The local bundle preserves archived heads and stash refs. See M2_IMPLEMENTATION_STATUS.md and CODEX_M2_HANDOFF.md for remaining work.

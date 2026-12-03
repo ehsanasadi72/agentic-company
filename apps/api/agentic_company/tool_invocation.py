@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import time
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -39,38 +39,85 @@ class ToolInvocationError(Exception):
 def completed_read_context_is_current(session: Session, workspace_id: str, run_id: str,
                                       grant_id: str, usage_steps_json: str | None, *,
                                       project_id: str | None = None) -> bool:
-    """Validate a historical model/tool/model reply without repeating or charging a read."""
+    """Revalidate completed reads, including a paused Run's last safe boundary."""
     from agentic_company.native_work_policy import checked_native_work_policy
     from agentic_company.run_capabilities import validate_pinned_capabilities
+    from agentic_company.chat_tool_grant import require_active_chat_grant
     from agentic_company.model_runs import ModelRunError
+    from agentic_company.model_run_calls import call_rows
 
     try:
-        steps = json.loads(usage_steps_json) if usage_steps_json and len(usage_steps_json) <= 256 else None
-        if (not isinstance(steps, list) or not 1 <= len(steps) <= MAX_MODEL_CALLS or
+        run = session.get(ModelRunRow, run_id, populate_existing=True)
+        if run is None or run.workspace_id != workspace_id or run.tool_grant_id != grant_id:
+            return False
+        paused = run.state == "paused" and run.stop_reason == "RUN_PAUSED"
+        if usage_steps_json is not None and len(usage_steps_json) > 256:
+            return False
+        steps = json.loads(usage_steps_json) if usage_steps_json else []
+        if (not isinstance(steps, list) or len(steps) > MAX_MODEL_CALLS or
                 any(not isinstance(step, list) or len(step) != 2 or
                     any(type(tokens) is not int or tokens < 0 for tokens in step) for step in steps)):
             return False
         receipts = session.scalars(select(ToolInvocationRow).where(
-            ToolInvocationRow.workspace_id == workspace_id, ToolInvocationRow.run_id == run_id).limit(MAX_MODEL_CALLS)).all()
-        if len(receipts) != len(steps) - 1:
-            return False
-        run = session.get(ModelRunRow, run_id, populate_existing=True)
-        if run is not None and run.workspace_id != workspace_id:
-            return False
-        policy = checked_native_work_policy(run) if run is not None else None
+            ToolInvocationRow.workspace_id == workspace_id,
+            ToolInvocationRow.run_id == run_id,
+        ).limit(MAX_MODEL_CALLS)).all()
+        if paused:
+            calls = call_rows(session, run)
+            recorded_calls = [call for call in calls if call.state == "recorded"]
+            not_sent_calls = [call for call in calls if call.state == "not_sent"]
+            if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
+                    (not_sent_calls and (not calls or calls[-1].id != not_sent_calls[0].id)) or
+                    any(call.state not in {"recorded", "not_sent"} for call in calls)):
+                return False
+            if steps and any(
+                not call.tool_call_id or not call.tool_key or
+                not call.tool_proposal_sha256 or len(call.tool_proposal_sha256) != 64
+                for call in recorded_calls
+            ):
+                return False
+            if any(call.tool_invocation_id is None for call in recorded_calls[:-1]):
+                return False
+            expected_ids = {call.tool_invocation_id for call in recorded_calls if call.tool_invocation_id}
+            receipt_by_id = {receipt.id: receipt for receipt in receipts}
+            if len(receipts) != len(expected_ids) or set(receipt_by_id) != expected_ids:
+                return False
+            for index, call in enumerate(recorded_calls):
+                if call.tool_invocation_id is None:
+                    if index != len(recorded_calls) - 1 or not_sent_calls:
+                        return False
+                    continue
+                receipt = receipt_by_id.get(call.tool_invocation_id)
+                expected_key = str(uuid5(NAMESPACE_URL, f"{run.id}:{call.tool_call_id}"))
+                if (not receipt or receipt.workspace_id != workspace_id or receipt.run_id != run.id or
+                        receipt.request_key != expected_key or receipt.tool_key != call.tool_key):
+                    return False
+        else:
+            if not 1 <= len(steps) <= MAX_MODEL_CALLS or len(receipts) != len(steps) - 1:
+                return False
+
+        policy = checked_native_work_policy(run)
         if policy is not None:
-            if (grant_id != run.tool_grant_id or
-                    (str(policy.manifest.project_id) if policy.manifest.project_id else None) != project_id or
+            if ((str(policy.manifest.project_id) if policy.manifest.project_id else None) != project_id or
                     len(steps) > policy.model_call_limit):
                 return False
             grants, _ = validate_pinned_capabilities(session, run, policy.manifest, lock=False)
-            return all(receipt.tool_key in grants and
-                       _read_receipt_is_current(session, workspace_id, grants[receipt.tool_key].id, receipt, project_id)
-                       for receipt in receipts)
-        return all(_read_receipt_is_current(session, workspace_id, grant_id, receipt, project_id) for receipt in receipts)
+            return all(
+                receipt.tool_key in grants and
+                _read_receipt_is_current(session, workspace_id, grants[receipt.tool_key].id, receipt, project_id)
+                for receipt in receipts
+            )
+
+        grant = require_active_chat_grant(
+            session, workspace_id, run.agent_id, grant_id, allow_exhausted=True)
+        if grant.id != grant_id:
+            return False
+        return all(
+            _read_receipt_is_current(session, workspace_id, grant_id, receipt, project_id)
+            for receipt in receipts
+        )
     except (TypeError, ValueError, HTTPException, ModelRunError, ProjectScopeError):
         return False
-
 
 def _read_receipt_is_current(session, workspace_id, grant_id, receipt, project_id):
     spec = TOOLS.get(receipt.tool_key)

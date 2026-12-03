@@ -13,7 +13,8 @@ from agentic_company.chat_transcript import ChatTranscriptError, build_chat_tran
 from agentic_company.conversation_context import ConversationContextError
 from agentic_company.context_preview import suggested_knowledge
 from agentic_company.db import (ASSISTANT_PROJECT_CLARIFICATION, AgentModelBindingRow, AgentProfileRow, ConversationMessageRow, ConversationRow,
-                         ConversationTurnRow, MissionTaskRow, ModelBudgetRow, ModelConnectionRow, ModelProfileRow)
+                         ConversationTurnRow, MissionTaskRow, ModelBudgetRow, ModelConnectionRow, ModelProfileRow,
+                         ModelRunRow, NativeDecisionRow)
 from agentic_company.model_capacity import confirmed_capacity
 from agentic_company.model_budgets import ModelBudgetError, budget_remaining
 from agentic_company.model_budget_units import budget_unit
@@ -26,6 +27,9 @@ from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capab
 from agentic_company.native_work_policy import native_quote_sha256, skill_pin_digest
 from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
+from agentic_company.native_decisions import (
+    NativeDecisionError, parse_persisted_decision, resolve_output_references,
+)
 
 
 class TurnCreate(BaseModel):
@@ -34,17 +38,61 @@ class TurnCreate(BaseModel):
     message_id: UUID
 
 
-def view(row):
-    return {'id':row.id, 'conversation_id':row.conversation_id, 'message_id':row.message_id,
-            'state':row.state, 'blocked_reason':row.blocked_reason, 'run_id':row.run_id,
-            'response_available':row.state=='completed' and row.response_text is not None,
-            'response_text':row.response_text if row.state=='completed' else None,
-            'grounding_state':row.grounding_state if row.state=='completed' else None,
-            **({'response_origin':'workspace'} if row.state=='completed' and row.run_id is None and
-               row.blocked_reason == ASSISTANT_PROJECT_CLARIFICATION else {}),
-            'response_evidence':json.loads(row.response_evidence_json) if row.state=='completed' and row.response_evidence_json else [],
-            'created_at':row.created_at}
-
+def view(row, *, session=None, actor: str | None = None):
+    result = {
+        'id': row.id,
+        'conversation_id': row.conversation_id,
+        'message_id': row.message_id,
+        'state': row.state,
+        'blocked_reason': row.blocked_reason,
+        'run_id': row.run_id,
+        'response_available': row.state == 'completed' and row.response_text is not None,
+        'response_text': row.response_text if row.state == 'completed' else None,
+        'grounding_state': row.grounding_state if row.state == 'completed' else None,
+        **({'response_origin': 'workspace'} if row.state == 'completed' and row.run_id is None and
+           row.blocked_reason == ASSISTANT_PROJECT_CLARIFICATION else {}),
+        'response_evidence': json.loads(row.response_evidence_json)
+            if row.state == 'completed' and row.response_evidence_json else [],
+        'created_at': row.created_at,
+    }
+    if session is None or row.state != 'completed':
+        return result
+    decision_row = session.get(NativeDecisionRow, (row.workspace_id, row.id))
+    if decision_row is None:
+        return result
+    run = session.get(ModelRunRow, row.run_id) if row.run_id else None
+    try:
+        if run is None or actor is None:
+            raise NativeDecisionError()
+        decision = parse_persisted_decision(decision_row, run, row)
+        if decision.kind == 'final':
+            output_refs = resolve_output_references(
+                session, row.workspace_id, actor, row.conversation_id, decision.output_refs,
+            )
+            result['decision'] = {
+                'schema_version': 1,
+                'kind': 'final',
+                'output_refs': output_refs,
+                'origin': decision.origin,
+            }
+        else:
+            result['decision'] = {
+                'schema_version': 1,
+                'kind': 'input_required',
+                'question': decision.display_text,
+                'answer_schema': decision.provider_payload['answer_schema'],
+                'origin': decision.origin,
+            }
+            result['waiting_reason'] = {'code': 'INPUT_REQUIRED', 'resumable': True}
+    except (NativeDecisionError, UnicodeError) as error:
+        result['response_available'] = False
+        result['response_text'] = None
+        result['blocked_reason'] = (
+            error.code if isinstance(error, NativeDecisionError) and
+            error.code == 'NATIVE_OUTPUT_UNAVAILABLE' else 'NATIVE_DECISION_INVALID'
+        )
+        result['decision'] = None
+    return result
 
 def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
     route='/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns'
@@ -58,7 +106,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
     def readiness(workspace_id: str, conversation_id: str, request: Request,
                   tool_grant_id: UUID | None = None, turn_id: UUID | None = None,
                   tool_grant_ids: list[UUID] | None = Query(default=None, min_length=1, max_length=MAX_CAPABILITIES),
-                  output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)):
+                  output_tokens: int | None = Query(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS),
+                  model_preset: str = "default"):
         """Explain setup without returning credentials or authorizing execution."""
         if tool_grant_id is not None and tool_grant_ids is not None:
             raise HTTPException(422, "Select a single grant or a capability bundle")
@@ -83,7 +132,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     admission=admission_for_agent(session,workspace_id,conv.agent_id,
                         tool_grant_id=str(tool_grant_id) if tool_grant_id else None,
                         project_id=scope.project_id if scope else None, output_tokens=output_tokens,
-                        capabilities=capabilities)
+                        capabilities=capabilities, model_preset=model_preset)
                 except ProjectScopeError as error:
                     project_blocker = {'project_blocker': error.code}
                 except ModelRunError as error:
@@ -94,7 +143,18 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
                                          'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
                         setup_blocker = {'setup_blocker': error.code}
-                except (ModelResolutionError, ModelBudgetError):
+                except ModelResolutionError as error:
+                    if error.code.startswith("MODEL_PRESET") or error.code in {
+                        "MODEL_DISABLED", "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                        "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "TRANSPORT_UNSUPPORTED",
+                    }:
+                        setup_blocker = {"setup_blocker": error.code}
+                except ModelRunError as error:
+                    if error.code in {"MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                                      "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "MODEL_PRESET_NOT_CONFIGURED",
+                                      "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED"}:
+                        setup_blocker = {"setup_blocker": error.code}
+                except ModelBudgetError:
                     pass
             context_summary = {}
             if turn_id is not None:
@@ -102,6 +162,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 if (not turn or turn.workspace_id != workspace_id or
                         turn.conversation_id != conversation_id):
                     raise HTTPException(404, 'Conversation turn not found')
+                resume_ready = turn.state == 'blocked' and turn.blocked_reason == 'RUN_PAUSED'
                 if admission:
                     try:
                         transcript = build_chat_transcript(session, workspace_id, conversation_id,
@@ -112,17 +173,20 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         context_summary = {'history_state': 'unavailable'}
                         if error.code == 'PRIOR_TURN_UNRESOLVED':
                             context_summary['history_blocker'] = error.code
-                    if context_summary.get('history_state') == 'available' and not turn.run_id:
+                    if context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                         try:
                             image_quote = quote_assistant_images(session, conv, turn)
                             if image_quote:
                                 context_summary['image_input'] = image_quote
-                                if capabilities is not None:
+                                if grant or capabilities is not None:
                                     admission = None
                                     context_summary['attachment_blocker'] = 'ATTACHMENT_TOOL_BUNDLE_UNSUPPORTED'
-                                elif output_tokens is None and not grant and not scope:
-                                    admission = admission_for_agent(session, workspace_id, conv.agent_id,
-                                        default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS)
+                                else:
+                                    admission = admission_for_agent(
+                                        session, workspace_id, conv.agent_id, project_id=scope.project_id if scope else None,
+                                        output_tokens=output_tokens, default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS,
+                                        model_preset=model_preset, requires_vision=True,
+                                    )
                             elif not grant and capabilities is None:
                                 hits = suggested_knowledge(session, workspace_id, owner, conv.agent_id,
                                                            scope.project_id if scope else None,
@@ -139,7 +203,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         except (ModelBudgetError, ModelResolutionError):
                             admission = None
             if capabilities is not None:
-                if admission and context_summary.get('history_state') == 'available' and not turn.run_id:
+                if admission and context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                     try:
                         skills = prompt_skills_for_agent(session, workspace_id, conv.agent_id, "conversation")
                         quote_sha = native_quote_sha256(capabilities, turn.id, context_summary['context_sha256'],
@@ -177,7 +241,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
             agent_state='not_selected' if not conv.agent_id else 'unavailable' if not agent else 'enabled' if agent.enabled else 'disabled'
             binding=session.get(AgentModelBindingRow,agent.id) if agent else None
             if binding and binding.workspace_id!=workspace_id:binding=None
-            model=session.get(ModelProfileRow,binding.model_id) if binding and binding.model_id else None
+            selected_profile_id = admission.profile_id if admission else (binding.model_id if binding else None)
+            model=session.get(ModelProfileRow,selected_profile_id) if selected_profile_id else None
             if model and model.workspace_id!=workspace_id:model=None
             provider=session.get(ModelConnectionRow,model.connection_id) if model else None
             if provider and provider.workspace_id!=workspace_id:provider=None
@@ -196,6 +261,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     'budget':'missing' if remaining is None else 'has_remaining_balance' if remaining > 0 else 'exhausted',
                     'operator_attested_limits':bool(capacity), 'token_bound_verified':False,
                     'model_call_limit':admission.model_call_limit if admission else None,
+                    'model_preset': model_preset,
+                    'model_preset_version': admission.model_preset_version if admission else None,
                     **(admission.reservation_confirmation if admission else {'max_reservation_microusd': None}),
                     'capacity_revision':admission.capacity_revision if admission else None,
                     'price_revision':admission.price_revision if admission else None,
@@ -218,7 +285,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 MissionTaskRow.origin_turn_id == ConversationTurnRow.id, ConversationTurnRow.state == 'completed',
             ).order_by(MissionTaskRow.created_at.desc(), MissionTaskRow.id).limit(1).scalar_subquery())
             rows=session.execute(query.add_columns(saved_task_id)).all()
-            return {'items':[{**view(turn), **({'saved_task_id': task_id} if task_id else {})}
+            return {'items':[{**view(turn, session=session, actor=owner), **({'saved_task_id': task_id} if task_id else {})}
                              for turn, task_id in rows[:limit]],
                     'next_cursor':rows[limit-1][0].id if len(rows)>limit else None}
 
@@ -243,7 +310,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     raise HTTPException(409,'A turn already exists for this message')
                 return None
             row=existing()
-            if row:return view(row)
+            if row:return view(row, session=session, actor=owner)
             agent=session.get(AgentProfileRow,conv.agent_id) if conv.agent_id else None
             reason=('AGENT_NOT_SELECTED' if not conv.agent_id else 'AGENT_UNAVAILABLE' if not agent or
                     agent.workspace_id!=workspace_id or not agent.enabled else 'MODEL_EXECUTION_UNAVAILABLE')
@@ -254,4 +321,4 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
             except IntegrityError:
                 session.rollback();row=existing()
                 if not row:raise HTTPException(409,'Concurrent turn creation') from None
-            return view(row)
+            return view(row, session=session, actor=owner)

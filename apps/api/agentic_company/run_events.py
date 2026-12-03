@@ -15,7 +15,7 @@ class ModelRunStateEventRow(Base):
                              ['model_runs.workspace_id', 'model_runs.id'],
                              name='fk_run_state_event_scope'),
         CheckConstraint('run_version >= 1', name='ck_run_state_event_version'),
-        CheckConstraint("state IN ('queued','dispatching','completed','unknown','cancelled')",
+        CheckConstraint("state IN ('queued','dispatching','completed','unknown','cancelled','paused')",
                         name='ck_run_state_event_state'),
         Index('ix_run_state_events_scope_cursor', 'workspace_id', 'run_id', 'id'),
     )
@@ -31,7 +31,7 @@ class ModelRunStateEventRow(Base):
 
 def record_run_state(session: Session, workspace_id: str, run_id: str,
                      version: int, state: str, reason: str = '') -> None:
-    if state not in {'queued', 'dispatching', 'completed', 'unknown', 'cancelled'} or version < 1:
+    if state not in {'queued', 'dispatching', 'completed', 'unknown', 'cancelled', 'paused'} or version < 1:
         raise ValueError('Invalid run event transition')
     if not reason.isascii() or len(reason) > 64 or any(not (char.isupper() or char.isdigit() or char == '_') for char in reason):
         raise ValueError('Invalid run event reason')

@@ -36,7 +36,8 @@ def _uuid(value: str) -> str:
 def prepare_model_run(session: Session, workspace_id: str, request_key: str, agent_id: str,
                       budget_microusd: int, *, project_binding: tuple[str, int] | None = None,
                       advisory_project_binding: tuple[str, int] | None = None,
-                      unit: BudgetUnit = USD) -> ModelRunRow:
+                      unit: BudgetUnit = USD,
+                      selection_preset: str = "default") -> ModelRunRow:
     """Reserve budget and persist a credential-free configuration snapshot atomically."""
     if type(budget_microusd) is not int or not 1 <= budget_microusd <= MAX_MICROUSD:
         raise ModelRunError("INVALID_BUDGET")
@@ -45,15 +46,16 @@ def prepare_model_run(session: Session, workspace_id: str, request_key: str, age
     binding = project_binding or advisory_project_binding
     dollar_amount, credit_amount = (0, budget_microusd) if unit == CODEX_CREDIT else (budget_microusd, None)
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
+    config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
                                                         ModelRunRow.request_key == request_key))
     if existing:
         if (existing.agent_id != agent_id or
-                (existing.budget_microusd, existing.budget_microcredits) != (dollar_amount, credit_amount)):
+                (existing.budget_microusd, existing.budget_microcredits) != (dollar_amount, credit_amount) or
+                existing.config_snapshot_json != json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":"))):
             raise ModelRunError("REQUEST_CONFLICT")
         _check_project_replay(session, existing.id, project_binding, advisory_project_binding)
         return existing
-    config = resolve_agent_model(session, workspace_id, agent_id)
     run_id = str(uuid4())
     if not binding:
         reserve_model_budget(session, workspace_id, run_id, budget_microusd, unit=unit)
@@ -86,7 +88,8 @@ def _check_project_replay(session, run_id, project_binding, advisory_project_bin
 def prepare_priced_model_run(session: Session, workspace_id: str, request_key: str, agent_id: str,
                              input_token_upper_bound: int, output_token_upper_bound: int,
                              *, steps: int = 1, project_binding: tuple[str, int] | None = None,
-                             advisory_project_binding: tuple[str, int] | None = None) -> ModelRunRow:
+                             advisory_project_binding: tuple[str, int] | None = None,
+                             selection_preset: str = "default") -> ModelRunRow:
     """Pin an administrator-declared price and caller-verified token bounds.
 
     The caller must prove the bounds and provider-enforced output limit before
@@ -99,16 +102,18 @@ def prepare_priced_model_run(session: Session, workspace_id: str, request_key: s
             output_token_upper_bound % steps):
         raise ModelRunError("TOKEN_BOUND_INVALID")
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
+    config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
+    expected_snapshot = json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":"))
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
                                                         ModelRunRow.request_key == request_key))
     if existing:
         if (existing.agent_id != agent_id or existing.price_revision_id is None or run_call_limit(existing) != steps or
                 existing.input_token_bound != input_token_upper_bound or
-                existing.output_token_bound != output_token_upper_bound):
+                existing.output_token_bound != output_token_upper_bound or
+                existing.config_snapshot_json != expected_snapshot):
             raise ModelRunError("REQUEST_CONFLICT")
         _check_project_replay(session, existing.id, project_binding, advisory_project_binding)
         return existing
-    config = resolve_agent_model(session, workspace_id, agent_id)
     price = confirmed_price(session, workspace_id, config.profile_id)
     if not price:
         raise ModelRunError("PRICE_NOT_CONFIGURED")
@@ -116,7 +121,7 @@ def prepare_priced_model_run(session: Session, workspace_id: str, request_key: s
                                                   output_token_upper_bound // steps))
     run = prepare_model_run(session, workspace_id, request_key, agent_id, amount,
         project_binding=project_binding, advisory_project_binding=advisory_project_binding,
-        unit=budget_unit(price.input_microcredits_per_million))
+        unit=budget_unit(price.input_microcredits_per_million), selection_preset=selection_preset)
     run.price_revision_id = price.id
     run.input_token_bound = input_token_upper_bound
     run.output_token_bound = output_token_upper_bound
@@ -148,7 +153,12 @@ def claim_model_dispatch(session: Session, workspace_id: str, run_id: str, *, tr
     require_project_reservation(session, workspace_id, run_id,
         run.budget_microcredits if run.budget_microcredits is not None else run.budget_microusd,
         budget_unit(run.budget_microcredits))
-    config = lock_and_resolve_agent_model(session, workspace_id, run.agent_id)
+    try:
+        selection_preset = json.loads(run.config_snapshot_json).get("selection_preset", "default")
+    except (TypeError, ValueError):
+        raise ModelRunError("RUN_CONFIG_CHANGED") from None
+    config = lock_and_resolve_agent_model(
+        session, workspace_id, run.agent_id, selection_preset=selection_preset)
     if json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":")) != run.config_snapshot_json:
         raise ModelRunError("RUN_CONFIG_CHANGED")
     changed = session.execute(update(ModelRunRow).where(ModelRunRow.id == run_id,
@@ -183,7 +193,8 @@ def mark_model_outcome_unknown(session: Session, workspace_id: str, run_id: str,
 
 def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str,
                                 *, blocked_reason: str = "PROVIDER_NOT_SENT",
-                                proved_unsent_call: bool = False) -> bool:
+                                proved_unsent_call: bool = False,
+                                terminal_state: str = "cancelled") -> bool:
     """Release a claimed reservation only when trusted transport proves no send.
 
     This must never be used for HTTP errors, response validation, timeouts after
@@ -191,9 +202,12 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     """
     if session.new or session.dirty or session.deleted:
         raise ModelRunError("PRE_SEND_REQUIRES_CLEAN_SESSION")
-    if blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
-                              "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE", "RUN_PROMPT_SKILLS_CHANGED",
-                              "ACTIVE_SKILL_INTEGRITY_FAILED"}:
+    if (blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
+                               "RUN_PAUSED", "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
+                               "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
+                               "NATIVE_DECISION_CONTEXT_TOO_LARGE", "RESUME_REVIEW_REQUIRED"} or
+            terminal_state not in {"cancelled", "paused"} or
+            (blocked_reason == "RUN_PAUSED") != (terminal_state == "paused")):
         raise ModelRunError("PRE_SEND_REASON_INVALID")
     session.expire_all()
     run_id = _uuid(run_id)
@@ -214,11 +228,11 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     changed = session.execute(update(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id,
         ModelRunRow.state == "dispatching", ModelRunRow.version == run.version)
-        .values(state="cancelled", version=ModelRunRow.version + 1)
+        .values(state=terminal_state, version=ModelRunRow.version + 1)
         .execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         return False
-    record_run_state(session, workspace_id, run_id, run.version + 1, 'cancelled', blocked_reason)
+    record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, blocked_reason)
     settle_model_budget(session, workspace_id, run_id, 0)
     session.execute(update(ConversationTurnRow).where(
         ConversationTurnRow.workspace_id == workspace_id,
@@ -228,8 +242,51 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     return True
 
 
+def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reason: str) -> bool:
+    """Request a safe-boundary pause/cancel without pretending an in-flight send stopped."""
+    if reason not in {"RUN_PAUSED", "RUN_CANCELLED"}:
+        raise ModelRunError("CANCEL_REASON_INVALID")
+    session.expire_all()
+    run_id = _uuid(run_id)
+    run = session.get(ModelRunRow, run_id)
+    if run is None or run.workspace_id != workspace_id:
+        raise ModelRunError("RUN_NOT_FOUND")
+    if run.state == "queued":
+        if cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason):
+            return True
+        session.expire(run)
+        run = session.get(ModelRunRow, run_id)
+        if run is None or run.workspace_id != workspace_id:
+            raise ModelRunError("RUN_NOT_FOUND")
+    if run.state in {"paused", "cancelled"}:
+        return run.state == ("paused" if reason == "RUN_PAUSED" else "cancelled")
+    if run.state != "dispatching":
+        return False
+    run = session.scalar(select(ModelRunRow).where(
+        ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
+    ).with_for_update().execution_options(populate_existing=True))
+    if run is None:
+        raise ModelRunError("RUN_NOT_FOUND")
+    if run.state != "dispatching":
+        return run.state == ("paused" if reason == "RUN_PAUSED" else "cancelled")
+    if run.stop_requested:
+        if run.stop_reason == "RUN_CANCELLED" or reason == "RUN_PAUSED":
+            return True
+        run.stop_reason = "RUN_CANCELLED"
+        run.version += 1
+        record_run_state(session, workspace_id, run_id, run.version, "dispatching", "RUN_CANCELLED_REQUESTED")
+        return True
+    run.stop_requested = True
+    run.stop_reason = reason
+    run.version += 1
+    record_run_state(session, workspace_id, run_id, run.version, "dispatching", f"{reason}_REQUESTED")
+    session.flush()
+    return True
+
+
 def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str, *,
-                               project_scope_revoked: bool = False) -> bool:
+                               project_scope_revoked: bool = False,
+                               reason: str = "RUN_CANCELLED") -> bool:
     """Cancel only queued runs and release their budget in this transaction.
 
     A successful claim wins over cancellation; a claimed or unknown request may
@@ -245,14 +302,19 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
+    if reason not in {"RUN_CANCELLED", "RUN_PAUSED"}:
+        raise ModelRunError("CANCEL_REASON_INVALID")
+    if project_scope_revoked:
+        reason = "PROJECT_SCOPE_INVALID"
+    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
     changed = session.execute(update(ModelRunRow).where(ModelRunRow.id == run_id,
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.state == "queued")
-        .values(state="cancelled", version=ModelRunRow.version + 1).execution_options(synchronize_session=False))
+        .values(state=terminal_state, version=ModelRunRow.version + 1,
+                stop_requested=True, stop_reason=reason).execution_options(synchronize_session=False))
     if changed.rowcount != 1:
         session.expire(run)
-        return run.state == "cancelled"
-    reason = "PROJECT_SCOPE_INVALID" if project_scope_revoked else "RUN_CANCELLED"
-    record_run_state(session, workspace_id, run_id, run.version + 1, 'cancelled', reason)
+        return run.state == terminal_state
+    record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, reason)
     # CAS proves no dispatch was claimed. Settlement and run state commit together.
     settle_model_budget(session, workspace_id, run_id, 0)
     session.execute(update(ConversationTurnRow).where(ConversationTurnRow.workspace_id == workspace_id,

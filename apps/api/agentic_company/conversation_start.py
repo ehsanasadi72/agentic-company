@@ -1,5 +1,6 @@
 """Explicit user-confirmed admission of one saved private turn to the model queue."""
 import json
+from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
@@ -33,6 +34,8 @@ class StartTurnRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     expected_capacity_revision: int = Field(ge=1)
     expected_price_revision: int = Field(ge=1)
+    model_preset: Literal["default", "economy", "balanced", "vision", "tool_use", "structured_output"] = "default"
+    expected_model_preset_version: int = Field(default=0, ge=0)
     confirm_max_reservation_microusd: int | None = Field(default=None, ge=1)
     confirm_max_reservation_microcredits: int | None = Field(default=None, ge=1)
     output_tokens: int | None = Field(default=None, ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)
@@ -113,11 +116,18 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
                     or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
                 raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
-            if turn.run_id:
-                # The same turn can never request another paid execution.
+            if turn.run_id and not (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED"):
+                # An active or unknown Run cannot be replayed. A paused Run may only resume through a new quoted intent.
                 run = session.get(ModelRunRow, turn.run_id)
                 if not run or run.workspace_id != workspace_id:
                     raise HTTPException(409, "Queued request unavailable")
+                try:
+                    run_snapshot = json.loads(run.config_snapshot_json)
+                except (TypeError, ValueError):
+                    raise HTTPException(409, "Queued model selection is unavailable") from None
+                if (run_snapshot.get("selection_preset", "default") != payload.model_preset or
+                        run_snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version):
+                    raise HTTPException(409, "Queued model preset differs from the confirmed selection")
                 try:
                     policy = checked_native_work_policy(run, turn=turn)
                 except ModelRunError:
@@ -170,8 +180,10 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     tool_grant_id=str(payload.tool_grant_id) if payload.tool_grant_id else None,
                     project_id=scope.project_id if scope else None, output_tokens=payload.output_tokens,
                     default_output_tokens=DEFAULT_IMAGE_OUTPUT_TOKENS if image_digest else MAX_CHAT_OUTPUT_TOKENS,
-                    capabilities=capabilities)
-                if (admission.capacity_revision != payload.expected_capacity_revision or
+                    capabilities=capabilities, model_preset=payload.model_preset,
+                    requires_vision=bool(image_digest))
+                if (admission.model_preset_version != payload.expected_model_preset_version or
+                        admission.capacity_revision != payload.expected_capacity_revision or
                         admission.price_revision != payload.expected_price_revision or
                         admission.currency != payload.unit or admission.reservation_amount != payload.confirmed_amount):
                     raise HTTPException(409, "Model cost or limits changed; refresh before starting")
@@ -183,17 +195,26 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     attachment_manifest_sha256=image_digest,
                     tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
                     expected_capability_sha256=payload.expected_capability_sha256,
-                    expected_native_quote_sha256=payload.expected_native_quote_sha256)
+                    expected_native_quote_sha256=payload.expected_native_quote_sha256,
+                    selection_preset=payload.model_preset)
                 if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
                 if (run.price_revision_id != admission.price_revision_id or
                         snapshot.get("profile_id") != admission.profile_id or
+                        snapshot.get("selection_preset", "default") != payload.model_preset or
+                        snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version or
                         budget_unit(run.budget_microcredits) != admission.currency or
                         (run.budget_microcredits or run.budget_microusd) != admission.reservation_amount or
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
             except ModelRunError as error:
+                if error.code in {"MODEL_PRESET_NOT_CONFIGURED", "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED",
+                                  "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
+                                  "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED"}:
+                    raise HTTPException(409, "The selected model preset is unavailable or lacks the required capability. Choose a compatible configured preset and request a new quote.") from None
+                if error.code in {"RESUME_REVIEW_REQUIRED", "RUN_NOT_RESUMABLE", "RESUME_CHECKPOINT_CHANGED"}:
+                    raise HTTPException(409, "The paused execution boundary or its authority changed. Review the current model, context and permissions before resuming.") from None
                 if error.code in {"TOOL_BUNDLE_CHANGED", "NATIVE_POLICY_QUOTE_CHANGED"}:
                     raise HTTPException(409, "The capability, model, context or cost quote changed; review a fresh quote") from None
                 if error.code == "SKILL_CONTEXT_TOO_LARGE":

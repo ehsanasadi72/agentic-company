@@ -13025,22 +13025,22 @@
       "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending."
     },
     "DEL-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open."
     },
     "DEL-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: durable advisory dispatch intents enforce mission state, owner/specialist requirements and a two-active-dispatch-per-Mission cap under graph lock. Unknown or missing linked Runs occupy slots. Reviewed native waves, resource/budget locks, typed automatic dispatch and acceptance remain open."
     },
     "DEL-05": {
       "status": "not_started",
@@ -13052,22 +13052,22 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "DEL-06": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/m2-offline-delivery",
       "pr": null,
-      "commit": null,
+      "commit": "3c420c544d9d28a0ade1a49dec92d7505cf29d44",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial implementation: persisted trusted runner receipts rebound to live task generation, exact recipe/source/owner pins, receipt integrity and independent-review provenance; stale evidence withheld from current task delivery and functional-QA views. End-to-end delivery and release gates, historical projections and Codex runner/API acceptance remain open."
     },
     "ORG-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: two declarative native role presets and template guidance/setup preview; matching prior application can be reused. No automatic model mapping or grants. Full setup flow and acceptance remain open."
     },
     "RUN-03": {
       "status": "in_progress",
@@ -13079,40 +13079,40 @@
       "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending."
     },
     "RUN-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
+      "commit": "95340a16348d50db5461f6fe53ae9d9ef1984c31",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending."
     },
     "RUN-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending."
     },
     "RUN-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending."
     },
     "RUN-07": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
+      "status": "in_progress",
+      "branch": "feat/m2-run-04-native-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
-      "local_reason": null,
+      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Explicit versioned model presets retained; fixed SQLAlchemy capability default import and read-only worker preset lookup serialized by the existing agent lock. Codex model, role and concurrency acceptance pending."
     },
     "TOOL-02": {
       "status": "not_started",

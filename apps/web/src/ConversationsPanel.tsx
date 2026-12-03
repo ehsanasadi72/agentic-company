@@ -868,23 +868,40 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               <p>The source or its access changed during the request. Usage was recorded and the reply was withheld.</p>}
             {turn.state === 'completed' && ['RUN_CANCELLED', 'TOOL_CONTINUATION_STOPPED', 'TOOL_CALL_REPEATED'].includes(turn.blocked_reason) &&
               <p>The run stopped between model calls. Recorded usage was charged to the budget.</p>}
-            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
-            {turn.grounding_state === 'unverified' && <p role="alert">This paid response did not meet the selected-reference citation format. Its claims are unverified; review them before use.</p>}
-            {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
-            {turn.grounding_state === 'conflicting_sources' && <p role="status">The model reported conflicting sources. Compare the cited passages before using this reply.</p>}
-            {!!reply && <div className="conversation-response-text safe-markdown" dir="auto" lang={persianSpeechLanguage(reply)}><Suspense fallback={<p>{reply}</p>}><SafeMarkdown text={reply}/></Suspense></div>}
-            {(turn.grounding_state === 'cited' || turn.grounding_state === 'conflicting_sources') && <Suspense fallback={<p>Loading recorded reference controls…</p>}><ResponseEvidence workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} references={turn.response_evidence}/></Suspense>}
-            {assistantDesk ? turn.response_origin !== 'workspace' && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
-              <AssistantActions workspaceId={workspaceId} turnId={turn.id} archived={assistantDesk.archived}
-                refreshKey={`${activityRevision}:${turns.find(item=>item.response_origin==='workspace')?.id ?? ''}`}
-                onWorkPlan={recordWorkPlan} onActionApplied={() => setActivityRevision(value => value + 1)}/> :
-              !selected.project_id && !selected.assistant_mode && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
-              <TaskFromResponse workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} savedTaskId={turn.saved_task_id}
-                responseText={rawReply} draft={parseTaskDraft(rawReply)} assistantMode={assistantInThread}/>}</div>}
+            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.decision?.kind === 'input_required' ? 'Waiting for your input' : turn.decision?.kind === 'final' ? 'Verified work output' : turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
+            {turn.decision?.kind === 'input_required' ? <section className="conversation-native-decision" aria-label="Required input">
+              <p>{turn.decision.question}</p>
+              {Object.entries(turn.decision.answer_schema.properties).map(([key, field]) => <p key={key} className="conversation-native-decision-field">
+                <strong>{field.title}</strong>{field.description ? <> · {field.description}</> : null}
+                <span>Required · {field.type}{field.type === 'string' && field.maxLength ? ` · up to ${field.maxLength} characters` : ''}</span>
+              </p>)}
+              <p className="quiet">This request is saved and waiting for the required detail.</p>
+            </section> : <>
+              {turn.grounding_state === 'unverified' && <p role="alert">This paid response did not meet the selected-reference citation format. Its claims are unverified; review them before use.</p>}
+              {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
+              {turn.grounding_state === 'conflicting_sources' && <p role="status">The model reported conflicting sources. Compare the cited passages before using this reply.</p>}
+              {!!reply && <div className="conversation-response-text safe-markdown" dir="auto" lang={persianSpeechLanguage(reply)}><Suspense fallback={<p>{reply}</p>}><SafeMarkdown text={reply}/></Suspense></div>}
+              {turn.decision?.kind === 'final' && <ul className="conversation-native-output-list">
+                {turn.decision.output_refs.map(output => <li key={output.output_ref}>
+                  <strong>{output.title ?? output.output_ref}</strong>
+                  <code>{output.output_ref}</code>
+                  <span>Verified · SHA-256 <code>{output.content_sha256.slice(0,12)}</code></span>
+                </li>)}
+              </ul>}
+              {(turn.grounding_state === 'cited' || turn.grounding_state === 'conflicting_sources') && <Suspense fallback={<p>Loading recorded reference controls…</p>}><ResponseEvidence workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} references={turn.response_evidence}/></Suspense>}
+              {!turn.decision && (assistantDesk ? turn.response_origin !== 'workspace' && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
+                <AssistantActions workspaceId={workspaceId} turnId={turn.id} archived={assistantDesk.archived}
+                  refreshKey={`${activityRevision}:${turns.find(item=>item.response_origin==='workspace')?.id ?? ''}`}
+                  onWorkPlan={recordWorkPlan} onActionApplied={() => setActivityRevision(value => value + 1)}/> :
+                !selected.project_id && !selected.assistant_mode && (turn.grounding_state === null || turn.grounding_state === 'cited') &&
+                <TaskFromResponse workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} savedTaskId={turn.saved_task_id}
+                  responseText={rawReply} draft={parseTaskDraft(rawReply)} assistantMode={assistantInThread}/>)}
+            </>}</div>}
             {turn.run_id && <RunDetails key={turn.run_id} workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id}
               onTurnChange={next => setTurns(rows => rows.map(row => row.id === next.id ? next : row))}/>}
-            {!selected.project_id && !assistantDesk?.archived && turn.state === 'completed' && turn.response_origin !== 'workspace' && turn.response_available && (turn.grounding_state === null || turn.grounding_state === 'cited') && <RememberResponse workspaceId={workspaceId} turnId={turn.id} responseText={turn.response_text ?? ''}/>}
-            {!!selected.agent_id && !assistantDesk?.archived && turn.state === 'blocked' && !turn.run_id &&
+            {!turn.decision && !selected.project_id && !assistantDesk?.archived && turn.state === 'completed' && turn.response_origin !== 'workspace' && turn.response_available && (turn.grounding_state === null || turn.grounding_state === 'cited') && <RememberResponse workspaceId={workspaceId} turnId={turn.id} responseText={turn.response_text ?? ''}/>}
+            {!!selected.agent_id && !assistantDesk?.archived && turn.state === 'blocked' &&
+              (!turn.run_id || turn.blocked_reason === 'RUN_PAUSED') &&
               (assistantDesk ? <AssistantQuote workspaceId={workspaceId} turn={turn} allowRepair={!item.repair_mission_id}
                 onNewConversation={awaitingWrite ? undefined : onOpenTaskAssistant}
                 onStarted={next=>setTurns(rows=>rows.map(row=>row.id===next.id ? next : row))}/> :
@@ -950,6 +967,7 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [canceling, setCanceling] = useState(false);
+    const [pausing, setPausing] = useState(false);
     const [receivedAt, setReceivedAt] = useState<number | null>(null);
     const [recentEventIds, setRecentEventIds] = useState<Set<number>>(() => new Set());
     const seenEventIds = useRef<Set<number> | null>(null);
@@ -1025,14 +1043,32 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
             setCanceling(false);
         }
     }
+    async function pause() {
+        if (pausing || !(data?.can_pause ?? (data?.state === 'queued'))) return;
+        setPausing(true);
+        try {
+            onTurnChange(await api.pauseConversationRun(workspaceId, conversationId, turnId));
+            await refresh();
+        } catch (cause) {
+            await refresh();
+            setError(cause instanceof Error ? cause.message : 'Could not pause this run');
+        } finally {
+            setPausing(false);
+        }
+    }
+
     return <details onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open && !data)
         void refresh(); }}>
     <summary>Run details</summary>
     {loading && <p role="status">Loading run details…</p>}
     {error && <p role="alert">{error}</p>}
-    {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : data.state === 'unknown' || data.state === 'failed' || data.state === 'blocked' ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
-      {(data.can_cancel ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || canceling}
-        onClick={() => void cancel()}>{data.state === 'queued' ? 'Cancel queued run' : 'Stop before next model call'}</ActionButton>}
+    {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : ['unknown','failed','blocked','paused','cancelled'].includes(data.state) ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
+      {data.resume_from_run_id && <p>Continued from Run <code>{data.resume_from_run_id.slice(0, 12)}</code> · checkpoint <code>{data.resume_checkpoint_sha256?.slice(0, 12)}</code></p>}
+      {data.stop_requested && <p role="status">Stop requested. The current provider call will finish or be marked unknown; no new model or tool step will start.</p>}
+      {(data.can_pause ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || pausing || canceling}
+        onClick={() => void pause()}>{data.state === 'queued' ? 'Pause queued run' : 'Pause after current call'}</ActionButton>}
+      {(data.can_cancel ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || canceling || pausing}
+        onClick={() => void cancel()}>{data.state === 'queued' ? 'Cancel queued run' : 'Cancel after current call'}</ActionButton>}
       {receivedAt && <p>Last received: {new Date(receivedAt).toLocaleTimeString()}{error ? ' · last loaded snapshot' : ''}. Automatic checks are bounded and pause while this tab is hidden.</p>}
       <p>Usage: {data.input_tokens_used ?? 'unknown'} input / {data.output_tokens_used ?? 'unknown'} output tokens.</p>
       {data.usage_steps.length > 1 && <p>{data.usage_steps.length} model calls were recorded for this response.</p>}
@@ -1096,10 +1132,12 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
     const [toolGrantId, setToolGrantId] = useState('');
     const [extraGrantIds, setExtraGrantIds] = useState<string[]>([]);
     const [outputLimit, setOutputLimit] = useState('');
+    const [modelPreset, setModelPreset] = useState('default');
+    const [modelPresets, setModelPresets] = useState<{preset_key:string;model_profile_id?:string;model_name?:string;enabled:boolean;version:number}[]>([]);
     const refreshGeneration = useRef(0);
     const startInFlight = useRef(false);
     useEffect(() => () => { refreshGeneration.current++; }, []);
-    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds) {
+    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds, selectedPreset = modelPreset) {
         const ticket = ++refreshGeneration.current;
         const bundle = selectedGrant && extraGrants.length ? [selectedGrant, ...extraGrants] : undefined;
         const outputTokens = outputLimit === '' ? undefined : Number(outputLimit);
@@ -1108,14 +1146,37 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
             return;
         }
         try {
-            const [ready, available] = await Promise.allSettled([api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined, turn.id, outputTokens, bundle),
-                agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] })]);
+            const [ready, available, presets] = await Promise.allSettled([
+                api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined,
+                    turn.id, outputTokens, bundle, selectedPreset),
+                agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] }),
+                agentId ? api.agentModelPresets(workspaceId, agentId) : Promise.resolve({default:null,preset_keys:[],items:[]}),
+            ]);
             if (ticket !== refreshGeneration.current)
                 return;
             if (ready.status === 'rejected')
                 throw ready.reason;
             setGrantUnavailable(available.status === 'rejected');
             setGrants(available.status === 'fulfilled' ? available.value.items : []);
+            if (presets.status === 'fulfilled') {
+                const configured = [
+                    ...(presets.value.default?.enabled ? [presets.value.default] : []),
+                    ...presets.value.items.filter(item => item.enabled),
+                ];
+                setModelPresets(configured);
+                if (selectedPreset !== 'default' && !configured.some(item => item.preset_key === selectedPreset)) {
+                    setModelPreset('default');
+                    setReadiness(null);
+                    return;
+                }
+            } else {
+                setModelPresets([]);
+                if (selectedPreset !== 'default') {
+                    setModelPreset('default');
+                    setReadiness(null);
+                    return;
+                }
+            }
             if (selectedGrant && available.status === 'rejected')
                 throw new Error('Tool grant choices are unavailable. Clear the grant and refresh before continuing.');
             setReadiness(ready.value);
@@ -1152,6 +1213,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
         try {
             const next = await api.startConversationTurn(workspaceId, conversationId, turn.id, {
                 expected_capacity_revision: readiness.capacity_revision, expected_price_revision: readiness.price_revision,
+                model_preset: modelPreset, expected_model_preset_version: readiness.model_preset_version ?? 0,
                 output_tokens: readiness.output_tokens,
                 ...(readiness.reservation_currency === 'codex_credit' ? {confirm_max_reservation_microcredits:reservationAmount} :
                   {confirm_max_reservation_microusd:reservationAmount}),
@@ -1172,10 +1234,25 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
             setBusy(false);
         }
     }
+    const resuming = turn.state === 'blocked' && turn.blocked_reason === 'RUN_PAUSED';
     return <details className="conversation-response-setup" onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open)
         void refresh(); }}>
-    <summary>Start Agent response</summary>{(open || referencesPending) && <>
+    <summary>{resuming ? 'Resume Agent response' : 'Start Agent response'}</summary>{(open || referencesPending) && <>
+      {resuming && <p className="quiet">Continue from the last verified boundary. Previous read receipts are revalidated; changed permissions or an unknown provider result require review instead of replay.</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Refresh response setup</button></p>}
+      {modelPresets.length > 1 && <label>Model preset
+        <select value={modelPreset} disabled={busy} onChange={event => {
+            const next = event.target.value;
+            setModelPreset(next);
+            setReadiness(null);
+            void refresh(toolGrantId, extraGrantIds, next);
+        }}>
+          {modelPresets.map(item => <option key={item.preset_key} value={item.preset_key}>
+            {({default:'Configured default',economy:'Economy',balanced:'Balanced',vision:'Vision',tool_use:'Tool use',structured_output:'Structured output'} as Record<string,string>)[item.preset_key] ?? item.preset_key}
+            {item.model_name ? ` · ${item.model_name}` : ''}
+          </option>)}
+        </select>
+      </label>}
       <RunReferencePicker workspaceId={workspaceId} conversationId={conversationId} projectScoped={!!project.project_id}
         onChange={setSelectedReferences} onPendingChange={setReferencesPending}/>
       {agentId && <label>{project.project_id ? 'Project read grant' : 'Workspace read grant'} <select value={toolGrantId} disabled={busy} onChange={event => {

@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased — M0–M2 development integration
+
+- Reconcile native continuation ORM mappings with migration 0110 and the model profile capability default with migration 0111; keep worker model presets read-only and grant only required stop/receipt update columns.
+- Preserve approved dependency edges, reject unreviewed additions to contract-bound Tasks and cap active advisory dispatches at two per Mission under the graph lock. Uncertain linked Runs retain their slots.
+- Offer native research/writing and engineering/review role presets with explicit outstanding setup, no implicit authority or model enablement.
+- Preserve prior development and integrated branch histories. M2 remains incomplete; no product tests, builds, deployments or acceptance runs were performed by the implementation owner.
+
+## Unreleased — M2 offline typed dependencies / delivery proof
+
+- Add approved-plan typed dependency evidence and explicit manual-start/task-board blockers, preserving legacy advisory prerequisites.
+- Recheck mission state and approved queued owner/specialist authority without widening worker grants. New typed automatic dispatch remains blocked pending reviewed execution policy.
+- Rebind persisted functional-QA evidence to current Task generation, exact artifact/recipe/owner pins and independent review; withhold stale evidence from current delivery and QA detail.
+- DEL-03, DEL-04 and DEL-06 remain in progress. Update the roadmap, ledger and Codex handoff; no product tests, builds, deployments or remote Git writes performed.
+
+## Unreleased — M2 RUN-06 / RUN-07
+
+- Add hash-bound native Run continuation checkpoints, immutable parent linkage, provider-call context pins, verified read-receipt restoration, and safe handling of proven-unsent versus unknown provider calls. Resume creates a new paid Run and revalidates model/config/price/capacity/budget, references, attachments, skills and grant authority. Migration 0110 adds continuation and tool-call checkpoint fields.
+- Add explicit per-agent model presets (economy, balanced, vision, tool use, structured output), operator-declared profile capability flags, admin mapping APIs and start-flow selection. Pin preset key/version and capability state in Run config snapshots; reject disabled/incompatible models without fallback. Migration 0111 adds capability flags and preset mappings.
+- RUN-06 and RUN-07 remain in progress pending Codex SQLite/PostgreSQL, API-unit/API-scope, race, compatibility and browser acceptance evidence. No tests/builds/deployments were run by the implementation owner.
+
+
+## Unreleased — M2 RUN-04 / RUN-05
+
+- Add typed native chat decisions: strict version-1 final/output-reference and input-required envelopes, immutable hash-bound receipts, exact Run/context origin, scoped Work Output verification, bounded repeat-input handling, API/UI projection, and transcript safety. Migration 0108 adds the native decision receipt table.
+- Add safe-boundary Run pause/cancel: durable stop intent, paused state and migration 0109; prevent subsequent model/tool steps after the stop fence, settle only known usage, preserve ambiguous sends as unknown, honor stop intent during worker recovery, and expose pause/cancel controls in the native Run UI.
+- RUN-04 and RUN-05 remain in progress pending Codex API-unit/API-scope/PostgreSQL/migration/browser evidence. Task-version linkage for generic chat turns remains explicit null until a real task binding exists. No tests, builds, or deployments were run by the implementation owner.
+
+
 ## Unreleased
 
 - Fix M2 integration compatibility: metadata-only mission models, SQLite batch migration with view preservation, least-privilege dispatcher contract reads and fail-closed document download authorization.

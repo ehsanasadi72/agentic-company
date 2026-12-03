@@ -85,3 +85,59 @@ Integration: [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) m
 ## Integration source review
 
 The integration owner moved table declarations into a metadata-only module to avoid circular API imports, aligned declared indexes with migration 0107, used SQLite-compatible batch operations while preserving existing view definitions, added only the six contract identity read columns required by the dispatcher and removed a duplicate direct-content authorization hook that could ignore revoked sources. Document access now also checks the source conversation Project and omits unavailable source manifests. OIDC contract approval requires a separate reviewer. These are source corrections, not acceptance receipts. Codex must verify the migrations, role grants, source access and existing native Task dispatch before release. No test, build or deployment was executed by the implementation owner.
+
+
+## RUN-04 — Typed native decisions (in progress)
+
+Branch: `feat/m2-run-04-native-decisions` · PR: [#54](https://github.com/ehsanasadi72/agentic-company/pull/54)
+
+Implemented: strict version-1 `final` and `input_required` envelopes; bounded one-field input schemas; immutable `native_decisions` receipts with SHA-256; exact Run/turn/message/context origin; current-conversation output-reference verification against authorized Work Outputs; repeat-question guard; append-only model-worker database grants; API and UI projection for waiting input and verified outputs; and exclusion of unverified output claims from later model context. Migration 0108 creates the receipt table.
+
+Still open: task/task-version linkage is not yet available in the current ModelRun contract and is deliberately recorded as null rather than fabricated. Codex must add/run API-unit/API-scope acceptance, migration coverage and database-role checks. RUN-04 is not accepted until those receipts are recorded.
+
+## RUN-05 — Safe-boundary pause and cancellation (in progress)
+
+Branch: `feat/m2-run-04-native-decisions` · PR: [#54](https://github.com/ehsanasadi72/agentic-company/pull/54)
+
+Implemented: durable `stop_requested/stop_reason` fields, migration 0109, explicit `paused` Run state, API pause/cancel intents, dispatch and native-tool stop fences, safe settlement of known model-call usage, preservation of unknown outcomes, worker restart recovery that honors stop intent, and native Run UI controls. A final response already in flight is allowed to complete; an ambiguous send remains unknown; a known tool proposal is not executed after the stop fence is observed.
+
+Still open: Codex must add/run queued-claim race, in-flight provider, stop-before-tool, stop-before-next-call, worker restart, PostgreSQL locking and UI/API acceptance. No remote rollback is promised. RUN-05 is not accepted until those receipts are recorded.
+
+
+## RUN-06 — Verified native continuation (in progress)
+
+- Added immutable parent Run and checkpoint hash fields to the child Run, with a scoped self-reference and migration 0110.
+- Added a canonical checkpoint over exact provider-call order, token usage, tool proposal IDs/digests, completed read receipts and authority pins.
+- A resume is a new paid Run and reservation; the original paused Run is preserved. The child is linked to the same blocked conversation turn only after the parent checkpoint, model/config/price/capacity/budget, references, attachments, skills and grant identities are revalidated.
+- Rehydrates only hash-verified completed read receipts as untrusted context. Ambiguous provider sends and unknown outcomes are never replayed. A proven-unsent trailing call is retained as a safe fence.
+- Binds resume parent/checkpoint into every new provider-call context manifest while preserving canonical hashes of pre-existing manifests.
+- Added API/UI resume action and a fail-closed review state when the boundary changes.
+- Codex acceptance remains pending for queued claim races, pause/resume concurrency, revoked/expired grants, not-sent vs unknown outcomes, worker restart, SQLite/PostgreSQL migration and duplicate-resume protection.
+
+## RUN-07 — Explicit model selection presets (in progress)
+
+- Added operator-declared tool-calling and structured-output capability flags to model profiles; existing image-input compatibility remains explicit.
+- Added versioned per-agent preset mappings for economy, balanced, vision, tool use and structured output, with admin configuration and read-only listing.
+- Preset resolution requires an enabled model profile, enabled supported transport and the capabilities declared by that preset. No implicit profile fallback is allowed.
+- The selected preset key/version and profile capability snapshot are pinned in the Run config and revalidated under the dispatch lock. A changed mapping requires a fresh quote and cannot switch a model after execution starts.
+- Admission uses the existing confirmed price/capacity revisions and budget currency; no live price scraping or token-accounting changes were introduced.
+- Codex acceptance remains pending for capability mismatch, disabled profile/connection, price/currency mismatch, model identity mismatch, preset CAS/version changes, and migration/UI/API tests.
+
+## 2026-12-03 — Offline typed dependency and delivery proof (partial)
+
+Branch: `feat/m2-offline-delivery`; source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44`.
+
+- **DEL-03:** Approved-plan dependency declarations distinguish advisory consultation, reviewed document and functional QA evidence. Existing undeclared edges retain advisory semantics. Typed evidence requires current scoped provenance, exact contract/plan binding and actor authorization. Task detail/board exposes required evidence and explicit blockers. Native production and attachment of every typed evidence kind remains open.
+- **DEL-04:** Manual start and queued dispatch reject invalid mission state; the queued owner and specialist set must still match the approved plan. Typed dependencies remain blocked for the restricted dispatcher when it lacks the actor authorization needed to revalidate evidence. No automatic wave authority or broader database role was added. Reviewed execution policy, bounded waves, claim/budget fences and recovery remain open.
+- **DEL-06:** Current delivery and QA detail rebind persisted trusted-runner receipts and independent reviews to current Task/artifact/recipe/owner generation. A stale receipt does not establish current functional success. This does not grant release readiness or complete the Task. Other historical projections and full delivery/criterion gates still need review.
+- **DEL-05, ORG-01, TOOL-02, remaining UX and assurance:** not completed by this offline pass. Existing RUN-04–07 changes are preserved, not newly accepted.
+- All three changed cards remain `in_progress`; no evidence PASS is claimed. No product tests, build, deployment, generated-plan validator or CI run was executed by the implementation owner.
+
+## 2026-12-03 — M0–M2 integration review (development only)
+
+- RUN-05/06/07: repair missing ORM continuation/call fields, matching pair constraint, SQLAlchemy capability default import, narrow worker column grants and read-only preset lookup. Preset writes serialize on the same agent lock.
+- DEL-03: preserve every approved prerequisite, including default advisory edges; require reviewed change before adding edges to a contract-bound Task. Explicit evidence requires matching plan and contract pins.
+- DEL-04/A-07: bound advisory dispatch to two active intents per Mission; check under graph lock, retain queued intents and count missing/unknown linked Runs as active. This is not a general resource-lock or native wave scheduler.
+- ORG-01: add research/writing and engineering/review native role templates, setup metadata and exact-repeat mapping reuse. These do not configure live models or grant authority.
+- M0/M1 existing implementation records were reviewed and prior source preserved; Codex acceptance remains outstanding. M2 acceptance remains 1/36; 21 cards in progress and 14 not started. The started count is not completed development.
+- Remaining implementation: typed document production/attachment and reviewed automatic dispatch, DEL-05 reviewed delegation, DEL-06 end-to-end delivery, TOOL-02 native workbench, remaining UX, A-06/A-07/A-09/A-11 and integration gates. This is a partial development integration, not M2 completion or a release candidate.

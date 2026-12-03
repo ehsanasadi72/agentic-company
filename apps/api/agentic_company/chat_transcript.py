@@ -8,8 +8,11 @@ from sqlalchemy.orm import Session
 
 from agentic_company.conversation_context import build_conversation_context, reauthorize_and_build_context
 from agentic_company.db import (ASSISTANT_PROJECT_CLARIFICATION, ConversationMessageRow, ConversationRow, ConversationTurnRow,
-                         ModelBudgetReservationRow, ModelRunRow)
+                         ModelBudgetReservationRow, ModelRunRow, NativeDecisionRow)
 from agentic_company.model_runs import ModelRunError
+from agentic_company.native_decisions import (
+    NativeDecisionError, parse_persisted_decision, resolve_output_references,
+)
 from agentic_company.oidc import SecuritySettings
 from agentic_company.project_scope import visible_project_scope
 from agentic_company.run_references import checked_preview
@@ -71,38 +74,53 @@ def build_chat_transcript(session: Session, workspace_id: str, conversation_id: 
     conversation = session.get(ConversationRow, conversation_id)
     project = visible_project_scope(session, workspace_id, conversation_id)
     project_id = project.project_id if project else None
-    rows = session.execute(select(ConversationMessageRow.sequence, ConversationMessageRow.id.label("message_id"),
-                                  ConversationTurnRow.state.label("turn_state"),
-                                  ConversationTurnRow.response_text, ConversationTurnRow.blocked_reason,
-                                  ConversationTurnRow.grounding_state,
-                                  ConversationTurnRow.run_id,
-                                  ModelRunRow.state.label("run_state"),
-                                  ModelBudgetReservationRow.state.label("reservation_state"),
-                                  ModelRunRow.context_sha256, ModelRunRow.reference_claims_json,
-                                  ModelRunRow.reference_preview_sha256, ModelRunRow.tool_grant_id,
-                                  ModelRunRow.usage_steps_json)
+    rows = session.execute(
+        select(ConversationMessageRow, ConversationTurnRow, ModelRunRow,
+               ModelBudgetReservationRow, NativeDecisionRow)
         .select_from(ConversationTurnRow)
-        .join(ConversationMessageRow, ConversationTurnRow.message_id == ConversationMessageRow.id)
-        .outerjoin(ModelRunRow, and_(ConversationTurnRow.run_id == ModelRunRow.id,
-                                     ModelRunRow.workspace_id == workspace_id))
-        .outerjoin(ModelBudgetReservationRow, and_(ModelBudgetReservationRow.run_id == ModelRunRow.id,
-                                                   ModelBudgetReservationRow.workspace_id == workspace_id))
-        .where(ConversationTurnRow.workspace_id == workspace_id,
-               ConversationTurnRow.conversation_id == conversation_id,
-               ConversationMessageRow.workspace_id == workspace_id,
-               ConversationMessageRow.conversation_id == conversation_id,
-               ConversationMessageRow.sequence <= context.through_sequence))
-    turns = {row.sequence: row for row in rows}
+        .join(ConversationMessageRow, and_(
+            ConversationTurnRow.workspace_id == ConversationMessageRow.workspace_id,
+            ConversationTurnRow.conversation_id == ConversationMessageRow.conversation_id,
+            ConversationTurnRow.message_id == ConversationMessageRow.id,
+        ))
+        .outerjoin(ModelRunRow, and_(
+            ConversationTurnRow.run_id == ModelRunRow.id,
+            ConversationTurnRow.workspace_id == ModelRunRow.workspace_id,
+        ))
+        .outerjoin(ModelBudgetReservationRow, and_(
+            ModelBudgetReservationRow.run_id == ModelRunRow.id,
+            ModelBudgetReservationRow.workspace_id == ModelRunRow.workspace_id,
+        ))
+        .outerjoin(NativeDecisionRow, and_(
+            NativeDecisionRow.workspace_id == ConversationTurnRow.workspace_id,
+            NativeDecisionRow.turn_id == ConversationTurnRow.id,
+            NativeDecisionRow.run_id == ConversationTurnRow.run_id,
+        ))
+        .where(
+            ConversationTurnRow.workspace_id == workspace_id,
+            ConversationTurnRow.conversation_id == conversation_id,
+            ConversationMessageRow.workspace_id == workspace_id,
+            ConversationMessageRow.conversation_id == conversation_id,
+            ConversationMessageRow.sequence <= context.through_sequence,
+        )
+    ).all()
+    turns = {
+        message.sequence: (turn, run, reservation, decision)
+        for message, turn, run, reservation, decision in rows
+    }
     items: list[ChatItem] = []
     assistant_count = 0
     omitted_assistant_count = 0
     history_changed = False
     for message in context.messages:
         items.append(ChatItem("user", message.content))
-        turn = turns.get(message.sequence)
-        if not turn:
+        record = turns.get(message.sequence)
+        if not record:
             continue
-        state, response = turn.turn_state, turn.response_text
+        turn, run, reservation, decision_row = record
+        state, response = turn.state, turn.response_text
+        run_state = run.state if run else None
+        reservation_state = reservation.state if reservation else None
         if message.sequence == context.through_sequence:
             if state == "completed" and not allow_completed_turn:
                 raise ChatTranscriptError("TURN_ALREADY_COMPLETED")
@@ -113,35 +131,47 @@ def build_chat_transcript(session: Session, workspace_id: str, conversation_id: 
             continue
         if state == "completed" and not turn.run_id and turn.blocked_reason == ASSISTANT_PROJECT_CLARIFICATION:
             continue
-        if (state == "completed" and turn.run_state == "completed" and turn.reservation_state == "settled"
-                and response is None and turn.blocked_reason in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID"}):
+        if (state == "completed" and run_state == "completed" and reservation_state == "settled"
+                and response is None and turn.blocked_reason in {
+                    "REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
+                    "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT",
+                }):
             history_changed = True
             omitted_assistant_count += 1
             continue
-        if (state != "completed" or not turn.run_id or turn.run_state != "completed" or
-                turn.reservation_state != "settled" or
+        if (state != "completed" or not run or run_state != "completed" or
+                reservation_state != "settled" or
                 type(response) is not str or not 1 <= len(response) <= 12000 or "\x00" in response):
             raise ChatTranscriptError("PRIOR_RESPONSE_UNVERIFIED")
         try:
             response.encode("utf-8")
         except UnicodeError:
             raise ChatTranscriptError("PRIOR_RESPONSE_UNVERIFIED") from None
-        # A subsequent reply can be reused only if its Run was made from the
-        # surviving prefix. This also lets a freshly rebuilt thread continue.
-        if history_changed and turn.context_sha256 != _transcript_digest(
+        if decision_row is not None:
+            try:
+                decision = parse_persisted_decision(decision_row, run, turn)
+                if decision.kind == "final":
+                    resolve_output_references(
+                        session, workspace_id, owner_principal_id, conversation_id, decision.output_refs,
+                    )
+            except (NativeDecisionError, UnicodeError):
+                history_changed = True
+                omitted_assistant_count += 1
+                continue
+        if history_changed and run.context_sha256 != _transcript_digest(
                 workspace_id, conversation_id, turn.message_id, items):
             omitted_assistant_count += 1
             continue
         try:
             checked_preview(session, workspace_id, owner_principal_id,
-                            turn.reference_claims_json, turn.reference_preview_sha256,
+                            run.reference_claims_json, run.reference_preview_sha256,
                             agent_id=conversation.agent_id, project_id=project_id)
         except ModelRunError:
             history_changed = True
             omitted_assistant_count += 1
             continue
-        if turn.tool_grant_id and not completed_read_context_is_current(
-                session, workspace_id, turn.run_id, turn.tool_grant_id, turn.usage_steps_json,
+        if run.tool_grant_id and not completed_read_context_is_current(
+                session, workspace_id, turn.run_id, run.tool_grant_id, run.usage_steps_json,
                 project_id=project_id):
             history_changed = True
             omitted_assistant_count += 1
