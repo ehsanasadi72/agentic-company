@@ -2,6 +2,10 @@
 
 Status: proposed architecture extension, 2026-12-01. Inspected source: e3c2dc2d32a0296949447c9f9799a9fc46f77ad9. This is a new product scope, not implementation evidence. See [the extension backlog](ECOSYSTEM_EXTENSION.md), [protocol architecture](INTEROPERABILITY.md) and [identity architecture](KEYCLOAK_IDENTITY.md).
 
+## Current implementation slice
+
+[PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60) implements initial immutable Agent profile history and scoped typed Agent/Skill revision inspection. See [M5 implementation status](M5_IMPLEMENTATION_STATUS.md) for what is present and [Codex handoff](CODEX_M5_HANDOFF.md) for acceptance. The remainder of this document is the target architecture; no commit/branch, run pin, release or activation capability is inferred from history alone.
+
 ## 1. Product decision
 
 Build a first-party Git/GitLab-like control surface for a workspace's declarative organization, agents and reusable capabilities. The platform owns native runtime, registry, change review, testing and promotion. External Git hosting is optional interoperability, not required infrastructure. Follow [the existing architecture](ARCHITECTURE.md) and C1-C9 in [the contracts](CONTRACTS.md). Preserve all native permissions and exact effect approvals.

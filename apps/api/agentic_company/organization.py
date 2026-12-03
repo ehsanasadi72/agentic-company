@@ -31,6 +31,7 @@ from agentic_company.organization_templates import (
 from agentic_company.project_advisory import pin_advisory_project
 from agentic_company.project_scope_models import AdvisoryProjectScopeRow
 from agentic_company.security import request_principal as principal
+from agentic_company.resource_history import record_profile_revision
 from agentic_company.team_template_upgrade import review_team_template_upgrade
 
 
@@ -226,7 +227,7 @@ def template_origin(team: OrganizationTeamRow) -> TeamTemplateApplication | None
 
 
 def apply_team_upgrade(session: Session, wid: str, template_id: str, version: int,
-                       template: OrganizationTemplate, payload: TemplateApply, team_id: str):
+                       template: OrganizationTemplate, payload: TemplateApply, team_id: str, *, actor: str | None = None):
     if payload.team_name is not None:
         raise HTTPException(422, "Review the incoming template to change the Team name")
     team = scoped_team(session, wid, team_id, lock=not payload.dry_run)
@@ -266,16 +267,21 @@ def apply_team_upgrade(session: Session, wid: str, template_id: str, version: in
     role_agents = {role.key: origin.role_agents[role.key] for role in template.roles if role.key in origin.role_agents}
     try:
         for agent_id, changes in plan.role_updates.items():
+            previous = get_agent(session, wid, agent_id, lock=True)
+            record_profile_revision(session, previous, actor=None, reason="baseline")
             changed = session.execute(update(AgentProfileRow).where(
                 AgentProfileRow.workspace_id == wid, AgentProfileRow.id == agent_id,
                 AgentProfileRow.version == plan.versions[agent_id],
             ).values(**changes, version=AgentProfileRow.version + 1))
             if changed.rowcount != 1:
                 raise HTTPException(409, "An Agent changed; preview the upgrade again")
+            session.refresh(previous)
+            record_profile_revision(session, previous, actor=actor, reason="template_upgrade")
         for key, details in plan.new_roles.items():
             profile = AgentProfileRow(workspace_id=wid, **details)
             session.add(profile)
             session.flush()
+            record_profile_revision(session, profile, actor=actor, reason="template_created")
             role_agents[key] = profile.id
             session.add(OrganizationMembershipRow(workspace_id=wid, team_id=team.id, agent_id=profile.id))
         for source, target, kind in plan.added_edges:
@@ -305,7 +311,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             ).all()]
 
     @app.post(base + "/agents", status_code=201)
-    def create_agent(wid: str, payload: AgentCreate):
+    def create_agent(wid: str, payload: AgentCreate, request: Request):
         with factory() as session:
             ensure_workspace(session, wid)
             row = AgentProfileRow(
@@ -317,6 +323,8 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             )
             session.add(row)
             try:
+                session.flush()
+                record_profile_revision(session, row, actor=principal(request), reason="created")
                 session.commit()
             except IntegrityError:
                 session.rollback()
@@ -324,10 +332,21 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             return agent_out(row)
 
     @app.put(base + "/agents/{agent_id}")
-    def update_agent(wid: str, agent_id: str, payload: AgentUpdate):
+    def update_agent(wid: str, agent_id: str, payload: AgentUpdate, request: Request):
         with factory() as session:
             ensure_workspace(session, wid)
-            get_agent(session, wid, agent_id)
+            if session.get_bind().dialect.name == "sqlite":
+                reserved = session.execute(update(AgentProfileRow).where(
+                    AgentProfileRow.id == agent_id, AgentProfileRow.workspace_id == wid,
+                    AgentProfileRow.version == payload.expected_version,
+                ).values(version=AgentProfileRow.version))
+                if reserved.rowcount != 1:
+                    get_agent(session, wid, agent_id)
+                    raise HTTPException(409, "Agent profile version changed; reload and retry")
+            previous = get_agent(session, wid, agent_id, lock=True)
+            if previous.version != payload.expected_version:
+                raise HTTPException(409, "Agent profile version changed; reload and retry")
+            record_profile_revision(session, previous, actor=None, reason="baseline")
             modified = session.execute(
                 update(AgentProfileRow)
                 .where(AgentProfileRow.id == agent_id, AgentProfileRow.workspace_id == wid,
@@ -340,8 +359,10 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             if modified.rowcount != 1:
                 session.rollback()
                 raise HTTPException(409, "Agent profile version changed; reload and retry")
+            session.refresh(previous)
+            record_profile_revision(session, previous, actor=principal(request), reason="edited")
             session.commit()
-            return agent_out(session.get(AgentProfileRow, agent_id))
+            return agent_out(previous)
 
     @app.get(base + "/teams")
     def teams(wid: str):
@@ -494,7 +515,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
                     "definition": payload.definition.model_dump()}
 
     @app.post(base + "/templates/{template_id}/apply", status_code=201)
-    def apply_template(wid: str, template_id: str, payload: TemplateApply):
+    def apply_template(wid: str, template_id: str, payload: TemplateApply, request: Request):
         with factory() as session:
             ensure_workspace(session, wid)
             if template_id in BUILTINS:
@@ -507,7 +528,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
                 template = OrganizationTemplate.model_validate_json(row.definition_json)
                 version = row.version
             if payload.upgrade_team_id:
-                return apply_team_upgrade(session, wid, template_id, version, template, payload, payload.upgrade_team_id)
+                return apply_team_upgrade(session, wid, template_id, version, template, payload, payload.upgrade_team_id, actor=principal(request))
             name = (payload.team_name or template.team_name).strip()
             if not name or len(name) > 90:
                 raise HTTPException(422, "Invalid team name")
@@ -570,6 +591,7 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
                     )
                     session.add(agent)
                     session.flush()
+                    record_profile_revision(session, agent, actor=principal(request), reason="template_created")
                     role_to_id[role["key"]] = agent.id
                     session.add(OrganizationMembershipRow(workspace_id=wid, team_id=team.id, agent_id=agent.id))
                 for source, target, kind in edges:

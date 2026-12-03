@@ -180,6 +180,42 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Separate optional service audience, signed service marker and exact client/subject; 300-second max token lifetime; explicit expiring versioned read grant, replay-safe administration/revocation, resource-scoped metadata endpoints, audited reads, current issuer/audience/scope revalidation and non-issuing credential-intent authority. No downstream token minting/exchange or native Worker execution integration."
+    },
+    "E-VER-01": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-resource-history",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
+      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Migration 0119 backfills only actual current Agent profiles (no invented prior versions or author); API creation, optimistic edits and template create/upgrade capture profile snapshots in the same transaction. Read verifies canonical scoped digest. Local out-of-band profiles without a snapshot are explicit and captured on first edit. Excludes model credentials, live binding/grant/Knowledge policy and runtime state. API-unit/API-scope/PostgreSQL evidence pending."
+    },
+    "E-VER-02": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-resource-history",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
+      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Common typed reference and bounded history projection reuse existing SkillRevisionRow and activation pointers; reject corrupt or rejected exact comparisons and distinguish inactive historical guidance from execution authority. No duplicate storage or changes to activation authority. Codex evidence pending."
+    },
+    "E-VER-03": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-resource-history",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
+      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Authorized Agent and Skill version history and exact two-revision field comparisons; Agent snapshot detail and bounded current Skill resolution, explicitly not a historical lock. Full registry/version-control UI and exact transitive dependency lock remain separate. Codex evidence pending."
+    },
+    "E-UX-01": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-resource-history",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
+      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Contextual read-only History tab in Agent Detail and exact comparison in Skill Builder; pagination, scope/hash checks and access/session invalidation. Full Workspace Version Control area and exact review/release journeys remain open. Codex browser/visual evidence pending."
     }
   }
 }

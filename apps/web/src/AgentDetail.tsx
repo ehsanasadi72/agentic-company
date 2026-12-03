@@ -1,6 +1,7 @@
 import {useEffect,useState,type MouseEvent} from 'react';
 import {api,ApiError,type AgentModelBinding,type OrgAgent,type OrgRelation,type OrgTeam,type SkillSummary,type ToolGrant} from './api';
 import AgentConfiguration, {modelStatus} from './AgentConfiguration';
+import ResourceHistory from './ResourceHistory';
 import {newAgentConversationPath,parseRoute,taskPath,workspacePath} from './routes';
 import {relationshipLabel} from './relationshipMap';
 import {Icon} from './ui/Icon';
@@ -17,7 +18,7 @@ export default function AgentDetail({workspaceId,agentId,initialView,navigate}:{
   const [data,setData]=useState<Data>(emptyData);
   const [loading,setLoading]=useState(true);
   const [revision,setRevision]=useState(0);
-  const [view,setView]=useState<'overview'|'configuration'|'relationships'>(initialView ?? 'overview');
+  const [view,setView]=useState<'overview'|'configuration'|'relationships'|'history'>(initialView ?? 'overview');
   useEffect(() => {setView(initialView ?? 'overview');}, [initialView]);
   useEffect(()=>{let active=true;setLoading(true);setData(emptyData);
     Promise.allSettled([api.orgAgents(workspaceId),api.orgTeams(workspaceId),api.orgRelations(workspaceId),
@@ -54,7 +55,7 @@ export default function AgentDetail({workspaceId,agentId,initialView,navigate}:{
         <p role="status">{modelStatus(agent.enabled,canManage,data.binding)}</p>
         {agent.enabled&&<a className="ux-agent-chat" href={newAgentConversationPath(workspaceId,agent.id)} onClick={open(newAgentConversationPath(workspaceId,agent.id))}><Icon name="chat"/> Start a conversation</a>}
       </UiPanel>
-      <nav className="ux-agent-views" aria-label="Agent profile sections">{(['overview','configuration','relationships'] as const).map(item=><button key={item} type="button" aria-pressed={view===item} onClick={()=>setView(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
+      <nav className="ux-agent-views" aria-label="Agent profile sections">{(['overview','configuration','relationships','history'] as const).map(item=><button key={item} type="button" aria-pressed={view===item} onClick={()=>setView(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
       {view==='overview'&&<div className="ux-agent-detail-grid"><UiPanel><h3>Membership</h3>{data.teams===null?<p>Team data unavailable.</p>:teams?.length?<ul>{teams.map(team=><li key={team.id}>{team.name}</li>)}</ul>:<p>No team assignment recorded.</p>}
         <h3>Capabilities</h3><p>{agent.capabilities.length?agent.capabilities.join(' · '):'None recorded.'}</p></UiPanel>
       <UiPanel><h3>Related work</h3><p>Tasks keep their own accountable owner. Open the scoped Work inbox to find this Agent’s assigned work.</p><a href={workspacePath(workspaceId,'tasks')} onClick={open(workspacePath(workspaceId,'tasks'))}>Open Work inbox</a></UiPanel></div>}
@@ -64,6 +65,7 @@ export default function AgentDetail({workspaceId,agentId,initialView,navigate}:{
         return <li key={relation.id}><small>{relation.source_id===agentId?'Outgoing':'Incoming'} · {relationshipLabel[relation.kind]}</small>
           <strong>{other?.name??'Unavailable profile'}</strong></li>;
       })}</ul>:<p>No configured relationships.</p>}</UiPanel><UiPanel><h3>Recorded collaboration</h3><p>Configured edges do not prove that a consultation or delegation happened. Open related Tasks for recorded interactions and evidence.</p><a href={workspacePath(workspaceId,'tasks')} onClick={open(workspacePath(workspaceId,'tasks'))}>Open Work inbox</a></UiPanel></div>}
+      {view==='history'&&<ResourceHistory key={workspaceId+':'+agentId} workspaceId={workspaceId} resourceId={agentId} kind="agent"/>}
       {view==='configuration'&&<AgentConfiguration workspaceId={workspaceId} agent={agent}
         binding={canManage?data.binding:null} skills={data.skills} grants={data.grants} canManage={canManage}
         onRefresh={()=>setRevision(value=>value+1)}/>}</>}

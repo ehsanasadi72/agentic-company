@@ -16,7 +16,7 @@ from agentic_company.task_qa_registry import TaskQARecipeRow, TaskQAReceiptRow  
 from agentic_company.tool_models import ToolGrantRow, ToolInvocationRow  # noqa: F401
 from agentic_company.run_events import ModelRunStateEventRow  # noqa: F401
 from agentic_company.plan_revisions import PlanRevisionRow  # noqa: F401
-from agentic_company import mission_delivery_models  # noqa: F401
+from agentic_company import mission_delivery_models, version_control_models  # noqa: F401
 from agentic_company.process_improvement_models import ProcessImprovementRow  # noqa: F401
 
 config = context.config

@@ -69,6 +69,8 @@ nav:
           - Mission contract and evidence: plan/assurance/A-01.md
           - Company constitution: plan/assurance/A-02.md
       - Workspace version control: plan/WORKSPACE_VERSION_CONTROL.md
+      - M5 implementation status: plan/M5_IMPLEMENTATION_STATUS.md
+      - M5 Codex handoff: plan/CODEX_M5_HANDOFF.md
       - Registries and protocols: plan/INTEROPERABILITY.md
       - Keycloak identity: plan/KEYCLOAK_IDENTITY.md
   - Alpha scope: PUBLIC_READINESS.md
