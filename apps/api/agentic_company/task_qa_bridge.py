@@ -296,8 +296,20 @@ def register_task_functional_qa_routes(app: FastAPI, factory: sessionmaker) -> N
                     proof, blocker = current_task_qa_proof(session, task)
                     if not proof or proof["job"].job_id != row.job_id:
                         raise HTTPException(409, blocker or "QA_CURRENT_EVIDENCE_UNAVAILABLE")
+            proof, blocker = current_task_qa_proof(session, task)
+            current = bool(proof and proof["job"].job_id == row.job_id)
             try:
-                return _job_evidence(session, row, getattr(request.state, "principal", None))
+                result = _job_evidence(session, row, getattr(request.state, "principal", None))
+                result["evidence_current"] = current
+                result["historical_revision"] = execution_id is not None and not current
+                result["current_evidence_blocker"] = None if current else blocker or "QA_ARTIFACT_STALE"
+                # A historical result can describe its recorded outcome, but
+                # cannot be presented as a current functional success.
+                if row.receipt_run_id and not current:
+                    result["recorded_functional_tests"] = result["functional_tests"]
+                    result["functional_tests"] = "not_run"
+                    result["review_blocker"] = "QA_ARTIFACT_STALE"
+                return result
             except UntrustedQAReceipt as exc:
                 raise HTTPException(409, str(exc)) from None
 
@@ -328,7 +340,7 @@ def register_task_functional_qa_routes(app: FastAPI, factory: sessionmaker) -> N
         try:
             with factory.begin() as session:
                 lock_task_graph(session, mid)
-                task_or_404(session, wid, mid, tid)
+                task = task_or_404(session, wid, mid, tid)
                 job = session.scalar(select(TaskQAJobRow).where(
                     TaskQAJobRow.workspace_id == wid, TaskQAJobRow.mission_id == mid,
                     TaskQAJobRow.task_id == tid, TaskQAJobRow.job_id == str(payload.job_id),
@@ -339,9 +351,11 @@ def register_task_functional_qa_routes(app: FastAPI, factory: sessionmaker) -> N
                 if blocker:
                     raise HTTPException(403 if blocker == "QA_SELF_REVIEW_FORBIDDEN" else 409, blocker)
                 authority = trusted_task_inputs(session, wid, mid, tid)
-                if (not matches_task_qa_generation(job, authority.expected) or
-                        job.receipt_run_id != payload.evidence_run_id):
-                    raise QAWorkflowBlocked("QA_ARTIFACT_STALE")
+                proof, blocker = current_task_qa_proof(session, task)
+                if (not proof or proof["job"].job_id != job.job_id or
+                        proof["receipt"].run_id != payload.evidence_run_id or
+                        not matches_task_qa_generation(job, authority.expected)):
+                    raise QAWorkflowBlocked(blocker or "QA_ARTIFACT_STALE")
                 review_task_qa(
                     session, job_id=job.job_id, expected_version=payload.expected_version,
                     authenticated_reviewer_subject="human:" + actor.id,

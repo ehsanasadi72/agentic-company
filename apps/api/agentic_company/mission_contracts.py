@@ -226,10 +226,15 @@ def _require_reviewer(request: Request, workspace_id: str) -> None:
         raise HTTPException(403, "Reviewer role required")
 
 
+def _evidence_type_matches(criterion, evidence_type):
+    return criterion.evidence_class == evidence_type or (
+        criterion.evidence_class in {"human_review", "artifact"} and evidence_type == "document_review"
+    )
+
+
 def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, payload, actor):
     from agentic_company.mission_documents import MissionDocumentOutputRow, MissionDocumentReviewRow
-    from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow
-    from agentic_company.task_qa_registry import TaskQAReceiptRow
+    from agentic_company.task_qa_bridge import current_task_qa_proof
 
     if payload.evidence_type == "task_report":
         row = session.get(MissionTaskWorkReportRow, str(payload.evidence_ref_id))
@@ -262,19 +267,20 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
         verdict = "pass" if audit.state == "passed" else "fail" if audit.state in {"failed", "invalid"} else "partial"
         return verdict, digest, audit.applied_sha256
     if payload.evidence_type == "functional_qa":
-        job = session.get(TaskQAJobRow, str(payload.evidence_ref_id))
-        review = session.get(TaskQAReviewRow, str(payload.evidence_ref_id))
-        receipt = session.get(TaskQAReceiptRow, job.receipt_run_id) if job and job.receipt_run_id else None
-        if (not job or not receipt or job.workspace_id != workspace_id or job.mission_id != mission_id or
-                job.task_id != task_id or job.plan_sha256 != plan_sha or
-                receipt.task_id != task_id or receipt.execution_id != job.execution_id or
-                receipt.receipt_sha256 != payload.evidence_sha256):
-            raise HTTPException(404, "Functional QA evidence not found")
+        task = session.get(MissionTaskRow, task_id) if task_id else None
+        if (not task or task.workspace_id != workspace_id or task.mission_id != mission_id or
+                task.plan_sha256 != plan_sha):
+            raise HTTPException(404, "Functional QA Task not found")
+        proof, blocker = current_task_qa_proof(session, task)
+        if not proof:
+            raise HTTPException(409, blocker or "QA_CURRENT_EVIDENCE_UNAVAILABLE")
+        job, receipt, review = proof["job"], proof["receipt"], proof["review"]
+        if job.job_id != str(payload.evidence_ref_id) or receipt.receipt_sha256 != payload.evidence_sha256:
+            raise HTTPException(409, "Functional QA receipt does not match the current generation")
         if not review:
             return "reported", receipt.receipt_sha256, job.test_revision_sha256
-        if review.receipt_run_id != receipt.run_id:
-            raise HTTPException(409, "Functional QA review no longer matches its receipt")
-        return ("pass" if review.verdict == "accepted" else "fail"), receipt.receipt_sha256, job.test_revision_sha256
+        verdict = "pass" if review.verdict == "accepted" and receipt.functional_tests == "passed" else "fail"
+        return verdict, receipt.receipt_sha256, job.test_revision_sha256
     if payload.evidence_type == "document_review":
         output = session.get(MissionDocumentOutputRow, str(payload.evidence_ref_id))
         if (not output or output.workspace_id != workspace_id or output.mission_id != mission_id or
@@ -284,7 +290,10 @@ def _verify_evidence(session, workspace_id, mission_id, plan_sha, task_id, paylo
             MissionDocumentReviewRow.workspace_id == workspace_id,
             MissionDocumentReviewRow.output_id == output.id,
         ).order_by(MissionDocumentReviewRow.review_version.desc()).limit(1))
-        if not latest or latest.artifact_sha256 != payload.evidence_sha256 or latest.expected_revision != output.revision:
+        if (not latest or latest.artifact_sha256 != payload.evidence_sha256 or
+                latest.artifact_sha256 != output.content_sha256 or latest.expected_revision != output.revision or
+                latest.review_version != output.review_version or
+                (output.created_by != "local-operator" and latest.reviewer == output.created_by)):
             raise HTTPException(409, "Document review does not match the current revision")
         artifact = visible_artifact(session, workspace_id, output.artifact_id, actor)
         from agentic_company.mission_documents import authorize_document_artifact
@@ -479,8 +488,25 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 MissionCriterionEvidenceRow.contract_revision == revision,
             ).order_by(MissionCriterionEvidenceRow.created_at, MissionCriterionEvidenceRow.id)).all()
             current_verdicts = {}
+            coverage = json.loads(row.coverage_json) if row.coverage_json else []
+            criteria_by_id = {criterion.id: criterion for criterion in contract.criteria}
+            criterion_tasks = {item["target_id"]: set(item["task_ids"]) for item in coverage
+                               if item["target_kind"] == "criterion"}
+            viewer = principal(request)
             for item in evidence:
                 try:
+                    criterion = criteria_by_id.get(item.criterion_id)
+                    if (row.state != "approved" or row.source_plan_sha256 != current_plan_sha or
+                            not criterion or item.check_identity != criterion.check_id or
+                            item.task_id not in criterion_tasks.get(item.criterion_id, set()) or
+                            not _evidence_type_matches(criterion, item.evidence_type)):
+                        current_verdicts[item.id] = "unknown"
+                        continue
+                    task = session.get(MissionTaskRow, item.task_id)
+                    if (not task or task.workspace_id != workspace_id or task.mission_id != mission_id or
+                            task.contract_revision != row.revision or task.contract_sha256 != row.contract_sha256):
+                        current_verdicts[item.id] = "unknown"
+                        continue
                     owner = session.get(WorkspaceMemberRow, (workspace_id, item.actor))
                     if item.actor != "local-operator" and owner is None:
                         current_verdicts[item.id] = "unknown"
@@ -498,6 +524,11 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                         session, workspace_id, mission_id, current_plan_sha,
                         item.task_id, evidence_payload, item.actor,
                     )
+                    # An earlier submitter's access does not confer visibility
+                    # on a different reader of the criterion ledger.
+                    if viewer != item.actor:
+                        _verify_evidence(session, workspace_id, mission_id, current_plan_sha,
+                                         item.task_id, evidence_payload, viewer)
                     if (digest != item.evidence_sha256 or verdict != item.verdict or
                             (item.source_revision and source_revision != item.source_revision)):
                         current_verdicts[item.id] = "unknown"
@@ -513,7 +544,6 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 "check_identity": item.check_identity, "source_revision": item.source_revision,
                 "actor": item.actor, "created_at": item.created_at,
             } for item in evidence]
-            coverage = json.loads(row.coverage_json) if row.coverage_json else []
             summaries = []
             for criterion in contract.criteria:
                 rows = [item for item in evidence if item.criterion_id == criterion.id]
@@ -576,23 +606,30 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                     task_id = output.task_id
                 elif task_id != output.task_id:
                     raise HTTPException(409, "Document review Task scope changed")
-            if criterion.evidence_class != payload.evidence_type and not (
-                criterion.evidence_class in {"human_review", "artifact"} and
-                payload.evidence_type == "document_review"
-            ):
+            if not _evidence_type_matches(criterion, payload.evidence_type):
                 raise HTTPException(422, "Evidence type does not match the criterion contract")
+            if payload.check_identity is not None and payload.check_identity != criterion.check_id:
+                raise HTTPException(422, "Evidence check identity does not match the criterion")
+            coverage = json.loads(contract_row.coverage_json or "[]")
+            covered_tasks = next((set(item["task_ids"]) for item in coverage
+                                  if item["target_kind"] == "criterion" and item["target_id"] == criterion.id), set())
+            if task_id not in covered_tasks:
+                raise HTTPException(409, "Evidence must belong to a Task mapped to this criterion")
             if task_id:
                 task = session.scalar(select(MissionTaskRow).where(
                     MissionTaskRow.workspace_id == workspace_id,
                     MissionTaskRow.mission_id == mission_id,
                     MissionTaskRow.id == task_id,
                 ))
-                if not task or task.plan_sha256 != plan_sha:
-                    raise HTTPException(404, "Evidence Task not found in the approved plan")
+                if (not task or task.plan_sha256 != plan_sha or task.contract_revision != revision or
+                        task.contract_sha256 != contract_row.contract_sha256):
+                    raise HTTPException(404, "Evidence Task not bound to the approved contract")
             verdict, evidence_sha, source_revision = _verify_evidence(
                 session, workspace_id, mission_id, plan_sha, task_id, payload, actor)
             if evidence_sha != payload.evidence_sha256:
                 raise HTTPException(409, "Evidence hash does not match its authoritative source")
+            if payload.source_revision is not None and source_revision != payload.source_revision:
+                raise HTTPException(409, "Evidence revision does not match its authoritative source")
             existing = session.scalar(select(MissionCriterionEvidenceRow).where(
                 MissionCriterionEvidenceRow.workspace_id == workspace_id,
                 MissionCriterionEvidenceRow.request_key == str(payload.request_id),
@@ -600,7 +637,11 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             if existing:
                 if (existing.mission_id != mission_id or existing.contract_revision != revision or
                         existing.criterion_id != criterion_id or existing.evidence_ref_id != str(payload.evidence_ref_id) or
-                        existing.actor != actor):
+                        existing.actor != actor or existing.task_id != task_id or
+                        existing.evidence_type != payload.evidence_type or
+                        existing.evidence_sha256 != evidence_sha or
+                        existing.check_identity != criterion.check_id or
+                        existing.source_revision != source_revision):
                     raise HTTPException(409, "Evidence request ID already used for another record")
                 return {"id": existing.id, "verdict": existing.verdict, "evidence_sha256": existing.evidence_sha256}
             row = MissionCriterionEvidenceRow(
