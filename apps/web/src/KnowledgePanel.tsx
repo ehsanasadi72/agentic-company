@@ -6,6 +6,7 @@ import {knowledgeSourcePath, workspacePath} from './routes';
 import MemoryPanel from './MemoryPanel';
 import KnowledgeImprovements from './KnowledgeImprovements';
 import {managedArtifactMedia} from './managedArtifactMedia';
+import {readContextVersion} from './pendingReads';
 
 const SafeMarkdown=lazy(()=>import('./ui/SafeMarkdown'));
 
@@ -58,6 +59,7 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   const [importLoading,setImportLoading]=useState(false);
   const [cancelingImport,setCancelingImport]=useState<string|null>(null);
   const importTicket=useRef(0);
+  const importMutationTicket=useRef(0);
   const completedImports=useRef(new Set<string>());
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
@@ -132,12 +134,12 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   }
   useEffect(()=>{
     resetImportDraft();setEditorMode('none');setHits(null);setPreview(null);setQuery('');void load();
-    const reset=()=>{clearSource();resetImportDraft();setEditorMode('none');setTitle('');setContent('');setVisibility('private');searchTicket.current++;previewTicket.current++;importTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
+    const reset=()=>{importMutationTicket.current++;setBusy(false);clearSource();resetImportDraft();setEditorMode('none');setTitle('');setContent('');setVisibility('private');searchTicket.current++;previewTicket.current++;importTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
       setAccessRevision(value=>value+1);void load();};
     window.addEventListener('agentic_company:permissions-refresh',reset);
     window.addEventListener('agentic_company:session-expired',reset);
     return()=>{
-      listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;importTicket.current++;
+      listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;importTicket.current++;importMutationTicket.current++;
       window.removeEventListener('agentic_company:permissions-refresh',reset);
       window.removeEventListener('agentic_company:session-expired',reset);
     };
@@ -237,19 +239,25 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
     }
     const mediaType=managedArtifactMedia(uploadFile.name);
     if(!mediaType)return;
+    const ticket=++importMutationTicket.current;
+    const context=readContextVersion();
+    const uploadId=uploadKey.current, importId=importKey.current;
+    const target=editorMode==='replace'?replacement:null;
+    const current=()=>ticket===importMutationTicket.current&&context===readContextVersion();
     setBusy(true);setError('');
     try {
-      const artifact=await api.uploadArtifact(workspaceId,uploadFile,mediaType,uploadKey.current,uploadVisibility);
-      const target=editorMode==='replace'?replacement:null;
-      const job=await api.queueKnowledgeImport(workspaceId,artifact.id,importKey.current,target?.title??uploadFile.name,
+      const artifact=await api.uploadArtifact(workspaceId,uploadFile,mediaType,uploadId,uploadVisibility);
+      if(!current())return;
+      const job=await api.queueKnowledgeImport(workspaceId,artifact.id,importId,target?.title??uploadFile.name,
         target?{target_source_id:target.id,expected_source_version:target.version}:undefined);
+      if(!current())return;
       resetImportDraft();
       setEditorMode('none');
       setImportJobs(items=>[job,...items.filter(item=>item.id!==job.id)]);
       setImportsOpen(true);
       await loadImports();
-    } catch(cause) {setError(cause instanceof Error?cause.message:'Could not import file');}
-    finally {setBusy(false);}
+    } catch(cause) {if(current())setError(cause instanceof Error?cause.message:'Could not import file');}
+    finally {if(ticket===importMutationTicket.current)setBusy(false);}
   }
   async function cancelImport(id:string) {
     if(cancelingImport)return;

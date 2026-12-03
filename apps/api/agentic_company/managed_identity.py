@@ -114,7 +114,7 @@ def reconcile_verified_login(session, issuer, principal_id, session_hash, claims
         return
     try:
         groups, roles = _normalize_verified_claims(claims)
-        fingerprint = _digest([groups, roles])
+        fingerprint = _digest([groups, roles, "groups" in claims, "resource_access" in claims])
         valid = True
     except (ValueError, TypeError):
         groups, roles, fingerprint, valid = [], {}, _digest(["invalid"]), False
@@ -152,6 +152,11 @@ def reconcile_verified_login(session, issuer, principal_id, session_hash, claims
         try:
             proposal = MappingPreview(issuer=issuer, version=policy.version,
                                      rules=json.loads(policy.rules_json), groups=groups, client_roles=roles)
+            # An omitted claim family is not evidence that a deny rule did not match.
+            if any(rule.kind == "group" for rule in proposal.rules) and "groups" not in claims:
+                continue
+            if any(rule.kind == "client_role" for rule in proposal.rules) and "resource_access" not in claims:
+                continue
             result = evaluate_mapping_preview(policy.workspace_id, issuer, proposal)
         except (ValidationError, ValueError, HTTPException):
             continue
@@ -208,7 +213,8 @@ def block_managed_membership(session, wid, pid, actor, blocked=True):
 def _audit(session, request, wid, action, actor, bindings, target=None):
     session.add(SecurityAuditRow(request_id=getattr(request.state, "request_id", str(uuid4())),
         principal_id=actor, target_principal_id=target, workspace_id=wid, action=action,
-        bindings_json=json.dumps(bindings, sort_keys=True), route=BASE, method=request.method,
+        bindings_json=json.dumps(bindings, sort_keys=True),
+        route=getattr(request.scope.get("route"), "path", BASE)[:240], method=request.method,
         status_code=200, created_at=int(time.time())))
 
 
@@ -284,10 +290,16 @@ def register_managed_identity_routes(app: FastAPI, security):
                 grant = session.get(Grant, (workspace_id, pid))
                 block = session.get(Block, (workspace_id, pid))
                 manual = session.get(WorkspaceMemberRow, (workspace_id, pid))
+                observation = session.get(IdentityObservationRow, pid)
+                browser = session.get(SessionRow, grant.session_hash) if grant else None
+                workspace = session.get(WorkspaceRow, workspace_id)
                 items.append({"principal_id": pid, "source": "managed", "manual_role": manual.role if manual else None,
                     "policy_version": grant.policy_version if grant else None,
                     "expires_at": grant.expires_at if grant else None,
-                    "eligible_lease": bool(grant and policy and policy.enabled and
+                    "eligible_lease": bool(grant and policy and policy.enabled and workspace and
+                        workspace.archived_at is None and observation and not observation.conflicted and
+                        observation.issuer == security.settings.issuer and browser and
+                        browser.issuer == security.settings.issuer and browser.expires_at > int(time.time()) and
                         policy.issuer == security.settings.issuer and grant.policy_version == policy.version and
                         grant.expires_at > int(time.time()) and grant.block_version == (block.version if block else 0)
                         and not (block and block.blocked)),

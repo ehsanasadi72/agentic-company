@@ -139,16 +139,23 @@ def authenticate_service_request(security, request: Request) -> ServicePrincipal
     client = claims.get("azp")
     issued, expiry = claims.get("iat"), claims.get("exp")
     now = int(time.time())
-    if (claims.get("agentic_principal_type") != "service" or
+    scope = claims.get("scope")
+    subject = claims.get("sub")
+    if (not isinstance(scope, str) or SERVICE_SCOPE not in scope.split() or
+            not isinstance(subject, str) or not subject or len(subject) > 255 or
+            claims.get("agentic_principal_type") != "service" or
             claims.get("aud") not in (audience, [audience]) or
             not isinstance(client, str) or not client or len(client) > 120 or
             client in {security.settings.client_id, security.settings.audience, audience} or
             type(issued) is not int or type(expiry) is not int or
             issued > now + 5 or not now < expiry <= issued + TOKEN_MAX_SECONDS or
-            now - issued >= TOKEN_MAX_SECONDS or "\x00" in client or "\x00" in claims["sub"]):
+            now - issued >= TOKEN_MAX_SECONDS or "\x00" in client or "\x00" in subject):
         raise HTTPException(401, "Invalid service identity or token lifetime")
-    return ServicePrincipal(service_principal_id(security.settings.issuer, client, claims["sub"]),
-        security.settings.issuer, client, claims["sub"], audience, issued, expiry)
+    try:
+        pid = service_principal_id(security.settings.issuer, client, subject)
+    except UnicodeError:
+        raise HTTPException(401, "Invalid service identity") from None
+    return ServicePrincipal(pid, security.settings.issuer, client, subject, audience, issued, expiry)
 
 
 def _task_scope(session, wid, project_id, task_id):
@@ -187,17 +194,21 @@ def current_service_intent(session, who, wid, grant_id, operation, *, project_id
     return CredentialIntent(who.id, row.id, row.version, child)
 
 
-def revalidate_credential_intent(session, intent: CredentialIntent):
+def revalidate_credential_intent(session, intent: CredentialIntent, settings):
     """Reusable pre-dispatch fence; issuing actual downstream credentials is separate."""
     now = int(time.time())
     row = session.get(ServiceGrantRow, intent.grant_id, populate_existing=True)
     workspace = session.get(WorkspaceRow, intent.scope.workspace_id, populate_existing=True)
-    if (not row or not workspace or workspace.archived_at is not None or not row.enabled or
+    if (settings.mode != "oidc" or not settings.service_audience or
+            not row or row.issuer != settings.issuer or row.audience != settings.service_audience or
+            not workspace or workspace.archived_at is not None or not row.enabled or
             row.version != intent.grant_version or row.service_principal_id != intent.service_principal_id):
         raise HTTPException(403, "Service grant revoked or changed")
     parent = DelegationScope(row.workspace_id, frozenset({row.operation}), row.audience,
         row.expires_at, row.project_id, task_id=row.task_id)
-    if not parent.contains(intent.scope, now):
+    if (not parent.contains(intent.scope, now) or
+            intent.scope.project_id != row.project_id or intent.scope.task_id != row.task_id or
+            intent.scope.mission_id is not None or intent.scope.run_id is not None):
         raise HTTPException(403, "Service delegation expired or changed")
     if row.operation == "project.task.read":
         _task_scope(session, row.workspace_id, row.project_id, row.task_id)
@@ -206,12 +217,13 @@ def revalidate_credential_intent(session, intent: CredentialIntent):
 
 class DatabaseCredentialAuthority:
     """No secret retrieval or minting; this is the current durable scope check."""
-    def __init__(self, factory):
+    def __init__(self, factory, settings):
         self.factory = factory
+        self.settings = settings
 
     def authorize_intent(self, intent: CredentialIntent) -> None:
         with self.factory() as session:
-            revalidate_credential_intent(session, intent)
+            revalidate_credential_intent(session, intent, self.settings)
 
 
 def _view(row):
@@ -309,10 +321,12 @@ def register_service_identity_routes(app: FastAPI, security):
     @app.get(SERVICE + "/workspace")
     def service_workspace(workspace_id: str, grant_id: UUID, request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
-        with security.factory() as session:
+        with security.factory.begin() as session:
             intent = current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
                                             "workspace.metadata.read")
-            revalidate_credential_intent(session, intent)
+            revalidate_credential_intent(session, intent, security.settings)
+            _audit(session, request, workspace_id, "identity_service_read", intent.service_principal_id,
+                   {"grant_id": intent.grant_id, "version": intent.grant_version, "operation": "workspace.metadata.read"})
             row = session.get(WorkspaceRow, workspace_id, populate_existing=True)
             return {"id": row.id, "version": row.version, "status": "active"}
 
@@ -320,9 +334,12 @@ def register_service_identity_routes(app: FastAPI, security):
     def service_task(workspace_id: str, grant_id: UUID, project_id: UUID, task_id: UUID,
                      request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
-        with security.factory() as session:
+        with security.factory.begin() as session:
             intent = current_service_intent(session, request.state.service_principal, workspace_id, str(grant_id),
                 "project.task.read", project_id=str(project_id), task_id=str(task_id))
-            revalidate_credential_intent(session, intent)
+            revalidate_credential_intent(session, intent, security.settings)
+            _audit(session, request, workspace_id, "identity_service_read", intent.service_principal_id,
+                   {"grant_id": intent.grant_id, "version": intent.grant_version, "operation": "project.task.read",
+                    "project_id": str(project_id), "task_id": str(task_id)})
             task = _task_scope(session, workspace_id, str(project_id), str(task_id))
             return {"id": task.id, "project_id": str(project_id), "state": task.state, "version": task.version}
