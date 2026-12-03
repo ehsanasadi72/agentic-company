@@ -13304,22 +13304,22 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "AUTO-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-native-routine-contract",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/62",
+      "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: Workspace-only, text-only/tool-free immutable native Routine versions; owner edits, current manual-role check, exact model/price/capacity/finite budget envelope, actor-bound idempotency, exact independent OIDC review (Local confirmation distinct), pause/archive and append-only lifecycle. Reviewed is not activated; project and grant bundles, occurrence authority and admission remain open."
     },
     "AUTO-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-native-routine-contract",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/62",
+      "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented."
     },
     "AUTO-03": {
       "status": "not_started",
@@ -13331,13 +13331,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "AUTO-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-native-routine-contract",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/62",
+      "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending."
     },
     "AUTO-05": {
       "status": "not_started",

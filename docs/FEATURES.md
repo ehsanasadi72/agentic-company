@@ -28,3 +28,7 @@ Progress comes from accepted card records, not this inventory. A feature may exi
 ### Native configuration repository (M5 development)
 
 [PR #61](https://github.com/ehsanasadi72/agentic-company/pull/61) adds Agent/Skill configuration commits, exact dependency references, branch histories and reviewed merge under Settings. These are native configuration records, not external Git or live configuration activation. Full resource coverage, run pins, release channels and rollback are still open.
+
+### Native routine template preparation (M4 development)
+
+[PR #62](https://github.com/ehsanasadi72/agentic-company/pull/62) adds reviewed workspace-only text templates with credential-free model/version pins, finite allowance and deterministic schedule preview. Review does not activate or schedule anything; no occurrence history, webhook, or automatic execution is claimed.
