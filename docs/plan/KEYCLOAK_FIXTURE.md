@@ -24,3 +24,7 @@ This is a disposable private-host fixture, not a deployed service or a supported
 No fixture was started, no token obtained, and no compatibility result is claimed by the implementation owner. Managed membership reconciliation, bounded revocation and service-principal delegation are separate E-IDN-02/03/04 work.
 
 For the later draft identity slice, provision a separate disposable service client/audience and signed service marker only in the isolated fixture, not a production realm. Supply exact groups/client roles in verified login tokens. Exercise the 0115/0116 scenarios in CODEX_M3_HANDOFF.md. This is a verification requirement, not evidence that these clients or claims have already been configured.
+
+## Optional back-channel logout acceptance
+
+Codex: explicitly enable the feature in the disposable fixture, configure the browser client back-channel logout URL to `<public-url>/api/auth/backchannel-logout`, require a provider session ID, and exercise actual signed provider events, rejection paths, replay and concurrent sign-in/logout. Record the observed results; do not infer provider compatibility from implementation.

@@ -231,3 +231,11 @@ The complete supplied PR #54 source and the offline follow-up are reconciled on 
 ## 2026-12-03 M3 identity checkpoint
 
 Draft [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) on `feat/m3-team-identity`; implementation checkpoint `da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c`. Six additional source commits since the initial M3 documentation checkpoint, covering managed mapping/revocation, separate scoped service identity, search/authorization and import hardening. M3 ledger: 17 in progress, 2 not started, 0 accepted. No merge into develop, no changes to main, no test/build/deploy/acceptance execution. Codex handoff records the verification boundaries and actual outstanding implementation. Do not treat the limited managed Viewer and service metadata slices as full M3 completion.
+
+## 2026-12-03 — M2/M3 source integration
+
+- Base develop: `07b73469bec07a350719c38d5da3618d2eab538b`.
+- M2 source head: `59d0d6c56e762899d00906fa4bf5a36a90fc49db`; M3 source head: `920a03835d6614ecaacff632076914bde9dcf3b4`; combined source commit: `a09022acd4c85be37da9b8aacf1ce8451574a85a`, preserving both parents. Database role policies and grants reconciled without force updates.
+- PR #55 is the combined development integration record. Promotion into develop does not imply acceptance or release readiness. Main remains untouched.
+- Delete only feature refs proven to be ancestors of the resulting develop head; the connected API lacks a branch-delete operation. Retain all unmerged refs, and use an explicit local Git cleanup with a fresh fetch and an exact SHA lease if remote deletion is unavailable. No deletion claim from this document.
+- README and both roadmaps use the same ledger-derived coverage and acceptance counts. Future implementation commits should refresh those counts, implementation status and Codex handoff in the same change.

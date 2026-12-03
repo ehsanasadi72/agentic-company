@@ -13043,22 +13043,22 @@
       "notes": "Partial: durable advisory dispatch intents enforce mission state, owner/specialist requirements and a two-active-dispatch-per-Mission cap under graph lock. Unknown or missing linked Runs occupy slots. Reviewed native waves, resource/budget locks, typed automatic dispatch and acceptance remain open."
     },
     "DEL-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-evidence-integrity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "59d0d6c56e762899d00906fa4bf5a36a90fc49db",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending."
     },
     "DEL-06": {
       "status": "in_progress",
-      "branch": "feat/m2-offline-delivery",
-      "pr": null,
-      "commit": "3c420c544d9d28a0ade1a49dec92d7505cf29d44",
+      "branch": "feat/m2-evidence-integrity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "bc8f537e3ec460c2f04a47e67e0785cfeda6719b",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial implementation: persisted trusted runner receipts rebound to live task generation, exact recipe/source/owner pins, receipt integrity and independent-review provenance; stale evidence withheld from current task delivery and functional-QA views. End-to-end delivery and release gates, historical projections and Codex runner/API acceptance remain open."
+      "notes": "Partial: current QA proof is revalidated in Work summary/inbox, detail, criterion evidence and review admission; historical results distinguish recorded outcome from current functional success. Full delivery and release gates remain open; Codex acceptance pending."
     },
     "ORG-01": {
       "status": "in_progress",

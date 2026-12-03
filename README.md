@@ -2,28 +2,27 @@
 
 ## Execution snapshot — 2026-12-03
 
-This ledger-derived snapshot supersedes older progress estimates in this repository. Done means accepted evidence, not merely written code.
+Derived from program.json and both progress ledgers. **Done** means accepted evidence. *Development coverage is the share of accepted or in-progress cards; it is not the percentage of finished implementation.*
 
-| Milestone | Total | Done | In progress | Not started | Untracked |
-|---|---:|---:|---:|---:|---:|
-| M0 — Foundation | 14 | 5 | 8 | 1 | 0 |
-| M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 |
-| M2 — Verified Execution | 36 | 1 | 21 | 14 | 0 |
-| M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 |
-| M4 — Automation | 15 | 0 | 0 | 14 | 1 |
-| M5 — Workspace GitOps | 18 | 0 | 0 | 0 | 18 |
-| M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 |
-| M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 |
-| M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 |
-| M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 |
-| **Total** | **171** | **8** | **54** | **58** | **51** |
+| Milestone | Total | Done | In progress | Not started | Untracked | Development coverage* | Accepted |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M0 — Foundation | 14 | 5 | 8 | 1 | 0 | 92.9% | 35.7% |
+| M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 | 90.9% | 18.2% |
+| M2 — Verified Execution | 36 | 1 | 22 | 13 | 0 | 63.9% | 2.8% |
+| M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 | 89.5% | 0.0% |
+| M4 — Automation | 15 | 0 | 0 | 14 | 1 | 0.0% | 0.0% |
+| M5 — Workspace GitOps | 18 | 0 | 0 | 0 | 18 | 0.0% | 0.0% |
+| M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 | 0.0% | 0.0% |
+| M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 | 0.0% | 0.0% |
+| M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 | 0.0% | 0.0% |
+| M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
+| **Total** | 171 | 8 | 55 | 57 | 51 | 36.8% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. In-progress: **54**. Explicitly not started: **58**. Untracked: **51**.
-- M0/M1 previously reported coding complete in the implementation ledger; both remain pending their Codex acceptance gates. M2 development is incomplete; 22/36 cards have been accepted or started (not a development-completion percentage).
-- This integration candidate preserves RUN-04–07, adds continuation ORM/worker fixes, partial DEL-03/04/06, bounded advisory waves and native role presets. Reviewed native execution, DEL-05, TOOL-02, remaining UX and assurance work remain open.
-- M3 development checkpoint [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) targets develop: 17/19 cards in progress, 0 accepted. All 17 non-gate development cards have code changes or implementation history. Reviewed managed Viewer mapping, session-bound leases, explicit revocation, exact metadata-only service grants, scope-first search and administration are implemented. Privileged managed roles, directory refresh/stream/queued-work revocation, downstream credential issuance/native workload integration and remaining UX/search coverage are open; this is not a code-completion percentage or a merged release. See [M3 status](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/M3_IMPLEMENTATION_STATUS.md) and [Codex handoff](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/CODEX_M3_HANDOFF.md).
-- Development and Git are implementation-owner scope; tests, builds, deployment and acceptance are Codex scope. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md) and the Codex handoff. No new acceptance is claimed.
-
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **63/171 (36.8%)**. No new acceptance is claimed.
+- M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
+- M2: **23/36** cards started or accepted. Current QA and criterion proof guards, contract/Project-bound advisory delegation and existing native execution slices are preserved. DEL-03/04/05/06, TOOL-02, remaining UX and assurance work remain incomplete.
+- M3: **17/19** cards started. Managed Viewer leases, scoped service metadata access, search and collaboration work plus opt-in signed OIDC back-channel logout are implemented in part. Privileged managed roles, active directory refresh, queued/stream/workload revocation, actual credential issuance and remaining UX are open.
+- Combined development integration: [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) into develop; neither M2 nor M3 is declared code-complete or release-ready. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md), [M3 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M3_IMPLEMENTATION_STATUS.md) and their Codex handoffs. Tests, builds, deployment and acceptance remain Codex-owned.
 
 **Build. Run. Govern. Evolve.**
 
@@ -47,7 +46,7 @@ Agentic Company owns the work lifecycle and authority. Models provide inference;
 
 **Development branch:** [`develop`](https://github.com/ehsanasadi72/agentic-company/tree/develop). The reviewed Workspace, native-platform and design-reference histories are consolidated here. The published main release line is also preserved in this branch's ancestry; main remains the release branch. Use develop for all new implementation and local candidate builds.
 
-**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. At [`a51dd48`](https://github.com/ehsanasadi72/agentic-company/commit/a51dd48d1fe371361c3c6c5078c96f36bdf9cab4) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. The P0-priority subset contains 52 cards: 8 done, 12 in progress and 32 not started; this is a priority slice, not an additional denominator. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) integrates TOOL-01 with the private conversation RUN-02/RUN-03 admission and sequential dispatch path. [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) adds CTX-01 per-call provenance and authorized private Run context inspection, including subsequent tool receipts. CTX-01 also adds current-source reauthorization for exact Task consultation Runs; DEL-01 production code is present. Validation of the native context implementation remains pending. All five M2 cards remain in progress in the acceptance ledger. [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39) adds the M3 ORG-04/ORG-05 invitation lifecycle and existing administration/acceptance UI; their acceptance remains pending. [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) corrects the UX-07 private-draft session boundary; [PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) preserves the SQLite mission-outcome view during migration 0104. Both remain in progress pending Codex evidence.
+**Alpha candidate — not production-ready.** The published alpha and active development candidate have different capabilities. The following is the historical 2026-12-02 checkpoint; use the execution snapshot above for current counts. At [`a51dd48`](https://github.com/ehsanasadi72/agentic-company/commit/a51dd48d1fe371361c3c6c5078c96f36bdf9cab4) on 2026-12-02, the canonical program records **8/171 accepted cards (4.7%)**. The P0-priority subset contains 52 cards: 8 done, 12 in progress and 32 not started; this is a priority slice, not an additional denominator. M0/M1 coding and contract-documentation deliverables are 100% implemented; 16 M0/M1 cards remain in progress pending acceptance evidence. M2 development includes the internal TOOL-01 capability-bundle resolver ([PR #35](https://github.com/ehsanasadi72/agentic-company/pull/35)) and the first CTX-01 context-manifest projection ([PR #36](https://github.com/ehsanasadi72/agentic-company/pull/36)). [PR #37](https://github.com/ehsanasadi72/agentic-company/pull/37) adds the scoped DEL-01 output collection and native Run references. [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) integrates TOOL-01 with the private conversation RUN-02/RUN-03 admission and sequential dispatch path. [PR #40](https://github.com/ehsanasadi72/agentic-company/pull/40) adds CTX-01 per-call provenance and authorized private Run context inspection, including subsequent tool receipts. CTX-01 also adds current-source reauthorization for exact Task consultation Runs; DEL-01 production code is present. Validation of the native context implementation remains pending. All five M2 cards remain in progress in the acceptance ledger. [PR #39](https://github.com/ehsanasadi72/agentic-company/pull/39) adds the M3 ORG-04/ORG-05 invitation lifecycle and existing administration/acceptance UI; their acceptance remains pending. [PR #48](https://github.com/ehsanasadi72/agentic-company/pull/48) corrects the UX-07 private-draft session boundary; [PR #50](https://github.com/ehsanasadi72/agentic-company/pull/50) preserves the SQLite mission-outcome view during migration 0104. Both remain in progress pending Codex evidence.
 
 - **Available in Local:** workspace creation, Projects, task owners and prerequisites, versioned Knowledge and a keyless sample.
 - **Requires configuration:** Assistant replies and consultations with an assigned model, capacity, pricing and budget; existing native work and review paths.

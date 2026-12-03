@@ -141,3 +141,10 @@ Branch: `feat/m2-offline-delivery`; source commit `3c420c544d9d28a0ade1a49dec92d
 - ORG-01: add research/writing and engineering/review native role templates, setup metadata and exact-repeat mapping reuse. These do not configure live models or grant authority.
 - M0/M1 existing implementation records were reviewed and prior source preserved; Codex acceptance remains outstanding. M2 acceptance remains 1/36; 21 cards in progress and 14 not started. The started count is not completed development.
 - Remaining implementation: typed document production/attachment and reviewed automatic dispatch, DEL-05 reviewed delegation, DEL-06 end-to-end delivery, TOOL-02 native workbench, remaining UX, A-06/A-07/A-09/A-11 and integration gates. This is a partial development integration, not M2 completion or a release candidate.
+
+## 2026-12-03 — evidence and delegation integration
+
+- bc8f537e3ec460c2f04a47e67e0785cfeda6719b: live current-generation functional QA proof now gates Work/inbox projection, review admission and criterion evidence. Historical receipt outcome is not current success. Criterion evidence requires mapped Task coverage, current contract pins, check identity and independent exact document review.
+- 59d0d6c56e762899d00906fa4bf5a36a90fc49db: delegated child inherits approved contract pins; API and Worker reject non-inheritable Project scope and return proof rechecks exact contract, Project scope and depth. Only necessary contract and link metadata columns granted to restricted workers. Reviewed native document returns remain open.
+- Combined source checkpoint: `a09022acd4c85be37da9b8aacf1ce8451574a85a`. M2 ledger: 1 accepted, 22 in progress, 13 not started; development coverage 63.9%, accepted 2.8%. This is not a code-completion estimate. No new tests, builds, deploys or acceptance evidence.
+- Outstanding unstarted cards: GATE-02, UX-08/10/11/12/13/14/15/16, TOOL-02, A-06/A-09/A-11. In-progress work still needs completion, particularly native dispatch, typed delivery/delegation, setup UX and assurance. No claim of 100% implementation.

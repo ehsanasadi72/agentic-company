@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — M2/M3 combined development checkpoint
+
+- Recheck current functional QA proof in Work, criterion and review paths; preserve recorded historical outcomes without reporting current success.
+- Bind advisory child delegation to current approved contract, inheritable Project scope, depth and exact return proof; narrow worker metadata grants.
+- Add opt-in signed OIDC back-channel logout, provider session bindings and durable anti-resurrection fences (0117); default disabled.
+- Combine M2 and M3 source histories without rewriting refs. Refresh README, both roadmaps, both ledgers and Codex handoffs. M2/M3 are not complete; no new tests/build/deploy/acceptance.
+
 ## 2026-12-03 — M3 draft identity and discovery checkpoint
 
 - Reviewed managed Viewer mapping and verified-login lease reconciliation (0115), bounded expiry, explicit revocation and Settings controls.
