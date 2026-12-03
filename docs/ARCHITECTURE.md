@@ -34,3 +34,7 @@ The target extends the current implementation with [mission contracts and verifi
 ### Native routine templates (M4)
 
 0122 adds scoped `routines`, immutable `routine_versions` and append-only `routine_events`. Owner and independent review operations are serialized with Workspace membership/archive writes and use exact version/generation/request binding. Model configuration, declared price/capacity and budget checks reuse existing owners without exposing credentials. `routine_scheduler.py` is a deterministic preview helper only; no worker role has been granted access and no dispatch/occurrence path is enabled.
+
+### Native offline Workbench job bridge
+
+[PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) introduces immutable human-associated Run jobs and signed terminal receipts (0125). A finite administrator-approved source/capability/image grant controls queue admission; the owner explicitly transfers the exact bundle to a separate operator runner. The API holds only the configured runner public key, verifies signature, scope, source and output bytes, and reauthorizes result visibility. The runner alone receives the Docker socket and signing key (neither is mounted inside the sandbox). This initial integration is not a model-callable tool, online worker or functional QA. See [Workbench job guide](plan/WORKBENCH_JOB_BRIDGE.md).
