@@ -11605,12 +11605,12 @@
     },
     "API-03": {
       "status": "in_progress",
-      "branch": "feat/m2-complete-development",
-      "pr": null,
-      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending."
+      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending.\nPR #57: Document review workflow now includes exact revision and content preview, current write authority at transaction boundary, actor/visibility-bound creation replay, review-version-bound decision replay and a browser review/history surface. Codex API-unit/API-scope/PostgreSQL/browser evidence pending."
     },
     "CTX-01": {
       "status": "in_progress",
@@ -12998,13 +12998,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "UX-15": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending."
     },
     "UX-16": {
       "status": "not_started",
@@ -13017,12 +13017,12 @@
     },
     "DEL-02": {
       "status": "in_progress",
-      "branch": "feat/m2-complete-development",
-      "pr": null,
-      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending."
+      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending."
     },
     "DEL-03": {
       "status": "in_progress",
@@ -13098,12 +13098,12 @@
     },
     "RUN-06": {
       "status": "in_progress",
-      "branch": "feat/m2-run-04-native-decisions",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
-      "commit": null,
-      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "local_reason": null,
       "evidence": [],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending."
     },
     "RUN-07": {
       "status": "in_progress",
@@ -13179,12 +13179,12 @@
     },
     "KNW-03": {
       "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "branch": "feat/m2-m3-document-workflow",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
+      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open."
+      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open.\nPR #57: Extend scoped document discovery with exact Mission/Task document deep links from Work search and scope-first document listing. Broader discovery and visual journey remain open."
     },
     "ORG-02": {
       "status": "in_progress",

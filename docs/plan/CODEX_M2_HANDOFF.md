@@ -91,3 +91,10 @@ Codex should use the current develop integration candidate from PR #55. Preserve
 - Verify recorded continuation lineage current owner/Project scopes, cross-turn parent IDs, missing/cyclic/branched links, state/version, incomplete event history, exact costs and permissions refresh. Browser acceptance through existing Run details; no replay, reproduction or unsupported resume.
 - Verify each explicit version-1 read harness quote/manifest digest and persisted pin, per-call token and step ceilings, tool allow-set, grant expiry/version/count, mismatched quote and resume, current price/capacity/project/workspace budget, unchanged legacy manifest hashes and current Worker revalidation. Verify no implied writes, delegation or review bypass. Exercise selector and rejection/refresh UI.
 - Record exact source commit/tree, gates and executed/failed/skipped counts. No test/build/deploy/CI run by implementation owner. Do not close GATE-02 or mark M2 done; native Workbench bridge and remaining implementation gaps are not acceptance-only work.
+
+## PR #57 source checkpoint — 3b8f9d688288b9c0de700dfd3c3daf944ffcdaca
+
+- Verify native source eligibility, full source preview and exact SHA/revision binding, no private source disclosure to shared readers, current scope/permission and revoked source denial, cursor actor/scope binding, idempotency/replay conflicts and independent review decision/history.
+- Exercise Mission/Task document creation, private/workspace consent, preview/download, exact deep links and session/access refresh; ensure content and review cannot be applied to a different revision. Record actual browser/API/PostgreSQL results.
+- Verify corrected continuation call sequence, availability, harness profile and current request key with real recorded resume lineage. No new replay or multi-resume authority.
+- No tests/build/deployment were executed by the implementation owner. Remaining development is not acceptance-only work.
