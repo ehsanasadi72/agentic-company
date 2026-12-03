@@ -134,6 +134,13 @@ def _read_receipt(path: Path) -> dict:
     return report
 
 
+def screenshot_identity(attempt: dict, artifact: dict) -> dict:
+    return {"version": 1, "workspace_id": attempt["workspace_id"], "run_id": attempt["run_id"],
+            "manifest_sha256": attempt["manifest_sha256"], "source_sha256": attempt["source_sha256"],
+            "sandbox_image_id": attempt["sandbox_image_id"], "viewport": list(VIEWPORT),
+            "image_sha256": artifact["sha256"], "size_bytes": artifact["size_bytes"]}
+
+
 def status(*, output_root: Path, workspace_id: str, run_id: str) -> dict:
     if not IDENTITY_RE.fullmatch(workspace_id) or not IDENTITY_RE.fullmatch(run_id):
         raise WorkbenchError("INVALID_SCOPE")
@@ -173,7 +180,15 @@ def status(*, output_root: Path, workspace_id: str, run_id: str) -> dict:
         if (not blob or type(artifact.get("size_bytes")) is not int or artifact["size_bytes"] != len(blob)
                 or artifact.get("sha256") != sha(blob) or result.get("exit_code") != 0):
             raise WorkbenchError("WORKBENCH_ARTIFACT_INVALID")
-        return {**scope, "status": state, "artifact": {"name": name, "sha256": sha(blob), "size_bytes": len(blob)}}
+        view = {**scope, "status": state, "artifact": {"name": name, "sha256": sha(blob), "size_bytes": len(blob)}}
+        if attempt["capability"] == "browser.screenshot":
+            if not valid_screenshot(blob):
+                raise WorkbenchError("WORKBENCH_ARTIFACT_INVALID")
+            snapshot = result.get("snapshot")
+            if snapshot is not None and snapshot != screenshot_identity(attempt, artifact):
+                raise WorkbenchError("WORKBENCH_SNAPSHOT_INVALID")
+            view["snapshot"] = snapshot
+        return view
     return {**scope, "status": state}
 
 
@@ -413,6 +428,8 @@ def run(manifest: Manifest, *, manifest_sha: str, worktree: Path, output_root: P
         filename, blob = artifact
         _write_private(destination / filename, blob)
         result["artifact"] = {"name": filename, "sha256": sha(blob), "size_bytes": len(blob)}
+        if manifest.capability == "browser.screenshot":
+            result["snapshot"] = screenshot_identity(receipt, result["artifact"])
     report = {**receipt, **result}
     _save_receipt(destination / "result.json", report)
     return report

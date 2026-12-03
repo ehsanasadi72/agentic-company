@@ -8,10 +8,8 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import io
-import re
 import textwrap
 import zipfile
-from xml.sax.saxutils import escape
 import re
 import subprocess
 from tempfile import TemporaryDirectory
