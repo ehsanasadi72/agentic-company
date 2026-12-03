@@ -17,7 +17,7 @@ import uuid
 import zlib
 
 from functional_qa_sandbox import IDENTITY_RE, SHA_RE, SandboxInputError, read_exact, sha
-from workbench_payload import MAX_OUTPUT_BYTES, PROFILE_LABEL, PROFILES, VIEWPORT, inspect_text
+from workbench_payload import MAX_OUTPUT_BYTES, PROFILE_LABEL, PROFILES, VIEWPORT, inspect_text, deterministic_result
 
 MANIFEST_LIMIT = 4096
 IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}")
@@ -134,6 +134,13 @@ def _read_receipt(path: Path) -> dict:
     return report
 
 
+def screenshot_identity(attempt: dict, artifact: dict) -> dict:
+    return {"version": 1, "workspace_id": attempt["workspace_id"], "run_id": attempt["run_id"],
+            "manifest_sha256": attempt["manifest_sha256"], "source_sha256": attempt["source_sha256"],
+            "sandbox_image_id": attempt["sandbox_image_id"], "viewport": list(VIEWPORT),
+            "image_sha256": artifact["sha256"], "size_bytes": artifact["size_bytes"]}
+
+
 def status(*, output_root: Path, workspace_id: str, run_id: str) -> dict:
     if not IDENTITY_RE.fullmatch(workspace_id) or not IDENTITY_RE.fullmatch(run_id):
         raise WorkbenchError("INVALID_SCOPE")
@@ -163,7 +170,7 @@ def status(*, output_root: Path, workspace_id: str, run_id: str) -> dict:
         raise WorkbenchError("WORKBENCH_RECEIPT_INVALID")
     if state == "completed":
         artifact = result.get("artifact")
-        name = "screenshot.png" if attempt["capability"] == "browser.screenshot" else "command.json"
+        name = {"browser.screenshot": "screenshot.png", "terminal.inspect": "command.json", "document.outline": "outline.json", "document.pdf": "document.pdf", "document.docx": "document.docx"}[attempt["capability"]]
         if not isinstance(artifact, dict) or artifact.get("name") != name:
             raise WorkbenchError("WORKBENCH_ARTIFACT_INVALID")
         try:
@@ -173,7 +180,15 @@ def status(*, output_root: Path, workspace_id: str, run_id: str) -> dict:
         if (not blob or type(artifact.get("size_bytes")) is not int or artifact["size_bytes"] != len(blob)
                 or artifact.get("sha256") != sha(blob) or result.get("exit_code") != 0):
             raise WorkbenchError("WORKBENCH_ARTIFACT_INVALID")
-        return {**scope, "status": state, "artifact": {"name": name, "sha256": sha(blob), "size_bytes": len(blob)}}
+        view = {**scope, "status": state, "artifact": {"name": name, "sha256": sha(blob), "size_bytes": len(blob)}}
+        if attempt["capability"] == "browser.screenshot":
+            if not valid_screenshot(blob):
+                raise WorkbenchError("WORKBENCH_ARTIFACT_INVALID")
+            snapshot = result.get("snapshot")
+            if snapshot is not None and snapshot != screenshot_identity(attempt, artifact):
+                raise WorkbenchError("WORKBENCH_SNAPSHOT_INVALID")
+            view["snapshot"] = snapshot
+        return view
     return {**scope, "status": state}
 
 
@@ -314,6 +329,11 @@ def _artifact(manifest: Manifest, source: bytes, result_file: Path) -> tuple[str
         if not valid_screenshot(blob):
             raise WorkbenchError("SCREENSHOT_INVALID")
         return "screenshot.png", blob
+    if manifest.capability.startswith("document."):
+        blob = _read_bounded(result_file, MAX_OUTPUT_BYTES)
+        if blob != deterministic_result(manifest.capability, source):
+            raise WorkbenchError("DOCUMENT_EVIDENCE_INVALID")
+        return {"document.outline": "outline.json", "document.pdf": "document.pdf", "document.docx": "document.docx"}[manifest.capability], blob
     blob = _read_bounded(result_file, 1024)
     expected = inspect_text(source)
     declared = json.loads(blob, object_pairs_hook=_unique_keys)
@@ -371,7 +391,7 @@ def run(manifest: Manifest, *, manifest_sha: str, worktree: Path, output_root: P
                "capability": manifest.capability, "manifest_sha256": manifest_sha,
                "sandbox_image_id": manifest.image_id, "source_sha256": manifest.source_sha256,
                "container_name": name, "created_at": datetime.now(timezone.utc).isoformat()}
-    extensions = BROWSER_EXTENSIONS if manifest.capability == "browser.screenshot" else TERMINAL_EXTENSIONS
+    extensions = BROWSER_EXTENSIONS if manifest.capability == "browser.screenshot" else ((".md", ".txt") if manifest.capability.startswith("document.") else TERMINAL_EXTENSIONS)
     try:
         source = read_exact(worktree, manifest.source_path, extensions=extensions)
     except (SandboxInputError, OSError):
@@ -408,6 +428,8 @@ def run(manifest: Manifest, *, manifest_sha: str, worktree: Path, output_root: P
         filename, blob = artifact
         _write_private(destination / filename, blob)
         result["artifact"] = {"name": filename, "sha256": sha(blob), "size_bytes": len(blob)}
+        if manifest.capability == "browser.screenshot":
+            result["snapshot"] = screenshot_identity(receipt, result["artifact"])
     report = {**receipt, **result}
     _save_receipt(destination / "result.json", report)
     return report

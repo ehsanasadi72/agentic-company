@@ -15,6 +15,7 @@ GRANT UPDATE (head_commit_id, generation) ON TABLE workspace_config_branches TO 
 GRANT UPDATE (state, version, merge_commit_id) ON TABLE workspace_config_changes TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE routines, routine_versions, routine_events FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE workspace_config_releases, workspace_config_channel_events, native_run_configuration_pins FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE routine_occurrences, attention_preference_events, routine_attention_reads FROM agentic_company_api;
 GRANT UPDATE (generation, latest_version, state) ON TABLE routines TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
 GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;
@@ -66,6 +67,7 @@ REVOKE ALL ON FUNCTION public.agentic_company_assistant_images(text,text) FROM P
 GRANT EXECUTE ON FUNCTION public.agentic_company_assistant_images(text,text) TO agentic_company_model_worker;
 GRANT USAGE, SELECT ON SEQUENCE model_run_state_events_id_seq TO agentic_company_model_worker;
 GRANT SELECT ON TABLE advisory_model_handoffs TO agentic_company_model_worker;
+GRANT SELECT ON TABLE mcp_servers TO agentic_company_model_worker;
 GRANT UPDATE (state, answer_json, error_code, messages_json) ON TABLE advisory_model_handoffs TO agentic_company_model_worker;
 -- Restoring with --no-acl restores the function's default PUBLIC EXECUTE.
 REVOKE ALL ON FUNCTION public.agentic_company_claim_advisory_model(text,text,text,text,text,integer,integer) FROM PUBLIC;

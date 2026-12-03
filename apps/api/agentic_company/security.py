@@ -247,6 +247,9 @@ class Security:
         return self.role_source(workspace_id, who)[0]
 
     def authorize(self, request: Request) -> None:
+        # Only this exact POST is authenticated by the signed event ingress itself.
+        if request.method == "POST" and request.scope["route"].path == "/api/routine-events/{source}":
+            return
         if request.scope["route"].path.startswith("/api/service/"):
             who = authenticate_service_request(self, request)
             self.rate_limit(who.id, "service-read", 120)

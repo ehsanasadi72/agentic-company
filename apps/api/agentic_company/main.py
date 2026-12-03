@@ -39,6 +39,8 @@ from agentic_company.config_repository import register_config_repository_routes
 from agentic_company.config_changes import register_config_change_routes
 from agentic_company.config_releases import register_release_routes
 from agentic_company.routines import register_routine_routes
+from agentic_company.routine_event_ingress import register_occurrence_routes
+from agentic_company.attention_preferences import register_attention_preferences
 from agentic_company.tool_grants import register_tool_grant_routes
 from agentic_company.run_inspection import register_run_inspection_routes
 from agentic_company.work_outputs import register_work_output_routes
@@ -327,6 +329,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_config_change_routes(app, factory)
     register_release_routes(app, factory)
     register_routine_routes(app, factory)
+    register_occurrence_routes(app, factory)
+    register_attention_preferences(app, factory)
     register_tool_grant_routes(app, factory)
     register_run_inspection_routes(app, factory)
     register_work_output_routes(app, factory)

@@ -315,6 +315,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Deterministic same-workspace reference-only manifest export, exact scope/hash/dependency import preview, and idempotent CAS commit into unprotected branch; reviewed merge remains mandatory for main. Full content portability, cross-workspace mapping and external Git transport remain open."
+    },
+    "A-12": {
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "New screenshot receipt binds source, manifest, sandbox image, viewport, run/workspace and image bytes; status revalidates the identity and PNG. Legacy receipt does not fabricate a snapshot identity. Full visual comparison, revision acceptance and real browser evidence remain open."
     }
   }
 }

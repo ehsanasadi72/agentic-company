@@ -8,6 +8,12 @@ USER 65534:65534
 WORKDIR /input
 ENTRYPOINT ["/usr/local/bin/python", "-IB", "/opt/agentic_company/workbench_payload.py"]
 
+FROM terminal AS outline
+LABEL org.agentic_company.sandbox.profile="workbench-outline-v1"
+
+FROM terminal AS export
+LABEL org.agentic_company.sandbox.profile="workbench-export-v1"
+
 FROM terminal AS browser
 ARG CHROMIUM_VERSION
 USER root

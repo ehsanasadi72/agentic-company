@@ -13314,21 +13314,21 @@
     },
     "AUTO-02": {
       "status": "in_progress",
-      "branch": "feat/m4-native-routine-contract",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/62",
-      "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented."
+      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented. Subsequent source: migration 0124 and explicit due-slot occurrence materialization with durable deduplication; worker/cursor/dispatch and settlement remain open."
     },
     "AUTO-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Signed event ingress with operator-bound source, timestamp/HMAC and bounded body validation, replay/conflict detection, current reviewed routine/owner/model checks and durable blocked occurrence intent. Event-source administration and real dispatch remain open."
     },
     "AUTO-04": {
       "status": "in_progress",
@@ -13340,13 +13340,13 @@
       "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending."
     },
     "AUTO-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Per-principal attention preferences, routine decision cues and exact read receipts persisted via scoped APIs. Delivery surfaces, complete lifecycle notification coverage and visual verification remain open."
     },
     "AUTO-06": {
       "status": "not_started",
@@ -13358,58 +13358,58 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "CAP-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Bounded immutable multi-file snapshots and exact replacement proposal schemas, source byte/hash verification, file-set fencing and per-file review diff. Native model/job integration and persistent review workflow remain open."
     },
     "CAP-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Private worker-owned candidate overlay stages exact reviewed bytes, rechecks source and caller authority, fsyncs and publishes with one rename; inspect verifies receipt and file set. No source mutation, live worktree application or native lease integration yet."
     },
     "CAP-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Operator-approved HTTPS HTML capture through existing public egress policy followed by isolated offline rendering, with unique attempt and source identity. Not a live interactive browser; navigation, network policy integration and native run admission remain open."
     },
     "CAP-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Deterministic bounded Markdown/text PDF and DOCX bytes in fixed offline export image, exact host reproduction and artifact digest. PDF ASCII-only, DOCX text/heading scope; managed delivery integration and richer formats remain open."
     },
     "TOOL-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Fixed offline document-outline profile with bounded UTF-8/heading parser, explicit image label and exact host-verified result. Native admission and real container validation remain open."
     },
     "TOOL-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m4-occurrence-workbench",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/65",
+      "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Optional operator-classified no-argument MCP read tool, exact server/version/catalog and input schema pin, fresh catalog/grant revalidation, bounded text and existing native receipt path. Preserves pinned 2025-11-25 JSON-only stateless subset; wider schemas, admin UI and protocol acceptance remain open."
     },
     "TOOL-05": {
       "status": "not_started",

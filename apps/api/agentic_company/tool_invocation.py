@@ -25,6 +25,7 @@ from agentic_company.tool_registry import (APPROVED_HTTP_READ, ARTIFACT_EXCERPT,
                                     WORKSPACE_READ_SCOPE, ArtifactExcerptArgs, granted_checkout_snapshot,
                                     granted_catalog_target, granted_http_url, granted_knowledge_scope,
                                     function_name, valid_read_scope)
+from agentic_company.mcp_read_invocation import granted_mcp_target, current_mcp_target, call_mcp_read, McpReadError
 from agentic_company.woo_catalog import agent_catalog_configured, agent_catalog_origin, agent_catalog_snapshot, inspect_product, read_credential
 
 MAX_RESULT_BYTES = 8_000
@@ -131,11 +132,16 @@ def _read_receipt_is_current(session, workspace_id, grant_id, receipt, project_i
     if (not isinstance(result, dict) or result.get("tool_key") != spec.key or
             result.get("version") != spec.version or result.get("workspace_id") != workspace_id):
         return False
-    if spec.key in {APPROVED_HTTP_READ.key, REPOSITORY_INSPECT.key, WOO_CATALOG_READ.key}:
+    if spec.key in {APPROVED_HTTP_READ.key, REPOSITORY_INSPECT.key, WOO_CATALOG_READ.key, "mcp.read"}:
         grant = session.get(ToolGrantRow, grant_id, populate_existing=True)
         if (not grant or grant.workspace_id != workspace_id or grant.tool_key != spec.key or
                 grant.tool_version != spec.version or grant.state != "active"):
             return False
+        if spec.key == "mcp.read":
+            target = granted_mcp_target(grant.scope_json)
+            expiry = grant.expires_at if grant.expires_at.tzinfo else grant.expires_at.replace(tzinfo=timezone.utc)
+            return bool(target and expiry > datetime.now(timezone.utc) and current_mcp_target(session, workspace_id, target)
+                        and result.get("mcp_target") == target.model_dump(mode="json") and isinstance(result.get("text"), str))
         if spec.key == APPROVED_HTTP_READ.key:
             return _valid_http_snapshot(result, granted_http_url(grant.scope_json))
         if spec.key == WOO_CATALOG_READ.key:
@@ -319,6 +325,11 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
     approved_url = granted_http_url(grant.scope_json) if spec.key == APPROVED_HTTP_READ.key else None
     checkout = granted_checkout_snapshot(grant.scope_json) if spec.key == REPOSITORY_INSPECT.key else None
     catalog_target = granted_catalog_target(grant.scope_json) if spec.key == WOO_CATALOG_READ.key else None
+    mcp_target = granted_mcp_target(grant.scope_json) if spec.key == "mcp.read" else None
+    if spec.key == "mcp.read" and (not mcp_target or not current_mcp_target(session, workspace_id, mcp_target)):
+        raise ToolInvocationError("TOOL_GRANT_DENIED")
+    if mcp_target:
+        request_parts.append(mcp_target.model_dump(mode="json"))
     if spec.key == APPROVED_HTTP_READ.key and approved_url is None:
         raise ToolInvocationError("TOOL_GRANT_DENIED")
     if approved_url:
@@ -337,7 +348,7 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
         raise ToolInvocationError("TOOL_REQUEST_CONFLICT")
     if not prior and grant.used_calls >= grant.max_calls:
         raise ToolInvocationError("TOOL_GRANT_EXHAUSTED")
-    if prior and catalog_target:
+    if prior and (catalog_target or mcp_target):
         if not _read_receipt_is_current(session, workspace_id, grant_id, prior, project_id):
             raise ToolInvocationError("TOOL_RESULT_STALE")
         return json.loads(prior.result_json)
@@ -360,6 +371,13 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
     try:
         if approved_url:
             data = _http_excerpt(approved_url, spec.timeout_seconds)
+        elif mcp_target:
+            try:
+                data = call_mcp_read(session, workspace_id, mcp_target)
+            except McpReadError as error:
+                raise ToolInvocationError(str(error)) from None
+            if expiry <= datetime.now(timezone.utc) or not current_mcp_target(session, workspace_id, mcp_target):
+                raise ToolInvocationError("TOOL_RESULT_STALE")
         elif checkout:
             data = {"checkout": checkout.model_dump(mode="json"), "basis": "approved_static_checkout_snapshot"}
         elif catalog_target:

@@ -23,6 +23,11 @@ def require_active_chat_grant(session: Session, workspace_id: str, agent_id: str
             row.tool_version != spec.version or not valid_read_scope(row.tool_key, row.scope_json) or
             (not allow_exhausted and row.used_calls >= row.max_calls)):
         raise ModelRunError("TOOL_GRANT_UNAVAILABLE")
+    if row.tool_key == "mcp.read":
+        from agentic_company.mcp_read_invocation import granted_mcp_target, current_mcp_target
+        target = granted_mcp_target(row.scope_json)
+        if not target or not current_mcp_target(session, workspace_id, target):
+            raise ModelRunError("TOOL_GRANT_UNAVAILABLE")
     expires = row.expires_at.replace(tzinfo=timezone.utc) if row.expires_at.tzinfo is None else row.expires_at
     if expires <= datetime.now(timezone.utc):
         raise ModelRunError("TOOL_GRANT_UNAVAILABLE")

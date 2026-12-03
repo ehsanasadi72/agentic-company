@@ -27,3 +27,21 @@ M4 contains 15 canonical cards. Three have partial implementation work, 11 are n
 The initial v1 format deliberately accepts no project, private context, tools, event payloads, scripts or external targets. Model preset is explicit; configured model identity and current confirmed price/capacity pins are server-resolved; user selects a matching USD/Codex credit unit and integer millionths. The aggregate cap must cover the maximum number of occurrences times the per-occurrence cap. No budget is reserved by creating or reviewing a routine; this is a finite reviewed definition, not an execution admission. Existing Goal schedules are unchanged. Daily/weekly preview scans at most 366 days and returns at most 5 forthcoming slots by default. Local confirmation is not independent OIDC review. Pause/archive affect the template only because there are no occurrences. Revisions never silently inherit a review. All records visibly indicate `ROUTINE_DISPATCH_NOT_IMPLEMENTED`. No automatic execution or approval bypass is introduced.
 
 AUTO-03/05/06, CAP-01..04, TOOL-03..05, A-12 and GATE-04 remain open. No M4 gate or phase is declared complete.
+
+## 2026-12-03 — Occurrence intents and bounded execution capabilities
+
+[PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65), base `c60e9b3c00ccc792429f08c2420eba19128fbb88`, source `ad5bf9241733c5330126a004a5c4fab520eef809`. Nine additional canonical cards started. Coverage: 12/15 (80.0%) canonical; 12/13 (92.3%) excluding the two verification-only cards. No new accepted evidence.
+
+| Card | Source checkpoint |
+|---|---|
+| AUTO-03 | Signed event ingress with operator-bound source, timestamp/HMAC and bounded body validation, replay/conflict detection, current reviewed routine/owner/model checks and durable blocked occurrence intent. Event-source administration and real dispatch remain open. |
+| AUTO-05 | Per-principal attention preferences, routine decision cues and exact read receipts persisted via scoped APIs. Delivery surfaces, complete lifecycle notification coverage and visual verification remain open. |
+| CAP-01 | Bounded immutable multi-file snapshots and exact replacement proposal schemas, source byte/hash verification, file-set fencing and per-file review diff. Native model/job integration and persistent review workflow remain open. |
+| CAP-02 | Private worker-owned candidate overlay stages exact reviewed bytes, rechecks source and caller authority, fsyncs and publishes with one rename; inspect verifies receipt and file set. No source mutation, live worktree application or native lease integration yet. |
+| CAP-03 | Operator-approved HTTPS HTML capture through existing public egress policy followed by isolated offline rendering, with unique attempt and source identity. Not a live interactive browser; navigation, network policy integration and native run admission remain open. |
+| CAP-04 | Deterministic bounded Markdown/text PDF and DOCX bytes in fixed offline export image, exact host reproduction and artifact digest. PDF ASCII-only, DOCX text/heading scope; managed delivery integration and richer formats remain open. |
+| TOOL-03 | Fixed offline document-outline profile with bounded UTF-8/heading parser, explicit image label and exact host-verified result. Native admission and real container validation remain open. |
+| TOOL-04 | Optional operator-classified no-argument MCP read tool, exact server/version/catalog and input schema pin, fresh catalog/grant revalidation, bounded text and existing native receipt path. Preserves pinned 2025-11-25 JSON-only stateless subset; wider schemas, admin UI and protocol acceptance remain open. |
+| A-12 | New screenshot receipt binds source, manifest, sandbox image, viewport, run/workspace and image bytes; status revalidates the identity and PNG. Legacy receipt does not fabricate a snapshot identity. Full visual comparison, revision acceptance and real browser evidence remain open. |
+
+Migration 0124, scoped APIs and append-only occurrence/attention records; operator-only Workbench helpers and fixed offline profiles. No scheduler loop, allowance settlement, provider dispatch, live browser navigation, release activation, managed download workflow, or native multi-file job integration is claimed. TOOL-05 remains unstarted. The earlier 20% snapshot above is historical. See Codex handoff.
