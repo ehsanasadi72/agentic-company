@@ -13181,28 +13181,28 @@
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Bounded authorized discovery across Work Tasks, current Knowledge and delivered documents. Scope-before-limit improvements, exhaustive pagination and navigation coverage remain open."
+      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open."
     },
     "ORG-02": {
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Scoped append-only human Task discussion, version guards, request replay and authorized artifact references. Migration 0112; API-only write boundary. Scope and concurrency evidence pending."
+      "notes": "Scoped append-only human Task discussion, replay/version guards, authorized artifact references, migration 0112, serialized membership/write guards and managed Viewer GET-only compatibility. API/worker least privilege and concurrency evidence pending."
     },
     "ORG-03": {
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Discussion UI for manual and mission Tasks, cursor pagination, author-only revisions and tombstones, in-memory drafts cleared on access changes. Browser/access evidence pending."
+      "notes": "Discussion UI for manual and mission Tasks, cursor pagination, author-only revisions and tombstones, in-memory drafts cleared on access changes; read-only managed access. Browser/access evidence pending."
     },
     "ORG-04": {
       "status": "in_progress",
@@ -13244,10 +13244,10 @@
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Version-bound source replacement UI and import lifecycle, safer visibility defaults and draft resets. Full search/source navigation and visual acceptance pending."
+      "notes": "Version-bound source replacement UI and import lifecycle, safer visibility defaults and draft resets, with captured request IDs and session-context fencing across upload and queue stages. Full navigation and visual acceptance pending."
     },
     "UX-20": {
       "status": "in_progress",
@@ -13262,10 +13262,10 @@
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Settings navigation and identity mapping preview, explicit MCP discovery-only status. Full organization/identity/admin journeys pending."
+      "notes": "Settings includes reviewed versioned managed mapping activation, managed lease/revocation controls, separately scoped service grant management and access/audit status. Full organization/identity/admin journeys and privileged managed roles remain open."
     },
     "GATE-04": {
       "status": "not_started",

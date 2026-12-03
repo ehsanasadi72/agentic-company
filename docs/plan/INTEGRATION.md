@@ -227,3 +227,7 @@ The complete supplied PR #54 source and the offline follow-up are reconciled on 
 ## M3 development branch — 2026-12-03
 
 [Draft PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) uses `feat/m3-team-identity` from exact develop `07b73469bec07a350719c38d5da3618d2eab538b`. Code checkpoint `9ba11361e6144f37f18d5c189cc4c4a642cad8b8`. The branch has unique unmerged work and must not be deleted or moved. M3 implementation and acceptance remain incomplete; see M3_IMPLEMENTATION_STATUS.md and CODEX_M3_HANDOFF.md. Main and develop were not modified by this checkpoint. Historical aliases remain untouched. No tests/builds/deployments/acceptance runs initiated.
+
+## 2026-12-03 M3 identity checkpoint
+
+Draft [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) on `feat/m3-team-identity`; implementation checkpoint `da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c`. Six additional source commits since the initial M3 documentation checkpoint, covering managed mapping/revocation, separate scoped service identity, search/authorization and import hardening. M3 ledger: 17 in progress, 2 not started, 0 accepted. No merge into develop, no changes to main, no test/build/deploy/acceptance execution. Codex handoff records the verification boundaries and actual outstanding implementation. Do not treat the limited managed Viewer and service metadata slices as full M3 completion.

@@ -158,10 +158,28 @@
       "status": "in_progress",
       "branch": "feat/m3-team-identity",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
       "local_reason": null,
       "evidence": [],
-      "notes": "Admin-only deterministic non-authoritative mapping preview with exact issuer, groups/client roles, deny/conflict semantics and proposal digest. No persisted reviewed rule, automatic membership grant or reconciliation; authoritative implementation open."
+      "notes": "Exact issuer and reviewed mapping revision/digest, verified login claim reconciliation, deterministic deny/conflict/missing-family failure, separate manual grants, managed Viewer-only authorization and administration. Managed editor/reviewer/admin and Worker authority remain deliberately disabled."
+    },
+    "E-IDN-03": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Browser-only managed leases capped at 180 seconds from verified token iat; current policy revision, block version, browser session, issuer and conflict guards; local explicit revocation; UI access recheck every 15 seconds and lease expiry. No active directory refresh/verified IdP events; long-lived streams and queued Worker/delegated work revocation remain open. No observed SLA."
+    },
+    "E-IDN-04": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Separate optional service audience, signed service marker and exact client/subject; 300-second max token lifetime; explicit expiring versioned read grant, replay-safe administration/revocation, resource-scoped metadata endpoints, audited reads, current issuer/audience/scope revalidation and non-issuing credential-intent authority. No downstream token minting/exchange or native Worker execution integration."
     }
   }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — M3 draft identity and discovery checkpoint
+
+- Reviewed managed Viewer mapping and verified-login lease reconciliation (0115), bounded expiry, explicit revocation and Settings controls.
+- Separate audience-bound service identities and versioned metadata read grants (0116), grant administration, audit and non-issuing credential-intent revalidation.
+- Scope-first Work search, independent cursor pages, discussion authorization guards and import-session fencing.
+- 17/19 M3 cards in progress; 0 accepted. Privileged managed roles, full revocation/refresh, native workload broker and remaining UX are open. Draft only; no test/build/deploy/CI or acceptance run.
+
 ## Unreleased — M3 development checkpoint
 
 - Add human Task discussion with append-only revisions, exact membership checks and shared-artifact references (0112), with manual and Mission Task UI.

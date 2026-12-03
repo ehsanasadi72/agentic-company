@@ -22,3 +22,5 @@ This is a disposable private-host fixture, not a deployed service or a supported
 | IdP unavailable | Explicit unavailable state; no bypass of signature or issuer validation |
 
 No fixture was started, no token obtained, and no compatibility result is claimed by the implementation owner. Managed membership reconciliation, bounded revocation and service-principal delegation are separate E-IDN-02/03/04 work.
+
+For the later draft identity slice, provision a separate disposable service client/audience and signed service marker only in the isolated fixture, not a production realm. Supply exact groups/client roles in verified login tokens. Exercise the 0115/0116 scenarios in CODEX_M3_HANDOFF.md. This is a verification requirement, not evidence that these clients or claims have already been configured.

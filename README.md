@@ -9,19 +9,19 @@ This ledger-derived snapshot supersedes older progress estimates in this reposit
 | M0 — Foundation | 14 | 5 | 8 | 1 | 0 |
 | M1 — Workspace UX | 11 | 2 | 8 | 1 | 0 |
 | M2 — Verified Execution | 36 | 1 | 21 | 14 | 0 |
-| M3 — Team & Identity | 19 | 0 | 15 | 2 | 2 |
+| M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 |
 | M4 — Automation | 15 | 0 | 0 | 14 | 1 |
 | M5 — Workspace GitOps | 18 | 0 | 0 | 0 | 18 |
 | M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 |
 | M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 |
 | M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 |
 | M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 |
-| **Total** | **171** | **8** | **52** | **58** | **53** |
+| **Total** | **171** | **8** | **54** | **58** | **51** |
 
-- Accepted completion: **8/171 (4.7%)**. In-progress: **52**. Explicitly not started: **58**. Untracked: **53**.
+- Accepted completion: **8/171 (4.7%)**. In-progress: **54**. Explicitly not started: **58**. Untracked: **51**.
 - M0/M1 previously reported coding complete in the implementation ledger; both remain pending their Codex acceptance gates. M2 development is incomplete; 22/36 cards have been accepted or started (not a development-completion percentage).
 - This integration candidate preserves RUN-04–07, adds continuation ORM/worker fixes, partial DEL-03/04/06, bounded advisory waves and native role presets. Reviewed native execution, DEL-05, TOOL-02, remaining UX and assurance work remain open.
-- M3 development checkpoint [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) targets develop: 15/19 cards in progress, 0 accepted. Discussion, knowledge import/discovery, Agent Studio and identity preview code added. Authoritative mapping, revocation, workload identity and remaining UX/search work are open; this is not a completion percentage or a merged release. See [M3 status](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/M3_IMPLEMENTATION_STATUS.md) and [Codex handoff](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/CODEX_M3_HANDOFF.md).
+- M3 development checkpoint [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) targets develop: 17/19 cards in progress, 0 accepted. All 17 non-gate development cards have code changes or implementation history. Reviewed managed Viewer mapping, session-bound leases, explicit revocation, exact metadata-only service grants, scope-first search and administration are implemented. Privileged managed roles, directory refresh/stream/queued-work revocation, downstream credential issuance/native workload integration and remaining UX/search coverage are open; this is not a code-completion percentage or a merged release. See [M3 status](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/M3_IMPLEMENTATION_STATUS.md) and [Codex handoff](https://github.com/ehsanasadi72/agentic-company/blob/feat/m3-team-identity/docs/plan/CODEX_M3_HANDOFF.md).
 - Development and Git are implementation-owner scope; tests, builds, deployment and acceptance are Codex scope. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md) and the Codex handoff. No new acceptance is claimed.
 
 
