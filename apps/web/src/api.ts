@@ -738,7 +738,29 @@ export type ManagedMappingConfig = {issuer:string;version:number;enabled:boolean
 export type ManagedMember = {principal_id:string;source:"managed";manual_role:MemberRole|null;policy_version:number|null;expires_at:number|null;eligible_lease:boolean;blocked:boolean;block_version:number};
 export type ManagedMemberPage = {items:ManagedMember[];next_cursor:string|null};
 export type IdentityMappingPreviewResult = {version:number;proposal_sha256:string;outcome:"denied"|"conflict"|"matched"|"unmapped";proposed_role:MemberRole|null;matched_rule_indexes:number[];authoritative:false;applied:false};
+export type DocumentDecision = 'accepted'|'request_changes'|'rejected';
+export type MissionDocument = {id:string;workspace_id:string;mission_id:string;task_id:string|null;turn_id:string|null;run_id:string|null;
+  artifact_id:string|null;created_by_current_user:boolean;producer_kind:'native_agent_response';visibility:'workspace'|'private';
+  revision:number;title:string;filename:string;media_type:'text/markdown'|'text/plain';content_sha256:string;size_bytes:number;
+  review_version:number;availability:'available'|'unavailable';unavailable_reason:string|null;source_manifest_sha256:string|null;
+  latest_review:{review_version:number;decision:DocumentDecision;feedback:string;created_at:string}|null;created_at:string};
+export type DocumentPage = {items:MissionDocument[];next_cursor:string|null;partial:boolean};
+export type DocumentSource = {turn_id:string;response_sha256:string;size_bytes:number;created_at:string;preview:string};
+export type DocumentSourcePage = {items:DocumentSource[];partial:boolean;blocker:string|null};
+export type DocumentPreview = {output_id:string;revision:number;sha256:string;media_type:string;size_bytes:number;content:string};
+export type DocumentReview = {id:string;review_version:number;expected_revision:number;artifact_sha256:string;decision:DocumentDecision;feedback:string;created_at:string};
+export type DocumentCreate = {request_id:string;turn_id:string;expected_response_sha256:string;task_id?:string;title:string;filename:string;format:'markdown'|'text';visibility:'private'|'workspace';confirm_workspace_visibility:boolean};
+export type DocumentReviewCreate = {request_id:string;expected_revision:number;expected_sha256:string;expected_review_version:number;decision:DocumentDecision;feedback:string};
+const documentPath = (wid:string,mid:string,id?:string) => `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/documents${id?'/'+encodeURIComponent(id):''}`;
 export const api = {
+  missionDocuments: (wid:string,mid:string,tid?:string,after?:string) => request<DocumentPage>(documentPath(wid,mid)+'?'+new URLSearchParams({...(tid?{task_id:tid}:{}),...(after?{after}:{})})),
+  missionDocument: (wid:string,mid:string,id:string) => request<MissionDocument>(documentPath(wid,mid,id)),
+  missionDocumentSources: (wid:string,mid:string,tid?:string) => request<DocumentSourcePage>(documentPath(wid,mid)+'/sources'+(tid?'?task_id='+encodeURIComponent(tid):'')),
+  createMissionDocument: (wid:string,mid:string,body:DocumentCreate) => request<MissionDocument>(documentPath(wid,mid),{method:'POST',body:JSON.stringify(body)}),
+  missionDocumentPreview: (wid:string,mid:string,id:string,revision:number,sha:string) => request<DocumentPreview>(documentPath(wid,mid,id)+'/preview?'+new URLSearchParams({revision:String(revision),sha256:sha})),
+  missionDocumentReviews: (wid:string,mid:string,id:string) => request<{items:DocumentReview[]}>(documentPath(wid,mid,id)+'/reviews'),
+  reviewMissionDocument: (wid:string,mid:string,id:string,body:DocumentReviewCreate) => request<{id:string;review_version:number;decision:DocumentDecision;feedback:string}>(documentPath(wid,mid,id)+'/reviews',{method:'POST',body:JSON.stringify(body)}),
+
   serviceGrants: (wid:string,after?:string) => request<ServiceGrantPage>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants${after?"?after="+encodeURIComponent(after):""}`),
   createServiceGrant: (wid:string,payload:ServiceGrantCreate) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants`,{method:"POST",body:JSON.stringify(payload)}),
   revokeServiceGrant: (wid:string,id:string,version:number) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants/${encodeURIComponent(id)}/revoke`,{method:"POST",body:JSON.stringify({expected_version:version})}),

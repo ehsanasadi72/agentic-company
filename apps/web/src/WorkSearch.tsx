@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type WorkSearchResults } from './api';
-import { knowledgeSourcePath, manualTaskPath, taskPath } from './routes';
+import { knowledgeSourcePath, manualTaskPath, taskPath, workspacePath } from './routes';
 import { readContextVersion } from './pendingReads';
 import { UiButton } from './ui/Primitives';
 
@@ -55,7 +55,7 @@ export default function WorkSearch({ workspaceId, identityId }: {workspaceId: st
       <h3>Knowledge</h3>
       {!result.knowledge_available ? <p role="status">Knowledge search unavailable.</p> : result.knowledge.length ? <ul>{result.knowledge.map(item => <li key={item.source_id+':'+item.revision+':'+item.start}><a href={knowledgeSourcePath(workspaceId, item.source_id, item.revision)} dir="auto">{item.source_title}</a> · Revision {item.revision}<p dir="auto">{item.quote}</p></li>)}</ul> : <p>No knowledge returned.</p>}
       <h3>Delivered documents</h3>
-      {result.documents.length ? <ul>{result.documents.map(item => <li key={item.id}><a href={`/api/workspaces/${encodeURIComponent(workspaceId)}/artifacts/${encodeURIComponent(item.artifact_id)}/content`} dir="auto">{item.title}</a> · Revision {item.revision}<p><code>{item.content_sha256}</code></p></li>)}</ul> : <p>No documents returned.</p>}
+      {result.documents.length ? <ul>{result.documents.map(item => <li key={item.id}><a href={(item.task_id?taskPath(workspaceId,item.mission_id,item.task_id):workspacePath(workspaceId,'missions',item.mission_id))+'?'+new URLSearchParams({document:item.id})+'#documents-'+(item.task_id??item.mission_id)} dir="auto">{item.title}</a> · Revision {item.revision}<p><code>{item.content_sha256}</code></p></li>)}</ul> : <p>No documents returned.</p>}
       {result.document_partial&&<p role="status">Document candidate bound reached. Refine the query for additional results.</p>}
       {cursors.documents_after&&<UiButton onClick={()=>void search({...cursors,documents_after:undefined})}>First document page</UiButton>}
       {result.document_next_cursor&&<UiButton onClick={()=>void search({...cursors,documents_after:result.document_next_cursor!})}>Next document page</UiButton>}

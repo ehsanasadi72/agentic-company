@@ -14,6 +14,7 @@ import PatchProposalPanel from './PatchProposalPanel';
 import StaticQAPanel from './StaticQAPanel';
 import MissionTaskBoard from './MissionTaskBoard';
 import MissionResults from './MissionResults';
+import MissionDocuments from './MissionDocuments';
 import {Icon} from './ui/Icon';
 import RepairProgressCard from './RepairProgressCard';
 import {useVisibleRead} from './useVisibleRead';
@@ -36,6 +37,7 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
   const needsProject = progress?.next_step?.code === 'choose_project';
   useLinkedSection('plan-', !!selected && !taskId, missionId);
   useLinkedSection('delivery-', !!selected && !taskId, missionId);
+  useLinkedSection('documents-', !!selected && !taskId, missionId);
   const assistantOrigin = selected?.assistant_origin;
   const originLink = assistantOrigin && workspaceAssistantPath(workspaceId, assistantOrigin.conversation_id)
     + '#assistant-turn-' + assistantOrigin.turn_id;
@@ -126,6 +128,7 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
           {hasWork && <nav className="mission-section-links" aria-label="Mission sections">
             <a href={'#results-' + mission.id}>Results</a>
             <a href={'#tasks-' + mission.id}>Tasks</a>
+            <a href={'#documents-' + mission.id}>Documents</a>
             <a href={'#delivery-' + mission.id}>Execution evidence</a>
           </nav>}
           {hasRepairReadiness && <div id={'repair-' + mission.id} tabIndex={-1}>
@@ -137,6 +140,8 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
           {hasWork && <MissionResults workspaceId={workspaceId} missionId={mission.id}
             planSha={mission.plan_sha256 ?? null} revision={`${mission.state}:${workRevision}:${repairRevision}`}
             navigate={navigate}/>}
+          {hasWork && <MissionDocuments key={workspaceId+':'+mission.id} workspaceId={workspaceId} missionId={mission.id}
+            refreshKey={`${mission.plan_sha256}:${mission.state}:${workRevision}`}/>}
           {mission.proposal && <details className="mission-proposal" id={'plan-' + mission.id} tabIndex={-1}
             open={mission.state === 'proposed' || undefined}>
             <summary>Plan and acceptance criteria</summary>
