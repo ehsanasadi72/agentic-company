@@ -60,7 +60,7 @@ def evaluate_mapping_preview(workspace_id: str, configured_issuer: str, proposal
         raise HTTPException(422, "Issuer must exactly match the configured provider")
     canonical = json.dumps({"workspace_id": workspace_id, "issuer": configured_issuer,
         "version": proposal.version, "rules": [rule.model_dump(mode="json") for rule in proposal.rules]},
-        sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        sort_keys=True, ensure_ascii=True, separators=(",", ":"))
     matched = [index for index, rule in enumerate(proposal.rules) if (
         rule.value in proposal.groups if rule.kind == "group" else
         rule.value in proposal.client_roles.get(rule.client_id, []))]

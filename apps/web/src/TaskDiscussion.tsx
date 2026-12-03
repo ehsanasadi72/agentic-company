@@ -81,11 +81,19 @@ export default function TaskDiscussion({ workspaceId, taskId, artifacts = [] }: 
     if (!access) { setPage(null); setDraft(blank()); drafts.delete(draftKey); }
     void refresh(true);
     const recheck = () => { if (!document.hidden && !inFlight.current) void refresh(); };
+    const clearAccess = () => {
+      ++sequence.current; drafts.clear(); submission.current = null;
+      setPage(null); setDraft(blank()); setCursors([undefined]); setDenied(true); setNotice(''); setRemoveId(null); setLoading(false);
+    };
+    window.addEventListener('agentic_company:permissions-refresh', clearAccess);
+    window.addEventListener('agentic_company:session-expired', clearAccess);
     const timer = window.setInterval(recheck, 30000);
     window.addEventListener('focus', recheck);
     document.addEventListener('visibilitychange', recheck);
     return () => {
       ++sequence.current; window.clearInterval(timer);
+      window.removeEventListener('agentic_company:permissions-refresh', clearAccess);
+      window.removeEventListener('agentic_company:session-expired', clearAccess);
       window.removeEventListener('focus', recheck);
       document.removeEventListener('visibilitychange', recheck);
     };

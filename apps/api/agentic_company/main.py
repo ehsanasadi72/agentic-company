@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from agentic_company.catalog import BLUEPRINTS, BY_ID, Blueprint
 from agentic_company.release import API_VERSION
 from agentic_company.db import Base, RepositorySourceRow, RepositoryCheckoutRow, GitWorktreeRow, WorkspaceRow, make_session_factory
+from agentic_company import work_discussion_models  # noqa: F401
 from agentic_company.repositories import SourceCreate, SourceRead, repo_name
 from agentic_company.git_probe import UntrustedRemote, probe_https_remote
 from agentic_company.knowledge_import_jobs import register_knowledge_import_routes, run_knowledge_imports

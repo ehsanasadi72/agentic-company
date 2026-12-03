@@ -80,6 +80,10 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   const listTicket=useRef(0);
   const detailTicket=useRef(0);
 
+  function resetImportDraft() {
+    setReplacement(null);setUploadFile(null);setUploadVisibility('private');setConfirmUploadShare(false);
+    uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();
+  }
   function clearSource(keepDraft=false) {
     detailTicket.current++;detailScope.current='';
     if (!keepDraft) setDraft(null);
@@ -127,8 +131,8 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
     return false;
   }
   useEffect(()=>{
-    setHits(null);setPreview(null);setQuery('');void load();
-    const reset=()=>{clearSource();searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
+    resetImportDraft();setEditorMode('none');setHits(null);setPreview(null);setQuery('');void load();
+    const reset=()=>{clearSource();resetImportDraft();setEditorMode('none');setTitle('');setContent('');setVisibility('private');searchTicket.current++;previewTicket.current++;importTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
       setAccessRevision(value=>value+1);void load();};
     window.addEventListener('agentic_company:permissions-refresh',reset);
     window.addEventListener('agentic_company:session-expired',reset);
@@ -239,8 +243,7 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
       const target=editorMode==='replace'?replacement:null;
       const job=await api.queueKnowledgeImport(workspaceId,artifact.id,importKey.current,target?.title??uploadFile.name,
         target?{target_source_id:target.id,expected_source_version:target.version}:undefined);
-      setReplacement(null);
-      uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();setUploadFile(null);setConfirmUploadShare(false);
+      resetImportDraft();
       setEditorMode('none');
       setImportJobs(items=>[job,...items.filter(item=>item.id!==job.id)]);
       setImportsOpen(true);
@@ -301,14 +304,14 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
     {preview&&<div role="status" className="knowledge-preview"><p>Reference preview only. This text was not sent to a model.</p><pre className="knowledge-source-text">{preview.items[0].text}</pre></div>}
     {error && <p role="alert" className="knowledge-error">{error} Refresh the list before repeating an uncertain request.</p>}
     <div className="knowledge-toolbar"><div><h2>Sources</h2><p>Saved documents and their revision history.</p></div><div className="knowledge-toolbar-actions">
-      <ActionButton permission="edit" type="button" onClick={()=>setEditorMode(editorMode==='create'?'none':'create')}>＋ New source</ActionButton>
-      <ActionButton permission="edit" type="button" onClick={()=>setEditorMode(editorMode==='import'?'none':'import')}>Import file</ActionButton>
+      <ActionButton permission="edit" type="button" disabled={busy} onClick={()=>{resetImportDraft();setEditorMode(editorMode==='create'?'none':'create');}}>＋ New source</ActionButton>
+      <ActionButton permission="edit" type="button" disabled={busy} onClick={()=>{resetImportDraft();setEditorMode(editorMode==='import'?'none':'import');}}>Import file</ActionButton>
       <button type="button" onClick={()=>{
         void load();
         if(sourceId) void open(sourceId,revision,false);
       }} disabled={loading || busy}>Refresh</button>
     </div></div>
-    {editorMode!=='none'&&<div className="knowledge-editor"><div className="knowledge-editor-heading"><h4>{editorMode==='create'?'New source':editorMode==='replace'?'Replace source from file':'Import a file'}</h4><button type="button" onClick={()=>setEditorMode('none')} disabled={busy}>Cancel</button></div>
+    {editorMode!=='none'&&<div className="knowledge-editor"><div className="knowledge-editor-heading"><h4>{editorMode==='create'?'New source':editorMode==='replace'?'Replace source from file':'Import a file'}</h4><button type="button" onClick={()=>{resetImportDraft();setEditorMode('none');}} disabled={busy}>Cancel</button></div>
       {editorMode==='create'?<ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void create();}}>
         <label>Title<input required maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></label>
         <label>Format<select value={format} onChange={event=>setFormat(event.target.value as 'text'|'markdown')}><option value="text">Text</option><option value="markdown">Markdown</option></select></label>
