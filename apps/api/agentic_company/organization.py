@@ -335,6 +335,14 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
     def update_agent(wid: str, agent_id: str, payload: AgentUpdate, request: Request):
         with factory() as session:
             ensure_workspace(session, wid)
+            if session.get_bind().dialect.name == "sqlite":
+                reserved = session.execute(update(AgentProfileRow).where(
+                    AgentProfileRow.id == agent_id, AgentProfileRow.workspace_id == wid,
+                    AgentProfileRow.version == payload.expected_version,
+                ).values(version=AgentProfileRow.version))
+                if reserved.rowcount != 1:
+                    get_agent(session, wid, agent_id)
+                    raise HTTPException(409, "Agent profile version changed; reload and retry")
             previous = get_agent(session, wid, agent_id, lock=True)
             if previous.version != payload.expected_version:
                 raise HTTPException(409, "Agent profile version changed; reload and retry")

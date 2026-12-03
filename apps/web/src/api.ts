@@ -609,6 +609,17 @@ export type OrgAgent = {
   capabilities: string[]; skills: string[]; model_profile: string | null;
   enabled: boolean; version: number;
 };
+export type ResourceRevisionRef = {
+  schema_version: 1; workspace_id: string; resource_kind: 'agent' | 'skill';
+  resource_id: string; revision_id: string; revision_number: number; content_sha256: string;
+};
+export type AgentProfileRevision = ResourceRevisionRef & {recorded_at: string; reason: string; current: boolean};
+export type SkillHistoryRevision = (ResourceRevisionRef & {available: true; active: boolean; evaluation_state: string})
+  | {available: false; revision_number: number; active: false; evaluation_state: string};
+export type ResourceDiff = {from: ResourceRevisionRef; to: ResourceRevisionRef;
+  changes: {field: string; before: unknown; after: unknown}[]};
+export type AgentRevisionDependencies = {agent_revision: ResourceRevisionRef;
+  resolution: 'current_not_historical_lock'; items: {slug: string; state: 'active' | 'unavailable'; revision: ResourceRevisionRef | null}[]};
 export type OrgTeam = {
   id: string; workspace_id: string; name: string; member_ids: string[];
   template?: { name: string; version: number };
@@ -1228,6 +1239,18 @@ export const api = {
     { method: 'POST', body: JSON.stringify({ expected_plan_sha256: expectedPlanSha256, upgrade_team_id: upgradeTeamId }) },
   ),
   orgAgents: (wid: string) => metadataRead<OrgAgent[]>(`/workspaces/${encodeURIComponent(wid)}/organization/agents`),
+  agentProfileHistory: (wid:string, aid:string, before?:number) => request<{items:AgentProfileRevision[];current_profile_version:number;current_recorded:boolean;next_before_version:number|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/revisions${before===undefined?'':'?before_version='+before}`),
+  agentProfileRevision: (wid:string, aid:string, version:number) => request<AgentProfileRevision & {definition:Record<string,unknown>}>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/revisions/${version}`),
+  agentProfileDiff: (wid:string, aid:string, from:number, to:number) => request<ResourceDiff>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/revision-diff?from_version=${from}&to_version=${to}`),
+  agentRevisionDependencies: (wid:string, aid:string, version:number) => request<AgentRevisionDependencies>(
+    `/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/revision-dependencies?version=${version}`),
+  skillResourceHistory: (wid:string, slug:string, before?:number) => request<{items:SkillHistoryRevision[];next_before_version:number|null}>(
+    `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revisions${before===undefined?'':'?before_version='+before}`),
+  skillResourceDiff: (wid:string, slug:string, from:string, to:string) => request<ResourceDiff>(
+    `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revision-diff?${new URLSearchParams({from_revision:from,to_revision:to})}`),
   toolCatalog: (wid:string) => request<{items:ToolSpec[]}>(`/workspaces/${encodeURIComponent(wid)}/tool-catalog`),
   toolGrants: (wid:string,aid:string) => request<{items:ToolGrant[]}>(`/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/tool-grants`),
   agentKnowledgePolicy: (wid:string,aid:string,projectId:string) => request<AgentKnowledgePolicyView>(

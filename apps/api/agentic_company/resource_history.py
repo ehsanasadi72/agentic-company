@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from agentic_company.agent_revision_codec import FIELDS, profile_snapshot, verified_snapshot
-from agentic_company.db import ActiveSkillRow, AgentProfileRow, SkillRevisionRow
+from agentic_company.db import ActiveSkillRow, AgentProfileRow, SkillRevisionRow, WorkspaceRow
 from agentic_company.skills_api import SLUG, revision_integrity
 from agentic_company.version_control_models import AgentProfileRevisionRow
 
@@ -183,6 +183,8 @@ def register_resource_history_routes(app: FastAPI, factory: sessionmaker):
         if not SLUG.fullmatch(slug):
             raise HTTPException(404, "Skill not found")
         with factory() as session:
+            if session.get(WorkspaceRow, wid) is None:
+                raise HTTPException(404, "Workspace not found")
             statement = select(SkillRevisionRow).where(
                 SkillRevisionRow.workspace_id == wid, SkillRevisionRow.slug == slug)
             if before_version is not None:

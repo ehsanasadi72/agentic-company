@@ -2,6 +2,7 @@ import { ActionButton, ActionForm } from './Access';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type SkillManifest, type SkillRevision, type SkillSummary } from './api';
 import './SkillBuilderPanel.css';
+import ResourceHistory from './ResourceHistory';
 
 export default function SkillBuilderPanel({ workspaceId, onSkillsChange }: {
   workspaceId: string;
@@ -181,6 +182,9 @@ export default function SkillBuilderPanel({ workspaceId, onSkillsChange }: {
           <small>Every activation changes a versioned pointer and leaves an audit event. Protected changes still require separate approval.</small>
         </div>}
         <div><button type="button" disabled={busy} onClick={() => void execute()}>Refresh skill revisions</button></div>
+        <details><summary>Exact revision history and comparison</summary>
+          <ResourceHistory key={workspaceId+':'+selected.slug} workspaceId={workspaceId} resourceId={selected.slug} kind="skill" refreshVersion={selected.latest_version}/>
+        </details>
       </>}
       {history.length > 0 && <div className="skill-builder-history">
         <strong>Activation history</strong>
