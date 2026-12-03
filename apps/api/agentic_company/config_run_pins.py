@@ -19,6 +19,7 @@ def record_admission_pin(session, run, skills):
         ).with_for_update().execution_options(populate_existing=True))
         if not agent or agent.version != config["agent_version"]:
             raise ValueError("Agent changed")
+        # Only capture the profile at actual admission, never reconstruct an older Run.
         revision = record_profile_revision(session, agent, actor=None, reason="baseline")
         value = {"schema_version": 1, "workspace_id": run.workspace_id, "run_id": run.id,
                  "agent": agent_ref(revision), "skills": [skill_ref(row) for row, _, _ in skills.revisions],

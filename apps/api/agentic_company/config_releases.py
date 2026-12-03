@@ -77,7 +77,12 @@ def _release(session, wid, rid, security=None):
     if not row or row.workspace_id != wid:
         raise HTTPException(404, "Configuration release unavailable")
     commit = get_commit(session, wid, row.commit_id)
-    value = json.loads(row.manifest_json)
+    try:
+        value = json.loads(row.manifest_json)
+        if not isinstance(value, dict) or set(value) != {"schema_version", "workspace_id", "tag", "commit_id", "commit_sha256", "change_id", "reviewer", "review_authority", "tree", "purpose"}:
+            raise ValueError("Invalid manifest")
+    except (ValueError, TypeError):
+        raise HTTPException(409, "Release integrity failed") from None
     if (digest(value) != row.manifest_sha256 or canonical_json(value).decode() != row.manifest_json
         or value["workspace_id"] != wid or value["commit_id"] != commit.id
         or value["commit_sha256"] != commit.commit_sha256 or value["tag"] != row.tag
