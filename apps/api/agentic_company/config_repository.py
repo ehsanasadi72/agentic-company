@@ -354,6 +354,8 @@ def preview_merge(session, wid, source_name, target_name):
     if not source.head_commit_id or source.head_commit_id == target.head_commit_id:
         raise HTTPException(409, "Source branch has no distinct candidate commit")
     base_id = merge_base(session, wid, source.head_commit_id, target.head_commit_id)
+    if base_id == source.head_commit_id:
+        raise HTTPException(409, "Source commit is already in target history")
     base_tree = read_tree(session, wid, base_id)
     source_tree = read_tree(session, wid, source.head_commit_id)
     target_tree = read_tree(session, wid, target.head_commit_id)

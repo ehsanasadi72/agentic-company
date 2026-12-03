@@ -24,6 +24,7 @@ const AgentDetail = lazy(() => import('./AgentDetail'));
 const SourcesPanel = lazy(() => import('./SourcesPanel'));
 const ModelConnections = lazy(() => import('./ModelConnections'));
 const WorkspaceAdministration = lazy(() => import('./WorkspaceAdministration'));
+const WorkspaceVersionControl = lazy(() => import('./WorkspaceVersionControl'));
 const McpServers = lazy(() => import('./McpServers'));
 const KnowledgePanel = lazy(() => import('./KnowledgePanel'));
 const ProjectsPanel = lazy(() => import('./ProjectsPanel'));
@@ -145,13 +146,14 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     {route.tab === 'team' && (route.agentId ? <AgentDetail key={`${workspace.id}:${route.agentId}`} workspaceId={workspace.id} agentId={route.agentId} initialView={route.agentView} navigate={navigate}/> : <OrganizationPanel workspaceId={workspace.id} navigate={navigate}/>)}
     {route.tab === 'settings' && <>
       <p className="settings-intro">Configure providers and optional workspace resources. Changes here affect only this workspace.</p>
-      <nav className="settings-purpose-links" aria-label="Settings areas"><a href="#model-settings">Models and spending</a> · <a href="#identity-operations">Members, identity and operations</a> · <a href="#tool-connections">Tool connections</a> · <a href="#repository-setup">Repositories</a> · <a href="#workspace-lifecycle">Workspace</a></nav>
+      <nav className="settings-purpose-links" aria-label="Settings areas"><a href="#model-settings">Models and spending</a> · <a href="#identity-operations">Members, identity and operations</a> · <a href="#tool-connections">Tool connections</a> · <a href="#repository-setup">Repositories</a> · <a href="#version-control">Configuration versions</a> · <a href="#workspace-lifecycle">Workspace</a></nav>
       <div className="workspace-settings-stack">
         <section id="identity-operations" tabIndex={-1}><WorkspaceAdministration key={workspace.id} workspaceId={workspace.id} identityId={identityId}/></section>
         {!workspace.archived_at && <section id="tool-connections" tabIndex={-1}><p>Registered MCP connections support approved catalog discovery; discovery does not authorize tool execution.</p><McpServers key={workspace.id} workspaceId={workspace.id}/></section>}
         <SetupGuide workspaceId={workspace.id}/>
         <ModelConnections key={workspace.id} workspaceId={workspace.id}/>
         <details className="settings-disclosure" id="repository-setup" tabIndex={-1}><summary>Repositories and code sources</summary><SourcesPanel workspaceId={workspace.id}/></details>
+        <details className="settings-disclosure" id="version-control" tabIndex={-1}><summary>Native configuration version control</summary><WorkspaceVersionControl key={workspace.id} workspaceId={workspace.id} archived={!!workspace.archived_at}/></details>
         <section id="workspace-lifecycle" tabIndex={-1}><WorkspaceLifecycle key={workspace.id} workspace={workspace} onChange={onWorkspaceChange}/></section>
       </div>
     </>}
