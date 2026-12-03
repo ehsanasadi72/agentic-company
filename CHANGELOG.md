@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Native resource history (PR #60)
+
+- Introduce immutable Agent profile snapshots, actual current-profile migration baseline and transactional creation/edit/template revision capture (0119).
+- Add workspace-scoped typed Agent and existing Skill revision history, exact digest-checked field diff and current Skill resolution with no historical-lock claim.
+- Add contextual Agent Detail History and Skill Builder exact comparisons, bounded pages and session/access invalidation.
+- Revoke API update/delete on immutable Agent revision records; no worker permissions or runtime activation added. M5 remains incomplete; Codex owns validation and rollout.
+
 ## 2026-12-03 — Delegation return lineage (PR #59)
 
 - Bind advisory review and child-return evidence to the exact delivered consultation for the Task.

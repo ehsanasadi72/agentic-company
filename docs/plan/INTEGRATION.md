@@ -259,3 +259,7 @@ At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector retu
 - Branch `fix/m2-delegation-return-lineage` started from `aca6ef8224a0a88a5e0f8483852cb778f961b611`; source `4bfffa059e72e4490775a68d1e0e1bbec3f2f733`; [PR #59](https://github.com/ehsanasadi72/agentic-company/pull/59) targets develop.
 - Reserved scopes: mission task consultation and delegation receipt verification, interaction-worker grants and role checks, DEL-05 implementation ledger and Codex handoff. No release-branch edits or test/build/deploy actions.
 - Preserve acceptance status and historical evidence. Codex owns role rollout and validation.
+
+## 2026-12-03 — Native resource history (M5)
+
+[PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60), branch `feat/m5-native-resource-history`, base `b87a5d8011126f2c0ca405f28b86c9c2b5bb3281`, source `69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda`. Adds migration 0119, transactional profile revisions, typed Agent/Skill reads and contextual comparisons. Exact file/lock ownership and acceptance boundaries: [M5 implementation status](M5_IMPLEMENTATION_STATUS.md) and [Codex M5 handoff](CODEX_M5_HANDOFF.md). Preserve prior acceptance evidence; no tests, builds, validators or deployment performed. Main remains the published branch.

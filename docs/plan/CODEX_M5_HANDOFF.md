@@ -1,0 +1,22 @@
+# Codex M5 validation handoff
+
+Source checkpoint `69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda`, [PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60). Run against the exact integrated develop SHA/tree. The implementation owner has not executed tests, build, migration, CI, deployment or visual checks.
+
+## Migration and database roles
+
+- Stop older API writers before applying 0119. Verify empty and populated SQLite/PostgreSQL upgrade, preserving only each actual current Agent generation (including version >1), canonical NFC digest, unknown author for baseline and current recorded timestamp. Validate malformed/oversize existing rows fail redacted; review actual data before migration. Downgrade must refuse data loss. For pre-existing Local create-all installations, verify explicit unrecorded state and first edit baseline capture.
+- Apply current role grants after migrations. API has SELECT/INSERT but no UPDATE/DELETE on immutable Agent revisions; isolated worker roles have no new grant. Verify process-role policy and no cross-Workspace FK substitution.
+
+## Native API
+
+- Exercise direct Agent create/edit, stale CAS conflict, duplicate name, atomic rollback, template creation/upgrade, repeat application, old revision retention, same-version tamper, current-profile mismatch, cross-Workspace and current access denial. Verify SQLite concurrent writers and PostgreSQL row locking.
+- Verify typed refs and canonical payload exactly bind Workspace/Agent/version, stored UUID and SHA. Cover Unicode NFC, duplicate JSON keys, oversize and malformed values, unsupported schema, current/unknown history and bounded pagination. No model connection, tool grant, Knowledge policy, secret or private runtime record enters history.
+- Verify existing Skill activation compatibility, rejected/corrupt/cross-Workspace refs, exact compare of active/inactive/pending valid manifests, current resolution of unavailable or deactivated Skill. Reading a historical revision must not grant execution or change active pointers.
+- Confirm current role/archived state and normal route policies; record tests and source-bound receipts for E-VER-01/02/03. Do not claim E-VER-04 (admission lock), native commit/MR/release or activation.
+
+## Browser
+
+- Agent Detail History and Skill Builder contextual exact comparisons; keyboard navigation, empty/error/loading/forbidden states, paginated history, exact selected version/hash, compare and live-not-historical dependency label. Verify Workspace/resource/permission/session changes clear in-flight and visible results. Review at target desktop and narrow widths in both themes; no broad redesign authorized.
+- Run required Web build, browser and PostgreSQL acceptance in the Codex workflow. Report actual executed/pass/fail/skip counts, exact source revision and evidence artifacts; never use skipped checks or a static screenshot as acceptance.
+
+No phase gate may close from this source checkpoint alone.
