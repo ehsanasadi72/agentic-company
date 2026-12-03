@@ -20,6 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from agentic_company.db import WorkspaceRow
 from agentic_company.authorized_routes import ROLES, WORKSPACE_ROUTE_POLICY, workspace_route_key
 from agentic_company.oidc import InvalidIdentity, OIDCProvider, OIDCUnavailable, SecuritySettings
+from agentic_company.oidc_backchannel import PATH as BACKCHANNEL_PATH, login_session_binding, register_backchannel_logout
 from agentic_company.security_models import (LoginFlowRow, SecurityAuditRow, SecurityRateRow,
                                       SessionRow, WorkspaceMemberRow)
 from agentic_company.security_logging import install_access_log_filter
@@ -33,7 +34,7 @@ from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_memb
 SESSION_COOKIE = "__Host-agentic_company_session"
 FLOW_COOKIE = "__Host-agentic_company_login"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback"}
+PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback", BACKCHANNEL_PATH}
 BROWSER_SESSION_PATHS = {"/api/auth/sessions", "/api/auth/sessions/{session_id}"}
 BROWSER_SESSION_PAGE_SIZE = 25
 AUDIT_ACTION_PATTERN = r"^[a-z][a-z0-9_]*$"
@@ -213,7 +214,9 @@ class Security:
                 raise HTTPException(401, "Invalid session")
             with self.factory() as session:
                 row = session.get(SessionRow, digest(raw_session))
-                if not row or row.expires_at <= int(time.time()) or row.issuer != self.settings.issuer:
+                if (not row or row.expires_at <= int(time.time()) or row.issuer != self.settings.issuer or
+                        (self.settings.backchannel_logout and
+                         (row.provider_sid_sha256 is None or row.identity_issued_at is None))):
                     raise HTTPException(401, "Session expired")
                 return Principal(principal_id(row.issuer, row.subject), row.subject, row.display_name,
                                  row.csrf_token, row.token_hash)
@@ -320,6 +323,7 @@ class Security:
         register_identity_mapping_preview(app)
         register_managed_identity_routes(app, self)
         register_service_identity_routes(app, self)
+        register_backchannel_logout(app, self)
 
         @app.middleware("http")
         async def security_headers(request, call_next):
@@ -419,12 +423,14 @@ class Security:
                 raise HTTPException(401, "Expired identity response")
             name = str(claims.get("name", claims["sub"]))[:120]
             with self.factory() as session:
+                sid_hash, issued_at = login_session_binding(session, self.settings, claims)
                 previous = request.cookies.get(SESSION_COOKIE)
                 if previous:
                     session.execute(delete(SessionRow).where(SessionRow.token_hash == digest(previous)))
                 session.add(SessionRow(token_hash=digest(token), issuer=self.settings.issuer,
                                        subject=claims["sub"], display_name=name, csrf_token=csrf,
-                                       created_at=now, expires_at=expires))
+                                       created_at=now, expires_at=expires,
+                                       provider_sid_sha256=sid_hash, identity_issued_at=issued_at))
                 reconcile_verified_login(session, self.settings.issuer,
                     principal_id(self.settings.issuer, claims["sub"]), digest(token), claims, now)
                 session.commit()
