@@ -9,6 +9,7 @@ import os
 
 
 MODEL_READ = (
+    "mcp_servers",
     "projects", "project_executors", "project_checkouts", "project_conversations",
     "project_model_runs", "project_model_budgets",
     "workspaces", "conversations", "conversation_messages", "conversation_turns", "native_decisions",

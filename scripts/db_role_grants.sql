@@ -67,6 +67,7 @@ REVOKE ALL ON FUNCTION public.agentic_company_assistant_images(text,text) FROM P
 GRANT EXECUTE ON FUNCTION public.agentic_company_assistant_images(text,text) TO agentic_company_model_worker;
 GRANT USAGE, SELECT ON SEQUENCE model_run_state_events_id_seq TO agentic_company_model_worker;
 GRANT SELECT ON TABLE advisory_model_handoffs TO agentic_company_model_worker;
+GRANT SELECT ON TABLE mcp_servers TO agentic_company_model_worker;
 GRANT UPDATE (state, answer_json, error_code, messages_json) ON TABLE advisory_model_handoffs TO agentic_company_model_worker;
 -- Restoring with --no-acl restores the function's default PUBLIC EXECUTE.
 REVOKE ALL ON FUNCTION public.agentic_company_claim_advisory_model(text,text,text,text,text,integer,integer) FROM PUBLIC;
