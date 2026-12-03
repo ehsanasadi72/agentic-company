@@ -30,3 +30,7 @@ The target extends the current implementation with [mission contracts and verifi
 ### Native configuration version control (M5)
 
 `config_repository.py` and `config_changes.py` use scoped immutable revision refs and hashed trees, bounded DAG traversal, serialized workspace writes, CAS and immutable human/local decision records. 0120/0121 add dedicated history tables. The API role can move only narrow pointers/state; workers have no new grant. No configuration repository commit or merge modifies active domain configuration, runtime authority, external Git, or release state.
+
+### Native routine templates (M4)
+
+0122 adds scoped `routines`, immutable `routine_versions` and append-only `routine_events`. Owner and independent review operations are serialized with Workspace membership/archive writes and use exact version/generation/request binding. Model configuration, declared price/capacity and budget checks reuse existing owners without exposing credentials. `routine_scheduler.py` is a deterministic preview helper only; no worker role has been granted access and no dispatch/occurrence path is enabled.

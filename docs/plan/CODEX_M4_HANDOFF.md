@@ -1,0 +1,9 @@
+# Codex M4 handoff
+
+Exact source checkpoint `35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4` ([PR #62](https://github.com/ehsanasadi72/agentic-company/pull/62)). Verify against the merged develop revision; do not report acceptance from this source record.
+
+- SQLite and PostgreSQL: migration 0122 from 0121 and Local bootstrap, scope FKs, immutable version/event rows, append-only grants, narrow routine pointer UPDATE, no worker grant, nonempty downgrade refusal and rollback of failed creation/review.
+- API and scope: current authorized editor creates a workspace-visible routine; malformed or foreign agent IDs, disabled model, missing binding/price/capacity/budget, invalid token ceilings, mismatched currency, insufficient budget and aggregate limit reject; no credential material in returned pins. Confirm valid same-id replay, changed payload/actor conflict, generation/hash conflict, independent reviewer and current owner authorization, Local confirmation label, stale model/price/capacity pin rejection, version changes reset review, owner-only pause/archive, archived workspace denial and no cross-tenant read. Review must never reserve or consume a budget or create a run/task.
+- Schedule preview: daily/weekly, timezone validation, local-to-UTC conversion, deterministic spring-gap skip and fall-fold earliest instant, start date, missed slots and bounded horizon. Verify tzdata availability in supported environments. Existing Goal check-in behavior remains unchanged.
+- Browser: contextual Goals Routines area, empty and read-only/archive states, form validation, explicit visibility, model and budget blockers, review, revision/history and permission/session invalidation, keyboard and narrow layouts. No fake run or occurrence.
+- Report actual executed/pass/fail/skip and evidence artifacts. No scheduler, dispatch, project/grant bundle, event ingress, activation or actual occurrence acceptance is possible from this checkpoint. Keep AUTO-01/02/04 in progress.

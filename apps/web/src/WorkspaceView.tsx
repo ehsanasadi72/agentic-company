@@ -29,6 +29,7 @@ const McpServers = lazy(() => import('./McpServers'));
 const KnowledgePanel = lazy(() => import('./KnowledgePanel'));
 const ProjectsPanel = lazy(() => import('./ProjectsPanel'));
 const GoalsPanel = lazy(() => import('./GoalsPanel'));
+const RoutinePanel = lazy(() => import('./RoutinePanel'));
 const WorkspaceLifecycle = lazy(() => import('./WorkspaceLifecycle'));
 const WorkInbox = lazy(() => import('./WorkInbox'));
 const ConversationsPanel = lazy(() => import('./ConversationsPanel'));
@@ -141,8 +142,8 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
         navigate={navigate} onChanged={() => setTaskListVersion(version => version + 1)}/>}
     </div>)}
     {route.tab === 'projects' && <ProjectsPanel key={workspace.id} workspaceId={workspace.id} projectId={route.projectId} missions={store.missions} navigate={navigate}/>}
-    {route.tab === 'goals' && <GoalsPanel key={workspace.id} workspaceId={workspace.id} goalId={route.goalId} navigate={navigate}
-      missions={store.missions} onMissionChange={store.remember}/>}
+    {route.tab === 'goals' && <><GoalsPanel key={workspace.id} workspaceId={workspace.id} goalId={route.goalId} navigate={navigate}
+      missions={store.missions} onMissionChange={store.remember}/>{!route.goalId&&<RoutinePanel key={workspace.id+':'+identityId} workspaceId={workspace.id} archived={!!workspace.archived_at}/>}</>}
     {route.tab === 'team' && (route.agentId ? <AgentDetail key={`${workspace.id}:${route.agentId}`} workspaceId={workspace.id} agentId={route.agentId} initialView={route.agentView} navigate={navigate}/> : <OrganizationPanel workspaceId={workspace.id} navigate={navigate}/>)}
     {route.tab === 'settings' && <>
       <p className="settings-intro">Configure providers and optional workspace resources. Changes here affect only this workspace.</p>
