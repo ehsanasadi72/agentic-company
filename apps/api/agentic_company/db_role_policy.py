@@ -126,8 +126,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions"),
 }
 
 

@@ -23,6 +23,8 @@ from agentic_company.oidc import InvalidIdentity, OIDCProvider, OIDCUnavailable,
 from agentic_company.security_models import (LoginFlowRow, SecurityAuditRow, SecurityRateRow,
                                       SessionRow, WorkspaceMemberRow)
 from agentic_company.security_logging import install_access_log_filter
+from agentic_company.managed_identity import (managed_workspace_ids, reconcile_verified_login,
+    register_managed_identity_routes, block_managed_membership)
 from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_member_invitations,
     lock_membership_workspace, register_workspace_invitations, require_membership_admin)
 
@@ -221,12 +223,20 @@ class Security:
                 or not secrets.compare_digest(token, who.csrf_token)):
             raise HTTPException(403, "Invalid CSRF token or origin")
 
-    def role(self, workspace_id: str, who: Principal) -> str | None:
+    def role_source(self, workspace_id: str, who: Principal) -> tuple[str | None, str | None]:
         if self.is_platform_admin(who):
-            return "admin"
+            return "admin", "platform"
         with self.factory() as session:
             member = session.get(WorkspaceMemberRow, (workspace_id, who.id))
-            return member.role if member else None
+            if member:
+                return member.role, "manual"
+            if who.session_hash and session.scalar(managed_workspace_ids(self.settings.issuer, who).where(
+                    WorkspaceRow.id == workspace_id)):
+                return "viewer", "managed"
+        return None, None
+
+    def role(self, workspace_id: str, who: Principal) -> str | None:
+        return self.role_source(workspace_id, who)[0]
 
     def authorize(self, request: Request) -> None:
         if not self.enabled:
@@ -247,7 +257,8 @@ class Security:
             route = request.scope["route"].path
             wid = request.path_params.get("workspace_id") or request.path_params.get("wid")
             if wid:
-                if not allowed(self.role(wid, who), request.method, route):
+                role, source = self.role_source(wid, who)
+                if (source == "managed" and request.method != "GET") or not allowed(role, request.method, route):
                     raise HTTPException(403, "Workspace permission denied")
             elif route == "/api/workspaces":
                 if request.method not in SAFE_METHODS and not self.is_platform_admin(who):
@@ -272,8 +283,9 @@ class Security:
     def visible_workspaces(self, statement, who: Principal | None):
         if not self.enabled or self.is_platform_admin(who):
             return statement
-        return statement.where(WorkspaceRow.id.in_(
-            select(WorkspaceMemberRow.workspace_id).where(WorkspaceMemberRow.principal_id == who.id)))
+        manual = select(WorkspaceMemberRow.workspace_id).where(WorkspaceMemberRow.principal_id == who.id)
+        managed = managed_workspace_ids(self.settings.issuer, who)
+        return statement.where(or_(WorkspaceRow.id.in_(manual), WorkspaceRow.id.in_(managed)))
 
     def authorize_git_profile(self, request: Request, profile: str | None) -> None:
         # Profiles are host/path scoped, not workspace scoped. Only the global
@@ -296,6 +308,7 @@ class Security:
         register_workspace_invitations(app, self)
         from agentic_company.identity_mapping_preview import register_identity_mapping_preview
         register_identity_mapping_preview(app)
+        register_managed_identity_routes(app, self)
 
         @app.middleware("http")
         async def security_headers(request, call_next):
@@ -399,6 +412,8 @@ class Security:
                 session.add(SessionRow(token_hash=digest(token), issuer=self.settings.issuer,
                                        subject=claims["sub"], display_name=name, csrf_token=csrf,
                                        created_at=now, expires_at=expires))
+                reconcile_verified_login(session, self.settings.issuer,
+                    principal_id(self.settings.issuer, claims["sub"]), digest(token), claims, now)
                 session.commit()
             request.state.principal = Principal(principal_id(self.settings.issuer, claims["sub"]), claims["sub"], name)
             self.audit(request, "login_succeeded", 302)
@@ -461,11 +476,12 @@ class Security:
             with self.factory() as session:
                 if session.get(WorkspaceRow, workspace_id) is None:
                     raise HTTPException(404, "Workspace not found")
-            role = self.role(workspace_id, request.state.principal) if self.enabled else "admin"
+            role, source = self.role_source(workspace_id, request.state.principal) if self.enabled else ("admin", "local")
             operations = [{"method": method, "route": route.path} for route in app.routes
                 if getattr(route, "path", "").startswith(("/api/workspaces/{workspace_id}", "/api/workspaces/{wid}"))
-                for method in sorted(getattr(route, "methods", set())) if allowed(role, method, route.path)]
-            return {"mode": self.settings.mode, "role": role, "operations": operations,
+                for method in sorted(getattr(route, "methods", set())) if allowed(role, method, route.path)
+                and (source != "managed" or method == "GET")]
+            return {"mode": self.settings.mode, "role": role, "role_source": source, "operations": operations,
                 "edit": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions"),
                 "review": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions/{mission_id}/approve"),
                 "manage": allowed(role, "POST", "/api/workspaces/{workspace_id}/organization/agents")}
@@ -507,6 +523,7 @@ class Security:
                 lock_membership_workspace(session, workspace_id, active=False)
                 require_membership_admin(session, self, workspace_id, request)
                 invalidate_member_invitations(session, workspace_id, member_id, issuer=True)
+                block_managed_membership(session, workspace_id, member_id, request.state.principal.id)
                 session.execute(delete(WorkspaceMemberRow).where(
                     WorkspaceMemberRow.workspace_id == workspace_id, WorkspaceMemberRow.principal_id == member_id))
                 session.commit()
