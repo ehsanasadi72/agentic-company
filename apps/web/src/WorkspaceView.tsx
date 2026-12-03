@@ -19,6 +19,7 @@ import { Icon } from './ui/Icon';
 import ChunkBoundary from './ui/ChunkBoundary';
 import {emptyAttachmentDraft} from './ConversationAttachments';
 import type { WorkPosition } from './WorkInbox';
+import {readContextVersion} from './pendingReads';
 const OrganizationPanel = lazy(() => import('./OrganizationPanel'));
 const AgentDetail = lazy(() => import('./AgentDetail'));
 const SourcesPanel = lazy(() => import('./SourcesPanel'));
@@ -51,6 +52,8 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
     const [taskListVersion, setTaskListVersion] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
     const workPosition = useRef<WorkPosition | null>(null);
+    const returned=workPosition.current;
+    const workReturn=returned && returned.context===readContextVersion() && returned.id===route.taskId && (returned.scope===identityId+':'+workspace.id || returned.scope===identityId+':'+workspace.id+':attention') ? returned.returnPath : undefined;
     const routeKey = [workspace.id, route.tab, route.newTask, route.newConversation, route.taskAssistant, route.missionId, route.taskId, route.projectId, route.goalId, route.agentId, route.agentView, route.sourceId, route.sourceRevision, route.improvementId, route.inboxView].join(':');
     const previousRoute = useRef(routeKey);
     useLinkedSection('repository-setup', route.tab === 'settings', workspace.id);
@@ -103,7 +106,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
                     }
                 }}/> : detail && !store.loading && !selectedMission ? <div className="empty-state"><h3>{store.error ? 'Unable to load mission' : 'Mission unavailable'}</h3><p>{store.error ? 'Refresh before deciding what to do next.' : 'This mission is not in the current workspace. Return to the list or refresh.'}</p>
           <button onClick={() => { void store.refresh(); }}>Refresh missions</button></div> :
-                <MissionsPanel workspaceId={workspace.id} store={store} missionId={route.missionId} taskId={route.taskId} navigate={navigate} onOpen={id => go('missions', id)}/>}
+                <MissionsPanel workspaceId={workspace.id} store={store} missionId={route.missionId} taskId={route.taskId} navigate={navigate} returnPath={workReturn} onOpen={id => go('missions', id)}/>}
     </>}
     {(route.tab === 'conversations' || route.tab === 'assistant') && <ConversationsPanel key={`${workspace.id}:${route.tab}`} workspaceId={workspace.id}
       startNew={route.newConversation} taskAssistant={route.taskAssistant || route.tab === 'assistant'} initialAgentId={route.newConversationAgentId}
@@ -126,7 +129,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
           <WorkInbox key={`${identityId}:${workspace.id}:attention`} workspaceId={workspace.id} identityId={identityId}
             refreshKey={taskListVersion} navigate={navigate} position={workPosition} attentionOnly/> :
           <>
-            {!route.improvementId && <ReviewInbox workspaceId={workspace.id} navigate={navigate}/>}
+            {!route.improvementId && <ReviewInbox key={identityId+':'+workspace.id} workspaceId={workspace.id} navigate={navigate}/>}
             <SkillImprovements key={workspace.id} workspaceId={workspace.id} improvementId={route.improvementId} navigate={navigate}/>
             {!route.improvementId && <ProcessImprovements key={workspace.id} workspaceId={workspace.id}/>}
           </>}
@@ -139,7 +142,7 @@ export default function WorkspaceView({ workspace, blueprint, identityId, route,
       <WorkInbox key={`${identityId}:${workspace.id}`} workspaceId={workspace.id} identityId={identityId}
         selectedTaskId={route.taskId} refreshKey={taskListVersion} navigate={navigate} position={workPosition}/>
       {route.taskId && <ManualTasks key={workspace.id + route.taskId} workspaceId={workspace.id} taskId={route.taskId}
-        navigate={navigate} onChanged={() => setTaskListVersion(version => version + 1)}/>}
+        navigate={navigate} returnPath={workReturn} onChanged={() => setTaskListVersion(version => version + 1)}/>}
     </div>)}
     {route.tab === 'projects' && <ProjectsPanel key={workspace.id} workspaceId={workspace.id} projectId={route.projectId} missions={store.missions} navigate={navigate}/>}
     {route.tab === 'goals' && <><GoalsPanel key={workspace.id} workspaceId={workspace.id} goalId={route.goalId} navigate={navigate}

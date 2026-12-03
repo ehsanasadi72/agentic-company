@@ -420,7 +420,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
             if (!panel) return;
             const keyboardBottom = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0);
             const usableBottom = keyboardBottom;
-            const room = usableBottom - (panel.getBoundingClientRect().top + window.scrollY) - 8;
+            const room = usableBottom - Math.max(0,panel.getBoundingClientRect().top) - 8;
             panel.style.setProperty('--assistant-thread-room', Math.max(290, Math.floor(room)) + 'px');
             if (window.innerWidth <= 850 && form?.contains(document.activeElement)) {
                 const send = form.querySelector('button[type=submit]');
@@ -825,13 +825,13 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       {!assistantDesk && createForm}
       {!assistantDesk && pendingCreateHelp}
       {loading ? <p role="status">Loading…</p> : !chatRows.length && !error ? <p className="conversation-list-empty">Your conversations will appear here.</p> : <ul className="conversation-list">{chatRows.map(item => <li key={item.id}>
-        <button type="button" aria-pressed={selected?.id === item.id && (!assistantDesk || !startNew)} disabled={busy || pendingCreate || pendingMessage || !!pendingTurn} onClick={() => openConversation(item)}><strong dir="auto" lang={persianSpeechLanguage(item.title)}>{item.title}</strong><small dir="auto">{item.agent_id ? agents.find(agent => agent.id === item.agent_id)?.name ?? 'Agent unavailable' : 'Private notes'}</small></button>
+        <button type="button" aria-pressed={selected?.id === item.id && (!assistantDesk || !startNew)} disabled={busy || pendingCreate || pendingMessage || !!pendingTurn} onClick={() => openConversation(item)}><strong dir="auto" lang={persianSpeechLanguage(item.title)}>{item.title}</strong><small dir="auto">{item.assistant_mode ? 'Workspace Assistant' : item.agent_id ? 'Specialist · '+(agents.find(agent => agent.id === item.agent_id)?.name ?? 'Agent unavailable') : 'Private notes'}</small></button>
         {assistantDesk && <button className="assistant-pin" type="button" aria-label={`Pin ${item.title}`} aria-pressed={pinned.includes(item.id)} onClick={()=>togglePin(item.id)}><Icon name="pin" size={14}/></button>}
       </li>)}</ul>}
       {cursor && <button type="button" onClick={() => void loadConversations(cursor)}>Load more conversations</button>}
     </aside><div ref={threadPanel} className={`conversation-content ${!assistantDesk && (!selected || (taskAssistant && startNew)) ? 'conversation-content-empty' : ''}`}>
     {selected && !(taskAssistant && startNew) ? <>
-      <header className="conversation-thread-header"><div><span className="conversation-private-badge">{assistantDesk ? 'Workspace Assistant' : selected.agent_id ? 'Private conversation' : 'Private notes'}</span><h2 ref={threadHeading} tabIndex={-1} dir="auto" lang={persianSpeechLanguage(selected.title)}>{selected.title}</h2>{!assistantDesk && selected.agent_id && <p>{agents.find(item => item.id === selected.agent_id)?.name ?? 'Agent profile unavailable'}</p>}</div>{!!selected.agent_id && <button type="button" disabled={turnLoading} onClick={() => void loadTurns(selected) } aria-label="Refresh responses" title="Refresh responses"><Icon name="refresh" size={16}/><span>Refresh responses</span></button>}</header>
+      <header className="conversation-thread-header"><div><span className="conversation-private-badge">{selected.assistant_mode ? 'Workspace Assistant' : selected.agent_id ? 'Private specialist conversation' : 'Private notes'}</span><h2 ref={threadHeading} tabIndex={-1} dir="auto" lang={persianSpeechLanguage(selected.title)}>{selected.title}</h2>{!assistantDesk && selected.agent_id && <p>{agents.find(item => item.id === selected.agent_id)?.name ?? 'Agent profile unavailable'}</p>}</div>{!!selected.agent_id && <button type="button" disabled={turnLoading} onClick={() => void loadTurns(selected) } aria-label="Refresh responses" title="Refresh responses"><Icon name="refresh" size={16}/><span>Refresh responses</span></button>}</header>
       {assistantDesk && <AssistantActivityPanel key={`${workspaceId}:${selected.id}`} workspaceId={workspaceId} conversationId={selected.id}
         refreshKey={`${activityRevision}:${turns[0]?.id ?? ''}:${turns[0]?.state ?? ''}`}
         onRefresh={() => void loadTurns(selected)} onJump={jumpToTurn}
@@ -853,7 +853,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
                 const rawReply = turn?.response_text ?? '';
                 const reply = selected.assistant_mode ? assistantReplyText(rawReply) : rawReply;
                 return <article key={item.id} id={assistantDesk && turn ? `assistant-turn-${turn.id}` : undefined}
-                  tabIndex={assistantDesk && turn ? -1 : undefined} className="conversation-message"><div className="conversation-user-message"><small>You · message {item.sequence}</small>
+                  tabIndex={assistantDesk && turn ? -1 : undefined} className="conversation-message"><div className="conversation-user-message"><small>You · saved {selected.agent_id ? 'request' : 'note'} {item.sequence}</small>
           {longPrompt ? <details className="conversation-long-message">
             <summary><span className="conversation-message-preview" dir="auto" lang={persianSpeechLanguage(message)}>{Array.from(message).slice(0, 160).join('')}…</span>
               <span className="conversation-message-toggle"><Icon name="chevronDown" size={14}/> View full message</span>
@@ -869,7 +869,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               <p>The source or its access changed during the request. Usage was recorded and the reply was withheld.</p>}
             {turn.state === 'completed' && ['RUN_CANCELLED', 'TOOL_CONTINUATION_STOPPED', 'TOOL_CALL_REPEATED'].includes(turn.blocked_reason) &&
               <p>The run stopped between model calls. Recorded usage was charged to the budget.</p>}
-            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.decision?.kind === 'input_required' ? 'Waiting for your input' : turn.decision?.kind === 'final' ? 'Verified work output' : turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
+            {turn.state === 'completed' && turn.response_available && <div className="conversation-agent-response" tabIndex={-1}><small>{turn.decision?.kind === 'input_required' ? 'Waiting for your input' : turn.decision?.kind === 'final' ? 'Native result · output references' : turn.response_origin === 'workspace' ? 'Workspace update' : assistantDesk ? 'Assistant' : 'Agent response'}</small>
             {turn.decision?.kind === 'input_required' ? <section className="conversation-native-decision" aria-label="Required input">
               <p>{turn.decision.question}</p>
               {Object.entries(turn.decision.answer_schema.properties).map(([key, field]) => <p key={key} className="conversation-native-decision-field">
@@ -882,11 +882,12 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
               {turn.grounding_state === 'conflicting_sources' && <p role="status">The model reported conflicting sources. Compare the cited passages before using this reply.</p>}
               {!!reply && <div className="conversation-response-text safe-markdown" dir="auto" lang={persianSpeechLanguage(reply)}><Suspense fallback={<p>{reply}</p>}><SafeMarkdown text={reply}/></Suspense></div>}
+              {turn.decision?.kind === 'final' && <p className="quiet">Output reference integrity is separate from task review, functional QA and publication.</p>}
               {turn.decision?.kind === 'final' && <ul className="conversation-native-output-list">
                 {turn.decision.output_refs.map(output => <li key={output.output_ref}>
                   <strong>{output.title ?? output.output_ref}</strong>
                   <code>{output.output_ref}</code>
-                  <span>Verified · SHA-256 <code>{output.content_sha256.slice(0,12)}</code></span>
+                  <span>Verified reference · SHA-256 <code>{output.content_sha256.slice(0,12)}</code></span>
                 </li>)}
               </ul>}
               {(turn.grounding_state === 'cited' || turn.grounding_state === 'conflicting_sources') && <Suspense fallback={<p>Loading recorded reference controls…</p>}><ResponseEvidence workspaceId={workspaceId} conversationId={selected.id} turnId={turn.id} references={turn.response_evidence}/></Suspense>}

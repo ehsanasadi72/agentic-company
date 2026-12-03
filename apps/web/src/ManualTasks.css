@@ -147,3 +147,5 @@
 .manual-task-form [aria-invalid="true"] { border-color: var(--ux-danger-text) !important; }
 .manual-task-main-field small { color: var(--ux-danger-text); }
 .manual-task-assistant { color: var(--muted); font-size: 13px; }
+
+.manual-task-create-footer{flex-wrap:wrap;gap:8px}.manual-task-create-footer small{flex:1 1 200px}

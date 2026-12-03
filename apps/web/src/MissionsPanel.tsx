@@ -8,7 +8,7 @@ import type { MissionStore } from './useMissions';
 import { missionStatus } from './missionStatus';
 import {persianSpeechLanguage} from './persianSpeechLanguage';
 import { goalPath, workspaceAssistantPath, workspacePath } from './routes';
-import ReviewRevision from './ReviewRevision';
+import ReviewRevision, {reviewRevisionMatches} from './ReviewRevision';
 import { useLinkedSection } from './useLinkedSection';
 import PatchProposalPanel from './PatchProposalPanel';
 import StaticQAPanel from './StaticQAPanel';
@@ -20,11 +20,11 @@ import RepairProgressCard from './RepairProgressCard';
 import {useVisibleRead} from './useVisibleRead';
 import './MissionsPanel.css';
 
-export default function MissionsPanel({ workspaceId, store, missionId, taskId, navigate, onOpen }: {
-  workspaceId: string; store: MissionStore; missionId?: string; taskId?: string; navigate: (path: string) => void; onOpen: (id: string) => void;
+export default function MissionsPanel({ workspaceId, store, missionId, taskId, navigate, onOpen, returnPath }: {
+  workspaceId: string; store: MissionStore; missionId?: string; taskId?: string; navigate: (path: string) => void; onOpen: (id: string) => void; returnPath?:string;
 }) {
   const selected = missionId ? store.missions.find(m => m.id === missionId) : undefined;
-  const rows = selected ? [selected] : store.missions;
+  const rows = missionId ? (selected ? [selected] : []) : store.missions;
   const [workRevision,setWorkRevision] = useState(0);
   const access = useAccess();
   const repairMissionId = selected?.assistant_repair && !taskId && access ? selected.id : null;
@@ -38,19 +38,22 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
   useLinkedSection('plan-', !!selected && !taskId, missionId);
   useLinkedSection('delivery-', !!selected && !taskId, missionId);
   useLinkedSection('documents-', !!selected && !taskId, missionId);
+  useLinkedSection('tasks-', !!selected && !taskId, missionId);
+  useLinkedSection('results-', !!selected && !taskId, missionId);
   const assistantOrigin = selected?.assistant_origin;
   const originLink = assistantOrigin && workspaceAssistantPath(workspaceId, assistantOrigin.conversation_id)
     + '#assistant-turn-' + assistantOrigin.turn_id;
   if (taskId) {
     if (!selected) return <p role="status">Loading the current Mission…</p>;
     const hasWork = ['approved', 'execution_queued', 'executing', 'review_ready', 'reviewed', 'execution_failed', 'execution_interrupted', 'changes_required'].includes(selected.state);
-    const parentPath = workspacePath(workspaceId, 'missions', selected.id);
+    const parentPath = workspacePath(workspaceId, 'missions', selected.id) + '#tasks-' + selected.id;
+    const back=returnPath ?? workspacePath(workspaceId,'tasks');
     return <section aria-label="Mission Task details" className="task-detail-view">
       <a className="task-parent-link" href={parentPath} onClick={event => {
-        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onOpen(selected.id); }
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate(parentPath); }
       }}>← Mission plan & all Tasks</a>
-      {' · '}<a className="task-parent-link" href={workspacePath(workspaceId,'tasks')} onClick={event=>{
-        if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(workspacePath(workspaceId,'tasks'));}
+      {' · '}<a className="task-parent-link" href={back} onClick={event=>{
+        if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(back);}
       }}>Back to Work inbox</a>
       {originLink && <> · <a className="task-parent-link" href={originLink}>Open Assistant conversation</a></>}
       {hasWork ? <MissionTaskBoard workspaceId={workspaceId} missionId={selected.id} taskId={taskId} navigate={navigate}/> :
@@ -65,7 +68,7 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
       <p>Open a mission to review its plan, Tasks and evidence.</p></div>
       <button className="mission-refresh" disabled={!!store.busy} onClick={() => { void store.refresh(); }}>Refresh status</button></div>}
     {store.loading && <p role="status" className="quiet">Loading missions…</p>}
-    {!store.loading && !store.error && !rows.length && <div className="mission-empty"><span aria-hidden="true"><Icon name="mission"/></span><h3>Give the team an outcome</h3><p>A mission holds its goal, proposed plan, tasks, evidence and review in one place. You approve the plan before work begins.</p><ActionButton permission="edit" type="button" onClick={()=>navigate(workspacePath(workspaceId,'missions','new'))}>Start a mission</ActionButton></div>}
+    {!missionId && !store.loading && !store.error && !rows.length && <div className="mission-empty"><span aria-hidden="true"><Icon name="mission"/></span><h3>Give the team an outcome</h3><p>A mission holds its goal, proposed plan, tasks, evidence and review in one place. You approve the plan before work begins.</p><ActionButton permission="edit" type="button" onClick={()=>navigate(workspacePath(workspaceId,'missions','new'))}>Start a mission</ActionButton></div>}
     <div className={selected ? 'mission-list mission-detail-list' : 'mission-list'}>{rows.map(mission => {
       const status = missionStatus(mission);
       const hasWork = ['approved', 'execution_queued', 'executing', 'review_ready', 'reviewed', 'execution_failed', 'execution_interrupted', 'changes_required'].includes(mission.state);
@@ -125,12 +128,11 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
             const current = ['review_ready', 'reviewed', 'changes_required'].includes(mission.state) ? 3 : hasWork ? 2 : mission.state === 'draft' ? 0 : 1;
             return <li key={label} aria-current={index === current ? 'step' : undefined}>{label}</li>;
           })}</ol>
-          {hasWork && <nav className="mission-section-links" aria-label="Mission sections">
-            <a href={'#results-' + mission.id}>Results</a>
-            <a href={'#tasks-' + mission.id}>Tasks</a>
-            <a href={'#documents-' + mission.id}>Documents</a>
-            <a href={'#delivery-' + mission.id}>Execution evidence</a>
-          </nav>}
+          <nav className="mission-section-links" aria-label="Mission sections">
+            <a href={'#next-' + mission.id}>Overview</a>
+            {mission.proposal && <a href={'#plan-' + mission.id} onClick={()=>{const plan=document.getElementById('plan-'+mission.id);if(plan instanceof HTMLDetailsElement)plan.open=true;}}>Plan and criteria</a>}
+            {hasWork && <><a href={'#tasks-' + mission.id}>Tasks</a><a href={'#results-' + mission.id}>Results</a><a href={'#documents-' + mission.id}>Documents</a><a href={'#delivery-' + mission.id}>Execution evidence</a></>}
+          </nav>
           {hasRepairReadiness && <div id={'repair-' + mission.id} tabIndex={-1}>
             <CoordinateRepairPanel key={`${mission.id}:${mission.plan_sha256}:${mission.state}`} workspaceId={workspaceId} mission={mission}
               report={repairReport} loading={repairLoading} errorReading={repairError} onRefresh={() => { setRepairRevision(value => value + 1); void store.refresh(); }} onPrepared={()=>{
@@ -161,7 +163,7 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
               {approvalProject && <p>Project · <bdi>{approvalProject.name}</bdi></p>}
               <p>Approval accepts this exact plan. It does not run code, start QA or approve a release.</p>
               {!mission.plan_sha256 && <p role="status">Refresh to load the exact plan version before approval.</p>}
-              <ActionButton permission="review" className="mission-approve" disabled={!!store.busy || !mission.plan_sha256} onClick={() => { void store.approve(mission, approvalProject?.id).then(() => setRepairRevision(value => value + 1)); }}>{store.busy === mission.id ? 'Approving…' : 'Approve this plan'}</ActionButton>
+              <ActionButton permission="review" className="mission-approve" disabled={!!store.busy || !mission.plan_sha256 || !reviewRevisionMatches('plan',mission.plan_sha256)} onClick={() => { if(!reviewRevisionMatches('plan',mission.plan_sha256))return; void store.approve(mission, approvalProject?.id).then(() => setRepairRevision(value => value + 1)); }}>{store.busy === mission.id ? 'Approving…' : 'Approve this plan'}</ActionButton>
             </>}
           </details>}
           {canRequestPlan && <div id={'plan-request-' + mission.id} tabIndex={-1}>
@@ -293,7 +295,7 @@ function MissionEvidence({ workspaceId, mission, onStateChange }: { workspaceId:
   }, [workspaceId, mission.id, mission.state]);
 
   async function review(decision: 'accepted' | 'changes_required') {
-    if (note.trim().length < 5 || busy || !loaded || error || selectedDecision!==decision || execution?.state!=='review_ready') return;
+    if (note.trim().length < 5 || busy || !loaded || error || selectedDecision!==decision || execution?.state!=='review_ready' || !reviewRevisionMatches('execution',execution.replacement_sha256)) return;
     setBusy(true);
     setError(null);
     try {
@@ -362,7 +364,7 @@ function MissionEvidence({ workspaceId, mission, onStateChange }: { workspaceId:
           placeholder="Explain what you checked; byte-integrity is not functional QA."/>
         <small id={`review-help-${mission.id}`}>Explain your decision in at least 5 characters · {note.trim().length}/1000</small>
         <div className="mission-review-actions">
-          <ActionButton permission="review" disabled={busy || !!error || !selectedDecision || note.trim().length < 5 || execution.evidence.after_sha256!==execution.replacement_sha256} onClick={() => { if(selectedDecision)void review(selectedDecision); }}>{selectedDecision==='accepted'?'Accept this execution evidence':selectedDecision==='changes_required'?'Request changes to this execution':'Choose a decision'}</ActionButton>
+          <ActionButton permission="review" disabled={busy || !!error || !selectedDecision || note.trim().length < 5 || !reviewRevisionMatches('execution',execution.replacement_sha256) || execution.evidence.after_sha256!==execution.replacement_sha256} onClick={() => { if(selectedDecision)void review(selectedDecision); }}>{selectedDecision==='accepted'?'Accept this execution evidence':selectedDecision==='changes_required'?'Request changes to this execution':'Choose a decision'}</ActionButton>
         </div>
       </>}
     </>}
