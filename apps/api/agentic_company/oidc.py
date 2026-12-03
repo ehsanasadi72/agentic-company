@@ -32,6 +32,8 @@ class SecuritySettings:
     admin_subjects: frozenset[str] = frozenset()
     api_scope: str = "agentic-company-api"
     session_seconds: int = 3600
+    service_audience: str = ""
+    backchannel_logout: bool = False
 
     def validate(self) -> None:
         if self.mode not in {"local", "oidc"}:
@@ -47,6 +49,9 @@ class SecuritySettings:
                 raise ValueError("Public URL must be an origin without a path")
         except ValueError as exc:
             raise RuntimeError(str(exc)) from None
+        if self.service_audience and (self.service_audience in {self.client_id, self.audience} or
+                len(self.service_audience) > 255 or self.service_audience != self.service_audience.strip()):
+            raise RuntimeError("Service audience must be distinct from the browser and human API")
         if self.client_id == self.audience:
             raise RuntimeError("OIDC browser client ID and API audience must differ")
         if not 300 <= self.session_seconds <= 28800:
@@ -66,6 +71,8 @@ class SecuritySettings:
             client_secret=read_secret("AGENTIC_COMPANY_OIDC_CLIENT_SECRET") or "",
             admin_subjects=frozenset(x.strip() for x in os.getenv("AGENTIC_COMPANY_OIDC_ADMIN_SUBJECTS", "").split(",") if x.strip()),
             api_scope=os.getenv("AGENTIC_COMPANY_OIDC_API_SCOPE", "agentic-company-api"),
+            service_audience=os.getenv("AGENTIC_COMPANY_OIDC_SERVICE_AUDIENCE", ""),
+            backchannel_logout=os.getenv("AGENTIC_COMPANY_OIDC_BACKCHANNEL_LOGOUT", "false") == "true",
         )
         settings.validate()
         return settings
@@ -77,6 +84,16 @@ class OIDCUnavailable(Exception):
 
 class InvalidIdentity(Exception):
     pass
+
+
+def _bounded_identity_text(value) -> bool:
+    if not isinstance(value, str) or not 1 <= len(value) <= 255 or any(ord(c) < 32 or ord(c) == 127 for c in value):
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeError:
+        return False
+    return True
 
 
 class OIDCProvider:
@@ -129,31 +146,35 @@ class OIDCProvider:
             self._expires, self._refreshed = now + 300, now
             return data
 
-    def verify(self, token: str, *, audience: str, nonce: str | None = None) -> dict:
-        if not token or len(token) > 16384:
+    def _signing_key(self, token: str):
+        if not isinstance(token, str) or not token or len(token) > 16384:
             raise InvalidIdentity()
-        try:
-            header = jwt.get_unverified_header(token)
-            if header.get("alg") != "RS256" or not isinstance(header.get("kid"), str):
-                raise InvalidIdentity()
-            self.metadata()
+        header = jwt.get_unverified_header(token)
+        if header.get("alg") != "RS256" or not isinstance(header.get("kid"), str):
+            raise InvalidIdentity()
+        self.metadata()
+        candidates = [key for key in self._keys if key.get("kid") == header["kid"]]
+        if not candidates:
+            self.metadata(refresh=True)
             candidates = [key for key in self._keys if key.get("kid") == header["kid"]]
-            if not candidates:
-                self.metadata(refresh=True)
-                candidates = [key for key in self._keys if key.get("kid") == header["kid"]]
-            if len(candidates) != 1:
-                raise InvalidIdentity()
-            key = candidates[0]
-            if key.get("kty") != "RSA" or key.get("use", "sig") != "sig" or key.get("alg", "RS256") != "RS256":
-                raise InvalidIdentity()
-            public_key = jwt.PyJWK.from_dict(key, algorithm="RS256").key
-            if public_key.key_size < 2048:
-                raise InvalidIdentity()
-            claims = jwt.decode(token, public_key,
+        if len(candidates) != 1:
+            raise InvalidIdentity()
+        key = candidates[0]
+        if key.get("kty") != "RSA" or key.get("use", "sig") != "sig" or key.get("alg", "RS256") != "RS256":
+            raise InvalidIdentity()
+        public_key = jwt.PyJWK.from_dict(key, algorithm="RS256").key
+        if public_key.key_size < 2048:
+            raise InvalidIdentity()
+        return public_key
+
+    def verify(self, token: str, *, audience: str, nonce: str | None = None,
+               required_scope: str | None = None) -> dict:
+        try:
+            claims = jwt.decode(token, self._signing_key(token),
                                 algorithms=["RS256"], issuer=self.settings.issuer,
                                 audience=audience, leeway=5,
                                 options={"require": ["iss", "sub", "aud", "exp", "iat"]})
-            if not isinstance(claims["sub"], str) or not 1 <= len(claims["sub"]) <= 255:
+            if "events" in claims or not isinstance(claims["sub"], str) or not 1 <= len(claims["sub"]) <= 255:
                 raise InvalidIdentity()
             if nonce is not None:
                 if claims.get("nonce") != nonce:
@@ -162,10 +183,33 @@ class OIDCProvider:
                     raise InvalidIdentity()
                 if isinstance(claims["aud"], list) and len(claims["aud"]) > 1 and not claims.get("azp"):
                     raise InvalidIdentity()
-            elif self.settings.api_scope not in str(claims.get("scope", "")).split():
+            elif (not isinstance(claims.get("scope"), str) or
+                  (required_scope or self.settings.api_scope) not in claims["scope"].split()):
                 raise InvalidIdentity()
             return claims
         except (jwt.PyJWTError, ValueError, KeyError, TypeError):
+            raise InvalidIdentity() from None
+
+    def verify_logout(self, token: str, *, now: int | None = None) -> dict:
+        """A logout token is neither an ID token nor a human/service API token."""
+        if not self.settings.backchannel_logout:
+            raise InvalidIdentity()
+        now = int(time.time()) if now is None else now
+        try:
+            claims = jwt.decode(token, self._signing_key(token), algorithms=["RS256"],
+                issuer=self.settings.issuer, audience=self.settings.client_id, leeway=5,
+                options={"require": ["iss", "aud", "iat", "jti", "events"]})
+            if (claims["aud"] not in (self.settings.client_id, [self.settings.client_id])
+                    or claims.get("azp", self.settings.client_id) != self.settings.client_id
+                    or "nonce" in claims or "scope" in claims
+                    or claims["events"] != {"http://schemas.openid.net/event/backchannel-logout": {}}
+                    or type(claims["iat"]) is not int or not now - 300 <= claims["iat"] <= now + 5
+                    or not _bounded_identity_text(claims["jti"])
+                    or not ("sid" in claims or "sub" in claims)
+                    or any(key in claims and not _bounded_identity_text(claims[key]) for key in ("sid", "sub"))):
+                raise InvalidIdentity()
+            return claims
+        except (jwt.PyJWTError, ValueError, KeyError, TypeError, UnicodeError):
             raise InvalidIdentity() from None
 
     def exchange(self, code: str, verifier: str) -> dict:

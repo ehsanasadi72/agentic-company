@@ -223,3 +223,19 @@ Both cards remain in progress. Codex owns test-source additions, API-unit/API-sc
 ## 2026-12-03 — Development integration candidate
 
 The complete supplied PR #54 source and the offline follow-up are reconciled on the develop lineage. Eleven superseded divergent branch heads were reviewed: each tree is identical to the already integrated historical checkpoint `051bfa081dce721cb7f9153455ca7df59f99cbde`. Their histories are preserved in an explicit merge without reverting the current source. No force update or main change is authorized. The integration uses a development-only checkpoint, not a release or an acceptance claim. Remote publication must compare the exact live base/head and verify the resulting tree; keep remote aliases if deletion is unavailable. The local bundle preserves archived heads and stash refs. See M2_IMPLEMENTATION_STATUS.md and CODEX_M2_HANDOFF.md for remaining work.
+
+## M3 development branch — 2026-12-03
+
+[Draft PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) uses `feat/m3-team-identity` from exact develop `07b73469bec07a350719c38d5da3618d2eab538b`. Code checkpoint `9ba11361e6144f37f18d5c189cc4c4a642cad8b8`. The branch has unique unmerged work and must not be deleted or moved. M3 implementation and acceptance remain incomplete; see M3_IMPLEMENTATION_STATUS.md and CODEX_M3_HANDOFF.md. Main and develop were not modified by this checkpoint. Historical aliases remain untouched. No tests/builds/deployments/acceptance runs initiated.
+
+## 2026-12-03 M3 identity checkpoint
+
+Draft [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) on `feat/m3-team-identity`; implementation checkpoint `da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c`. Six additional source commits since the initial M3 documentation checkpoint, covering managed mapping/revocation, separate scoped service identity, search/authorization and import hardening. M3 ledger: 17 in progress, 2 not started, 0 accepted. No merge into develop, no changes to main, no test/build/deploy/acceptance execution. Codex handoff records the verification boundaries and actual outstanding implementation. Do not treat the limited managed Viewer and service metadata slices as full M3 completion.
+
+## 2026-12-03 — M2/M3 source integration
+
+- Base develop: `07b73469bec07a350719c38d5da3618d2eab538b`.
+- M2 source head: `59d0d6c56e762899d00906fa4bf5a36a90fc49db`; M3 source head: `920a03835d6614ecaacff632076914bde9dcf3b4`; combined source commit: `a09022acd4c85be37da9b8aacf1ce8451574a85a`, preserving both parents. Database role policies and grants reconciled without force updates.
+- PR #55 is the combined development integration record. Promotion into develop does not imply acceptance or release readiness. Main remains untouched.
+- Delete only feature refs proven to be ancestors of the resulting develop head; the connected API lacks a branch-delete operation. Retain all unmerged refs, and use an explicit local Git cleanup with a fresh fetch and an exact SHA lease if remote deletion is unavailable. No deletion claim from this document.
+- README and both roadmaps use the same ledger-derived coverage and acceptance counts. Future implementation commits should refresh those counts, implementation status and Codex handoff in the same change.

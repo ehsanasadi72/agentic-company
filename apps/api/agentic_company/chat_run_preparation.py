@@ -1,4 +1,5 @@
 """Atomically reserve a priced run and bind it to one private response turn."""
+import json
 from sqlalchemy import select
 from uuid import uuid4
 from sqlalchemy.orm import Session
@@ -6,7 +7,8 @@ from sqlalchemy.orm import Session
 from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_build_chat_transcript
 from agentic_company.context_preview import ContextSelection
 from agentic_company.conversation_runs import link_queued_run
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow
+from agentic_company.db import AgentProfileRow, ConversationMessageRow, ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow
+from agentic_company.agent_test_policy import AGENT_TEST_PROMPT, AGENT_TEST_MAX_OUTPUT_TOKENS
 from agentic_company.model_capacity import confirmed_capacity
 from agentic_company.model_prices import confirmed_price
 from agentic_company.model_run_calls import run_call_limit
@@ -61,6 +63,16 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             conversation.owner_principal_id != actor_principal_id or not conversation.agent_id or
             turn.state not in {"blocked", "queued"}):
         raise ModelRunError("CHAT_TURN_NOT_ELIGIBLE")
+    if conversation.test_agent_version is not None:
+        profile = session.get(AgentProfileRow, conversation.agent_id, populate_existing=True)
+        message = session.get(ConversationMessageRow, turn.message_id)
+        if (not profile or profile.workspace_id != workspace_id or not profile.enabled or
+                profile.version != conversation.test_agent_version or conversation.assistant_mode or
+                not message or message.sequence != 1 or message.content != AGENT_TEST_PROMPT or
+                message.attachments_json or turn.run_id or selected_references is not None or
+                tool_grant_id or tool_grant_ids is not None or attachment_manifest_sha256 or
+                output_token_upper_bound > AGENT_TEST_MAX_OUTPUT_TOKENS or selection_preset != "default"):
+            raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     transcript = reauthorize_and_build_chat_transcript(session, settings, actor_principal_id,
         workspace_id, conversation_id, turn.message_id)
     grant = None
@@ -81,6 +93,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         grant = require_active_chat_grant(session, workspace_id, conversation.agent_id, tool_grant_id)
     scope, member = validate_project_conversation(session, workspace_id, conversation_id, actor_principal_id,
                                                   grant=grant)
+    if conversation.test_agent_version is not None and scope is not None:
+        raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     previous = session.scalar(select(ModelRunRow).where(
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.request_key == turn.request_key))
     resume_parent = None
@@ -131,6 +145,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         steps=call_limit,
         project_binding=(scope.conversation_id, member.version) if scope else None,
         selection_preset=selection_preset)
+    if conversation.test_agent_version is not None and json.loads(run.config_snapshot_json).get("agent_version") != conversation.test_agent_version:
+        raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     run.capacity_revision_id = capacity_revision_id
     run.tool_grant_id = tool_grant_id
     run.context_sha256 = transcript.sha256
@@ -222,6 +238,14 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
     session.refresh(run, with_for_update=True)
     if run.state != "queued":
         return False, None, None
+    if conversation.test_agent_version is not None:
+        profile = session.get(AgentProfileRow, conversation.agent_id, populate_existing=True)
+        if (not profile or not profile.enabled or profile.version != conversation.test_agent_version or
+                json.loads(run.config_snapshot_json).get("agent_version") != conversation.test_agent_version or
+                run.tool_grant_id or run.reference_claims_json or run.attachment_manifest_sha256 or
+                run.output_token_bound is None or run.output_token_bound > AGENT_TEST_MAX_OUTPUT_TOKENS or
+                run.resume_from_run_id):
+            raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     if transcript.sha256 != run.context_sha256:
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
     policy = checked_native_work_policy(run, turn=turn, require_current=True)

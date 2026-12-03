@@ -3,6 +3,8 @@ import {ActionButton, useAccess} from './Access';
 import {api, type MemberRole, type OperationsSnapshot, type WorkspaceAudit, type WorkspaceMember} from './api';
 import './WorkspaceAdministration.css';
 import WorkspaceInvitations from './WorkspaceInvitations';
+import IdentityMappingPreview from './IdentityMappingPreview';
+import ServiceIdentityPanel from './ServiceIdentityPanel';
 
 const roles: {value:MemberRole; label:string; access:string}[] = [
   {value:'viewer',label:'Viewer',access:'Read workspace work and available evidence.'},
@@ -16,6 +18,10 @@ const auditActions = [
   ['invitation_create', 'Invitation created'],
   ['invitation_revoke', 'Invitation revoked'],
   ['invitation_accept', 'Invitation accepted'],
+  ['identity_mapping_activate', 'Identity mapping revision activated'],
+  ['identity_managed_block', 'Managed identity block changed'],
+  ['identity_service_grant', 'Service grant created'],
+  ['identity_service_revoke', 'Service grant revoked'],
   ['access_denied', 'Access denied'],
   ['credential_profile_denied', 'Credential access denied'],
   ['authorized_mutation', 'Authorized change requested'],
@@ -27,7 +33,7 @@ export default function WorkspaceAdministration({workspaceId,identityId}:{worksp
   const [open,setOpen] = useState(false);
   if (!access?.manage) return null;
   return <details className="settings-disclosure" onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary>Access, audit and operations</summary>
+    <summary>Members, identity, audit and operations</summary>
     {open && <Administration workspaceId={workspaceId} identityId={identityId} currentRole={access.role} oidc={access.mode==='oidc'}/>}
   </details>;
 }
@@ -170,6 +176,8 @@ function Administration({workspaceId,identityId,oidc,currentRole}:{workspaceId:s
       {operations.failures.length>0&&<div><h4>Run diagnostics in the last 24 hours</h4><ul>{operations.failures.map(item=><li key={item.reason}><code>{item.reason}</code> · {item.count}</li>)}</ul></div>}</>}
     </section>
     {oidc?<>
+      <IdentityMappingPreview workspaceId={workspaceId}/>
+      <ServiceIdentityPanel workspaceId={workspaceId}/>
       <section aria-labelledby="workspace-members-heading"><h3 id="workspace-members-heading">Workspace members</h3>
         <p>Your effective role is <strong>{roles.find(option=>option.value===currentRole)?.label??currentRole}</strong>.</p>
         <form className="workspace-member-form" onSubmit={event=>{

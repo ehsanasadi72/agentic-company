@@ -148,6 +148,7 @@ class ConversationRow(Base):
     agent_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     next_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     assistant_mode: Mapped[bool] = mapped_column(default=False, server_default=false(), nullable=False)
+    test_agent_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
@@ -335,6 +336,12 @@ class KnowledgeImportRow(Base):
         ForeignKeyConstraint(["workspace_id", "source_id"], ["knowledge_sources.workspace_id", "knowledge_sources.id"],
                              name="fk_knowledge_import_source_scope"),
         CheckConstraint("state IN ('queued','processing','completed','failed','cancelled')", name="ck_knowledge_import_state"),
+        ForeignKeyConstraint(["workspace_id", "target_source_id"], ["knowledge_sources.workspace_id", "knowledge_sources.id"],
+                             name="fk_knowledge_import_target_scope"),
+        CheckConstraint("(target_source_id IS NULL AND expected_source_version IS NULL) OR "
+                        "(target_source_id IS NOT NULL AND expected_source_version IS NOT NULL AND expected_source_version >= 1)",
+                        name="ck_knowledge_import_target_pair"),
+        CheckConstraint("result_revision IS NULL OR result_revision >= 1", name="ck_knowledge_import_result_revision"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
@@ -344,6 +351,9 @@ class KnowledgeImportRow(Base):
     artifact_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     source_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    target_source_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    expected_source_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    result_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
     state: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     claim_token: Mapped[str | None] = mapped_column(String(36), nullable=True)

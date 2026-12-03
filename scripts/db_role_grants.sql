@@ -10,6 +10,9 @@ GRANT USAGE ON SCHEMA public TO agentic_company_api, agentic_company_model_worke
 -- Its DB role can mutate business tables but cannot own or migrate the schema.
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO agentic_company_api;
 REVOKE INSERT, UPDATE, DELETE ON TABLE alembic_version FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE work_discussion_revisions, identity_policy_revisions FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
+GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO agentic_company_api;
 -- Only the operator may pin private archives or write signed receipts.
 REVOKE ALL ON TABLE task_qa_recipe_pins FROM agentic_company_api;
@@ -165,6 +168,14 @@ GRANT SELECT ON TABLE workspaces, missions, mission_approvals,
   mission_task_delegation_returns, mission_task_events,
   collaboration_requests, collaboration_runs, organization_agents,
   worker_observations TO agentic_company_interactions;
+-- These workers need only contract identity and Project link metadata to
+-- recheck delegated child lineage. Never grant private document content.
+GRANT SELECT (workspace_id, mission_id, revision, state, source_plan_sha256, contract_sha256)
+  ON TABLE mission_contract_revisions TO agentic_company_interactions, agentic_company_advisory_worker;
+GRANT SELECT (workspace_id, mission_id, project_id)
+  ON TABLE project_mission_links TO agentic_company_interactions, agentic_company_advisory_worker;
+GRANT SELECT (workspace_id, task_id, project_id)
+  ON TABLE project_task_links TO agentic_company_interactions, agentic_company_advisory_worker;
 GRANT UPDATE ON TABLE mission_task_interactions, mission_tasks,
   worker_observations TO agentic_company_interactions;
 GRANT INSERT ON TABLE mission_tasks, mission_task_events,

@@ -136,7 +136,7 @@ export type ProjectCheckout = {checkout_id:string; revision_sha:string; enabled:
 export type ProjectExecution = {can_execute:boolean; own_executor:ProjectExecutor|null; budget_configured:boolean;
   checkouts:ProjectCheckout[]; has_more_checkouts:boolean};
 export type Conversation = {id: string; workspace_id: string; title: string; agent_id: string | null; visibility: 'private'; response_available: boolean; created_at: string;
-  project_id?:string; checkout_id?:string|null; checkout_revision_sha?:string|null; assistant_mode?:boolean};
+  project_id?:string; checkout_id?:string|null; checkout_revision_sha?:string|null; assistant_mode?:boolean; test_agent_version?:number|null};
 export type MessageAttachmentRef = {artifact_id:string;sha256:string};
 export type MessageAttachment = {artifact_id:string;available:true;filename:string;media_type:string;size_bytes:number}|
   {artifact_id:string;available:false};
@@ -301,7 +301,8 @@ export type KnowledgeImprovement = KnowledgeImprovementReceipt & {
   state:'ready'|'stale'|'conflicting'|'applied'|'reverted'; review_sha256:string; evidence_available:boolean;
   before?:string;after?:string;reason?:string;evidence?:(KnowledgeImprovementProof & {source_title:string})[]};
 export type KnowledgeImportJob = {id:string;title:string;state:'queued'|'processing'|'completed'|'failed'|'cancelled';
-  attempts:number;source_id:string|null;error_code:string|null;created_at:string};
+  attempts:number;source_id:string|null;error_code:string|null;created_at:string;
+  target_source_id?:string|null;expected_source_version?:number|null;result_revision?:number|null};
 export type MemoryNoteKind = 'fact'|'preference'|'procedure';
 export type MemoryExcerpt = {message_id:string;start:number;end:number};
 export type MemorySummarySelection = {conversation_id:string;excerpts:MemoryExcerpt[];expires_at:string|null};
@@ -708,7 +709,48 @@ function metadataRead<T>(path: string): Promise<T> {
   return coalesceRead(path, () => request<T>(path));
 }
 
+export type WorkDiscussionComment = {
+  id: string; version: number; author_name: string; author_is_current_user: boolean;
+  body: string | null; tombstone: boolean; created_at: string; updated_at: string;
+  artifact: {id: string; filename: string; sha256: string} | null; reference_unavailable: boolean;
+};
+export type WorkDiscussionPage = {items: WorkDiscussionComment[]; next_cursor: string | null};
+type WorkCommentPayload = {request_id: string; body: string; artifact_id: string | null};
+
+export type WorkSearchResults = {
+  coverage: 'bounded';
+  task_next_cursor?:string|null;document_next_cursor?:string|null;task_partial?:boolean;document_partial?:boolean;
+  tasks: {id:string; mission_id:string|null; title:string; state:string; version:number}[];
+  knowledge: {source_id:string; source_title:string; revision:number; content_sha256:string; start:number; end:number; quote:string}[];
+  knowledge_available:boolean;
+  documents: {id:string; task_id:string|null; mission_id:string; title:string; filename:string; revision:number; content_sha256:string; artifact_id:string}[];
+};
+export type ServiceGrant = {id:string;client_id:string;subject:string;service_principal_id:string;audience:string;operation:"workspace.metadata.read"|"project.task.read";project_id:string|null;task_id:string|null;purpose:string;version:number;enabled:boolean;created_at:number;expires_at:number;expired:boolean};
+export type ServiceGrantPage = {audience:string;scope:string;token_max_seconds:number;items:ServiceGrant[];next_cursor:string|null};
+export type ServiceGrantCreate = {request_id:string;client_id:string;subject:string;operation:ServiceGrant["operation"];project_id:string|null;task_id:string|null;purpose:string;expires_in_seconds:number};
+export type ManagedMappingConfig = {issuer:string;version:number;enabled:boolean;rules:unknown[];proposal_sha256:string|null;supported_managed_roles:string[];freshness_seconds:number};
+export type ManagedMember = {principal_id:string;source:"managed";manual_role:MemberRole|null;policy_version:number|null;expires_at:number|null;eligible_lease:boolean;blocked:boolean;block_version:number};
+export type ManagedMemberPage = {items:ManagedMember[];next_cursor:string|null};
+export type IdentityMappingPreviewResult = {version:number;proposal_sha256:string;outcome:"denied"|"conflict"|"matched"|"unmapped";proposed_role:MemberRole|null;matched_rule_indexes:number[];authoritative:false;applied:false};
 export const api = {
+  serviceGrants: (wid:string,after?:string) => request<ServiceGrantPage>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants${after?"?after="+encodeURIComponent(after):""}`),
+  createServiceGrant: (wid:string,payload:ServiceGrantCreate) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants`,{method:"POST",body:JSON.stringify(payload)}),
+  revokeServiceGrant: (wid:string,id:string,version:number) => request<ServiceGrant>(`/workspaces/${encodeURIComponent(wid)}/identity/service-grants/${encodeURIComponent(id)}/revoke`,{method:"POST",body:JSON.stringify({expected_version:version})}),
+  managedMapping: (wid:string) => request<ManagedMappingConfig>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`),
+  activateManagedMapping: (wid:string,payload:unknown) => request<{version:number;enabled:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping`,{method:"PUT",body:JSON.stringify(payload)}),
+  managedMembers: (wid:string,after?:string) => request<ManagedMemberPage>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members${after?"?after="+encodeURIComponent(after):""}`),
+  changeManagedMemberBlock: (wid:string,pid:string,payload:{expected_version:number;blocked:boolean}) => request<{version:number;blocked:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members/${encodeURIComponent(pid)}`,{method:"PUT",body:JSON.stringify(payload)}),
+  identityMappingConfiguration: (wid:string) => request<{issuer:string;mode:"preview_only";managed_membership_enabled:false}>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`),
+  previewIdentityMapping: (wid:string,payload:unknown) => request<IdentityMappingPreviewResult>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`,{method:"POST",body:JSON.stringify(payload)}),
+  workSearch: (wid:string, query:string, cursors?:{tasks_after?:string;documents_after?:string}) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?${new URLSearchParams({q:query,...(cursors?.tasks_after?{tasks_after:cursors.tasks_after}:{}),...(cursors?.documents_after?{documents_after:cursors.documents_after}:{})})}`),
+  workDiscussion: (wid: string, tid: string, after?: string) => request<WorkDiscussionPage>(
+    `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion${after ? '?after=' + encodeURIComponent(after) : ''}`),
+  createWorkComment: (wid: string, tid: string, payload: WorkCommentPayload) => request<WorkDiscussionComment>(
+    `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion`, {method: 'POST', body: JSON.stringify(payload)}),
+  changeWorkComment: (wid: string, tid: string, cid: string, payload: WorkCommentPayload & {expected_version: number; tombstone?: boolean}) =>
+    request<WorkDiscussionComment>(`/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion/${encodeURIComponent(cid)}`,
+      {method: 'PUT', body: JSON.stringify(payload)}),
+
   goals: (wid:string,after?:string,includeArchived=false) => request<{items:Goal[];next_cursor:string|null}>(
     `/workspaces/${encodeURIComponent(wid)}/goals?include_archived=${includeArchived}${after?'&after='+encodeURIComponent(after):''}`),
   goal: (wid:string,gid:string) => request<Goal>(
@@ -825,9 +867,9 @@ export const api = {
     {method:'POST',body:JSON.stringify(referenceClaims(references.knowledge,references.memory))}),
   knowledgeImportJobs: (wid:string) => request<{items:KnowledgeImportJob[]}>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`),
-  queueKnowledgeImport: (wid:string,artifactId:string,requestId:string,title:string) => request<KnowledgeImportJob>(
+  queueKnowledgeImport: (wid:string,artifactId:string,requestId:string,title:string, replacement?: {target_source_id:string;expected_source_version:number}) => request<KnowledgeImportJob>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs`,{method:'POST',
-      body:JSON.stringify({artifact_id:artifactId,request_id:requestId,title})}),
+      body:JSON.stringify({artifact_id:artifactId,request_id:requestId,title,...replacement})}),
   cancelKnowledgeImport: (wid:string,jobId:string) => request<KnowledgeImportJob>(
     `/workspaces/${encodeURIComponent(wid)}/knowledge/import-jobs/${encodeURIComponent(jobId)}/cancel`,{method:'POST'}),
   verifyKnowledgeCitation: (wid:string,hit:KnowledgeHit) => request<{verified:true;source_id:string;revision:number;quote:string}>(
@@ -995,7 +1037,7 @@ export const api = {
       `/workspaces/${encodeURIComponent(wid)}/conversations${query.size ? '?' + query : ''}`);
   },
   conversation: (wid: string, cid: string) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}`),
-  createConversation: (wid: string, body: {request_id: string; title: string; agent_id: string | null; project_id?: string; checkout_id?: string}) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations`, {method:'POST', body:JSON.stringify(body)}),
+  createConversation: (wid: string, body: {request_id: string; title: string; agent_id: string | null; project_id?: string; checkout_id?: string; test_agent_version?:number}) => request<Conversation>(`/workspaces/${encodeURIComponent(wid)}/conversations`, {method:'POST', body:JSON.stringify(body)}),
   conversationMessages: (wid: string, cid: string, after?: number) => request<{items: ConversationMessage[]; next_cursor: number | null}>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages${after ? '?after=' + after : ''}`),
   createConversationMessage: (wid: string, cid: string, body: {request_id: string; content: string;attachments?:MessageAttachmentRef[]}) => request<ConversationMessage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/messages`, {method:'POST', body:JSON.stringify(body)}),
   agentModelPresets: (wid:string,aid:string) => request<{

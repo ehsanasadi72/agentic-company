@@ -75,3 +75,12 @@ Source commit `3c420c544d9d28a0ade1a49dec92d7505cf29d44` on `feat/m2-offline-del
 - Exercise two concurrent allowed advisory dispatches, third queued, terminal slot release, unknown/missing linked Run retaining a slot, simultaneous graph locks and independent Missions. Ensure every approved dependency remains required and contract-bound graph additions fail closed.
 - Review native role-template preview/setup, repeat application, changed profile/mapping, unauthorized operator and absence of implicit live model/authority provisioning.
 - Run M0/M1 acceptance against the exact integrated head, not an earlier branch. M2 still requires the implementation work listed in M2_IMPLEMENTATION_STATUS.md; do not close GATE-02 or mark a card accepted based only on integration.
+
+## Latest combined source checkpoint — a09022acd4c85be37da9b8aacf1ce8451574a85a
+
+Codex should use the current develop integration candidate from PR #55. Preserve prior evidence and record exact accepted commit/tree. In addition to earlier checks:
+
+- Validate stale QA generation, stale receipt/review, current-vs-historical projections across inbox/detail/criterion views and denial of review with stale proof.
+- Exercise criterion coverage, check identity, current approved contract, current actor/viewer authority and request replay. Verify old evidence cannot become current success after source changes.
+- Exercise delegation under changed contract, mismatched parent/child scope, non-inheritable Project link, depth limit, stale advisory receipt, and legacy unbound return digest compatibility. Verify interactions and advisory role column grants on PostgreSQL; no private document content read or authority write.
+- M2/M3 are incomplete. Do not mark accepted from this handoff. No tests/builds/deployment were run by implementation owner.

@@ -1,4 +1,4 @@
-export type Capabilities = {mode: string; role: string; edit: boolean; review: boolean; manage: boolean; operations: {method: string; route: string}[]};
+export type Capabilities = {mode: string; role: string; role_source?: "platform" | "manual" | "managed" | "local"; managed_fresh_for?: number | null; edit: boolean; review: boolean; manage: boolean; operations: {method: string; route: string}[]};
 const cache = new Map<string, Capabilities>();
 export function setAccess(id: string, data: Capabilities | null) { if (data) cache.set(id, data); else cache.delete(id); }
 export function clearAccess() { cache.clear(); }

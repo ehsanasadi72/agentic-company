@@ -116,6 +116,13 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
         owner=principal(request)
         with factory() as session:
             conv=conversation(session,workspace_id,conversation_id,owner)
+            if conv.test_agent_version is not None:
+                profile = session.get(AgentProfileRow, conv.agent_id, populate_existing=True)
+                if (not profile or not profile.enabled or profile.version != conv.test_agent_version or
+                        tool_grant_id or tool_grant_ids or model_preset != "default" or
+                        output_tokens is None or output_tokens > 256):
+                    return {"details_available": False, "execution_available": False, "ready": False,
+                            "setup_blocker": "AGENT_TEST_SCOPE_CHANGED"}
             security=request.app.state.security
             role=security.role(workspace_id,request.state.principal) if security.enabled else 'admin'
             admission=None

@@ -1,3 +1,4 @@
+import TaskDiscussion from './TaskDiscussion';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ActionButton, ActionForm } from './Access';
 import ActionReadiness from './ui/ActionReadiness';
@@ -180,6 +181,7 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
           </p>}
           {taskId && <TaskTags workspaceId={workspaceId} taskId={task.id} onChanged={onChanged}/>}
           <ManualTaskProgress workspaceId={workspaceId} task={task} onChanged={refreshAfterUpdate}/>
+          {taskId && <TaskDiscussion key={workspaceId + ':' + task.id} workspaceId={workspaceId} taskId={task.id}/>}
           {taskId && <ManualTaskRelationshipsPanel workspaceId={workspaceId} task={task}
             navigate={navigate} onChanged={refreshAfterUpdate}/>}
         </div>

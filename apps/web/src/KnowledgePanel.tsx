@@ -6,6 +6,7 @@ import {knowledgeSourcePath, workspacePath} from './routes';
 import MemoryPanel from './MemoryPanel';
 import KnowledgeImprovements from './KnowledgeImprovements';
 import {managedArtifactMedia} from './managedArtifactMedia';
+import {readContextVersion} from './pendingReads';
 
 const SafeMarkdown=lazy(()=>import('./ui/SafeMarkdown'));
 
@@ -38,7 +39,8 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   const [items,setItems]=useState<KnowledgeSource[]>([]);
   const [cursor,setCursor]=useState<string|null>(null);
   const [selected,setSelected]=useState<KnowledgeSource|null>(null);
-  const [editorMode,setEditorMode]=useState<'none'|'create'|'import'>('none');
+  const [editorMode,setEditorMode]=useState<'none'|'create'|'import'|'replace'>('none');
+  const [replacement,setReplacement]=useState<{id:string;title:string;version:number;visibility:'private'|'workspace';format:'text'|'markdown'}|null>(null);
   const [title,setTitle]=useState('');
   const [content,setContent]=useState('');
   const [draft,setDraft]=useState<{id:string; revision:number; text:string}|null>(null);
@@ -57,6 +59,7 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   const [importLoading,setImportLoading]=useState(false);
   const [cancelingImport,setCancelingImport]=useState<string|null>(null);
   const importTicket=useRef(0);
+  const importMutationTicket=useRef(0);
   const completedImports=useRef(new Set<string>());
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
@@ -79,6 +82,10 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   const listTicket=useRef(0);
   const detailTicket=useRef(0);
 
+  function resetImportDraft() {
+    setReplacement(null);setUploadFile(null);setUploadVisibility('private');setConfirmUploadShare(false);
+    uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();
+  }
   function clearSource(keepDraft=false) {
     detailTicket.current++;detailScope.current='';
     if (!keepDraft) setDraft(null);
@@ -126,13 +133,13 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
     return false;
   }
   useEffect(()=>{
-    setHits(null);setPreview(null);setQuery('');void load();
-    const reset=()=>{clearSource();searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
+    resetImportDraft();setEditorMode('none');setHits(null);setPreview(null);setQuery('');void load();
+    const reset=()=>{importMutationTicket.current++;setBusy(false);clearSource();resetImportDraft();setEditorMode('none');setTitle('');setContent('');setVisibility('private');searchTicket.current++;previewTicket.current++;importTicket.current++;setHits(null);setPreview(null);setImportJobs([]);
       setAccessRevision(value=>value+1);void load();};
     window.addEventListener('agentic_company:permissions-refresh',reset);
     window.addEventListener('agentic_company:session-expired',reset);
     return()=>{
-      listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;importTicket.current++;
+      listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;importTicket.current++;importMutationTicket.current++;
       window.removeEventListener('agentic_company:permissions-refresh',reset);
       window.removeEventListener('agentic_company:session-expired',reset);
     };
@@ -227,19 +234,30 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
   }
   async function importFile() {
     if(!uploadFile||busy||(uploadVisibility==='workspace'&&!confirmUploadShare))return;
+    if(editorMode==='replace'&&(!replacement||selected?.id!==replacement.id||selected.version!==replacement.version)){
+      setError('Source selection or version changed. Open the current source and prepare a new replacement.');return;
+    }
     const mediaType=managedArtifactMedia(uploadFile.name);
     if(!mediaType)return;
+    const ticket=++importMutationTicket.current;
+    const context=readContextVersion();
+    const uploadId=uploadKey.current, importId=importKey.current;
+    const target=editorMode==='replace'?replacement:null;
+    const current=()=>ticket===importMutationTicket.current&&context===readContextVersion();
     setBusy(true);setError('');
     try {
-      const artifact=await api.uploadArtifact(workspaceId,uploadFile,mediaType,uploadKey.current,uploadVisibility);
-      const job=await api.queueKnowledgeImport(workspaceId,artifact.id,importKey.current,uploadFile.name);
-      uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();setUploadFile(null);setConfirmUploadShare(false);
+      const artifact=await api.uploadArtifact(workspaceId,uploadFile,mediaType,uploadId,uploadVisibility);
+      if(!current())return;
+      const job=await api.queueKnowledgeImport(workspaceId,artifact.id,importId,target?.title??uploadFile.name,
+        target?{target_source_id:target.id,expected_source_version:target.version}:undefined);
+      if(!current())return;
+      resetImportDraft();
       setEditorMode('none');
       setImportJobs(items=>[job,...items.filter(item=>item.id!==job.id)]);
       setImportsOpen(true);
       await loadImports();
-    } catch(cause) {setError(cause instanceof Error?cause.message:'Could not import file');}
-    finally {setBusy(false);}
+    } catch(cause) {if(current())setError(cause instanceof Error?cause.message:'Could not import file');}
+    finally {if(ticket===importMutationTicket.current)setBusy(false);}
   }
   async function cancelImport(id:string) {
     if(cancelingImport)return;
@@ -294,14 +312,14 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
     {preview&&<div role="status" className="knowledge-preview"><p>Reference preview only. This text was not sent to a model.</p><pre className="knowledge-source-text">{preview.items[0].text}</pre></div>}
     {error && <p role="alert" className="knowledge-error">{error} Refresh the list before repeating an uncertain request.</p>}
     <div className="knowledge-toolbar"><div><h2>Sources</h2><p>Saved documents and their revision history.</p></div><div className="knowledge-toolbar-actions">
-      <ActionButton permission="edit" type="button" onClick={()=>setEditorMode(editorMode==='create'?'none':'create')}>＋ New source</ActionButton>
-      <ActionButton permission="edit" type="button" onClick={()=>setEditorMode(editorMode==='import'?'none':'import')}>Import file</ActionButton>
+      <ActionButton permission="edit" type="button" disabled={busy} onClick={()=>{resetImportDraft();setEditorMode(editorMode==='create'?'none':'create');}}>＋ New source</ActionButton>
+      <ActionButton permission="edit" type="button" disabled={busy} onClick={()=>{resetImportDraft();setEditorMode(editorMode==='import'?'none':'import');}}>Import file</ActionButton>
       <button type="button" onClick={()=>{
         void load();
         if(sourceId) void open(sourceId,revision,false);
       }} disabled={loading || busy}>Refresh</button>
     </div></div>
-    {editorMode!=='none'&&<div className="knowledge-editor"><div className="knowledge-editor-heading"><h4>{editorMode==='create'?'New source':'Import a file'}</h4><button type="button" onClick={()=>setEditorMode('none')} disabled={busy}>Cancel</button></div>
+    {editorMode!=='none'&&<div className="knowledge-editor"><div className="knowledge-editor-heading"><h4>{editorMode==='create'?'New source':editorMode==='replace'?'Replace source from file':'Import a file'}</h4><button type="button" onClick={()=>{resetImportDraft();setEditorMode('none');}} disabled={busy}>Cancel</button></div>
       {editorMode==='create'?<ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void create();}}>
         <label>Title<input required maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></label>
         <label>Format<select value={format} onChange={event=>setFormat(event.target.value as 'text'|'markdown')}><option value="text">Text</option><option value="markdown">Markdown</option></select></label>
@@ -309,13 +327,14 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
         <label className="knowledge-editor-text">Source text<textarea dir="auto" required maxLength={60000} value={content} onChange={event=>setContent(event.target.value)}/></label>
         <ActionButton permission="edit" type="submit" disabled={busy}>{busy?'Saving…':'Save source'}</ActionButton>
       </ActionForm>:<ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void importFile();}}>
-        <label className="knowledge-editor-file">File<input type="file" disabled={busy} accept=".txt,.md,.csv,.html,.htm,.pdf,text/plain,text/markdown,text/csv,text/html,application/pdf" onChange={event=>{
+        <label className="knowledge-editor-file">File<input type="file" key={editorMode+':'+(replacement?.id??'new')} disabled={busy} accept=".txt,.md,.csv,.html,.htm,.pdf,text/plain,text/markdown,text/csv,text/html,application/pdf" onChange={event=>{
           const file=event.target.files?.[0]??null;
           setUploadFile(file&&/\.(txt|md|csv|html|htm|pdf)$/i.test(file.name)?file:null);
           setError(file&&!/\.(txt|md|csv|html|htm|pdf)$/i.test(file.name)?'Choose a supported text or PDF file.':'');
           uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();
         }}/><small>TXT/Markdown up to 60 KB; CSV/HTML/text PDF up to 256 KB. Scanned PDFs need OCR.</small></label>
-        <label>Access<select value={uploadVisibility} disabled={busy} onChange={event=>{setUploadVisibility(event.target.value as 'private'|'workspace');setConfirmUploadShare(false);uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();}}><option value="private">Only me</option><option value="workspace">Workspace members</option></select></label>
+        {editorMode==='replace'&&replacement&&<p>Replace <strong dir="auto">{replacement.title}</strong> at source version {replacement.version}. The existing revision stays active until the new file is successfully parsed and committed.</p>}
+        <label>Access<select value={uploadVisibility} disabled={busy||editorMode==='replace'} onChange={event=>{setUploadVisibility(event.target.value as 'private'|'workspace');setConfirmUploadShare(false);uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();}}><option value="private">Only me</option><option value="workspace">Workspace members</option></select></label>
         {uploadVisibility==='workspace'&&<label className="knowledge-editor-confirm"><input type="checkbox" disabled={busy} checked={confirmUploadShare} onChange={event=>setConfirmUploadShare(event.target.checked)}/>I confirm the file and imported source will be visible to Workspace members.</label>}
         <ActionButton permission="edit" type="submit" disabled={busy||!uploadFile||uploadFile.size>(/\.(pdf|csv|html|htm)$/i.test(uploadFile.name)?256*1024:60000)||(uploadVisibility==='workspace'&&!confirmUploadShare)}>{busy?'Uploading…':'Upload and queue import'}</ActionButton>
       </ActionForm>}
@@ -332,9 +351,11 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
         {!importLoading&&!importJobs.length&&!importErrorText&&<p>No recent imports.</p>}
         <button type="button" disabled={importLoading||!!cancelingImport} onClick={()=>void loadImports()}>Refresh imports</button>
         <ul>{importJobs.map(job=><li key={job.id}>
-          <strong dir="auto">{job.title}</strong> · {job.state}
+          <strong dir="auto">{job.title}</strong> · {job.state==='processing'?'Running':job.state==='completed'?'Ready':job.state}
+          {job.target_source_id&&<span> · Replacement of source version {job.expected_source_version}</span>}
+          {job.result_revision&&<span> · Saved revision {job.result_revision}</span>}
           {job.state==='failed'&&<span> · {importError(job.error_code)}</span>}
-          {job.state==='completed'&&job.source_id&&<button type="button" onClick={()=>void open(job.source_id!)}>Open source</button>}
+          {job.state==='completed'&&job.source_id&&<button type="button" onClick={()=>void open(job.source_id!,job.result_revision??undefined)}>Open source</button>}
           {(job.state==='queued'||job.state==='processing')&&<ActionButton type="button" permission="edit"
             disabled={!!cancelingImport} onClick={()=>void cancelImport(job.id)}>Cancel import</ActionButton>}
         </li>)}</ul>
@@ -354,7 +375,12 @@ function KnowledgeSources({workspaceId, sourceId, revision, navigate}: Props) {
       </select></label></div>
       <div className="knowledge-source-actions"><button type="button" disabled={busy||selected.content_revision!==selected.current_revision} onClick={()=>void exportSource()}>Export JSON</button>
         {selected.owner_is_current_user&&access?.edit&&<details><summary>Source maintenance</summary><p>Rebuild search from the current saved text. Your document and unsaved draft stay intact.</p>
-          <ActionButton permission="edit" type="button" disabled={busy||selected.content_revision!==selected.current_revision} onClick={()=>void reindex()}>Rebuild search index</ActionButton></details>}
+          <ActionButton permission="edit" type="button" disabled={busy||selected.content_revision!==selected.current_revision} onClick={()=>void reindex()}>Rebuild search index</ActionButton>
+          <ActionButton permission="edit" type="button" disabled={busy||selected.content_revision!==selected.current_revision} onClick={()=>{
+            setReplacement({id:selected.id,title:selected.title,version:selected.version,visibility:selected.visibility,format:selected.format});
+            setUploadVisibility(selected.visibility);setUploadFile(null);setConfirmUploadShare(false);
+            uploadKey.current=crypto.randomUUID();importKey.current=crypto.randomUUID();setEditorMode('replace');
+          }}>Replace from file</ActionButton></details>}
       </div>
       {selected.content_revision!==selected.current_revision&&<p>Open the current revision to export or rebuild search.</p>}
       {sourceNotice&&<p role="status">{sourceNotice}</p>}

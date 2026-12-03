@@ -132,11 +132,12 @@ export default function SkillBuilderPanel({ workspaceId, onSkillsChange }: {
         <select value={selectedSlug} disabled={busy} onChange={e => { void select(e.target.value); }}>
           <option value="">Choose a Skill</option>
           {skills.map(s => <option key={s.slug} value={s.slug}>
-            {s.slug} · v{s.latest_version} {s.active ? '(active)' : '(inactive)'}
+            {s.slug} · latest v{s.latest_version} {s.active ? ' · active v'+(s.active_version??'?') : ' · inactive'}
           </option>)}
         </select>
       </label>
       {selected && <>
+        <p>Latest revision v{selected.latest_version}. {selected.active ? "Active revision v"+(selected.active_version??"unknown")+" is the current guidance." : "No active guidance."} Reviewing a revision does not activate it or certify native behavior.</p>
         <label>Revision
           <select aria-label="Skill revision" value={selectedRev} disabled={busy}
             onChange={e => setSelectedRev(e.target.value)}>

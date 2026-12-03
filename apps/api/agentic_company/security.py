@@ -20,16 +20,21 @@ from starlette.concurrency import run_in_threadpool
 from agentic_company.db import WorkspaceRow
 from agentic_company.authorized_routes import ROLES, WORKSPACE_ROUTE_POLICY, workspace_route_key
 from agentic_company.oidc import InvalidIdentity, OIDCProvider, OIDCUnavailable, SecuritySettings
+from agentic_company.oidc_backchannel import PATH as BACKCHANNEL_PATH, login_session_binding, register_backchannel_logout
 from agentic_company.security_models import (LoginFlowRow, SecurityAuditRow, SecurityRateRow,
                                       SessionRow, WorkspaceMemberRow)
 from agentic_company.security_logging import install_access_log_filter
+from agentic_company.managed_identity import (managed_workspace_ids, reconcile_verified_login,
+    register_managed_identity_routes, block_managed_membership)
+from agentic_company.managed_identity_models import ManagedMembershipRow
+from agentic_company.service_identity import authenticate_service_request, register_service_identity_routes
 from agentic_company.workspace_invitations import (ACCEPT_ROUTE, invalidate_member_invitations,
     lock_membership_workspace, register_workspace_invitations, require_membership_admin)
 
 SESSION_COOKIE = "__Host-agentic_company_session"
 FLOW_COOKIE = "__Host-agentic_company_login"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback"}
+PUBLIC_PATHS = {"/api/health", "/api/auth/session", "/api/auth/login", "/api/auth/callback", BACKCHANNEL_PATH}
 BROWSER_SESSION_PATHS = {"/api/auth/sessions", "/api/auth/sessions/{session_id}"}
 BROWSER_SESSION_PAGE_SIZE = 25
 AUDIT_ACTION_PATTERN = r"^[a-z][a-z0-9_]*$"
@@ -199,6 +204,9 @@ class Security:
                 raise HTTPException(503, "Identity provider unavailable") from None
             except InvalidIdentity:
                 raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"}) from None
+            if (claims.get("agentic_principal_type") == "service" or
+                    (self.settings.service_audience and claims.get("azp") != self.settings.client_id)):
+                raise HTTPException(401, "Human API requires a human-client token")
             return Principal(principal_id(self.settings.issuer, claims["sub"]), claims["sub"],
                              str(claims.get("name", claims["sub"]))[:120])
         if raw_session:
@@ -206,7 +214,9 @@ class Security:
                 raise HTTPException(401, "Invalid session")
             with self.factory() as session:
                 row = session.get(SessionRow, digest(raw_session))
-                if not row or row.expires_at <= int(time.time()) or row.issuer != self.settings.issuer:
+                if (not row or row.expires_at <= int(time.time()) or row.issuer != self.settings.issuer or
+                        (self.settings.backchannel_logout and
+                         (row.provider_sid_sha256 is None or row.identity_issued_at is None))):
                     raise HTTPException(401, "Session expired")
                 return Principal(principal_id(row.issuer, row.subject), row.subject, row.display_name,
                                  row.csrf_token, row.token_hash)
@@ -221,14 +231,27 @@ class Security:
                 or not secrets.compare_digest(token, who.csrf_token)):
             raise HTTPException(403, "Invalid CSRF token or origin")
 
-    def role(self, workspace_id: str, who: Principal) -> str | None:
+    def role_source(self, workspace_id: str, who: Principal) -> tuple[str | None, str | None]:
         if self.is_platform_admin(who):
-            return "admin"
+            return "admin", "platform"
         with self.factory() as session:
             member = session.get(WorkspaceMemberRow, (workspace_id, who.id))
-            return member.role if member else None
+            if member:
+                return member.role, "manual"
+            if who.session_hash and session.scalar(managed_workspace_ids(self.settings.issuer, who).where(
+                    WorkspaceRow.id == workspace_id)):
+                return "viewer", "managed"
+        return None, None
+
+    def role(self, workspace_id: str, who: Principal) -> str | None:
+        return self.role_source(workspace_id, who)[0]
 
     def authorize(self, request: Request) -> None:
+        if request.scope["route"].path.startswith("/api/service/"):
+            who = authenticate_service_request(self, request)
+            self.rate_limit(who.id, "service-read", 120)
+            request.state.service_principal = who
+            return
         if not self.enabled:
             route = request.scope["route"].path
             if route.startswith("/api/workspaces/") and not allowed("admin", request.method, route):
@@ -247,7 +270,8 @@ class Security:
             route = request.scope["route"].path
             wid = request.path_params.get("workspace_id") or request.path_params.get("wid")
             if wid:
-                if not allowed(self.role(wid, who), request.method, route):
+                role, source = self.role_source(wid, who)
+                if (source == "managed" and request.method != "GET") or not allowed(role, request.method, route):
                     raise HTTPException(403, "Workspace permission denied")
             elif route == "/api/workspaces":
                 if request.method not in SAFE_METHODS and not self.is_platform_admin(who):
@@ -272,8 +296,9 @@ class Security:
     def visible_workspaces(self, statement, who: Principal | None):
         if not self.enabled or self.is_platform_admin(who):
             return statement
-        return statement.where(WorkspaceRow.id.in_(
-            select(WorkspaceMemberRow.workspace_id).where(WorkspaceMemberRow.principal_id == who.id)))
+        manual = select(WorkspaceMemberRow.workspace_id).where(WorkspaceMemberRow.principal_id == who.id)
+        managed = managed_workspace_ids(self.settings.issuer, who)
+        return statement.where(or_(WorkspaceRow.id.in_(manual), WorkspaceRow.id.in_(managed)))
 
     def authorize_git_profile(self, request: Request, profile: str | None) -> None:
         # Profiles are host/path scoped, not workspace scoped. Only the global
@@ -294,6 +319,11 @@ class Security:
 
     def register(self, app: FastAPI) -> None:
         register_workspace_invitations(app, self)
+        from agentic_company.identity_mapping_preview import register_identity_mapping_preview
+        register_identity_mapping_preview(app)
+        register_managed_identity_routes(app, self)
+        register_service_identity_routes(app, self)
+        register_backchannel_logout(app, self)
 
         @app.middleware("http")
         async def security_headers(request, call_next):
@@ -378,6 +408,8 @@ class Security:
                 tokens = self.provider.exchange(code, flow.verifier)
                 claims = self.provider.verify(tokens.get("id_token", ""), audience=self.settings.client_id,
                                               nonce=flow.nonce)
+                if claims.get("agentic_principal_type") == "service":
+                    raise InvalidIdentity()
             except OIDCUnavailable:
                 self.audit(request, "login_failed", 503)
                 raise HTTPException(503, "Identity provider unavailable") from None
@@ -391,12 +423,16 @@ class Security:
                 raise HTTPException(401, "Expired identity response")
             name = str(claims.get("name", claims["sub"]))[:120]
             with self.factory() as session:
+                sid_hash, issued_at = login_session_binding(session, self.settings, claims)
                 previous = request.cookies.get(SESSION_COOKIE)
                 if previous:
                     session.execute(delete(SessionRow).where(SessionRow.token_hash == digest(previous)))
                 session.add(SessionRow(token_hash=digest(token), issuer=self.settings.issuer,
                                        subject=claims["sub"], display_name=name, csrf_token=csrf,
-                                       created_at=now, expires_at=expires))
+                                       created_at=now, expires_at=expires,
+                                       provider_sid_sha256=sid_hash, identity_issued_at=issued_at))
+                reconcile_verified_login(session, self.settings.issuer,
+                    principal_id(self.settings.issuer, claims["sub"]), digest(token), claims, now)
                 session.commit()
             request.state.principal = Principal(principal_id(self.settings.issuer, claims["sub"]), claims["sub"], name)
             self.audit(request, "login_succeeded", 302)
@@ -459,11 +495,22 @@ class Security:
             with self.factory() as session:
                 if session.get(WorkspaceRow, workspace_id) is None:
                     raise HTTPException(404, "Workspace not found")
-            role = self.role(workspace_id, request.state.principal) if self.enabled else "admin"
+            role, source = self.role_source(workspace_id, request.state.principal) if self.enabled else ("admin", "local")
             operations = [{"method": method, "route": route.path} for route in app.routes
                 if getattr(route, "path", "").startswith(("/api/workspaces/{workspace_id}", "/api/workspaces/{wid}"))
-                for method in sorted(getattr(route, "methods", set())) if allowed(role, method, route.path)]
-            return {"mode": self.settings.mode, "role": role, "operations": operations,
+                for method in sorted(getattr(route, "methods", set())) if allowed(role, method, route.path)
+                and (source != "managed" or method == "GET")]
+            freshness = None
+            if source == "managed":
+                now = int(time.time())
+                with self.factory() as session:
+                    expiry = session.scalar(managed_workspace_ids(self.settings.issuer, request.state.principal, now)
+                        .where(WorkspaceRow.id == workspace_id)
+                        .with_only_columns(ManagedMembershipRow.expires_at, maintain_column_froms=True))
+                if expiry is None or expiry <= now:
+                    raise HTTPException(403, "Managed access expired; sign in again")
+                freshness = expiry - now
+            return {"mode": self.settings.mode, "role": role, "role_source": source, "managed_fresh_for": freshness, "operations": operations,
                 "edit": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions"),
                 "review": allowed(role, "POST", "/api/workspaces/{workspace_id}/missions/{mission_id}/approve"),
                 "manage": allowed(role, "POST", "/api/workspaces/{workspace_id}/organization/agents")}
@@ -505,6 +552,7 @@ class Security:
                 lock_membership_workspace(session, workspace_id, active=False)
                 require_membership_admin(session, self, workspace_id, request)
                 invalidate_member_invitations(session, workspace_id, member_id, issuer=True)
+                block_managed_membership(session, workspace_id, member_id, request.state.principal.id)
                 session.execute(delete(WorkspaceMemberRow).where(
                     WorkspaceMemberRow.workspace_id == workspace_id, WorkspaceMemberRow.principal_id == member_id))
                 session.commit()

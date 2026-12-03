@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-03 — M2/M3 combined development checkpoint
+
+- Recheck current functional QA proof in Work, criterion and review paths; preserve recorded historical outcomes without reporting current success.
+- Bind advisory child delegation to current approved contract, inheritable Project scope, depth and exact return proof; narrow worker metadata grants.
+- Add opt-in signed OIDC back-channel logout, provider session bindings and durable anti-resurrection fences (0117); default disabled.
+- Combine M2 and M3 source histories without rewriting refs. Refresh README, both roadmaps, both ledgers and Codex handoffs. M2/M3 are not complete; no new tests/build/deploy/acceptance.
+
+## 2026-12-03 — M3 draft identity and discovery checkpoint
+
+- Reviewed managed Viewer mapping and verified-login lease reconciliation (0115), bounded expiry, explicit revocation and Settings controls.
+- Separate audience-bound service identities and versioned metadata read grants (0116), grant administration, audit and non-issuing credential-intent revalidation.
+- Scope-first Work search, independent cursor pages, discussion authorization guards and import-session fencing.
+- 17/19 M3 cards in progress; 0 accepted. Privileged managed roles, full revocation/refresh, native workload broker and remaining UX are open. Draft only; no test/build/deploy/CI or acceptance run.
+
+## Unreleased — M3 development checkpoint
+
+- Add human Task discussion with append-only revisions, exact membership checks and shared-artifact references (0112), with manual and Mission Task UI.
+- Add retrieval benchmark v2, version-bound file replacement and bounded import capacity (0113), scoped Work discovery and safer source drafts.
+- Add private one-shot Agent Studio test sessions (0114), version/quote checks, team/settings/skill/memory UX improvements.
+- Add admin-only, non-authoritative identity mapping preview and optional isolated Keycloak fixture. Authoritative reconciliation, revocation and workload identity remain open.
+- Draft PR #55 targets develop; 15/19 M3 cards in progress, zero accepted. No tests/build/deployment/acceptance performed by the implementation owner.
+
 ## Unreleased — M0–M2 development integration
 
 - Reconcile native continuation ORM mappings with migration 0110 and the model profile capability default with migration 0111; keep worker model presets read-only and grant only required stop/receipt update columns.

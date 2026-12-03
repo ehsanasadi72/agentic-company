@@ -19,6 +19,9 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/tasks/{}/discussion"): "read",
+    ("POST", "/api/workspaces/{}/tasks/{}/discussion"): "edit",
+    ("PUT", "/api/workspaces/{}/tasks/{}/discussion/{}"): "edit",
     ("GET", "/api/workspaces/{}/action-readiness"): "read",
     ("GET", "/api/workspaces/{}/deliveries"): "read",
     ("GET", "/api/workspaces/{}/projects/{}/execution"): "edit",
@@ -86,6 +89,16 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/goals/{}/schedule"): "read",
     ("GET", "/api/workspaces/{}/goals/{}/schedule/check-ins"): "read",
     ("GET", "/api/workspaces/{}/work-inbox"): "read",
+    ("GET", "/api/workspaces/{}/work-search"): "read",
+    ("GET", "/api/workspaces/{}/identity/mapping-preview"): "admin",
+    ("POST", "/api/workspaces/{}/identity/mapping-preview"): "admin",
+    ("GET", "/api/workspaces/{}/identity/managed-mapping"): "admin",
+    ("GET", "/api/workspaces/{}/identity/service-grants"): "admin",
+    ("POST", "/api/workspaces/{}/identity/service-grants"): "admin",
+    ("POST", "/api/workspaces/{}/identity/service-grants/{}/revoke"): "admin",
+    ("PUT", "/api/workspaces/{}/identity/managed-mapping"): "admin",
+    ("GET", "/api/workspaces/{}/identity/managed-mapping/members"): "admin",
+    ("PUT", "/api/workspaces/{}/identity/managed-mapping/members/{}"): "admin",
     ("PUT", "/api/workspaces/{}/work-inbox/{}/attention-read"): "read",
     ("GET", "/api/workspaces/{}/work-tags"): "read",
     ("GET", "/api/workspaces/{}/work-inbox/{}/tags"): "read",

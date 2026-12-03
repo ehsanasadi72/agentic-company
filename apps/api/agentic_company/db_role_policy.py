@@ -126,8 +126,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants"),
 }
 
 
@@ -167,6 +167,16 @@ def _check_advisory_bridge(cursor, *, model_worker: bool) -> None:
             raise RuntimeError("Database role privileges do not match process policy")
 
 
+def _check_delegation_project_metadata(cursor):
+    for table, identifier in (("project_mission_links", "mission_id"), ("project_task_links", "task_id")):
+        _table_privileges(cursor, (table,), "SELECT", allowed=False)
+        _column_privileges(cursor, table, "SELECT", {
+            "workspace_id": True, identifier: True, "project_id": True, "created_at": False,
+        })
+        for permission in ("INSERT", "UPDATE", "DELETE"):
+            _table_privileges(cursor, (table,), permission, allowed=False)
+
+
 def check_process_role_privileges(cursor, role: str) -> None:
     """Call after current_user matches role; never print credentials or table data."""
     if role not in {"agentic_company_api", "agentic_company_model_worker", "agentic_company_executor", "agentic_company_git_worker", "agentic_company_qa_worker", "agentic_company_snapshot_worker", *TASK_ROLE_POLICIES, *MODEL_WORKFLOW_ROLES}:
@@ -194,6 +204,10 @@ def check_process_role_privileges(cursor, role: str) -> None:
             "artifact_size_bytes": True, "created_at": True, "artifact_archive": False,
         })
         _column_privileges(cursor, "task_qa_jobs", "UPDATE", {"state": True, "version": True, "receipt_run_id": False})
+        _column_privileges(cursor, "identity_service_grants", "UPDATE", {"enabled": True, "version": True,
+            "issuer": False, "client_id": False, "subject": False, "operation": False, "audience": False,
+            "expires_at": False, "project_id": False, "task_id": False,
+            "request_id": False, "request_sha256": False})
         cursor.execute("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public'")
         for (sequence,) in cursor.fetchall():
             cursor.execute("SELECT has_sequence_privilege(current_user, %s, 'USAGE')", (sequence,))
@@ -202,7 +216,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
         return
     # Invitation tokens and identity transitions are API-only data.
     for permission in ("SELECT", "INSERT", "UPDATE", "DELETE"):
-        _table_privileges(cursor, ("security_workspace_invitations",), permission, allowed=False)
+        _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions",
+            "identity_policy_revisions", "identity_observations", "identity_managed_memberships",
+            "identity_managed_blocks", "identity_service_grants", "identity_provider_logout_fences"), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)
@@ -323,7 +339,7 @@ def check_process_role_privileges(cursor, role: str) -> None:
             _table_privileges(cursor, tables, permission, allowed=True)
         for permission, tables in forbidden.items():
             _table_privileges(cursor, tables, permission, allowed=False)
-        if role == "agentic_company_dispatcher":
+        if role in {"agentic_company_dispatcher", "agentic_company_interactions"}:
             _table_privileges(cursor, ("mission_contract_revisions",), "SELECT", allowed=False)
             _column_privileges(cursor, "mission_contract_revisions", "SELECT", {
                 **dict.fromkeys(("workspace_id", "mission_id", "revision", "state",
@@ -332,6 +348,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
             })
             for permission in ("INSERT", "UPDATE", "DELETE"):
                 _table_privileges(cursor, ("mission_contract_revisions",), permission, allowed=False)
+        if role == "agentic_company_interactions":
+            _check_delegation_project_metadata(cursor)
         if role == "agentic_company_task_coordinator":
             for table, column, permission, allowed in (
                 ("goal_schedules", "next_due_at", "UPDATE", True),
@@ -379,6 +397,15 @@ def check_process_role_privileges(cursor, role: str) -> None:
                                        "model_runs", "model_budget_reservations"), "SELECT", allowed=False)
             _table_privileges(cursor, ("mission_plan_model_outcomes",), "UPDATE", allowed=False)
         if role == "agentic_company_advisory_worker":
+            _check_delegation_project_metadata(cursor)
+            _table_privileges(cursor, ("mission_contract_revisions",), "SELECT", allowed=False)
+            _column_privileges(cursor, "mission_contract_revisions", "SELECT", {
+                **dict.fromkeys(("workspace_id", "mission_id", "revision", "state",
+                                "source_plan_sha256", "contract_sha256"), True),
+                **dict.fromkeys(("original_request", "contract_json", "coverage_json"), False),
+            })
+            for permission in ("INSERT", "UPDATE", "DELETE"):
+                _table_privileges(cursor, ("mission_contract_revisions",), permission, allowed=False)
             _check_advisory_bridge(cursor, model_worker=False)
             _table_privileges(cursor, ("model_runs", "model_budgets", "model_budget_reservations"), "SELECT", allowed=False)
         if role == "agentic_company_patch_model_worker":

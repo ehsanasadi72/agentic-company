@@ -290,7 +290,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 raise HTTPException(409, "Native response text is not valid UTF-8") from None
             if (response_sha256 != payload.expected_response_sha256 or
                     not conversation or conversation.workspace_id != workspace_id or
-                    conversation.owner_principal_id != actor or not run or run.workspace_id != workspace_id or
+                    conversation.owner_principal_id != actor or conversation.test_agent_version is not None or
+                    not run or run.workspace_id != workspace_id or
                     run.state != "completed" or not reservation or reservation.workspace_id != workspace_id or
                     reservation.state != "settled"):
                 raise HTTPException(409, "A completed, settled native response with the exact hash is required")

@@ -47,7 +47,7 @@ def register_conversation_task_origin_routes(app: FastAPI, factory: sessionmaker
         with factory() as session:
             owned_conversation = select(ConversationRow.id).where(
                 ConversationRow.id == cid, ConversationRow.workspace_id == workspace_id,
-                ConversationRow.owner_principal_id == actor).exists()
+                ConversationRow.owner_principal_id == actor, ConversationRow.test_agent_version.is_(None)).exists()
             # A write lock serializes saves of the same reply on PostgreSQL and SQLite.
             turn = session.scalar(update(ConversationTurnRow).where(
                 ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,

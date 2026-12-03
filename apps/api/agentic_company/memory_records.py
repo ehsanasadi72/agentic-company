@@ -89,6 +89,8 @@ def _source_hash(session: Session, workspace_id: str, actor: str, turn_id: UUID 
     if (not turn or turn.workspace_id != workspace_id or not conversation or
             conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
         raise HTTPException(404, "Source reply not found")
+    if conversation.test_agent_version is not None:
+        raise HTTPException(409, "Synthetic Agent test replies cannot become Workspace memory")
     if visible_project_scope(session, workspace_id, conversation.id):
         raise HTTPException(409, "This Project reply cannot be saved as Workspace memory")
     run = session.get(ModelRunRow, turn.run_id) if turn.run_id else None

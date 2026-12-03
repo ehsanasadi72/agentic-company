@@ -27,7 +27,7 @@ function memoryBasis(basis:MemoryRecord['confidence_basis']) {
 }
 
 function memoryKind(kind:MemoryRecord['kind']) {
-  return kind==='conversation_summary'?'Conversation summary':kind;
+  return kind==='conversation_summary'?'Conversation summary':kind==='fact'?'Recorded fact':kind==='preference'?'Preference':kind;
 }
 
 export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
@@ -81,8 +81,10 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       setAttemptedRevision(false);revisionKey.current=crypto.randomUUID();setError('');}
     catch(cause){if(ticket===detailTicket.current){setSelected(null);setError(cause instanceof Error?cause.message:'Could not open memory');}}
   }
-  useEffect(()=>{setItems([]);setSelected(null);setLoading(true);setHits(null);setPreview(null);setQuery('');void load();
-    return()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;};},[workspaceId]);
+  useEffect(()=>{const clear=()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);setQuery('');setContent('');setRevisionText('');setConfirmed(false);setCreating(false);setLoading(false);setSearching(false);};
+    clear();void load();
+    window.addEventListener('agentic_company:permissions-refresh',clear);window.addEventListener('agentic_company:session-expired',clear);
+    return()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;window.removeEventListener('agentic_company:permissions-refresh',clear);window.removeEventListener('agentic_company:session-expired',clear);};},[workspaceId]);
 
   async function search(){
     const ticket=++searchTicket.current;previewTicket.current++;setSearching(true);setSearchError('');setHits(null);setPreview(null);

@@ -15,6 +15,7 @@ from agentic_company.project_scope import (ProjectScopeError, require_project_ch
                                     require_project_member, visible_project_scope)
 from agentic_company.project_scope_models import ProjectConversationRow, ProjectExecutorRow
 from agentic_company.security import request_principal as principal
+from agentic_company.agent_test_policy import AGENT_TEST_PROMPT
 
 
 class ConversationCreate(BaseModel):
@@ -24,6 +25,7 @@ class ConversationCreate(BaseModel):
     agent_id: UUID | None = None
     project_id: UUID | None = None
     checkout_id: UUID | None = None
+    test_agent_version: int | None = Field(default=None, ge=1, strict=True)
 
     @field_validator("title")
     @classmethod
@@ -72,7 +74,8 @@ def valid_text(value):
 def conversation_view(row, scope=None):
     result = {"id": row.id, "workspace_id": row.workspace_id, "title": row.title,
             "agent_id": row.agent_id, "visibility": "private", "response_available": False,
-            "created_at": row.created_at, "assistant_mode": row.assistant_mode}
+            "created_at": row.created_at, "assistant_mode": row.assistant_mode,
+              "test_agent_version": row.test_agent_version}
     if scope:
         result.update(project_id=scope.project_id, checkout_id=scope.checkout_id,
                       checkout_revision_sha=scope.checkout_revision_sha)
@@ -196,6 +199,8 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
         agent = str(payload.agent_id) if payload.agent_id else None
         project_id = str(payload.project_id) if payload.project_id else None
         checkout_id = str(payload.checkout_id) if payload.checkout_id else None
+        if payload.test_agent_version is not None and (not agent or project_id or checkout_id):
+            raise HTTPException(422, "Agent test sessions require one Agent and no Project or checkout")
         if checkout_id and not project_id:
             raise HTTPException(422, "A checkout requires a Project")
         with factory() as session:
@@ -213,17 +218,21 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
                 if row:
                     scope = visible_project_scope(session, workspace_id, row.id)
                     if (row.title, row.agent_id, scope.project_id if scope else None,
-                            scope.checkout_id if scope else None, scope.checkout_version if scope else None) != (
-                            payload.title, agent, project_id, checkout_id, target.version if target else None):
+                            scope.checkout_id if scope else None, scope.checkout_version if scope else None, row.test_agent_version) != (
+                            payload.title, agent, project_id, checkout_id, target.version if target else None,
+                            payload.test_agent_version):
                         raise HTTPException(409, "Request ID already used for another conversation")
                     return conversation_view(row, scope)
             replay = existing()
             if replay:
                 return replay
             if agent:
-                agent_or_409(session, workspace_id, agent)
+                profile = agent_or_409(session, workspace_id, agent)
+                if payload.test_agent_version is not None and profile.version != payload.test_agent_version:
+                    raise HTTPException(409, "Agent profile changed; refresh configuration")
             row = ConversationRow(workspace_id=workspace_id, owner_principal_id=owner,
-                request_key=str(payload.request_id), title=payload.title, agent_id=agent)
+                request_key=str(payload.request_id), title=payload.title, agent_id=agent,
+                test_agent_version=payload.test_agent_version)
             session.add(row)
             try:
                 scope = None
@@ -291,13 +300,20 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
             row = existing()
             if row:
                 return message_views(session, workspace_id, owner, [row])[0]
+            if conversation.test_agent_version is not None and (attachments or payload.content != AGENT_TEST_PROMPT):
+                raise HTTPException(422, "Agent test accepts only the fixed synthetic prompt without attachments")
             validate_private_attachments(session, workspace_id, owner, payload.attachments)
             sequence = session.scalar(update(ConversationRow).where(
                 ConversationRow.id == conversation_id, ConversationRow.workspace_id == workspace_id,
-                ConversationRow.owner_principal_id == owner).values(next_sequence=ConversationRow.next_sequence + 1)
+                ConversationRow.owner_principal_id == owner,
+                or_(ConversationRow.test_agent_version.is_(None), ConversationRow.next_sequence == 1)
+                ).values(next_sequence=ConversationRow.next_sequence + 1)
                 .returning(ConversationRow.next_sequence))
             if sequence is None:
-                raise HTTPException(404, "Conversation not found")
+                row = existing()
+                if row:
+                    return message_views(session, workspace_id, owner, [row])[0]
+                raise HTTPException(409, "Conversation unavailable or single-message test already prepared")
             row = ConversationMessageRow(workspace_id=workspace_id, conversation_id=conversation_id,
                 request_key=str(payload.request_id), sequence=sequence - 1,
                 author_principal_id=owner, content=payload.content, attachments_json=attachments)

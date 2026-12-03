@@ -1,0 +1,37 @@
+# Disposable private identity compatibility environment; never production.
+# Supply an explicitly reviewed Keycloak image digest and owner-only external files.
+services:
+  keycloak-fixture:
+    image: ${KEYCLOAK_FIXTURE_IMAGE:?set reviewed quay.io/keycloak/keycloak image digest}
+    command: ["start", "--import-realm"]
+    env_file:
+      - ${KEYCLOAK_FIXTURE_ENV_FILE:?owner-only disposable bootstrap environment}
+    environment:
+      KC_HOSTNAME: ${KEYCLOAK_FIXTURE_ORIGIN:?exact HTTPS identity origin}
+      KC_HTTP_ENABLED: "false"
+      KC_HTTPS_CERTIFICATE_FILE: /run/identity-fixture/tls.crt
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /run/identity-fixture/tls.key
+      KC_DB: dev-file
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_FIXTURE_PORT:-8443}:8443"
+    volumes:
+      - type: bind
+        source: ${KEYCLOAK_FIXTURE_REALM_FILE:?generated disposable realm outside Git}
+        target: /opt/keycloak/data/import/agentic-company-fixture-realm.json
+        read_only: true
+      - type: bind
+        source: ${KEYCLOAK_FIXTURE_TLS_CERT:?trusted disposable TLS certificate}
+        target: /run/identity-fixture/tls.crt
+        read_only: true
+      - type: bind
+        source: ${KEYCLOAK_FIXTURE_TLS_KEY:?private disposable TLS key}
+        target: /run/identity-fixture/tls.key
+        read_only: true
+      - keycloak_fixture_data:/opt/keycloak/data
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1536m
+volumes:
+  keycloak_fixture_data: {}

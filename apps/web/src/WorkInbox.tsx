@@ -1,3 +1,4 @@
+import WorkSearch from './WorkSearch';
 import { useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { api, ApiError, type OrgAgent, type Project, type WorkInboxFilters, type WorkInboxItem, type WorkInboxSummary } from './api';
 import { manualTaskPath, newManualTaskPath, workspacePath } from './routes';
@@ -395,6 +396,7 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
         {!attentionOnly && <ActionButton permission="edit" type="button" className="ux-button ux-button-primary work-inbox-new" onClick={() => navigate(newManualTaskPath(workspaceId))}><Icon name="add" size={16}/>New task</ActionButton>}
       </div>
     </div>
+    {!attentionOnly && <WorkSearch key={cacheKey} workspaceId={workspaceId} identityId={identityId}/>}
     {!attentionOnly && <form className="work-inbox-filters" onSubmit={event => {
       event.preventDefault();
       const applied = normalizeWorkFilters(draft);

@@ -93,21 +93,21 @@
     },
     "A-08": {
       "status": "in_progress",
-      "branch": "feat/m2-complete-development",
-      "pr": null,
-      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "branch": "feat/m2-evidence-integrity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "bc8f537e3ec460c2f04a47e67e0785cfeda6719b",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implemented criterion-linked evidence records with authoritative verification for Task reports, artifacts, static QA, independently reviewed functional QA, settled model runs and accepted document reviews. Reports and byte availability do not become PASS; only qualifying reviewed evidence satisfies a criterion. Full lifecycle and revocation evidence remains pending."
+      "notes": "Partial: criterion evidence requires approved check identity, mapped Task coverage and current contract generation; current trusted functional QA and viewer access are rechecked, and replay/revision bindings tightened. Full lifecycle and revocation evidence pending."
     },
     "A-10": {
       "status": "in_progress",
-      "branch": "feat/m2-complete-development",
-      "pr": null,
-      "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
+      "branch": "feat/m2-evidence-integrity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "bc8f537e3ec460c2f04a47e67e0785cfeda6719b",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implemented exact-hash immutable document review history with separate reviewer role, optimistic version fencing, and OIDC author/self-approval separation. Full independent rework and cross-surface review evidence remains pending."
+      "notes": "Partial: exact document review evidence now rechecks latest content hash, revision and independent reviewer, plus current contract and criterion mapping. Existing immutable history preserved; full independent rework and cross-surface review acceptance pending."
     },
     "A-06": {
       "status": "not_started",
@@ -144,6 +144,42 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+    },
+    "E-IDN-01": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Optional isolated Keycloak fixture generator, compose and compatibility matrix. Requires explicitly selected digest and real OIDC evidence; no fixture was launched."
+    },
+    "E-IDN-02": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Exact issuer and reviewed mapping revision/digest, verified login claim reconciliation, deterministic deny/conflict/missing-family failure, separate manual grants, managed Viewer-only authorization and administration. Managed editor/reviewer/admin and Worker authority remain deliberately disabled."
+    },
+    "E-IDN-03": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "920a03835d6614ecaacff632076914bde9dcf3b4",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial: managed Viewer leases, explicit revocation and UI expiry retained. Opt-in OIDC signed back-channel logout verifies issuer, client audience, event, bounded iat/jti and sid/sub, serializes login/logout with durable fences, removes matching browser sessions and managed leases. Migration 0117. Directory refresh, privileged roles, queued/stream/workload revocation and live IdP evidence remain open."
+    },
+    "E-IDN-04": {
+      "status": "in_progress",
+      "branch": "feat/m3-team-identity",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
+      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Separate optional service audience, signed service marker and exact client/subject; 300-second max token lifetime; explicit expiring versioned read grant, replay-safe administration/revocation, resource-scoped metadata endpoints, audited reads, current issuer/audience/scope revalidation and non-issuing credential-intent authority. No downstream token minting/exchange or native Worker execution integration."
     }
   }
 }

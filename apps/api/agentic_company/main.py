@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from agentic_company.catalog import BLUEPRINTS, BY_ID, Blueprint
 from agentic_company.release import API_VERSION
 from agentic_company.db import Base, RepositorySourceRow, RepositoryCheckoutRow, GitWorktreeRow, WorkspaceRow, make_session_factory
+from agentic_company import work_discussion_models  # noqa: F401
 from agentic_company.repositories import SourceCreate, SourceRead, repo_name
 from agentic_company.git_probe import UntrustedRemote, probe_https_remote
 from agentic_company.knowledge_import_jobs import register_knowledge_import_routes, run_knowledge_imports
@@ -267,6 +268,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_task_routes(app, factory)
     from agentic_company.manual_tasks import register_manual_task_routes
     register_manual_task_routes(app, factory)
+    from agentic_company.work_discussion import register_work_discussion_routes
+    register_work_discussion_routes(app, factory)
     from agentic_company.manual_task_relationships import register_manual_task_relationship_routes
     register_manual_task_relationship_routes(app, factory)
     from agentic_company.manual_task_progress import register_manual_task_progress_routes
@@ -332,6 +335,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_action_readiness_routes(app, factory)
     from agentic_company.task_inbox import register_task_inbox_routes
     register_task_inbox_routes(app, factory)
+    from agentic_company.work_search import register_work_search_routes
+    register_work_search_routes(app, factory)
     register_skill_routes(app, factory)
     from agentic_company.skill_improvements import register_skill_improvement_routes
     register_skill_improvement_routes(app, factory)
