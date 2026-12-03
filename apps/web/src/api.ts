@@ -231,6 +231,9 @@ export type RunInspection = {id:string;state:string;turn_state:string;blocked_re
       {kind:'repository';revision_sha:string}|{kind:'knowledge';revision:number}|
       {kind:'catalog';sku:string;status:'found'|'not_found';environment_id:string;report_sha256:string}}[];
   tool_calls_truncated:boolean};
+export type RunHistoryAttempt = {id:string;version:number;state:string;created_at:string;resume_from_run_id:string|null;resume_checkpoint_sha256:string|null;configuration_sha256:string;price_revision_id:string|null;capacity_revision_id:string|null;input_tokens_used:number|null;output_tokens_used:number|null;model_calls:ModelCallEvidence[];reservation:RunInspection["reservation"];historical_only:true;replay_available:false;reproduction_available:false};
+export type RunHistory = {schema_version:1;current_run_id:string;attempts:RunHistoryAttempt[];historical_only:true;replay_available:false;reproduction_available:false};
+export type RunHistoryEventPage = {run_id:string;items:{cursor:number;run_id:string;run_version:number;state:string;reason:string|null;occurred_at:string}[];next_cursor:number|null;history_complete:boolean;historical_only:true};
 export type RunStateEvent = {id:number;run_version:number;state:string;reason:string;created_at:string};
 export type RunStateEventPage = {items:RunStateEvent[];next_cursor:number|null;history_complete:boolean};
 export type UnknownModelRun = {run_id:string;run_version:number;created_at:string;
@@ -1005,6 +1008,8 @@ export const api = {
   pauseConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
     `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/pause`,
     {method:'POST'}),
+  conversationRunHistory: (wid:string,cid:string,tid:string) => request<RunHistory>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/history`),
+  conversationRunHistoryEvents: (wid:string,cid:string,tid:string,rid:string,after?:number) => request<RunHistoryEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/history/${encodeURIComponent(rid)}/events${after?"?after="+after:""}`),
   conversationRunEvents: (wid:string,cid:string,tid:string,after?:number) => request<RunStateEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/events${after?'?after='+after:''}`),
   createConversationTurn: (wid: string, cid: string, body: {request_id: string; message_id: string}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns`, {method:'POST', body:JSON.stringify(body)}),
   startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;model_preset?:string;expected_model_preset_version?:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;tool_grant_ids?:string[];expected_capability_sha256?:string;expected_native_quote_sha256?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,

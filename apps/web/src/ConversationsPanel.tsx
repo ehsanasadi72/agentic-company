@@ -4,6 +4,7 @@ import { api, ApiError, type AssistantSettings, type Conversation, type Conversa
 import { formatModelAmount } from './budgetAmounts';
 import './ConversationsPanel.css';
 import ConversationReadiness from './ConversationReadiness';
+import RunHistory from './RunHistory';
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
@@ -1064,6 +1065,7 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
     {error && <p role="alert">{error}</p>}
     {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : ['unknown','failed','blocked','paused','cancelled'].includes(data.state) ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
       {data.resume_from_run_id && <p>Continued from Run <code>{data.resume_from_run_id.slice(0, 12)}</code> · checkpoint <code>{data.resume_checkpoint_sha256?.slice(0, 12)}</code></p>}
+      {data.resume_from_run_id && <RunHistory key={data.id} workspaceId={workspaceId} conversationId={conversationId} turnId={turnId} currentRunId={data.id}/>}
       {data.stop_requested && <p role="status">Stop requested. The current provider call will finish or be marked unknown; no new model or tool step will start.</p>}
       {(data.can_pause ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || pausing || canceling}
         onClick={() => void pause()}>{data.state === 'queued' ? 'Pause queued run' : 'Pause after current call'}</ActionButton>}

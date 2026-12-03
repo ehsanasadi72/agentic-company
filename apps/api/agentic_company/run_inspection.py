@@ -2,6 +2,7 @@
 import hashlib
 import json
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
@@ -21,6 +22,7 @@ from agentic_company.model_budgets import reservation_amounts
 from agentic_company.research_briefs import research_brief
 from agentic_company.native_run_projection import model_run_scope, model_run_view, model_state_events
 from agentic_company.security import allowed
+from agentic_company.run_history import authorized_lineage, attempt_view, attempt_events
 
 
 def _private_run(session, workspace_id: str, conversation_id: str, turn_id: str, owner: str):
@@ -165,6 +167,34 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'native': model_run_view(session, workspace_id, turn, run, owner, calls=model_calls,
                     reservation=reservation, unknown_close=unknown_close, can_edit=can_edit),
             }
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/history')
+    def list_attempts(workspace_id: str, conversation_id: str, turn_id: str,
+                      request: Request, response: Response):
+        owner = principal(request)
+        with factory() as session:
+            turn, current = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            conversation = session.get(ConversationRow, conversation_id, populate_existing=True)
+            chain, _ = authorized_lineage(session, conversation, turn, current, owner)
+            response.headers["Cache-Control"] = "no-store"
+            return {"schema_version": 1, "current_run_id": current.id,
+                    "attempts": [attempt_view(session, run) for run in chain],
+                    "historical_only": True, "replay_available": False, "reproduction_available": False}
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/history/{run_id}/events')
+    def list_attempt_events(workspace_id: str, conversation_id: str, turn_id: str,
+                            run_id: UUID, request: Request, response: Response,
+                            after: int = Query(default=0, ge=0), limit: int = Query(default=50, ge=1, le=100)):
+        owner = principal(request)
+        with factory() as session:
+            turn, current = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            conversation = session.get(ConversationRow, conversation_id, populate_existing=True)
+            chain, scope = authorized_lineage(session, conversation, turn, current, owner)
+            selected = next((run for run in chain if run.id == str(run_id)), None)
+            if selected is None:
+                raise HTTPException(404, "Run history unavailable")
+            response.headers["Cache-Control"] = "no-store"
+            return attempt_events(session, selected, scope, after, limit)
 
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/events')
     def list_run_events(workspace_id: str, conversation_id: str, turn_id: str,
