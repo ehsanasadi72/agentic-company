@@ -168,6 +168,10 @@ GRANT SELECT ON TABLE workspaces, missions, mission_approvals,
   mission_task_delegation_returns, mission_task_events,
   collaboration_requests, collaboration_runs, organization_agents,
   worker_observations TO agentic_company_interactions;
+-- The interaction worker can verify delivery of the exact Task consultation
+-- without reading unrestricted consultation metadata or changing links.
+GRANT SELECT (id, workspace_id, mission_id, task_id, collaboration_id, state)
+  ON TABLE mission_task_consultations TO agentic_company_interactions;
 -- These workers need only contract identity and Project link metadata to
 -- recheck delegated child lineage. Never grant private document content.
 GRANT SELECT (workspace_id, mission_id, revision, state, source_plan_sha256, contract_sha256)

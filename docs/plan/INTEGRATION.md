@@ -253,3 +253,9 @@ Draft [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55) on `feat
 At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector returned 37 branches (main, develop and 35 historical refs) and zero open PRs. All 35 historical refs were compared by their 18 unique head SHAs against develop; each was strictly behind, with zero ahead commits. No branch had unique unintegrated commits at that checkpoint. The connector does not expose branch deletion; retain refs without rewriting history. Main is not a target.
 
 [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) continues KNW-03 on `feat/knw-03-knowledge-search-pagination` from the exact develop base, with source commit `045bbe5f2bc2ef735d273a0c1a10f76040800140`. The actual reserved source paths are knowledge_search.py, work_search.py, apps/web/src/api.ts and WorkSearch.tsx (federated-search-contract). Existing acceptance evidence and dependency gates remain unchanged. No migration, tests, builds, deployment or CI execution by the implementation owner; Codex owns the validation handoff.
+
+## 2026-12-03 — DEL-05 advisory-return hardening
+
+- Branch `fix/m2-delegation-return-lineage` started from `aca6ef8224a0a88a5e0f8483852cb778f961b611`; source `4bfffa059e72e4490775a68d1e0e1bbec3f2f733`; [PR #59](https://github.com/ehsanasadi72/agentic-company/pull/59) targets develop.
+- Reserved scopes: mission task consultation and delegation receipt verification, interaction-worker grants and role checks, DEL-05 implementation ledger and Codex handoff. No release-branch edits or test/build/deploy actions.
+- Preserve acceptance status and historical evidence. Codex owns role rollout and validation.

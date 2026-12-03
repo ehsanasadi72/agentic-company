@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Delegation return lineage (PR #59)
+
+- Bind advisory review and child-return evidence to the exact delivered consultation for the Task.
+- Revalidate descendant receipts within the existing bounded delegation lineage; preserve receipt digests.
+- Narrow interaction-worker consultation metadata privileges and document the Codex role rollout and acceptance handoff. DEL-05 remains in progress; typed-document delegation is still open.
+
 ## 2026-12-03 — Scoped Knowledge pagination (PR #58)
 
 - Page current authorized Knowledge matches independently from Tasks and documents; bind the cursor to workspace, actor, query, category and exact citation, and reject stale or revoked anchors.
