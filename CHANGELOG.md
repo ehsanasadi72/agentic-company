@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — M2/M3 bounded execution hardening (PR #56)
+
+- Add versioned bounded advisory Task context packets and migration 0118 with exact handoff/approved plan/contract/Project/prerequisite proof fences.
+- Add owner-scoped recorded continuation lineage and attempt events/costs on the Run inspector, with no replay authority.
+- Add Fast, Research, Engineering and High-assurance version-1 read harness profiles to explicit native bundle quotes; existing grants, budget and approvals remain authoritative.
+- Recheck managed Viewer access at response delivery and body-chunk boundaries; add read-only actual synthetic Agent test result inspection.
+- Keep M2/M3 incomplete; update ledger-derived coverage and Codex handoffs. No tests/build/deploy/acceptance performed.
+
 ## 2026-12-03 — M2/M3 combined development checkpoint
 
 - Recheck current functional QA proof in Work, criterion and review paths; preserve recorded historical outcomes without reporting current success.

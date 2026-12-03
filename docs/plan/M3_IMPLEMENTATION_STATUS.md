@@ -69,3 +69,11 @@ Other card descriptions in the historical checkpoint remain unchanged. No tests,
 - Combined source checkpoint `a09022acd4c85be37da9b8aacf1ce8451574a85a` includes M2 evidence and delegation fixes. PR #55 targets develop as a development checkpoint, not a release. This supersedes historical draft-only integration notes above.
 - E-IDN-03 remains in progress: active directory refresh, privileged managed roles, stream and queued native execution revocation are not delivered by browser logout alone. E-IDN-04 still lacks actual downstream credentials and native workload integration; remaining UX/search coverage is incomplete.
 - M3: 17 in progress, 2 not started (GATE-03 and UX-22), 0 accepted. Development coverage 89.5%, not code completion. No live IdP or Codex acceptance evidence.
+
+## 2026-12-03 — managed delivery and Agent Studio inspection (PR #56)
+
+Source checkpoint `a041d68ead457ee44b24d2d545cb41e55d664f27`; implementation `4e72810d19e2e6e8a0a7c1818d9862414e2e5e98`; [PR #56](https://github.com/ehsanasadi72/agentic-company/pull/56).
+
+- E-IDN-03: exact managed browser session, current mapping/lease and role-source are checked at the response boundary and before each outgoing body chunk. Denial before headers returns an error; denial after headers terminates delivery. Already transmitted bytes cannot be recalled. No directory refresh or privileged managed Worker role is enabled; no queued/native workload revocation or live revocation SLA is claimed.
+- ORG-06 / UX-18: the existing version-bound synthetic test can inspect the exact recorded private Turn and Run, response, state, usage, reservation and context/skill/call metadata. Inspection never dispatches, retries or releases reservation; changed state requires a refresh. Session and permission generation clears stale result views. Wider Agent Studio journeys and acceptance remain open.
+- M3 ledger: 0 accepted, 17 in progress, 2 not started (89.5% coverage, not finished coding). Privileged roles, active directory refresh, scoped credential broker/native workload execution and remaining UX are outstanding. UX-22/GATE-03 stay open. No tests/build/deployment/live IdP/acceptance performed.
