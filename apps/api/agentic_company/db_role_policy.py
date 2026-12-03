@@ -126,8 +126,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants"),
 }
 
 
@@ -194,6 +194,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
             "artifact_size_bytes": True, "created_at": True, "artifact_archive": False,
         })
         _column_privileges(cursor, "task_qa_jobs", "UPDATE", {"state": True, "version": True, "receipt_run_id": False})
+        _column_privileges(cursor, "identity_service_grants", "UPDATE", {"enabled": True, "version": True,
+            "issuer": False, "client_id": False, "subject": False, "operation": False, "audience": False,
+            "expires_at": False, "project_id": False, "task_id": False})
         cursor.execute("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public'")
         for (sequence,) in cursor.fetchall():
             cursor.execute("SELECT has_sequence_privilege(current_user, %s, 'USAGE')", (sequence,))
@@ -202,7 +205,9 @@ def check_process_role_privileges(cursor, role: str) -> None:
         return
     # Invitation tokens and identity transitions are API-only data.
     for permission in ("SELECT", "INSERT", "UPDATE", "DELETE"):
-        _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions"), permission, allowed=False)
+        _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions",
+            "identity_policy_revisions", "identity_observations", "identity_managed_memberships",
+            "identity_managed_blocks", "identity_service_grants"), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)

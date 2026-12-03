@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import and_, or_, select, func
+from sqlalchemy import and_, or_, select, func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -16,7 +16,7 @@ from agentic_company.managed_artifacts import verified_content, visible_artifact
 from agentic_company.mission_documents import authorize_document_artifact
 from agentic_company.project_scope import ProjectScopeError, require_project_member, require_project_executor
 from agentic_company.security import allowed
-from agentic_company.security_models import WorkspaceMemberRow
+from agentic_company.workspace_invitations import lock_membership_workspace
 from agentic_company.work_discussion_models import WorkDiscussionRevisionRow as Revision
 
 BASE = "/api/workspaces/{workspace_id}/tasks/{task_id}/discussion"
@@ -69,8 +69,13 @@ def _access(session: Session, request: Request, wid: str, tid: str, *, write=Fal
     security = request.app.state.security
     who = getattr(request.state, "principal", None)
     if security.enabled:
-        member = session.get(WorkspaceMemberRow, (wid, actor), populate_existing=True)
-        role = "admin" if security.is_platform_admin(who) else member.role if member else None
+        if write:
+            lock_membership_workspace(session, wid)
+            from agentic_company.security_models import WorkspaceMemberRow
+            member = session.get(WorkspaceMemberRow, (wid, actor), populate_existing=True)
+            role = "admin" if security.is_platform_admin(who) else member.role if member else None
+        else:
+            role = security.role(wid, who)
         if not allowed(role, request.method, request.scope["route"].path):
             raise HTTPException(403, "Workspace permission denied")
         # Browser identity or Local operator only: bearer credentials cannot
@@ -79,6 +84,9 @@ def _access(session: Session, request: Request, wid: str, tid: str, *, write=Fal
             raise HTTPException(403, "Browser sign-in required for human discussion")
     workspace = session.get(WorkspaceRow, wid, populate_existing=True)
     query = select(MissionTaskRow).where(MissionTaskRow.workspace_id == wid, MissionTaskRow.id == tid)
+    if write and session.get_bind().dialect.name == "sqlite":
+        session.execute(update(MissionTaskRow).where(MissionTaskRow.workspace_id == wid,
+            MissionTaskRow.id == tid).values(version=MissionTaskRow.version))
     task = session.scalar(query.with_for_update() if write else query)
     if not workspace or not task:
         raise HTTPException(404, "Task not found")
