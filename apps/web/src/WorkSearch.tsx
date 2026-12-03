@@ -4,7 +4,7 @@ import { knowledgeSourcePath, manualTaskPath, taskPath, workspacePath } from './
 import { readContextVersion } from './pendingReads';
 import { UiButton } from './ui/Primitives';
 
-type Cursors = {tasks_after?:string;documents_after?:string};
+type Cursors = {tasks_after?:string;documents_after?:string;knowledge_after?:string};
 export default function WorkSearch({ workspaceId, identityId }: {workspaceId: string; identityId: string}) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<WorkSearchResults | null>(null);
@@ -44,7 +44,7 @@ export default function WorkSearch({ workspaceId, identityId }: {workspaceId: st
         onChange={event => {generation.current++; setQuery(event.target.value); setResult(null); setLoading(false); setError('');setCursors({});}}/>
       <UiButton type="submit" disabled={loading || !query.trim()}>Search workspace</UiButton>
     </form>
-    <p>Up to 20 authorized results per category per page. Knowledge shows bounded current matches, not global totals. Private conversations are not indexed.</p>
+    <p>Up to 20 authorized results per category per page. Knowledge pages show current ranked matches within the bounded index, not global totals or a frozen snapshot. Private conversations are not indexed.</p>
     {loading && <p role="status">Searching…</p>}{error && <p role="alert">{error}</p>}
     {result && <>
       <h3>Tasks</h3>
@@ -54,6 +54,8 @@ export default function WorkSearch({ workspaceId, identityId }: {workspaceId: st
       {result.task_next_cursor&&<UiButton onClick={()=>void search({...cursors,tasks_after:result.task_next_cursor!})}>Next task page</UiButton>}
       <h3>Knowledge</h3>
       {!result.knowledge_available ? <p role="status">Knowledge search unavailable.</p> : result.knowledge.length ? <ul>{result.knowledge.map(item => <li key={item.source_id+':'+item.revision+':'+item.start}><a href={knowledgeSourcePath(workspaceId, item.source_id, item.revision)} dir="auto">{item.source_title}</a> · Revision {item.revision}<p dir="auto">{item.quote}</p></li>)}</ul> : <p>No knowledge returned.</p>}
+      {cursors.knowledge_after&&<UiButton onClick={()=>void search({...cursors,knowledge_after:undefined})}>First knowledge page</UiButton>}
+      {result.knowledge_next_cursor&&<UiButton onClick={()=>void search({...cursors,knowledge_after:result.knowledge_next_cursor!})}>Next knowledge page</UiButton>}
       <h3>Delivered documents</h3>
       {result.documents.length ? <ul>{result.documents.map(item => <li key={item.id}><a href={(item.task_id?taskPath(workspaceId,item.mission_id,item.task_id):workspacePath(workspaceId,'missions',item.mission_id))+'?'+new URLSearchParams({document:item.id})+'#documents-'+(item.task_id??item.mission_id)} dir="auto">{item.title}</a> · Revision {item.revision}<p><code>{item.content_sha256}</code></p></li>)}</ul> : <p>No documents returned.</p>}
       {result.document_partial&&<p role="status">Document candidate bound reached. Refine the query for additional results.</p>}

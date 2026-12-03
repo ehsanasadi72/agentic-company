@@ -81,3 +81,7 @@ Source checkpoint `a041d68ead457ee44b24d2d545cb41e55d664f27`; implementation `4e
 ## 2026-12-03 — Document discovery navigation (PR #57)
 
 KNW-03 now links exact authorized document results to their Mission/Task document view instead of immediate download. Current document scope and content identity are checked again at the destination. Privileged role, directory refresh, workload revocation, credential issuance and remaining UX remain open. No new acceptance evidence.
+
+## 2026-12-03 — Ranked Knowledge pagination (PR #58)
+
+Source commit `045bbe5f2bc2ef735d273a0c1a10f76040800140`; [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58). KNW-03 now pages the existing exact-first, lexical and conceptual ranked result set in Work search without expanding model-context or independent search limits. Each page contains at most 20 current verified citations. The cursor is bound to the workspace, actor, query, result kind and exact source claim; revoked, changed or unavailable anchors require refresh. The existing 1,000 candidate-chunk ceiling remains; no global totals, frozen snapshot or unrestricted search is claimed. Task, Knowledge and document cursors are independent. No new schema or authority is introduced. KNW-03 remains in_progress; no acceptance or milestone completion is claimed. Remaining identity, integration and UX work is unchanged.

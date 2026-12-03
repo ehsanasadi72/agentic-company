@@ -13179,12 +13179,12 @@
     },
     "KNW-03": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-document-workflow",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
-      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "branch": "feat/knw-03-knowledge-search-pagination",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/58",
+      "commit": "045bbe5f2bc2ef735d273a0c1a10f76040800140",
       "local_reason": null,
       "evidence": [],
-      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open.\nPR #57: Extend scoped document discovery with exact Mission/Task document deep links from Work search and scope-first document listing. Broader discovery and visual journey remain open."
+      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open.\nPR #57: Extend scoped document discovery with exact Mission/Task document deep links from Work search and scope-first document listing. Broader discovery and visual journey remain open.\nPR #58: Implement bounded ranked Knowledge pages in federated Work search, independent current cursor state and live exact citation reauthorization. Existing standalone search limits and scope are unchanged. No global/exhaustive corpus search or new acceptance evidence; Codex API-unit/API-scope/PostgreSQL/browser validation remains pending."
     },
     "ORG-02": {
       "status": "in_progress",
