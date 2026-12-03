@@ -101,6 +101,7 @@ class ExecutionRead(BaseModel):
     error_code: str | None
     attempts: int
     control_version: int
+    evidence_sha256: str | None = None
     evidence: dict | None
 
     @classmethod
@@ -111,13 +112,18 @@ class ExecutionRead(BaseModel):
             expected_sha256=row.expected_sha256,
             replacement_sha256=row.replacement_sha256, state=row.state,
             error_code=row.error_code, attempts=row.attempts, control_version=row.control_version,
+            evidence_sha256=digest(row.evidence_json) if row.evidence_json else None,
             evidence=json.loads(row.evidence_json) if row.evidence_json else None,
         )
 
 
 class ReviewCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     decision: Literal["accepted", "changes_required"]
     note: str = Field(min_length=5, max_length=1000)
+    execution_id: str | None = None
+    expected_control_version: int | None = Field(default=None, ge=1)
+    expected_evidence_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class ExecutionControl(BaseModel):
@@ -325,23 +331,45 @@ def register_delivery_routes(app: FastAPI, factory: sessionmaker):
 
     @app.post("/api/workspaces/{workspace_id}/missions/{mission_id}/execution/review", response_model=ExecutionRead)
     def review_execution(workspace_id: str, mission_id: str, payload: ReviewCreate):
-        with factory() as session:
-            mission = scoped_mission(session, workspace_id, mission_id)
-            execution = session.scalar(
-                select(MissionExecutionRow).where(
-                    MissionExecutionRow.mission_id == mission_id,
-                    MissionExecutionRow.workspace_id == workspace_id,
-                )
-            )
+        with factory.begin() as session:
+            mission = scoped_mission(session, workspace_id, mission_id, lock=True)
+            execution = session.scalar(select(MissionExecutionRow).where(
+                MissionExecutionRow.mission_id == mission_id,
+                MissionExecutionRow.workspace_id == workspace_id,
+            ).with_for_update().execution_options(populate_existing=True))
             if not execution or execution.state != "review_ready" or not execution.evidence_json:
                 raise HTTPException(409, "Execution has no verified change evidence")
-            evidence = json.loads(execution.evidence_json)
+            prior = execution.evidence_json
+            bindings = (payload.execution_id, payload.expected_control_version, payload.expected_evidence_sha256)
+            # Retain the old Local review request, but secured review must identify
+            # exactly the record and bytes observed by the human reviewer.
+            if app.state.security.enabled or any(value is not None for value in bindings):
+                if bindings != (execution.id, execution.control_version, digest(prior)):
+                    raise HTTPException(409, "Execution evidence changed; refresh and review again")
+            approval = session.get(MissionApprovalRow, mission_id)
+            if (not approval or approval.workspace_id != workspace_id or
+                    approval.plan_sha256 != execution.plan_sha256 or not mission.proposal_json or
+                    digest(mission.proposal_json) != execution.plan_sha256):
+                raise HTTPException(409, "Approved execution plan changed")
+            evidence = json.loads(prior)
             if evidence.get("after_sha256") != execution.replacement_sha256:
                 raise HTTPException(409, "Evidence no longer matches approved edit")
-            evidence["human_review"] = {"decision": payload.decision, "note": payload.note,
+            note = payload.note.strip()
+            if len(note) < 5 or "\x00" in note:
+                raise HTTPException(422, "A meaningful review note is required")
+            evidence["human_review"] = {"decision": payload.decision, "note": note,
                                         "at": datetime.now(timezone.utc).isoformat()}
-            execution.evidence_json = json.dumps(evidence, sort_keys=True)
-            execution.state = "reviewed" if payload.decision == "accepted" else "changes_required"
-            mission.state = "reviewed" if payload.decision == "accepted" else "changes_required"
-            session.commit()
+            state = "reviewed" if payload.decision == "accepted" else "changes_required"
+            changed = session.execute(update(MissionExecutionRow).where(
+                MissionExecutionRow.id == execution.id, MissionExecutionRow.workspace_id == workspace_id,
+                MissionExecutionRow.state == "review_ready",
+                MissionExecutionRow.control_version == execution.control_version,
+                MissionExecutionRow.evidence_json == prior,
+            ).values(evidence_json=json.dumps(evidence, sort_keys=True), state=state,
+                     control_version=MissionExecutionRow.control_version + 1))
+            if changed.rowcount != 1:
+                raise HTTPException(409, "Execution evidence changed; refresh and review again")
+            mission.state = state
+            session.flush()
+            session.refresh(execution)
             return ExecutionRead.from_row(execution)

@@ -95,7 +95,7 @@ export default function MissionsPanel({ workspaceId, store, missionId, taskId, n
           : <strong dir="auto">{mission.objective}</strong>}
           <span className={'mission-state ' + status.tone}>{status.label}</span></div>
         {selected ? <>
-          {progress ? <section className="repair-work-status" aria-label="Repair work status">
+          {progress ? <section className="repair-work-status" id={'next-' + mission.id} aria-label="Repair work status">
             <RepairProgressCard workspaceId={workspaceId} missionId={mission.id} title={mission.objective}
               progress={progress} missionView stale={repairError} projectQuestionHref={originLink ?? undefined}/>
             <div className="mission-current-actions">
@@ -270,7 +270,7 @@ function MissionEvidence({ workspaceId, mission, onStateChange }: { workspaceId:
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reviewChoice,setReviewChoice]=useState<{identity:string;decision:'accepted'|'changes_required'}|null>(null);
-  const executionIdentity=execution?[execution.id,execution.replacement_sha256,execution.evidence?.after_sha256,execution.state].join(':'):'';
+  const executionIdentity=execution?[execution.id,execution.replacement_sha256,execution.evidence_sha256,execution.control_version,execution.state].join(':'):'';
   const selectedDecision=reviewChoice?.identity===executionIdentity?reviewChoice.decision:'';
 
   async function reload() {
@@ -295,11 +295,11 @@ function MissionEvidence({ workspaceId, mission, onStateChange }: { workspaceId:
   }, [workspaceId, mission.id, mission.state]);
 
   async function review(decision: 'accepted' | 'changes_required') {
-    if (note.trim().length < 5 || busy || !loaded || error || selectedDecision!==decision || execution?.state!=='review_ready' || !reviewRevisionMatches('execution',execution.replacement_sha256)) return;
+    if (note.trim().length < 5 || busy || !loaded || error || selectedDecision!==decision || execution?.state!=='review_ready' || !execution.evidence_sha256 || execution.control_version===undefined || !reviewRevisionMatches('execution',execution.replacement_sha256)) return;
     setBusy(true);
     setError(null);
     try {
-      const result = await api.reviewExecution(workspaceId, mission.id, decision, note.trim());
+      const result = await api.reviewExecution(workspaceId, mission.id, decision, note.trim(), execution);
       setExecution(result);
       await onStateChange();
     } catch (cause) {
@@ -364,7 +364,7 @@ function MissionEvidence({ workspaceId, mission, onStateChange }: { workspaceId:
           placeholder="Explain what you checked; byte-integrity is not functional QA."/>
         <small id={`review-help-${mission.id}`}>Explain your decision in at least 5 characters · {note.trim().length}/1000</small>
         <div className="mission-review-actions">
-          <ActionButton permission="review" disabled={busy || !!error || !selectedDecision || note.trim().length < 5 || !reviewRevisionMatches('execution',execution.replacement_sha256) || execution.evidence.after_sha256!==execution.replacement_sha256} onClick={() => { if(selectedDecision)void review(selectedDecision); }}>{selectedDecision==='accepted'?'Accept this execution evidence':selectedDecision==='changes_required'?'Request changes to this execution':'Choose a decision'}</ActionButton>
+          <ActionButton permission="review" disabled={busy || !!error || !selectedDecision || note.trim().length < 5 || !execution.evidence_sha256 || execution.control_version===undefined || !reviewRevisionMatches('execution',execution.replacement_sha256) || execution.evidence.after_sha256!==execution.replacement_sha256} onClick={() => { if(selectedDecision)void review(selectedDecision); }}>{selectedDecision==='accepted'?'Accept this execution evidence':selectedDecision==='changes_required'?'Request changes to this execution':'Choose a decision'}</ActionButton>
         </div>
       </>}
     </>}

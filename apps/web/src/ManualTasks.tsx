@@ -105,8 +105,9 @@ export default function ManualTasks({workspaceId, taskId, navigate, showList=tru
   }, [taskId, loading]);
 
   async function refreshAfterUpdate() {
+    const epoch=scopeGeneration.current, context=readContextVersion();
     await refresh();
-    onChanged?.();
+    if(epoch===scopeGeneration.current && context===readContextVersion())onChanged?.();
   }
   async function submit() {
     if (!access?.edit || writeLock.current || busy || (!attempted && !validFields(title, result))) return;

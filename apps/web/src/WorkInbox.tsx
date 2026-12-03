@@ -47,7 +47,8 @@ export default function WorkInbox({ workspaceId, identityId, selectedTaskId, ref
     function scopeIsCurrent(scope: WorkReadScope) {
         return !pausedAccess.current && workReadScopeMatches(scope, currentReadScope());
     }
-    const returnPosition = position?.current?.scope === cacheKey && position.current.context === readContextVersion() ? position.current : null;
+    const savedPosition = position?.current;
+    const returnPosition = savedPosition && savedPosition.scope === cacheKey && savedPosition.context === readContextVersion() ? savedPosition : null;
     const viewKey = 'agentic_company:work-view:' + cacheKey;
     const tagsListId = useId();
     const filterPanelId = useId();
