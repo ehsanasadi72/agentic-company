@@ -13044,12 +13044,12 @@
     },
     "DEL-05": {
       "status": "in_progress",
-      "branch": "feat/m2-evidence-integrity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "59d0d6c56e762899d00906fa4bf5a36a90fc49db",
+      "branch": "fix/m2-delegation-return-lineage",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/59",
+      "commit": "4bfffa059e72e4490775a68d1e0e1bbec3f2f733",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending."
+      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending. PR #59 adds exact delivered Task consultation admission and bounded recursive descendant receipt revalidation; narrow interaction-worker metadata grants and startup policy. Typed-document return and native authorization remain open; Codex acceptance pending."
     },
     "DEL-06": {
       "status": "in_progress",

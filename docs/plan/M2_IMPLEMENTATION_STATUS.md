@@ -165,3 +165,7 @@ Base develop: `9035e29517a25721ba95cd99b3efb057c7dc0f2e`. Source checkpoint: `a0
 - Source response and artifact content are checked against exact hashes; document discovery is bounded and scoped before candidate limits. Shared output readers cannot inspect private source conversation metadata. Creation and review replay must match actor, visibility and revision bindings.
 - Correct continuation call-context availability and last-call sequence checks, require matching harness profile, import Session for annotations and bind history to the current Turn request key.
 - UX-15 moves to in_progress; no acceptance or milestone completion is claimed. Native typed dispatch/delegation, general artifact previews, Workbench integration and remaining UX/assurance still need implementation. Tests/build/deployment remain Codex-owned.
+
+## 2026-12-03 — DEL-05 advisory-return lineage hardening ([PR #59](https://github.com/ehsanasadi72/agentic-company/pull/59))
+
+Source checkpoint: `4bfffa059e72e4490775a68d1e0e1bbec3f2f733`. Advisory review now requires the exact Task-bound delivered consultation link; delegation-return verification also rechecks descendant receipts under the existing three-hop lineage limit. Historical receipt digests are unchanged. The interaction worker receives only six consultation-link metadata columns and its role policy rejects full-table read and write authority. No migration. Typed-document delegation, broader native execution authorization, and acceptance remain open. No tests/build/deployment performed by the implementation owner.

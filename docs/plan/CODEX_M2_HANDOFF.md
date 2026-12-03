@@ -98,3 +98,12 @@ Codex should use the current develop integration candidate from PR #55. Preserve
 - Exercise Mission/Task document creation, private/workspace consent, preview/download, exact deep links and session/access refresh; ensure content and review cannot be applied to a different revision. Record actual browser/API/PostgreSQL results.
 - Verify corrected continuation call sequence, availability, harness profile and current request key with real recorded resume lineage. No new replay or multi-resume authority.
 - No tests/build/deployment were executed by the implementation owner. Remaining development is not acceptance-only work.
+
+## PR #59 — DEL-05 exact delivery and recursive return verification
+
+Source checkpoint: `4bfffa059e72e4490775a68d1e0e1bbec3f2f733` ([PR #59](https://github.com/ehsanasadi72/agentic-company/pull/59)).
+
+- Verify valid existing delivered consultation and receipt flows, including unchanged historical receipt digests; reject missing/non-delivered links, evidence from another Task under the same owner/Mission, self-consultation, and cross-scope references.
+- Exercise one-, two-, and three-hop valid chains; stale/missing/tampered descendant receipts, changed descendant review/contract, pending descendants, malformed/cyclic lineage and over-depth attempts must block ancestor review/continuation. Verify interaction and advisory workers and API share the current verification path.
+- Apply updated PostgreSQL grants with the normal deployment role-provisioning procedure before starting the changed interaction worker. Verify SELECT on precisely the six granted columns; deny unrestricted read, private metadata and writes. Verify role startup policy and existing workers. No schema migration.
+- Run regression/acceptance in Codex and append actual evidence. Do not mark DEL-05 accepted solely from this source change; typed-document returns and native authorization are not implemented by this PR.
