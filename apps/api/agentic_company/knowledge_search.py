@@ -278,6 +278,29 @@ def search_visible_knowledge(session: Session, workspace_id: str, principal_id: 
                              query: str, *, limit: int = MAX_HITS,
                              workspace_only: bool = False,
                              source_ids: tuple[str, ...] | None = None) -> list[KnowledgeHit]:
+    """Return the existing bounded top-hit search for independent callers."""
+    if type(limit) is not int or not 1 <= limit <= MAX_HITS:
+        raise KnowledgeSearchError("SEARCH_QUERY_INVALID")
+    return _search_visible_knowledge(session, workspace_id, principal_id, query,
+        limit=limit, workspace_only=workspace_only, source_ids=source_ids)
+
+
+def search_visible_knowledge_candidates(session: Session, workspace_id: str,
+                                        principal_id: str, query: str) -> list[KnowledgeHit]:
+    """Internal Work search ranking, bounded by the existing corpus ceiling.
+
+    Preserve exact-first, lexical and conceptual relevance semantics. The
+    federated reader paginates this current ranked set after reauthorization;
+    this is not an unlimited index scan or a model-context expansion.
+    """
+    return _search_visible_knowledge(session, workspace_id, principal_id, query,
+        limit=MAX_CANDIDATE_CHUNKS)
+
+
+def _search_visible_knowledge(session: Session, workspace_id: str, principal_id: str,
+                              query: str, *, limit: int,
+                              workspace_only: bool = False,
+                              source_ids: tuple[str, ...] | None = None) -> list[KnowledgeHit]:
     """Search only active, visible current revisions; never return a stale citation.
 
     PostgreSQL uses the trigram index for candidate chunks; exact offsets are
@@ -286,7 +309,7 @@ def search_visible_knowledge(session: Session, workspace_id: str, principal_id: 
     """
     if (type(query) is not str or not 1 <= len(query) <= MAX_QUERY_CHARS or
             not query.strip() or "\x00" in query or
-            type(limit) is not int or not 1 <= limit <= MAX_HITS):
+            type(limit) is not int or not 1 <= limit <= MAX_CANDIDATE_CHUNKS):
         raise KnowledgeSearchError("SEARCH_QUERY_INVALID")
     try:
         query.encode("utf-8")

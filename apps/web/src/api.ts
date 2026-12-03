@@ -725,7 +725,7 @@ type WorkCommentPayload = {request_id: string; body: string; artifact_id: string
 
 export type WorkSearchResults = {
   coverage: 'bounded';
-  task_next_cursor?:string|null;document_next_cursor?:string|null;task_partial?:boolean;document_partial?:boolean;
+  task_next_cursor?:string|null;document_next_cursor?:string|null;knowledge_next_cursor?:string|null;task_partial?:boolean;document_partial?:boolean;
   tasks: {id:string; mission_id:string|null; title:string; state:string; version:number}[];
   knowledge: {source_id:string; source_title:string; revision:number; content_sha256:string; start:number; end:number; quote:string}[];
   knowledge_available:boolean;
@@ -772,7 +772,7 @@ export const api = {
   changeManagedMemberBlock: (wid:string,pid:string,payload:{expected_version:number;blocked:boolean}) => request<{version:number;blocked:boolean;requires_new_login:boolean}>(`/workspaces/${encodeURIComponent(wid)}/identity/managed-mapping/members/${encodeURIComponent(pid)}`,{method:"PUT",body:JSON.stringify(payload)}),
   identityMappingConfiguration: (wid:string) => request<{issuer:string;mode:"preview_only";managed_membership_enabled:false}>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`),
   previewIdentityMapping: (wid:string,payload:unknown) => request<IdentityMappingPreviewResult>(`/workspaces/${encodeURIComponent(wid)}/identity/mapping-preview`,{method:"POST",body:JSON.stringify(payload)}),
-  workSearch: (wid:string, query:string, cursors?:{tasks_after?:string;documents_after?:string}) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?${new URLSearchParams({q:query,...(cursors?.tasks_after?{tasks_after:cursors.tasks_after}:{}),...(cursors?.documents_after?{documents_after:cursors.documents_after}:{})})}`),
+  workSearch: (wid:string, query:string, cursors?:{tasks_after?:string;documents_after?:string;knowledge_after?:string}) => request<WorkSearchResults>(`/workspaces/${encodeURIComponent(wid)}/work-search?${new URLSearchParams({q:query,...(cursors?.tasks_after?{tasks_after:cursors.tasks_after}:{}),...(cursors?.documents_after?{documents_after:cursors.documents_after}:{}),...(cursors?.knowledge_after?{knowledge_after:cursors.knowledge_after}:{})})}`),
   workDiscussion: (wid: string, tid: string, after?: string) => request<WorkDiscussionPage>(
     `/workspaces/${encodeURIComponent(wid)}/tasks/${encodeURIComponent(tid)}/discussion${after ? '?after=' + encodeURIComponent(after) : ''}`),
   createWorkComment: (wid: string, tid: string, payload: WorkCommentPayload) => request<WorkDiscussionComment>(
