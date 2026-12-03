@@ -126,8 +126,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews"),
 }
 
 
@@ -200,6 +200,17 @@ def check_process_role_privileges(cursor, role: str) -> None:
         for permission, restricted in QA_API_TABLE_RESTRICTIONS.items():
             _table_privileges(cursor, (table for table in tables if table not in restricted), permission, allowed=True)
             _table_privileges(cursor, restricted, permission, allowed=False)
+        _column_privileges(cursor, "workspace_config_changes", "UPDATE", {
+            "state": True, "version": True, "merge_commit_id": True,
+            **dict.fromkeys(("id", "workspace_id", "source_name", "target_name", "source_generation",
+                             "target_generation", "source_head", "target_head", "base_commit_id",
+                             "preview_sha256", "candidate_tree_json", "candidate_tree_sha256",
+                             "reason", "created_by", "request_id", "request_sha256", "created_at"), False),
+        })
+        _column_privileges(cursor, "workspace_config_branches", "UPDATE", {
+            "head_commit_id": True, "generation": True, "protected": False,
+            "workspace_id": False, "name": False, "created_by": False, "created_at": False,
+        })
         _column_privileges(cursor, "task_qa_recipe_pins", "SELECT", {
             "task_id": True, "execution_id": True, "test_revision_sha256": True, "recipe_sha256": True,
             "snapshot_sha256": True, "sandbox_image_id": True, "manifest_json": True,

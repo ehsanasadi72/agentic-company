@@ -24,3 +24,7 @@ The platform owns Agent identity, authorization, durable work state and review d
 See [M0/M1 implementation status](plan/IMPLEMENTATION_STATUS.md), [Architecture](ARCHITECTURE.md), [Public readiness](PUBLIC_READINESS.md), [Program roadmap](plan/PROGRAM_ROADMAP.md), [Execution assurance](plan/EXECUTION_ASSURANCE.md), [Integration](plan/INTEGRATION.md) and [Validation](plan/VALIDATION.md).
 
 Progress comes from accepted card records, not this inventory. A feature may exist without its entire acceptance milestone being complete.
+
+### Native configuration repository (M5 development)
+
+[PR #61](https://github.com/ehsanasadi72/agentic-company/pull/61) adds Agent/Skill configuration commits, exact dependency references, branch histories and reviewed merge under Settings. These are native configuration records, not external Git or live configuration activation. Full resource coverage, run pins, release channels and rollback are still open.

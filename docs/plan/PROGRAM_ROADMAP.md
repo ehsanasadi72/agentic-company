@@ -82,17 +82,17 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M2 — Verified Execution | 36 | 1 | 27 | 8 | 0 | 77.8% | 2.8% |
 | M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 | 89.5% | 0.0% |
 | M4 — Automation | 15 | 0 | 0 | 14 | 1 | 0.0% | 0.0% |
-| M5 — Workspace GitOps | 18 | 0 | 4 | 0 | 14 | 22.2% | 0.0% |
+| M5 — Workspace GitOps | 18 | 0 | 9 | 0 | 9 | 50.0% | 0.0% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 0 | 0 | 18 | 0.0% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 0 | 3 | 9 | 0.0% | 0.0% |
 | M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 | 0.0% | 0.0% |
 | M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
-| **Total** | 171 | 8 | 64 | 52 | 47 | 42.1% | 4.7% |
+| **Total** | 171 | 8 | 69 | 52 | 42 | 45.0% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **72/171 (42.1%)**. No new acceptance is claimed.
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **77/171 (45.0%)**. No new acceptance is claimed.
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
 - M2: **28/36** cards started or accepted. PR #57 adds native Markdown/text document delivery UI, exact source and revision inspection, scoped pagination, independent review/history and continuation integrity corrections. Native typed delivery/dispatch/delegation, TOOL-02 Workbench job/receipt integration and remaining UX/assurance remain incomplete.
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.
-- M5: **4/18** cards started. [PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60) records immutable Agent profile snapshots, scoped typed Agent/Skill history and exact comparisons, and contextual history UI. Current Skill resolution is explicitly not a historical lock. Native repository commits, branches, reviewed changes, run pins, releases and activation remain open. See [M5 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M5_IMPLEMENTATION_STATUS.md) and [Codex handoff](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/CODEX_M5_HANDOFF.md).
+- M5: **9/18** cards started. [PR #60](https://github.com/ehsanasadi72/agentic-company/pull/60) adds Agent/Skill history. [PR #61](https://github.com/ehsanasadi72/agentic-company/pull/61) adds a native Agent/Skill configuration repository, immutable commit trees, branch CAS, exact Skill dependency references, conflict preview, reviewed merge and Settings controls. Coverage is not code completion; run pins, other resource adapters, independent publisher rules, releases, activation/rollback and Git portability remain open. See [M5 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M5_IMPLEMENTATION_STATUS.md) and [Codex handoff](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/CODEX_M5_HANDOFF.md).
 - Development integration: [PR #55](https://github.com/ehsanasadi72/agentic-company/pull/55), [PR #56](https://github.com/ehsanasadi72/agentic-company/pull/56) and [PR #57](https://github.com/ehsanasadi72/agentic-company/pull/57) target develop; neither M2 nor M3 is declared code-complete or release-ready. See [M2 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M2_IMPLEMENTATION_STATUS.md), [M3 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M3_IMPLEMENTATION_STATUS.md) and their Codex handoffs. Tests, builds, deployment and acceptance remain Codex-owned.
 

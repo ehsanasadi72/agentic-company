@@ -210,12 +210,57 @@
     },
     "E-UX-01": {
       "status": "in_progress",
-      "branch": "feat/m5-native-resource-history",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
-      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
       "local_reason": null,
       "evidence": [],
-      "notes": "Contextual read-only History tab in Agent Detail and exact comparison in Skill Builder; pagination, scope/hash checks and access/session invalidation. Full Workspace Version Control area and exact review/release journeys remain open. Codex browser/visual evidence pending."
+      "notes": "Contextual read-only History tab in Agent Detail and exact comparison in Skill Builder; pagination, scope/hash checks and access/session invalidation. Full Workspace Version Control area and exact review/release journeys remain open. Codex browser/visual evidence pending.\nPR #61 adds the native Configuration Version Control Settings area for exact Agent/Skill tree editing, branch/history and candidate review. Visual acceptance, release and rollback UI remain open."
+    },
+    "E-VER-05": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Agent/Skill-only native repository: explicit initialization, full typed tree and exact Skill dependencies, canonical hashes, immutable commits/ref events, workspace-scoped refs, branch CAS and actor/request-bound replay. More resource adapters remain separate; Codex acceptance pending."
+    },
+    "E-VER-08": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial for Agent/Skill trees: bounded DAG merge base, typed three-way comparison, conflict/dependency blocker preview, protected main and candidate-bound merge with no force update. Expanded typed resources and full conflict-resolution journey remain open."
+    },
+    "E-MR-01": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial: exact source/target generation and candidate digest, immutable review with reason/note, independent OIDC reviewer versus author/source-head author, stale candidate rejection and atomic reviewed merge. Linked work, discussion, broader contributor/owner and evaluation rules remain open."
+    },
+    "E-MR-02": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial: protected main, direct commit denial, revalidated current reviewer at merge, live manual membership/role checks and restricted SQL write columns. Local confirmation explicitly not independent human review. Independent publisher, resource owners, protected channels and policy rules remain open."
+    },
+    "E-UX-02": {
+      "status": "in_progress",
+      "branch": "feat/m5-native-config-repository",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
+      "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial: Settings native repository controls for Agent/Skill refs, branch/commit history, conflict preview and exact candidate review/merge. No runtime activation, release, visual acceptance or full conflict resolution."
     }
   }
 }

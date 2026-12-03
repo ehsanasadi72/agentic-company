@@ -613,6 +613,14 @@ export type ResourceRevisionRef = {
   schema_version: 1; workspace_id: string; resource_kind: 'agent' | 'skill';
   resource_id: string; revision_id: string; revision_number: number; content_sha256: string;
 };
+export type ConfigBranch = {name:string;head_commit_id:string|null;generation:number;protected:boolean};
+export type ConfigTree = {schema_version:1;workspace_id:string;entries:{path:string;revision:ResourceRevisionRef}[];dependency_lock:{agent_id:string;skill_revision:ResourceRevisionRef}[]};
+export type ConfigCommit = {id:string;commit_sha256:string;tree_sha256:string;parents:string[];message:string;tree:ConfigTree};
+export type ConfigEvent = {id:string;branch_name:string;generation:number;head_commit_id:string|null;previous_commit_id:string|null;kind:string;created_at:string};
+export type ConfigDelta = {path:string;before:ResourceRevisionRef|null;after:ResourceRevisionRef|null};
+export type ConfigPreview = {source:ConfigBranch;target:ConfigBranch;preview_sha256:string;candidate_tree_sha256:string|null;candidate_tree:ConfigTree|null;conflicts:{path:string;base:ResourceRevisionRef|null;source:ResourceRevisionRef|null;target:ResourceRevisionRef|null}[];blocker:string|null;changes:ConfigDelta[]};
+export type ConfigChange = {id:string;source:string;target:string;state:string;version:number;stale:boolean;reason:string;preview_sha256:string;candidate_tree_sha256:string;merge_commit_id:string|null};
+export type ConfigChangeDetail = ConfigChange & {candidate_tree:ConfigTree;changes:ConfigDelta[];review:{decision:string;authority:string;note:string}|null;activated:false};
 export type AgentProfileRevision = ResourceRevisionRef & {recorded_at: string; reason: string; current: boolean};
 export type SkillHistoryRevision = (ResourceRevisionRef & {available: true; active: boolean; evaluation_state: string})
   | {available: false; revision_number: number; active: false; evaluation_state: string};
@@ -1251,6 +1259,18 @@ export const api = {
     `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revisions${before===undefined?'':'?before_version='+before}`),
   skillResourceDiff: (wid:string, slug:string, from:string, to:string) => request<ResourceDiff>(
     `/workspaces/${encodeURIComponent(wid)}/version-control/skills/${encodeURIComponent(slug)}/revision-diff?${new URLSearchParams({from_revision:from,to_revision:to})}`),
+  configBranches: (wid:string) => request<{items:ConfigBranch[];initialized:boolean;partial:boolean}>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches`),
+  configInitialize: (wid:string, request_id:string) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/initialize`, {method:'POST',body:JSON.stringify({request_id})}),
+  configBranchCreate: (wid:string, body:{request_id:string;name:string;source:string;expected_source_generation:number;expected_source_head:string|null}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches`, {method:'POST',body:JSON.stringify(body)}),
+  configHistory: (wid:string,name:string,before?:number) => request<{branch:ConfigBranch;items:ConfigEvent[];next_before:number|null}>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/history${before===undefined?'':'?before='+before}`),
+  configCommit: (wid:string,name:string,body:{request_id:string;expected_generation:number;expected_head:string|null;message:string;entries:ResourceRevisionRef[]}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/commits`, {method:'POST',body:JSON.stringify(body)}),
+  configCommitDetail: (wid:string,id:string) => request<ConfigCommit>(`/workspaces/${encodeURIComponent(wid)}/version-control/commits/${encodeURIComponent(id)}`),
+  configPreview: (wid:string,source:string,target:string) => request<ConfigPreview>(`/workspaces/${encodeURIComponent(wid)}/version-control/merge-preview?${new URLSearchParams({source,target})}`),
+  configChanges: (wid:string,before?:string) => request<{items:ConfigChange[];next_before:string|null}>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes${before?'?before='+encodeURIComponent(before):''}`),
+  configChangeDetail: (wid:string,id:string) => request<ConfigChangeDetail>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes/${encodeURIComponent(id)}`),
+  configOpenChange: (wid:string,body:{request_id:string;source:string;target:string;expected_preview_sha256:string;reason:string}) => request<ConfigChangeDetail>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes`,{method:'POST',body:JSON.stringify(body)}),
+  configReview: (wid:string,id:string,body:{request_id:string;expected_version:number;expected_preview_sha256:string;expected_candidate_tree_sha256:string;decision:'accepted'|'changes_required';note:string}) => request<{decision:string}>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes/${encodeURIComponent(id)}/review`,{method:'POST',body:JSON.stringify(body)}),
+  configMerge: (wid:string,id:string,body:{request_id:string;expected_version:number;expected_preview_sha256:string;expected_candidate_tree_sha256:string;confirm:true}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes/${encodeURIComponent(id)}/merge`,{method:'POST',body:JSON.stringify(body)}),
   toolCatalog: (wid:string) => request<{items:ToolSpec[]}>(`/workspaces/${encodeURIComponent(wid)}/tool-catalog`),
   toolGrants: (wid:string,aid:string) => request<{items:ToolGrant[]}>(`/workspaces/${encodeURIComponent(wid)}/organization/agents/${encodeURIComponent(aid)}/tool-grants`),
   agentKnowledgePolicy: (wid:string,aid:string,projectId:string) => request<AgentKnowledgePolicyView>(
