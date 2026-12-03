@@ -352,6 +352,15 @@ def check_process_role_privileges(cursor, role: str) -> None:
                 _table_privileges(cursor, ("mission_contract_revisions",), permission, allowed=False)
         if role == "agentic_company_interactions":
             _check_delegation_project_metadata(cursor)
+            _table_privileges(cursor, ("mission_task_consultations",), "SELECT", allowed=False)
+            _column_privileges(cursor, "mission_task_consultations", "SELECT", {
+                **dict.fromkeys(("id", "workspace_id", "mission_id", "task_id",
+                                 "collaboration_id", "state"), True),
+                **dict.fromkeys(("delegation_return_id", "error_code", "review_version",
+                                 "context_packet_version", "created_at"), False),
+            })
+            for permission in ("INSERT", "UPDATE", "DELETE"):
+                _table_privileges(cursor, ("mission_task_consultations",), permission, allowed=False)
         if role == "agentic_company_task_coordinator":
             for table, column, permission, allowed in (
                 ("goal_schedules", "next_due_at", "UPDATE", True),

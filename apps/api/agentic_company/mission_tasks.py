@@ -251,6 +251,19 @@ def require_inheritable_delegation(session: Session, parent: MissionTaskRow) -> 
         raise HTTPException(409, "Delegation requires one inheritable Mission Project scope")
 
 
+def task_consultation_delivered(session: Session, task: MissionTaskRow) -> bool:
+    """Bind submitted advice to the exact Task's delivered consultation link."""
+    if task.evidence_kind != "consultation" or not task.evidence_ref_id:
+        return False
+    return session.scalar(select(MissionTaskConsultationRow.id).where(
+        MissionTaskConsultationRow.workspace_id == task.workspace_id,
+        MissionTaskConsultationRow.mission_id == task.mission_id,
+        MissionTaskConsultationRow.task_id == task.id,
+        MissionTaskConsultationRow.collaboration_id == task.evidence_ref_id,
+        MissionTaskConsultationRow.state == "delivered",
+    )) is not None
+
+
 def delegated_child_evidence(session: Session, link: TaskInteractionRow,
                              child: MissionTaskRow) -> str | None:
     """Re-derive exact, independently reviewed child advice from canonical rows.
@@ -261,6 +274,7 @@ def delegated_child_evidence(session: Session, link: TaskInteractionRow,
     request = session.get(CollaborationRequestRow, link.collaboration_id)
     parent = session.get(MissionTaskRow, link.task_id)
     if (request is None or parent is None or
+            link.state not in {"child_created", "returned"} or
             request.kind != "delegate" or request.state != "accepted" or
             request.id != link.collaboration_id or
             request.workspace_id != link.workspace_id or
@@ -287,6 +301,8 @@ def delegated_child_evidence(session: Session, link: TaskInteractionRow,
             return None
     except HTTPException:
         return None
+    if not task_consultation_delivered(session, child):
+        return None
     consultation = session.get(CollaborationRequestRow, child.evidence_ref_id)
     if (consultation is None or consultation.workspace_id != child.workspace_id or
             consultation.mission_id != child.mission_id or
@@ -297,7 +313,11 @@ def delegated_child_evidence(session: Session, link: TaskInteractionRow,
         actual = advisory_proof(session, consultation)
     except HTTPException:
         return None
-    return actual if actual == child.evidence_sha256 else None
+    # The validated lineage is bounded by MAX_DELEGATION_HOPS and excludes
+    # cycles. Recheck descendants, not just the immediate child's old receipt.
+    if actual != child.evidence_sha256 or outstanding_delegated_children(session, child):
+        return None
+    return actual
 
 
 def delegation_return_digest(link: TaskInteractionRow, child: MissionTaskRow) -> str:
@@ -1112,9 +1132,11 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             if task.evidence_kind != "consultation" or not task.evidence_ref_id:
                 raise HTTPException(409, "Task has no supported advisory evidence")
             request = session.get(CollaborationRequestRow, task.evidence_ref_id)
-            if not request or request.workspace_id != wid or request.mission_id != mid or (
-                request.from_agent_id != task.owner_agent_id
-            ) or advisory_proof(session, request) != task.evidence_sha256:
+            if (not task_consultation_delivered(session, task) or not request or
+                    request.workspace_id != wid or request.mission_id != mid or
+                    request.from_agent_id != task.owner_agent_id or
+                    request.to_agent_id == task.owner_agent_id or
+                    advisory_proof(session, request) != task.evidence_sha256):
                 raise HTTPException(409, "Consultation evidence changed after submission")
             if payload.decision == "accepted" and outstanding_delegated_children(session, task):
                 raise HTTPException(409, "Delegated child Tasks need independent review first")
