@@ -273,3 +273,5 @@ At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector retu
 - [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) — M2 work and review continuity. Base `3d503eb`, source `e909321b0c4f246d3cb2597fa8cd109b8dd84ca5`; UX-08/11/12/13/14/16 source work only; Codex acceptance pending.
 
 - [PR #64](https://github.com/ehsanasadi72/agentic-company/pull/64) — M5 release candidates, portable reference manifests, additional resource revision adapters and actual private Run configuration pin. Base `89bfbfe`, source `9c31ca6f73d8e57313c5559d62866ccec2526b6e`. Validation pending; no deployment/activation.
+
+- [PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65) — M4 signed occurrence intents, attention, MCP read, Workbench document/screenshot/public capture and multi-file proposal/overlay source. Base `c60e9b3`, source `ad5bf9241733c5330126a004a5c4fab520eef809`. Validation pending; no deployment/activation.

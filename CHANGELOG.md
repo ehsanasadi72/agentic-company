@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Bounded Automation capabilities (PR #65)
+
+- Persist scoped, deduplicated schedule/event occurrence intents and personal attention state; keep execution blocked pending native dispatch.
+- Add exact-grant operator-classified MCP reads using the existing stateless catalog contract.
+- Add deterministic outline, PDF and DOCX Workbench profiles, reviewed public HTML capture and screenshot evidence identity.
+- Add bounded multi-file review and atomic private candidate overlay helpers. No live worktree mutation, deployment or new acceptance.
+
 ## 2026-12-03 — Reviewed configuration release candidates (PR #64)
 
 - Record actual Agent and selected Skill revisions at private native Run admission; expose owner-scoped provenance without inventing legacy history.
