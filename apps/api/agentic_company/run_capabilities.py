@@ -10,11 +10,12 @@ import json
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_serializer, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from agentic_company.agent_knowledge_policy import effective_knowledge
+from agentic_company.harness_profiles import HarnessName, HarnessProfile, profile_for, require_canonical_profile
 from agentic_company.chat_tool_grant import require_active_chat_grant
 from agentic_company.db import (
     AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow, WorkspaceRow,
@@ -80,6 +81,15 @@ class RunCapabilityManifest(BaseModel):
     knowledge_policy_revision: StrictInt = Field(ge=0)
     capabilities: tuple[ReadCapabilityPin, ...] = Field(max_length=MAX_CAPABILITIES)
     model_call_limit: StrictInt = Field(ge=1, le=MAX_MODEL_CALLS)
+    harness_profile: HarnessProfile | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_manifest(self, handler):
+        value = handler(self)
+        # Preserve the exact canonical bytes of historical unprofiled bundles.
+        if self.harness_profile is None:
+            value.pop("harness_profile", None)
+        return value
 
     @model_validator(mode="after")
     def validate_bundle(self):
@@ -90,8 +100,14 @@ class RunCapabilityManifest(BaseModel):
             raise ValueError("Each read tool must have exactly one unambiguous grant")
         if len({pin.grant_id for pin in self.capabilities}) != len(keys):
             raise ValueError("Duplicate grant")
+        maximum = MAX_MODEL_CALLS
+        if self.harness_profile is not None:
+            require_canonical_profile(self.harness_profile)
+            if not keys or not set(keys) <= set(self.harness_profile.allowed_tools):
+                raise ValueError("Harness does not permit the selected read tools")
+            maximum = min(maximum, self.harness_profile.max_model_calls)
         if self.model_call_limit != min(
-            MAX_MODEL_CALLS, 1 + sum(pin.remaining_calls for pin in self.capabilities)
+            maximum, 1 + sum(pin.remaining_calls for pin in self.capabilities)
         ):
             raise ValueError("Invalid bundle call limit")
         return self
@@ -153,7 +169,8 @@ def _effective_source_ids(session, workspace_id, agent_id, project_id, row):
 def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
                              conversation_id: str, actor_principal_id: str,
                              approved_grant_ids: tuple[str, ...] | list[str], *,
-                             lock: bool = True) -> RunCapabilityManifest:
+                             lock: bool = True,
+                             harness_name: HarnessName | None = None) -> RunCapabilityManifest:
     """Resolve explicit operator-approved IDs, not model-proposed authority.
 
     Preview with lock=False after the authenticated Workspace admission check.
@@ -187,6 +204,13 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
         ))
     if len({pin.tool_key for pin in pins}) != len(pins):
         raise ModelRunError("TOOL_BUNDLE_AMBIGUOUS")
+    try:
+        profile = profile_for(harness_name) if harness_name is not None else None
+    except ValueError:
+        raise ModelRunError("HARNESS_PROFILE_INVALID") from None
+    if profile is not None and (not pins or not {pin.tool_key for pin in pins} <= set(profile.allowed_tools)):
+        raise ModelRunError("HARNESS_TOOL_SCOPE_UNSUPPORTED")
+    maximum = min(MAX_MODEL_CALLS, profile.max_model_calls) if profile is not None else MAX_MODEL_CALLS
     return RunCapabilityManifest(
         workspace_id=UUID(workspace_id), agent_id=UUID(agent_id),
         conversation_id=UUID(conversation_id), actor_principal_id=actor_principal_id,
@@ -194,7 +218,8 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
         project_executor_version=member.version if member else None,
         knowledge_policy_revision=agent.knowledge_policy_revision,
         capabilities=tuple(sorted(pins, key=lambda pin: pin.tool_key)),
-        model_call_limit=min(MAX_MODEL_CALLS, 1 + sum(pin.remaining_calls for pin in pins)),
+        model_call_limit=min(maximum, 1 + sum(pin.remaining_calls for pin in pins)),
+        harness_profile=profile,
     )
 
 

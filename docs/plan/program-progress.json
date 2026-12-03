@@ -110,13 +110,13 @@
       "notes": "Partial: exact document review evidence now rechecks latest content hash, revision and independent reviewer, plus current contract and criterion mapping. Existing immutable history preserved; full independent rework and cross-surface review acceptance pending."
     },
     "A-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-m3-runtime-hardening",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
+      "commit": "fabb09404dc82c64b2af578659fcfd3e22ae641e",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+      "notes": "Partial: versioned bounded advisory Task context packet (0118), approved plan/contract/Project and prerequisite proof hashes, canonical handoff digest, reconstruction at inspection/recovery and revalidation at SQLite and PostgreSQL claim boundaries. Typed document/QA source attachment and broader native execution packets remain open; no acceptance."
     },
     "A-07": {
       "status": "in_progress",
@@ -128,22 +128,22 @@
       "notes": "Partial: bounded advisory dispatch wave with graph-lock recheck; unknown outcomes retain slots. Reviewed native waves, resource locks, durable recovery and Codex acceptance remain open."
     },
     "A-09": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-m3-runtime-hardening",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
+      "commit": "453958ae4d86538277b81f7c9817d69ad6cc0046",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+      "notes": "Partial: owner- and current Project-authorized inspection of exact recorded continuation lineage, attempt cost/call data and paged state events; reject unrelated/cyclic/changed lineage. No replay, fresh fork, multi-resume or reproduction authorization; no acceptance."
     },
     "A-11": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m2-m3-runtime-hardening",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
+      "commit": "a041d68ead457ee44b24d2d545cb41e55d664f27",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicitly registered in the M2 assurance ledger. Implementation has not started."
+      "notes": "Version-1 Fast, Research, Engineering and High-assurance read harness profiles in the existing explicit native bundle quote/admission/dispatch path. Pin immutable tool allow-set and model-call/context/output ceilings in the capability manifest, cap calls without widening grants, retain price/budget/role/review checks, reject incompatible resume. UI selector and native input-reference projection. Unprofiled historical manifest serialization retained. Profile scope is read bundles only; wider Task/mission execution integration and acceptance remain open."
     },
     "E-IDN-01": {
       "status": "in_progress",
@@ -165,12 +165,12 @@
     },
     "E-IDN-03": {
       "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "920a03835d6614ecaacff632076914bde9dcf3b4",
+      "branch": "feat/m2-m3-runtime-hardening",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
+      "commit": "4e72810d19e2e6e8a0a7c1818d9862414e2e5e98",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: managed Viewer leases, explicit revocation and UI expiry retained. Opt-in OIDC signed back-channel logout verifies issuer, client audience, event, bounded iat/jti and sid/sub, serializes login/logout with durable fences, removes matching browser sessions and managed leases. Migration 0117. Directory refresh, privileged roles, queued/stream/workload revocation and live IdP evidence remain open."
+      "notes": "Retain optional signed OIDC logout and managed Viewer leases. Recheck exact managed cookie identity, workspace role/source and current lease before response delivery and each outgoing body chunk; terminate later chunks if access changes. Active directory refresh, privileged managed roles, queued/workload revocation and observed live IdP evidence remain open. No measured SLA."
     },
     "E-IDN-04": {
       "status": "in_progress",

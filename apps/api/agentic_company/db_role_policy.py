@@ -160,7 +160,9 @@ def _check_advisory_bridge(cursor, *, model_worker: bool) -> None:
         raise RuntimeError("Database role privileges do not match process policy")
     for column, permission, expected in (("state", "UPDATE", model_worker),
             ("model_run_id", "UPDATE", False), ("answer_json", "INSERT", False),
-            ("messages_json", "INSERT", not model_worker), ("payload_sha256", "UPDATE", False)):
+            ("messages_json", "INSERT", not model_worker), ("payload_sha256", "UPDATE", False),
+            ("task_context_json", "INSERT", not model_worker), ("task_context_sha256", "INSERT", not model_worker),
+            ("task_context_json", "UPDATE", False), ("task_context_sha256", "UPDATE", False)):
         cursor.execute("SELECT has_column_privilege(current_user, 'advisory_model_handoffs', %s, %s)",
                        (column, permission))
         if cursor.fetchone()[0] is not expected:
@@ -398,6 +400,12 @@ def check_process_role_privileges(cursor, role: str) -> None:
             _table_privileges(cursor, ("mission_plan_model_outcomes",), "UPDATE", allowed=False)
         if role == "agentic_company_advisory_worker":
             _check_delegation_project_metadata(cursor)
+            _table_privileges(cursor, ("mission_task_dependencies",), "SELECT", allowed=False)
+            _column_privileges(cursor, "mission_task_dependencies", "SELECT", {
+                "workspace_id": True, "mission_id": True, "task_id": True, "prerequisite_id": True, "id": False,
+            })
+            for permission in ("INSERT", "UPDATE", "DELETE"):
+                _table_privileges(cursor, ("mission_task_dependencies",), permission, allowed=False)
             _table_privileges(cursor, ("mission_contract_revisions",), "SELECT", allowed=False)
             _column_privileges(cursor, "mission_contract_revisions", "SELECT", {
                 **dict.fromkeys(("workspace_id", "mission_id", "revision", "state",

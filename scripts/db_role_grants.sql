@@ -217,8 +217,11 @@ GRANT UPDATE ON TABLE collaboration_requests, collaboration_runs,
   worker_observations TO agentic_company_advisory_worker;
 GRANT INSERT ON TABLE worker_observations TO agentic_company_advisory_worker;
 GRANT SELECT ON TABLE advisory_model_handoffs TO agentic_company_advisory_worker;
-GRANT INSERT (id, workspace_id, collaboration_id, agent_id, agent_version, payload_sha256, messages_json, expires_at)
+GRANT INSERT (id, workspace_id, collaboration_id, agent_id, agent_version, payload_sha256, messages_json, expires_at,
+  task_context_json, task_context_sha256)
   ON TABLE advisory_model_handoffs TO agentic_company_advisory_worker;
+GRANT SELECT (workspace_id, mission_id, task_id, prerequisite_id)
+  ON TABLE mission_task_dependencies TO agentic_company_advisory_worker;
 
 GRANT SELECT ON TABLE mission_patch_drafts, missions, mission_approvals,
   worker_observations TO agentic_company_patch_model_worker;

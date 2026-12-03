@@ -4,6 +4,7 @@ import { api, ApiError, type AssistantSettings, type Conversation, type Conversa
 import { formatModelAmount } from './budgetAmounts';
 import './ConversationsPanel.css';
 import ConversationReadiness from './ConversationReadiness';
+import RunHistory from './RunHistory';
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
@@ -1064,6 +1065,7 @@ function RunDetails({ workspaceId, conversationId, turnId, onTurnChange }: {
     {error && <p role="alert">{error}</p>}
     {data && <><p><UiBadge domain="run" tone={data.state === 'completed' ? 'success' : ['unknown','failed','blocked','paused','cancelled'].includes(data.state) ? 'warning' : 'info'}>{data.state}</UiBadge>{data.blocked_reason ? ` · ${data.blocked_reason}` : ''}</p>
       {data.resume_from_run_id && <p>Continued from Run <code>{data.resume_from_run_id.slice(0, 12)}</code> · checkpoint <code>{data.resume_checkpoint_sha256?.slice(0, 12)}</code></p>}
+      {data.resume_from_run_id && <RunHistory key={data.id} workspaceId={workspaceId} conversationId={conversationId} turnId={turnId} currentRunId={data.id}/>}
       {data.stop_requested && <p role="status">Stop requested. The current provider call will finish or be marked unknown; no new model or tool step will start.</p>}
       {(data.can_pause ?? (data.state === 'queued')) && <ActionButton permission="edit" type="button" disabled={loading || pausing || canceling}
         onClick={() => void pause()}>{data.state === 'queued' ? 'Pause queued run' : 'Pause after current call'}</ActionButton>}
@@ -1133,13 +1135,15 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
     const [extraGrantIds, setExtraGrantIds] = useState<string[]>([]);
     const [outputLimit, setOutputLimit] = useState('');
     const [modelPreset, setModelPreset] = useState('default');
+    const [harnessProfile, setHarnessProfile] = useState<import('./api').HarnessName|''>('');
     const [modelPresets, setModelPresets] = useState<{preset_key:string;model_profile_id?:string;model_name?:string;enabled:boolean;version:number}[]>([]);
     const refreshGeneration = useRef(0);
     const startInFlight = useRef(false);
     useEffect(() => () => { refreshGeneration.current++; }, []);
-    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds, selectedPreset = modelPreset) {
+    async function refresh(selectedGrant = toolGrantId, extraGrants = extraGrantIds, selectedPreset = modelPreset,
+                           selectedHarness = harnessProfile) {
         const ticket = ++refreshGeneration.current;
-        const bundle = selectedGrant && extraGrants.length ? [selectedGrant, ...extraGrants] : undefined;
+        const bundle = selectedGrant && (extraGrants.length || selectedHarness) ? [selectedGrant, ...extraGrants] : undefined;
         const outputTokens = outputLimit === '' ? undefined : Number(outputLimit);
         if (outputTokens !== undefined && (!Number.isInteger(outputTokens) || outputTokens < 1 || outputTokens > 2048)) {
             setError('Enter a whole number from 1 to 2,048 for the response token limit.');
@@ -1148,7 +1152,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
         try {
             const [ready, available, presets] = await Promise.allSettled([
                 api.conversationReadiness(workspaceId, conversationId, bundle ? undefined : selectedGrant || undefined,
-                    turn.id, outputTokens, bundle, selectedPreset),
+                    turn.id, outputTokens, bundle, selectedPreset, selectedGrant ? selectedHarness || undefined : undefined),
                 agentId ? api.toolGrants(workspaceId, agentId) : Promise.resolve({ items: [] as ToolGrant[] }),
                 agentId ? api.agentModelPresets(workspaceId, agentId) : Promise.resolve({default:null,preset_keys:[],items:[]}),
             ]);
@@ -1197,10 +1201,11 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
         return grant.tool_key === 'repository.inspect' && 'checkout_id' in grant.scope &&
             grant.scope.checkout_id === project.checkout_id && grant.scope.revision_sha === project.checkout_revision_sha;
     });
-    const bundleIds = toolGrantId && extraGrantIds.length ? [toolGrantId, ...extraGrantIds] : [];
+    const bundleIds = toolGrantId && (extraGrantIds.length || harnessProfile) ? [toolGrantId, ...extraGrantIds] : [];
     const selectedKeys = new Set(scopedGrants.filter(grant => bundleIds.includes(grant.id) || grant.id === toolGrantId).map(grant => grant.tool_key));
     const bundleQuote = readiness?.capability_bundle;
     const bundleReady = bundleIds.length === 0 || Boolean(bundleQuote && readiness?.context_sha256 &&
+        (bundleQuote.harness_profile?.name ?? '') === harnessProfile &&
         bundleQuote.tools.length === bundleIds.length && bundleQuote.tools.every(tool => bundleIds.includes(tool.grant_id)));
     const suggestions = !toolGrantId && !referencesPending && !selectedReferences ? readiness?.suggested_knowledge ?? [] : [];
     const referencesToSend = selectedReferences ?? (includeSuggested && suggestions.length ? {knowledge:suggestions,memory:[]} : null);
@@ -1220,6 +1225,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
                 expected_context_sha256: readiness.context_sha256,
                 ...(referencesToSend ? { selected_references: referencesToSend, confirm_reference_send: true } : {}),
                 ...(bundleIds.length && bundleQuote ? {tool_grant_ids:bundleIds, confirm_workspace_read:true,
+                    ...(harnessProfile ? {harness_profile:harnessProfile} : {}),
                     expected_capability_sha256:bundleQuote.sha256, expected_native_quote_sha256:bundleQuote.quote_sha256} :
                     toolGrantId ? { tool_grant_id: toolGrantId, confirm_workspace_read: true } : {})
             });
@@ -1259,12 +1265,28 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
                     const next = event.target.value;
                     setToolGrantId(next);
                     setExtraGrantIds([]);
+                    if (!next) setHarnessProfile('');
                     setReadiness(null);
-                    void refresh(next, []);
+                    void refresh(next, [], modelPreset, next ? harnessProfile : '');
                 }}>
         <option value="">No tool access</option>
         {scopedGrants.map(grant => <option key={grant.id} value={grant.id}>{readToolLabel(grant)} · {grant.used_calls}/{grant.max_calls} calls · expires {new Date(grant.expires_at).toLocaleString()}</option>)}
       </select></label>}
+      {toolGrantId && <label>Read harness
+        <select value={harnessProfile} disabled={busy} onChange={event=>{
+            const next=event.target.value as import('./api').HarnessName|'';
+            setHarnessProfile(next);setReadiness(null);
+            void refresh(toolGrantId,extraGrantIds,modelPreset,next);
+        }}>
+          <option value="">Existing read limits</option>
+          <option value="fast">Fast · up to 2 model calls</option>
+          <option value="research">Research · up to 4 model calls</option>
+          <option value="engineering">Engineering · up to 4 model calls</option>
+          <option value="high_assurance">High assurance · up to 3 model calls</option>
+        </select>
+        <small>Profiles restrict existing read grants. No write, delegation or review bypass is authorized.</small>
+      </label>}
+      {bundleQuote?.harness_profile && <p className="quiet">Harness v{bundleQuote.harness_profile.version}: at most {bundleQuote.model_call_limit} model calls, {bundleQuote.harness_profile.max_context_tokens.toLocaleString()} context tokens per call and {bundleQuote.harness_profile.max_output_tokens.toLocaleString()} output tokens per call. Existing grant and quoted budget limits still apply.</p>}
       {toolGrantId && <details open={extraGrantIds.length > 0 || undefined}>
         <summary>Additional read capabilities</summary>
         <p>Choose up to two additional grants for different tools. Knowledge reads require a finite approved source scope. Each tool retains its own limits; a bundle never grants write access.</p>

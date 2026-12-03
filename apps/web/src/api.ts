@@ -221,6 +221,7 @@ type UnknownChargeSource = 'conservative_declared_max'|'operator_reviewed_usage'
 export type ReceiptModelCall = {sequence:number;input_tokens:number;output_tokens:number};
 export type RunInspection = {id:string;state:string;turn_state:string;blocked_reason:string;
   created_at:string;input_tokens_used:number|null;output_tokens_used:number|null;
+  native?:{input_refs:{context_sha256?:string;price_revision_id?:string;capacity_revision_id?:string}};
   can_cancel?:boolean;can_pause?:boolean;stop_requested?:boolean;stop_reason?:string|null;resume_from_run_id?:string|null;resume_checkpoint_sha256?:string|null;model_calls?:ModelCallEvidence[];
   usage_steps:[number,number][];
   prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
@@ -231,6 +232,9 @@ export type RunInspection = {id:string;state:string;turn_state:string;blocked_re
       {kind:'repository';revision_sha:string}|{kind:'knowledge';revision:number}|
       {kind:'catalog';sku:string;status:'found'|'not_found';environment_id:string;report_sha256:string}}[];
   tool_calls_truncated:boolean};
+export type RunHistoryAttempt = {id:string;version:number;state:string;created_at:string;resume_from_run_id:string|null;resume_checkpoint_sha256:string|null;configuration_sha256:string;price_revision_id:string|null;capacity_revision_id:string|null;input_tokens_used:number|null;output_tokens_used:number|null;model_calls:ModelCallEvidence[];reservation:RunInspection["reservation"];historical_only:true;replay_available:false;reproduction_available:false};
+export type RunHistory = {schema_version:1;current_run_id:string;attempts:RunHistoryAttempt[];historical_only:true;replay_available:false;reproduction_available:false};
+export type RunHistoryEventPage = {run_id:string;items:{cursor:number;run_id:string;run_version:number;state:string;reason:string|null;occurred_at:string}[];next_cursor:number|null;history_complete:boolean;historical_only:true};
 export type RunStateEvent = {id:number;run_version:number;state:string;reason:string;created_at:string};
 export type RunStateEventPage = {items:RunStateEvent[];next_cursor:number|null;history_complete:boolean};
 export type UnknownModelRun = {run_id:string;run_version:number;created_at:string;
@@ -256,6 +260,7 @@ export type ActionReadinessView = {
   observed_at: string; stale_after: string; checks: ActionReadinessCheck[]; preflight_kind: string | null;
   execution_kind?: 'advisory' | 'code' | 'functional_qa';
 };
+export type HarnessName = 'fast'|'research'|'engineering'|'high_assurance';
 export type ConversationReadiness = {
   details_available: boolean; recipient_name?: string; agent?: string; model?: string; connection?: string; connection_verified?: boolean;
   declared_pricing?: boolean; budget?: string; operator_attested_limits?: boolean; token_bound_verified?: boolean;
@@ -265,6 +270,7 @@ export type ConversationReadiness = {
   model_call_limit?: number | null;
   model_preset?: string; model_preset_version?: number | null;
   capability_bundle?: {sha256:string;quote_sha256:string;model_call_limit:number;
+    harness_profile?:{name:HarnessName;version:number;max_model_calls:number;max_context_tokens:number;max_output_tokens:number;allowed_tools:string[]}|null;
     tools:{grant_id:string;tool_key:ReadToolKey;grant_version:number;expires_at:string;remaining_calls:number}[]};
   execution_available: boolean; ready: boolean;
   history_state?: 'available' | 'unavailable'; context_sha256?: string; omitted_prior_replies?: number;
@@ -913,13 +919,14 @@ export const api = {
     for (const [key, value] of Object.entries(scope)) if (value !== undefined && value !== null) params.set(key, String(value));
     return request<ActionReadinessView>(`/workspaces/${encodeURIComponent(wid)}/action-readiness?${params}`);
   },
-  conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number, toolGrantIds?: string[], modelPreset?: string) => {
+  conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number, toolGrantIds?: string[], modelPreset?: string, harnessProfile?: HarnessName) => {
     const params = new URLSearchParams();
     if (toolGrantId) params.set('tool_grant_id', toolGrantId);
     for (const id of toolGrantIds ?? []) params.append('tool_grant_ids', id);
     if (turnId) params.set('turn_id', turnId);
     if (outputTokens !== undefined) params.set('output_tokens', String(outputTokens));
     if (modelPreset) params.set('model_preset', modelPreset);
+    if (harnessProfile) params.set('harness_profile', harnessProfile);
     const query = params.toString();
     return request<ConversationReadiness>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/readiness${query ? '?' + query : ''}`);
   },
@@ -1005,9 +1012,11 @@ export const api = {
   pauseConversationRun: (wid:string,cid:string,tid:string) => request<ConversationTurn>(
     `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/pause`,
     {method:'POST'}),
+  conversationRunHistory: (wid:string,cid:string,tid:string) => request<RunHistory>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/history`),
+  conversationRunHistoryEvents: (wid:string,cid:string,tid:string,rid:string,after?:number) => request<RunHistoryEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/history/${encodeURIComponent(rid)}/events${after?"?after="+after:""}`),
   conversationRunEvents: (wid:string,cid:string,tid:string,after?:number) => request<RunStateEventPage>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/run/events${after?'?after='+after:''}`),
   createConversationTurn: (wid: string, cid: string, body: {request_id: string; message_id: string}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns`, {method:'POST', body:JSON.stringify(body)}),
-  startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;model_preset?:string;expected_model_preset_version?:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;tool_grant_ids?:string[];expected_capability_sha256?:string;expected_native_quote_sha256?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
+  startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;model_preset?:string;expected_model_preset_version?:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;tool_grant_ids?:string[];harness_profile?:HarnessName;expected_capability_sha256?:string;expected_native_quote_sha256?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
     selected_references:body.selected_references?referenceClaims(body.selected_references.knowledge,body.selected_references.memory):undefined})}),
   createTaskFromReply: (wid:string,cid:string,tid:string,body:{request_id:string;title:string;expected_result:string;owner_agent_id:null;assign_to_self:true;priority:'normal';due_on:null;confirm_workspace_visibility:true}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/task`,{method:'POST',body:JSON.stringify(body)}),
   memoryRecords: (wid:string,after?:string) => request<{items:MemoryRecord[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/memory${after?'?after='+encodeURIComponent(after):''}`),

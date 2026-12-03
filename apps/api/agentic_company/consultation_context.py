@@ -16,6 +16,7 @@ from agentic_company.project_advisory import validate_advisory_project
 from agentic_company.project_scope import ProjectScopeError, require_project_member
 from agentic_company.project_scope_models import ProjectRunRow
 from agentic_company.runtime_prompt_skills import select_prompt_skills
+from agentic_company.task_context_packet import checked_handoff_packet
 
 
 def _digest(value):
@@ -113,6 +114,9 @@ def consultation_context_view(session, workspace_id, mission_id, task_id,
         messages = advisory_messages(current)
         if advisory_messages_sha256(messages) != manifest.messages_sha256:
             raise ValueError("Current messages differ")
+        packet = checked_handoff_packet(handoff)
+        if packet != current.get("task_context_packet"):
+            raise ValueError("Current Task context packet differs")
         # Resolve exact activated skill identities; never expose instructions.
         revisions, _ = select_prompt_skills(session, agent, "consultation")
         selected = [(row.slug, row.version, row.content_sha256) for row, _, _ in revisions]
@@ -146,4 +150,9 @@ def consultation_context_view(session, workspace_id, mission_id, task_id,
             "current_task_version": task.version,
             "current_approved_plan_sha256": approved_sha,
             "manifest_sha256": call.context_manifest_sha256,
+            "task_context": ({"schema_version": packet["schema_version"],
+                "sha256": handoff.task_context_sha256, "task_attempt": packet["task_attempt"],
+                "contract_revision": packet["contract_revision"],
+                "contract_sha256": packet["contract_sha256"],
+                "dependency_count": len(packet["dependencies"])} if packet else None),
             "call": manifest.model_dump(mode="json"), "sources": sources}

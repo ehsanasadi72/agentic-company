@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {api, type ConversationReadiness, type ConversationTurn, type OrgAgent} from './api';
+import {api, type ConversationReadiness, type ConversationTurn, type OrgAgent, type RunInspection} from './api';
 import {ActionButton, useAccess} from './Access';
 import {conversationPath} from './routes';
 import {formatModelAmount} from './budgetAmounts';
@@ -19,8 +19,10 @@ export default function AgentTestSession({workspaceId,agent}:{workspaceId:string
   const [error,setError] = useState('');
   const [conversationId,setConversationId] = useState('');
   const [queued,setQueued] = useState(false);
+  const [testTurnId,setTestTurnId] = useState('');
+  const [observed,setObserved] = useState<{turn:ConversationTurn;run:RunInspection}|null>(null);
   useEffect(()=>{
-    const reset=()=>{generation.current++;keys.current=requestKeys();setPrepared(null);setConversationId('');setQueued(false);setBusy(false);setError('');};
+    const reset=()=>{generation.current++;keys.current=requestKeys();setPrepared(null);setConversationId('');setQueued(false);setTestTurnId('');setObserved(null);setBusy(false);setError('');};
     reset();
     window.addEventListener('agentic_company:permissions-refresh', reset);
     window.addEventListener('agentic_company:session-expired', reset);
@@ -38,6 +40,7 @@ export default function AgentTestSession({workspaceId,agent}:{workspaceId:string
       if(!current())return;
       const turn=await api.createConversationTurn(workspaceId,session.id,{request_id:ids.turn,message_id:message.id});
       if(!current())return;
+      setTestTurnId(turn.id);
       if(turn.run_id){setQueued(true);return;}
       const quote=await api.conversationReadiness(workspaceId,session.id,undefined,turn.id,OUTPUT_LIMIT);
       if(current())setPrepared({id:session.id,turn,quote});
@@ -62,6 +65,23 @@ export default function AgentTestSession({workspaceId,agent}:{workspaceId:string
     }catch(cause){if(generation.current===ticket&&context===readContextVersion())setError(cause instanceof Error?cause.message:'Could not start test');}
     finally{if(generation.current===ticket)setBusy(false);}
   }
+  async function inspect(){
+    if(!conversationId||!testTurnId||busy||!access)return;
+    const ticket=++generation.current, context=readContextVersion();
+    const current=()=>generation.current===ticket&&context===readContextVersion();
+    setBusy(true);setError('');setObserved(null);
+    try {
+      const page=await api.conversationTurns(workspaceId,conversationId);
+      if(!current())return;
+      const turn=page.items.find(item=>item.id===testTurnId&&item.conversation_id===conversationId);
+      if(!turn?.run_id)throw new Error('No recorded Run for this test yet.');
+      const run=await api.inspectConversationRun(workspaceId,conversationId,testTurnId);
+      if(!current())return;
+      if(run.id!==turn.run_id||run.turn_state!==turn.state)throw new Error('Test state changed. Refresh the recorded result.');
+      setObserved({turn,run});
+    }catch(cause){if(current())setError(cause instanceof Error?cause.message:'Could not inspect test');}
+    finally{if(generation.current===ticket)setBusy(false);}
+  }
   const quote=prepared?.quote;
   const cost=quote?.max_reservation_microcredits??quote?.max_reservation_microusd;
   const ready=!!quote?.ready&&!!quote.context_sha256&&quote.capacity_revision!=null&&quote.price_revision!=null&&cost!=null&&quote.output_tokens===OUTPUT_LIMIT;
@@ -72,7 +92,25 @@ export default function AgentTestSession({workspaceId,agent}:{workspaceId:string
     {!queued&&<ActionButton permission="edit" type="button" disabled={busy||!agent.enabled} onClick={()=>void prepare()}>{prepared?'Refresh test quote':'Prepare test quote'}</ActionButton>}
     {quote&&<div role="status">{ready?<><p>Recipient: {quote.recipient_name??'Configured provider'}. Maximum reservation: {formatModelAmount(cost,quote.reservation_currency)}.</p>
       <ActionButton permission="edit" type="button" disabled={busy} onClick={()=>void start()}>Confirm cost and queue one test</ActionButton></>:<p>Test blocked: {quote.setup_blocker??'Check current model, capacity and budget.'}</p>}</div>}
-    {queued&&<p role="status">Test queued. Open its private conversation to inspect the actual response and usage.</p>}
+    {queued&&<div>
+      <p role="status">Test submitted. Read the recorded result without dispatching another model call.</p>
+      <button type="button" disabled={busy||!access||!testTurnId} onClick={()=>void inspect()}>{observed?'Refresh recorded result':'Inspect recorded result'}</button>
+      {observed&&<div aria-label="Recorded test evidence">
+        <p>Run state: {observed.run.state}. Turn state: {observed.turn.state}.</p>
+        {observed.turn.response_available&&observed.turn.response_text!==null&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{observed.turn.response_text}</p>}
+        {observed.turn.blocked_reason&&<p>Blocker: {observed.turn.blocked_reason}</p>}
+        {observed.run.state==='unknown'&&<p>Provider outcome is unknown. This inspection does not retry the test or release its reservation.</p>}
+        <p>Input tokens: {observed.run.input_tokens_used??'Not recorded'}. Output tokens: {observed.run.output_tokens_used??'Not recorded'}.</p>
+        {observed.run.reservation&&<p>Reservation state: {observed.run.reservation.state}. Recorded reservation: {formatModelAmount(observed.run.reservation.reserved_microcredits??observed.run.reservation.reserved_microusd,observed.run.reservation.currency)}.</p>}
+        <details><summary>Recorded context and call evidence</summary>
+          <p>Run ID: {observed.run.id}</p>
+          <p>Context: {observed.run.native?.input_refs.context_sha256??'Not recorded'}</p>
+          <p>Price revision: {observed.run.native?.input_refs.price_revision_id??'Not recorded'}. Capacity revision: {observed.run.native?.input_refs.capacity_revision_id??'Not recorded'}.</p>
+          <p>Recorded skill revisions: {observed.run.prompt_skills?.revisions.map(item=>item.slug+' v'+item.version).join(', ')||'None recorded'}.</p>
+          <p>Recorded model calls: {observed.run.model_calls?.length??'Not recorded'}. Recorded tool calls: {observed.run.tool_calls.length}{observed.run.tool_calls_truncated?'+':''}.</p>
+        </details>
+      </div>}
+    </div>}
     {conversationId&&<a href={conversationPath(workspaceId,conversationId)}>Open private test conversation</a>}
     {error&&<p role="alert">{error}</p>}
   </section>;

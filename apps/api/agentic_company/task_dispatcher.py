@@ -179,7 +179,7 @@ def process_one(factory: sessionmaker) -> bool:
         ))
         task_link = MissionTaskConsultationRow(
             workspace_id=dispatch.workspace_id, mission_id=dispatch.mission_id,
-            task_id=task.id, collaboration_id=consultation.id, state="waiting",
+            task_id=task.id, collaboration_id=consultation.id, state="waiting", context_packet_version=1,
         )
         session.add(task_link)
         session.flush()

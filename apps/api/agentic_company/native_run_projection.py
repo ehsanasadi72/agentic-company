@@ -86,6 +86,8 @@ def _input_refs(session, run):
                 "quote_sha256": policy.quote_sha256, "model_call_limit": policy.model_call_limit,
                 "max_tool_calls": policy.max_tool_calls, "expires_at": policy.expires_at.isoformat(),
                 "max_wall_seconds": policy.max_wall_seconds, "effect": policy.effect,
+                **({"harness_profile": policy.manifest.harness_profile.model_dump(mode="json")}
+                   if policy.manifest.harness_profile else {}),
             }
     except ModelRunError:
         pass

@@ -1157,6 +1157,8 @@ class AdvisoryModelHandoffRow(Base):
     agent_version: Mapped[int] = mapped_column(Integer, nullable=False)
     payload_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     messages_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    task_context_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    task_context_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     model_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     state: Mapped[str] = mapped_column(String(16), nullable=False, server_default="queued")
@@ -1581,6 +1583,7 @@ class MissionTaskConsultationRow(Base):
     state: Mapped[str] = mapped_column(String(24), nullable=False, default="waiting", index=True)
     error_code: Mapped[str | None] = mapped_column(String(48), nullable=True)
     review_version: Mapped[int | None] = mapped_column(Integer)
+    context_packet_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 

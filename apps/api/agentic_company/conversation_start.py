@@ -28,6 +28,7 @@ from agentic_company.project_scope import ProjectScopeError, visible_project_sco
 from agentic_company.skill_improvements import check_improvement_admission
 from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy
+from agentic_company.harness_profiles import HarnessName
 
 
 class StartTurnRequest(BaseModel):
@@ -46,6 +47,7 @@ class StartTurnRequest(BaseModel):
     tool_grant_id: str | None = Field(default=None,
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
     tool_grant_ids: list[str] | None = Field(default=None, min_length=1, max_length=MAX_CAPABILITIES)
+    harness_profile: HarnessName | None = None
     expected_capability_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     expected_native_quote_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     confirm_workspace_read: bool = False
@@ -61,6 +63,8 @@ class StartTurnRequest(BaseModel):
             raise ValueError("Reference send confirmation must match the selection")
         bundle = self.tool_grant_ids is not None
         has_tools = self.tool_grant_id is not None or bundle
+        if self.harness_profile is not None and not bundle:
+            raise ValueError("A harness profile requires an explicitly quoted capability bundle")
         if bundle:
             if (self.tool_grant_id or not self.expected_capability_sha256 or
                     not self.expected_context_sha256 or not self.expected_native_quote_sha256):
@@ -142,6 +146,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if policy is not None:
                     if (payload.tool_grant_id or payload.tool_grant_ids is None or
                             set(payload.tool_grant_ids) != {str(pin.grant_id) for pin in policy.manifest.capabilities} or
+                            payload.harness_profile != (policy.manifest.harness_profile.name if policy.manifest.harness_profile else None) or
                             payload.expected_capability_sha256 != policy.manifest.sha256 or
                             payload.expected_native_quote_sha256 != policy.quote_sha256):
                         raise HTTPException(409, "Capability bundle differs from the queued request")
@@ -180,7 +185,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     if image_digest:
                         raise HTTPException(422, "Image input and capability bundles cannot be combined")
                     capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
-                        cid, actor, payload.tool_grant_ids, lock=False)
+                        cid, actor, payload.tool_grant_ids, lock=False, harness_name=payload.harness_profile)
                     if capabilities.sha256 != payload.expected_capability_sha256:
                         raise HTTPException(409, "Capability scope or limits changed; refresh the quote")
                 admission = admission_for_agent(session, workspace_id, conversation.agent_id,
@@ -203,7 +208,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
                     expected_capability_sha256=payload.expected_capability_sha256,
                     expected_native_quote_sha256=payload.expected_native_quote_sha256,
-                    selection_preset=payload.model_preset)
+                    selection_preset=payload.model_preset, harness_name=payload.harness_profile)
                 if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
@@ -222,6 +227,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     raise HTTPException(409, "The selected model preset is unavailable or lacks the required capability. Choose a compatible configured preset and request a new quote.") from None
                 if error.code in {"RESUME_REVIEW_REQUIRED", "RUN_NOT_RESUMABLE", "RESUME_CHECKPOINT_CHANGED"}:
                     raise HTTPException(409, "The paused execution boundary or its authority changed. Review the current model, context and permissions before resuming.") from None
+                if error.code.startswith("HARNESS_"):
+                    raise HTTPException(409, "The selected read harness does not permit this tool or token capacity. Review a new quote.") from None
                 if error.code in {"TOOL_BUNDLE_CHANGED", "NATIVE_POLICY_QUOTE_CHANGED"}:
                     raise HTTPException(409, "The capability, model, context or cost quote changed; review a fresh quote") from None
                 if error.code == "SKILL_CONTEXT_TOO_LARGE":

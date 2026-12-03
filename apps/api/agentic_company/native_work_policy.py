@@ -75,6 +75,12 @@ class NativeWorkPolicy(BaseModel):
                 self.expires_at != min(pin.expires_at for pin in self.manifest.capabilities) or
                 self.input_token_bound % self.model_call_limit or self.output_token_bound % self.model_call_limit):
             raise ValueError("Invalid native policy bounds")
+        profile = self.manifest.harness_profile
+        if profile is not None and (
+                self.input_token_bound // self.model_call_limit > profile.max_context_tokens or
+                self.output_token_bound // self.model_call_limit > profile.max_output_tokens or
+                self.model_call_limit > profile.max_model_calls):
+            raise ValueError("Native policy exceeds its versioned harness ceilings")
         if self.quote_sha256 != native_quote_sha256(
                 self.manifest, self.turn_id, self.context_sha256, self.config_sha256,
                 self.price_revision_id, self.capacity_revision_id, self.input_token_bound,

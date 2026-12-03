@@ -21,6 +21,7 @@ from agentic_company.advisory_attempt import (PRE_SEND_TRACE, SETUP_ERRORS, advi
                                      read_advisory_trace)
 from agentic_company.advisory_model_bridge import ADMISSION_SECONDS, MAX_PROVIDER_SECONDS, write_intent
 from agentic_company.advisory_payload import advisory_messages, advisory_messages_sha256
+from agentic_company.task_context_packet import build_task_packet
 from agentic_company.collaboration_graph import AdvisoryAnswer, postgres_advice
 from agentic_company.runtime_prompt_skills import PROMPT_SKILL_LIMIT, select_prompt_skills
 from agentic_company.db import (
@@ -77,16 +78,19 @@ def _load_advisory_context(session, request: CollaborationRequestRow, agent: Age
     task_link = session.scalar(select(MissionTaskConsultationRow).where(
         MissionTaskConsultationRow.collaboration_id == request.id,
         MissionTaskConsultationRow.workspace_id == request.workspace_id))
+    task_packet = None
     if task_link:
         task = session.get(MissionTaskRow, task_link.task_id)
         try:
-            _, plan = approved_mission(session, task_link.workspace_id, task_link.mission_id)
+            approved, plan = approved_mission(session, task_link.workspace_id, task_link.mission_id)
         except HTTPException:
             raise ValueError("TASK_CONSULTATION_SCOPE_CHANGED") from None
         if (not task or task.workspace_id != request.workspace_id or task.mission_id != request.mission_id or
                 task.plan_sha256 != plan or task.owner_agent_id != request.from_agent_id or
                 (not inspection and (task.state != "active" or task_link.state != "waiting"))):
             raise ValueError("TASK_CONSULTATION_SCOPE_CHANGED")
+        if task_link.context_packet_version is not None:
+            task_packet = build_task_packet(session, request, task_link, task, approved, plan)
     returned = checked_parent_return(session, request, task_link, inspection=inspection) if task_link and task_link.delegation_return_id else None
     rework = checked_rework_context(session, request, task_link, inspection=inspection) if task_link and task_link.review_version else None
     revisions, skill_selection = select_prompt_skills(session, agent, "consultation")
@@ -109,6 +113,7 @@ def _load_advisory_context(session, request: CollaborationRequestRow, agent: Age
         "skill_selection": skill_selection,
         "delegated_return": returned,
         "rework": rework,
+        "task_context_packet": task_packet,
     }
 
 
@@ -197,7 +202,7 @@ def claim(factory: sessionmaker, *, current=None):
             item.lease_until = None
             item.error_code = (code if code in {"DELEGATED_RETURN_INVALID", "ACTIVE_SKILL_INTEGRITY_FAILED",
                                                 "TASK_CONSULTATION_SCOPE_CHANGED", "TASK_REWORK_SCOPE_CHANGED",
-                                                "TASK_REWORK_EVIDENCE_CHANGED"}
+                                                "TASK_REWORK_EVIDENCE_CHANGED", "TASK_CONTEXT_PACKET_CHANGED"}
                                else "ADVISORY_CONTEXT_INVALID")
             return None
         item.trace_json = json.dumps({"dispatch_phase": "prepared", "payload_sha256": payload_sha256})
@@ -249,7 +254,8 @@ def record_advisory_send_start(factory: sessionmaker, rid: str, token: str, *,
             if handoff_messages != advisory_messages(context):
                 raise RuntimeError("ADVISORY_CONTEXT_CHANGED")
             write_intent(session, run, agent_id, agent_version, handoff_messages,
-                         now() + timedelta(seconds=ADMISSION_SECONDS))
+                         now() + timedelta(seconds=ADMISSION_SECONDS),
+                         task_context=context.get("task_context_packet"))
 
 
 def finish(factory: sessionmaker, rid: str, token: str,

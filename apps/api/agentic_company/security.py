@@ -273,6 +273,8 @@ class Security:
                 role, source = self.role_source(wid, who)
                 if (source == "managed" and request.method != "GET") or not allowed(role, request.method, route):
                     raise HTTPException(403, "Workspace permission denied")
+                if source == "managed":
+                    request.state.managed_read_scope = (str(wid), route, who.id, who.session_hash)
             elif route == "/api/workspaces":
                 if request.method not in SAFE_METHODS and not self.is_platform_admin(who):
                     raise HTTPException(403, "Platform administrator required")
@@ -292,6 +294,27 @@ class Security:
         except HTTPException as exc:
             self.audit(request, "access_denied", exc.status_code)
             raise
+
+    def check_managed_read_delivery(self, request: Request) -> None:
+        """Reauthorize the exact managed browser lease at the response boundary.
+
+        Admission alone is not sufficient for a slow response. A changed
+        membership source also requires a fresh request, rather than inheriting
+        another grant midway through delivery.
+        """
+        scope = getattr(request.state, "managed_read_scope", None)
+        if scope is None:
+            return
+        wid, route, pid, session_hash = scope
+        try:
+            who = self.resolve(request)
+            if who is None or who.id != pid or who.session_hash != session_hash:
+                raise HTTPException(401, "Session expired")
+            role, source = self.role_source(wid, who)
+            if source != "managed" or request.method != "GET" or not allowed(role, "GET", route):
+                raise HTTPException(403, "Managed access changed; refresh access")
+        except SQLAlchemyError:
+            raise HTTPException(503, "Security storage unavailable") from None
 
     def visible_workspaces(self, statement, who: Principal | None):
         if not self.enabled or self.is_platform_admin(who):
@@ -334,6 +357,32 @@ class Security:
                     await run_in_threadpool(self.audit, request, "mutation_response", response.status_code)
             except HTTPException:
                 response = JSONResponse({"detail": "Security audit unavailable"}, status_code=503)
+            if getattr(request.state, "managed_read_scope", None) is not None and response.status_code < 400:
+                try:
+                    await run_in_threadpool(self.check_managed_read_delivery, request)
+                except HTTPException as exc:
+                    response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+                else:
+                    # BaseHTTPMiddleware returns a streaming response even for
+                    # ordinary JSON. Recheck each outgoing chunk; never resume
+                    # or replay a body after a lease expires or is revoked.
+                    iterator = getattr(response, "body_iterator", None)
+                    if iterator is not None:
+                        async def guarded_body():
+                            try:
+                                async for chunk in iterator:
+                                    try:
+                                        await run_in_threadpool(self.check_managed_read_delivery, request)
+                                    except HTTPException:
+                                        # Headers may already have been sent.
+                                        # Terminate delivery, not a second response.
+                                        return
+                                    yield chunk
+                            finally:
+                                close = getattr(iterator, "aclose", None)
+                                if close is not None:
+                                    await close()
+                        response.body_iterator = guarded_body()
             response.headers["X-Request-ID"] = request.state.request_id
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["Referrer-Policy"] = "no-referrer"
