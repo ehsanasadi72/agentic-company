@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Reviewed configuration release candidates (PR #64)
+
+- Record actual Agent and selected Skill revisions at private native Run admission; expose owner-scoped provenance without inventing legacy history.
+- Resolve exact Routine and custom Blueprint references and dependency locks in native configuration trees.
+- Export/import scoped reference-only manifests via preview and branch CAS, and record immutable reviewed release candidates with sandbox/staging selection history. No runtime activation or external Git transport.
+
 ## 2026-12-03 — Work and review continuity (PR #63)
 
 - Preserve scoped Work/Attention queue return context, synchronize applied filters and draft, bound page restoration, and improve task cancellation and asynchronous access fences.

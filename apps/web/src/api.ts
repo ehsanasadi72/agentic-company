@@ -225,6 +225,7 @@ export type RunInspection = {id:string;state:string;turn_state:string;blocked_re
   can_cancel?:boolean;can_pause?:boolean;stop_requested?:boolean;stop_reason?:string|null;resume_from_run_id?:string|null;resume_checkpoint_sha256?:string|null;model_calls?:ModelCallEvidence[];
   usage_steps:[number,number][];
   prompt_skills?:{scope:'conversation'|'planning';revisions:{slug:string;version:number;content_sha256:string}[]}|null;
+  configuration_pin?:{sha256:string;identity:{agent:ResourceRevisionRef;skills:ResourceRevisionRef[];configuration_sha256:string;skill_pins_sha256:string}}|null;
   reservation:({state:string;source:'administrator_declared_price'|UnknownChargeSource} & ReservationAmounts)|null;
   unknown_close:({created_at:string} & ChargeAmounts)|null;
   tool_calls:{id:string;tool_key:string;state:string;created_at:string;
@@ -611,15 +612,20 @@ export type OrgAgent = {
   enabled: boolean; version: number;
 };
 export type ResourceRevisionRef = {
-  schema_version: 1; workspace_id: string; resource_kind: 'agent' | 'skill';
+  schema_version: 1; workspace_id: string; resource_kind: 'agent' | 'skill' | 'routine' | 'blueprint';
   resource_id: string; revision_id: string; revision_number: number; content_sha256: string;
 };
 export type RoutineDefinition = {title:string;objective:string;output_contract:string;agent_id:string;model_preset:'default'|'economy'|'balanced'|'structured_output';schedule:{cadence:'daily'|'weekly';zone:string;start_on:string;local_time:string;weekday:number|null};input_tokens:number;output_tokens:number;budget_unit:'USD'|'codex_credit';per_occurrence_limit:number;aggregate_limit:number;max_occurrences:number;confirm_workspace_visibility:true};
 export type RoutineRecord = {id:string;owner:string;generation:number;latest_version:number;version_sha256:string;title:string;state:string;definition:RoutineDefinition;pins:Record<string,unknown>;execution_ready:false;execution_blocker:string;schedule_preview:{items:{local_date:string;utc:string;local:string}[];skipped_gap_dates:string[];gap_policy:string;fold_policy:string;missed_policy:string;overlap_limit:number;preview_only:true;evaluated_at:string}};
 export type RoutineEvent = {id:string;routine_id:string;routine_version:number;generation:number;version_sha256:string;kind:string;authority:string;actor:string;note:string|null;created_at:string};
 export type RoutineBinding = {request_id:string;expected_generation:number;expected_version_sha256:string};
+export type ConfigPortableManifest = {format:'agentic-company/config-refs-v1';workspace_id:string;tree:ConfigTree;tree_sha256:string};
+export type ConfigImportPreview = {manifest_sha256:string;generation:number;head_commit_id:string|null;protected:boolean;changes:ConfigDelta[]};
+export type ConfigReleaseSummary = {id:string;tag:string;manifest_sha256:string;commit_id:string};
+export type ConfigRelease = {id:string;tag:string;manifest_sha256:string;manifest:{commit_id:string;commit_sha256:string;change_id:string;reviewer:string;review_authority:string;tree:ConfigTree;purpose:string};runtime_activated:false;created_at:string};
+export type ConfigChannel = {channel:'sandbox'|'staging';generation:number;release_id:string|null;runtime_activated:false};
 export type ConfigBranch = {name:string;head_commit_id:string|null;generation:number;protected:boolean};
-export type ConfigTree = {schema_version:1;workspace_id:string;entries:{path:string;revision:ResourceRevisionRef}[];dependency_lock:{agent_id:string;skill_revision:ResourceRevisionRef}[]};
+export type ConfigTree = {schema_version:1;workspace_id:string;entries:{path:string;revision:ResourceRevisionRef}[];dependency_lock:{agent_id:string;skill_revision:ResourceRevisionRef}[];resource_dependencies?:{path:string;revision:ResourceRevisionRef}[]};
 export type ConfigCommit = {id:string;commit_sha256:string;tree_sha256:string;parents:string[];message:string;tree:ConfigTree};
 export type ConfigEvent = {id:string;branch_name:string;generation:number;head_commit_id:string|null;previous_commit_id:string|null;kind:string;created_at:string};
 export type ConfigDelta = {path:string;before:ResourceRevisionRef|null;after:ResourceRevisionRef|null};
@@ -1278,6 +1284,15 @@ export const api = {
   configHistory: (wid:string,name:string,before?:number) => request<{branch:ConfigBranch;items:ConfigEvent[];next_before:number|null}>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/history${before===undefined?'':'?before='+before}`),
   configCommit: (wid:string,name:string,body:{request_id:string;expected_generation:number;expected_head:string|null;message:string;entries:ResourceRevisionRef[]}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/commits`, {method:'POST',body:JSON.stringify(body)}),
   configCommitDetail: (wid:string,id:string) => request<ConfigCommit>(`/workspaces/${encodeURIComponent(wid)}/version-control/commits/${encodeURIComponent(id)}`),
+  configExtendedResources: (wid:string) => request<{items:ResourceRevisionRef[];truncated:boolean}>(`/workspaces/${encodeURIComponent(wid)}/version-control/extended-resources`),
+  configPortable: (wid:string,id:string) => request<{manifest:ConfigPortableManifest;manifest_sha256:string}>(`/workspaces/${encodeURIComponent(wid)}/version-control/commits/${encodeURIComponent(id)}/portable`),
+  configImportPreview: (wid:string,name:string,manifest:ConfigPortableManifest) => request<ConfigImportPreview>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/import-preview`,{method:'POST',body:JSON.stringify(manifest)}),
+  configImport: (wid:string,name:string,body:{request_id:string;manifest:ConfigPortableManifest;expected_manifest_sha256:string;expected_generation:number;expected_head:string|null;message:string}) => request<ConfigEvent>(`/workspaces/${encodeURIComponent(wid)}/version-control/branches/${encodeURIComponent(name)}/import`,{method:'POST',body:JSON.stringify(body)}),
+  configReleases: (wid:string) => request<{items:ConfigReleaseSummary[];truncated:boolean}>(`/workspaces/${encodeURIComponent(wid)}/version-control/releases`),
+  configRelease: (wid:string,id:string) => request<ConfigRelease>(`/workspaces/${encodeURIComponent(wid)}/version-control/releases/${encodeURIComponent(id)}`),
+  configPublish: (wid:string,body:{request_id:string;tag:string;change_id:string;commit_id:string;expected_commit_sha256:string}) => request<ConfigRelease>(`/workspaces/${encodeURIComponent(wid)}/version-control/releases`,{method:'POST',body:JSON.stringify(body)}),
+  configChannel: (wid:string,channel:'sandbox'|'staging') => request<ConfigChannel>(`/workspaces/${encodeURIComponent(wid)}/version-control/channels/${channel}`),
+  configSelectChannel: (wid:string,channel:'sandbox'|'staging',body:{request_id:string;release_id:string;manifest_sha256:string;expected_generation:number}) => request<ConfigChannel>(`/workspaces/${encodeURIComponent(wid)}/version-control/channels/${channel}`,{method:'POST',body:JSON.stringify(body)}),
   configPreview: (wid:string,source:string,target:string) => request<ConfigPreview>(`/workspaces/${encodeURIComponent(wid)}/version-control/merge-preview?${new URLSearchParams({source,target})}`),
   configChanges: (wid:string,before?:string) => request<{items:ConfigChange[];next_before:string|null}>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes${before?'?before='+encodeURIComponent(before):''}`),
   configChangeDetail: (wid:string,id:string) => request<ConfigChangeDetail>(`/workspaces/${encodeURIComponent(wid)}/version-control/changes/${encodeURIComponent(id)}`),

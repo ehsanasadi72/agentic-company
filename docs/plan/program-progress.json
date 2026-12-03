@@ -261,6 +261,60 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial: Settings native repository controls for Agent/Skill refs, branch/commit history, conflict preview and exact candidate review/merge. No runtime activation, release, visual acceptance or full conflict resolution."
+    },
+    "E-VER-04": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "New private native Run admission records actual immutable Agent revision and selected exact Skill revisions, bound to the Run configuration/prompt-pin hashes; owner-scoped inspection returns provenance. Existing live admission/dispatch checks remain authoritative. Legacy runs are not backfilled. Release-bound dispatch and verification remain open."
+    },
+    "E-VER-06": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Native repository now resolves exact immutable Routine versions with stable typed identity and server-verified Agent revision dependency; existing domain version remains authoritative. Broader model/tool/policy adapters and execution binding remain open."
+    },
+    "E-VER-07": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Custom organization Blueprint revisions resolve from the existing template domain with stable resource identity, scoped canonical digest, and exact Skill dependency locks. Existing Agent/Skill tree encoding remains compatible. Other declared resource kinds remain open."
+    },
+    "E-REL-01": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Immutable release candidate bound to exact current protected main commit, accepted merged change and current reviewer authority. Unique tag, manifest digest, request replay and scoped inspection. Evaluation-backed publishing and production certification remain open."
+    },
+    "E-REL-02": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Sandbox/staging validation channel selection and restoration are append-only, generation-CAS and exact release hash/reviewer-bound. Explicitly no runtime activation, live domain mutation or permission resurrection. Actual runtime release binding and activation rollback remain open."
+    },
+    "E-GIT-01": {
+      "status": "in_progress",
+      "branch": "feat/m5-release-portability",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/64",
+      "commit": "9c31ca6f73d8e57313c5559d62866ccec2526b6e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Deterministic same-workspace reference-only manifest export, exact scope/hash/dependency import preview, and idempotent CAS commit into unprotected branch; reviewed merge remains mandatory for main. Full content portability, cross-workspace mapping and external Git transport remain open."
     }
   }
 }
