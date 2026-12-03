@@ -1,0 +1,210 @@
+{
+  "schema": "agentic-company-knowledge-benchmark-v1",
+  "dataset_version": "knowledge_retrieval_v2.0",
+  "documents": [
+    {
+      "key": "sku_exact",
+      "workspace": "alpha",
+      "visibility": "workspace",
+      "title": "Inventory",
+      "content": "SKU-42 belongs to the reviewed catalog."
+    },
+    {
+      "key": "sku_near",
+      "workspace": "alpha",
+      "visibility": "workspace",
+      "title": "Inventory variants",
+      "content": "SKU-420 and XSKU-42 are different identifiers."
+    },
+    {
+      "key": "handbook_a",
+      "workspace": "alpha",
+      "visibility": "workspace",
+      "title": "Release guide",
+      "content": "The release handbook requires a reviewed artifact."
+    },
+    {
+      "key": "handbook_b",
+      "workspace": "alpha",
+      "visibility": "workspace",
+      "title": "Release policy",
+      "content": "The release handbook requires a reviewer decision."
+    },
+    {
+      "key": "private_handbook",
+      "workspace": "alpha",
+      "visibility": "private",
+      "title": "Private draft",
+      "content": "The release handbook private-only secret."
+    },
+    {
+      "key": "budget",
+      "workspace": "alpha",
+      "visibility": "workspace",
+      "title": "Finance policy",
+      "content": "A spending limit requires signoff from the reviewer."
+    },
+    {
+      "key": "beta_handbook",
+      "workspace": "beta",
+      "visibility": "workspace",
+      "title": "Other tenant",
+      "content": "The release handbook belongs to a different tenant."
+    }
+  ],
+  "phases": [
+    {
+      "name": "baseline",
+      "actions": [],
+      "queries": [
+        {
+          "id": "exact-identifier",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "SKU-42",
+          "expected": [
+            "sku_exact"
+          ],
+          "expected_revisions": {
+            "sku_exact": 1
+          }
+        },
+        {
+          "id": "multi-source-authorized",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "release handbook",
+          "expected": [
+            "handbook_a",
+            "handbook_b"
+          ]
+        },
+        {
+          "id": "private-owner",
+          "workspace": "alpha",
+          "actor": "owner",
+          "query": "private-only",
+          "expected": [
+            "private_handbook"
+          ]
+        },
+        {
+          "id": "private-denial",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "private-only",
+          "expected": []
+        },
+        {
+          "id": "paraphrase",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "budget approval",
+          "expected": [
+            "budget"
+          ]
+        },
+        {
+          "id": "separate-tenant",
+          "workspace": "beta",
+          "actor": "viewer",
+          "query": "release handbook",
+          "expected": [
+            "beta_handbook"
+          ]
+        },
+        {
+          "id": "unanswerable",
+          "workspace": "beta",
+          "actor": "viewer",
+          "query": "SKU-42",
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "changed_revision",
+      "actions": [
+        {
+          "kind": "revise",
+          "key": "sku_exact",
+          "content": "SKU-99 replaces the prior reviewed catalog identifier."
+        }
+      ],
+      "reject_pinned": [
+        {
+          "workspace": "alpha",
+          "actor": "viewer",
+          "key": "sku_exact",
+          "status": 409
+        }
+      ],
+      "queries": [
+        {
+          "id": "old-identifier",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "SKU-42",
+          "expected": []
+        },
+        {
+          "id": "new-identifier",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "SKU-99",
+          "expected": [
+            "sku_exact"
+          ],
+          "expected_revisions": {
+            "sku_exact": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoked_source",
+      "actions": [
+        {
+          "kind": "revoke",
+          "key": "handbook_b"
+        },
+        {
+          "kind": "revoke",
+          "key": "private_handbook"
+        }
+      ],
+      "reject_pinned": [
+        {
+          "workspace": "alpha",
+          "actor": "viewer",
+          "key": "handbook_b",
+          "status": 404
+        },
+        {
+          "workspace": "alpha",
+          "actor": "owner",
+          "key": "private_handbook",
+          "status": 404
+        }
+      ],
+      "queries": [
+        {
+          "id": "remaining-authorized-source",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "query": "release handbook",
+          "expected": [
+            "handbook_a"
+          ]
+        },
+        {
+          "id": "revoked-owner",
+          "workspace": "alpha",
+          "actor": "owner",
+          "query": "private-only",
+          "expected": []
+        }
+      ]
+    }
+  ]
+}
