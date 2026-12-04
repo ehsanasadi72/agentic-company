@@ -1,0 +1,47 @@
+# M6 development status — registry foundation
+
+Date: 2026-12-04. Integration base: `e4f50b0e9b7ccb1ffe0f8174e73e1a514013c4f5`. Source preparation: offline commits `c5e1e97b6d81b869b9f28ac30bae715e28e57991` and `ac777dcb96809b54af26d3efff7d174123a51b85`. The two Python blobs are transferred unchanged, with matching Git object identities. The old recovery branch is not merged; no earlier develop files are replaced.
+
+## Scope and implementation boundary
+
+The development owner transfers the offline registry/Skill interchange primitives. The exact write paths for this slice are `apps/api/agentic_company/m6_registry_contracts.py`, `apps/api/agentic_company/m6_skill_archive.py`, this status document, README, changelog, program roadmap and program progress ledger. No migration, route, shared UI, authentication, worker, grant, release activation or external protocol lock is modified. Existing native resource, scope and configuration services remain authoritative.
+
+| Card | Development source status | Remaining work |
+| --- | --- | --- |
+| E-REG-01 | Partial: immutable namespaced exact-version/digest references and bounded workspace-scoped catalog records | Wire native authorized Agent/Skill/Blueprint discovery and immutable publication to existing owners. No public catalog or execution authority. |
+| E-REG-02 | Partial: bounded deterministic native archive, metadata and digest validation, inert quarantine value | Persistent quarantine, authorized import/export, reviewed manifest mapping and approved native Skill revision. No general upstream Agent Skills compatibility claim. |
+| E-REG-03 | Partial: exact dependency lock and deterministic upgrade/impact preview | Native authorized reviewed installation transaction, stale-preview rejection, releases and optional upstream MCP metadata import. |
+| E-MCP-01 | Not started in M6 | Finish pinned read client, negotiation, transports and scoped sessions using native receipts. |
+| E-MCP-02 | Not started | Native inbound scoped read server. |
+| E-MCP-03 | Not started | Private virtual gateway, aggregation, namespace, rate and egress policy. |
+| E-MCP-04 | Not started | Reviewed staged native action and effect-specific remote write experiment. |
+| E-INT-01 | Not started | A2A server and native task/artifact projection. |
+| E-INT-02 | Not started | Reviewed A2A peer/client federation. |
+| E-INT-03 | Not started | ACP scoped native coding adapter. |
+| E-INT-04 | Not started | Authorized AG-UI event streaming and reconnect. |
+| E-INT-05 | Not started | Safe allowlisted A2UI preview and exact action proposal. |
+| E-INT-06 | Not started | Selected OpenAPI read operation and authenticated deduplicated CloudEvents mapping. |
+| E-GATE-03 | Not accepted | Exact scoped interoperability evidence, pinned client/peer/IdP matrix. |
+| E-OPT-01 | Not started | Explicit OASF/AGNTCY and workload-identity tradeoff decision; no automatic enablement. |
+| E-OPT-02 | Not started | Conditional commerce protocol decision; no live payment or inferred authority. |
+| A-13 | Not started | Sandboxed MCP Apps and checked action boundary. |
+| A-14 | Not started | Native Protocol Studio and conformance playground. |
+
+Canonical M6 development coverage after source integration: 3/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
+
+## Native integration requirements
+
+Use the existing domain revision and configuration reference owners (`skills_api.py`, `config_resource_adapters.py`, `config_repository.py`, `config_releases.py`) and the native authorization boundary. Build a catalog snapshot only from authorized immutable revisions, and map typed owner identifiers/digests without inventing historical pins. The pure registry lock is not a second authority over live configuration. The archive profile accepts only selected bytes and cannot assert that arbitrary content is secret-free. Never automatically extract or execute a package. Persist quarantine before any reviewed installation. Recompute preview and policy in the native transaction; the preview hash is not an approval or a signature. Keep reviewed installation and runtime activation separate. Reserve exact paths and prerequisite decisions before the next slice.
+
+## Codex handoff
+
+No tests, builds, deployments, CI reruns or acceptance commands have been executed by the development owner. Validate the exact integrated candidate, record its SHA and evidence, and preserve the original acceptance matrix in [ECOSYSTEM_EXTENSION.md](ECOSYSTEM_EXTENSION.md) and [program.json](program.json). Required source-level checks:
+
+- Registry: strict reference formats, exact workspace scope, missing/mismatched pins, conflicts, duplicates, cycles, bounds, deterministic dependency-first ordering and upgrade/reverse impact. Verify graph/root/scope binding and stable preview under ordering changes.
+- Archive: deterministic export/import, trusted manifest pin, malformed ZIP and JSON, duplicate keys and entries, invalid UTF-8, size limits, compressed payloads, traversal, case collisions, file/directory conflicts, Windows device names, symlinks, encryption, comments and extra fields. Verify that bytes stay inert and no extraction or execution occurs.
+- Native API and PostgreSQL scope, persistent quarantine, installation CAS and release/activation independence remain blocked on the missing source integration; do not report those scenarios as implemented or accepted.
+- Preserve M0–M5 regression and acceptance requirements. No external runtime, remote credential, network call or protocol session is introduced by this slice.
+
+## Git integration
+
+The online develop checkpoint was read through the GitHub connector. PRs #66, #67 and #68 report merged into develop. The previous 104/104 M0–M5 development-only coverage is preserved, not reinterpreted as completion. Main is not modified. The source branch is based on the verified current online head, not the older offline snapshot. Existing remote branches must be checked for ancestry and squash-equivalent source before deletion; connector ref deletion is not available.
