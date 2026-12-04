@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — M6 registry foundations (PR #69)
+
+- Transfer exact reviewed offline typed registry metadata, deterministic dependency locks and upgrade/impact previews, plus bounded native Skill archive interchange returning inert quarantine data.
+- Keep native authorization, persistence, installation, release activation, external protocol integration and acceptance open. No test/build/deploy execution by the development owner.
+
 ## 2026-12-03 — Native Workbench job and signed receipt bridge (PR #68)
 
 - Add an immutable scoped job bound to an existing native Run, exact fixed-capability grant, source and image; expose operator bundle and verified receipt/artifact in Run details. The separate runner signs the exact outcome; API/model processes do not receive Docker access. No automatic model tool invocation or acceptance.

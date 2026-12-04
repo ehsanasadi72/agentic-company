@@ -333,6 +333,33 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Optional actual offline Git bridge: trusted local bare repository, explicit export/import-proof, dedicated single-file ref and fast-forward CAS, exact commit/tree/blob digest verification for SHA-1/SHA-256, native import preview and unprotected-branch CAS commit carrying external source identity. Same-workspace reference-only manifest; no remote fetching/pushing, automatic activation, credentials in API or signature/remote-origin trust inferred. External Git transport is operator-owned; UI integration and Codex acceptance remain open."
+    },
+    "E-REG-01": {
+      "status": "in_progress",
+      "branch": "feat/m6-registry-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/69",
+      "commit": "d4bc96e0e2739c29c1d2eea20256274e395b3a4f",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: bounded typed namespaced catalog records and exact immutable pins; native authorized discovery and publication remain open. No Codex acceptance evidence."
+    },
+    "E-REG-02": {
+      "status": "in_progress",
+      "branch": "feat/m6-registry-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/69",
+      "commit": "d4bc96e0e2739c29c1d2eea20256274e395b3a4f",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: strict bounded deterministic native Skill archive interchange, license/provenance, manifest pin and inert quarantine value; persistent quarantine, authorized native integration and upstream compatibility remain open. No Codex acceptance evidence."
+    },
+    "E-REG-03": {
+      "status": "in_progress",
+      "branch": "feat/m6-registry-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/69",
+      "commit": "d4bc96e0e2739c29c1d2eea20256274e395b3a4f",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: deterministic exact dependency lock and read-only upgrade/impact preview; native reviewed installation transaction, release integration and optional MCP metadata import remain open. No Codex acceptance evidence."
     }
   }
 }
