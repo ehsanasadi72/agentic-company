@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add a private opt-in virtual MCP native-read gateway with bounded namespaced catalogs, live exact grant filtering, shared strict JSON framing and persistent rate limits; remote aggregation remains open.
+
 ## M6 — Explicit outbound MCP session lifecycle
 
 - Add an opt-in one-use JSON session for exact approved endpoints, bounded memory-only session IDs, same-session catalog verification/read and best-effort teardown; preserve stateless behavior, no retry/fallback/credential forwarding. Recheck target on late result. No new acceptance.

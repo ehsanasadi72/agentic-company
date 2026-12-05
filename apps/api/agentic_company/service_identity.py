@@ -27,6 +27,7 @@ ADMIN = "/api/workspaces/{workspace_id}/identity/service-grants"
 SERVICE = "/api/service/workspaces/{workspace_id}/grants/{grant_id}"
 SERVICE_ROUTES = frozenset({SERVICE + "/workspace", SERVICE + "/projects/{project_id}/tasks/{task_id}"})
 SERVICE_MCP = SERVICE + "/mcp"
+SERVICE_VIRTUAL_MCP = "/api/service/workspaces/{workspace_id}/virtual-mcp/{server_name}"
 TOKEN_MAX_SECONDS = 300
 SERVICE_SCOPE = "agentic-company-service"
 Operation = Literal["workspace.metadata.read", "project.task.read"]
@@ -122,7 +123,7 @@ def _require_enabled(security):
 
 def authenticate_service_request(security, request: Request) -> ServicePrincipal:
     route = request.scope["route"].path
-    mcp = route == SERVICE_MCP and request.method in {"GET", "POST"}
+    mcp = route in {SERVICE_MCP, SERVICE_VIRTUAL_MCP} and request.method in {"GET", "POST"}
     if (not security.enabled or not security.settings.service_audience or
             not (mcp or request.method == "GET" and route in SERVICE_ROUTES)):
         raise HTTPException(403, "Service route unavailable")
