@@ -330,6 +330,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_release_routes(app, factory)
     from agentic_company.m6_native_registry import register_native_registry_routes
     register_native_registry_routes(app, factory)
+    from agentic_company.registry_skill_api import register_registry_skill_routes
+    register_registry_skill_routes(app, factory)
     register_routine_routes(app, factory)
     register_occurrence_routes(app, factory)
     register_attention_preferences(app, factory)

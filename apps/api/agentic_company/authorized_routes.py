@@ -19,6 +19,13 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("POST", "/api/workspaces/{}/registry/skill-packages"): "admin",
+    ("GET", "/api/workspaces/{}/registry/skill-packages"): "review",
+    ("GET", "/api/workspaces/{}/registry/skill-packages/{}"): "review",
+    ("GET", "/api/workspaces/{}/registry/skill-packages/{}/download"): "review",
+    ("POST", "/api/workspaces/{}/registry/skill-packages/{}/preview"): "review",
+    ("POST", "/api/workspaces/{}/registry/skill-packages/{}/import"): "review",
+    ("POST", "/api/workspaces/{}/registry/skill-packages/export"): "admin",
     ("GET", "/api/workspaces/{}/registry/releases"): "read",
     ("GET", "/api/workspaces/{}/registry/releases/{}"): "read",
     ("GET", "/api/workspaces/{}/registry/branches/{}/install-preview"): "read",
