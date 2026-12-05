@@ -1,5 +1,7 @@
 # Changelog
 
+- Record exact M6/M7 merged source checkpoints, current ledgers and ancestry of the 62 retained historical branches. Physical ref deletion remains unsupported by the connector; no acceptance claimed.
+
 - M7: add exact private reply memory proposals and immutable owner decisions (0130), shared native memory creation, live source-reference revalidation, bounded current relationship graph and revision timeline/diff; integrate staged proposals and Memory Studio in Conversation/Knowledge UI. No automatic extraction, retrieval or acceptance claimed.
 
 - M7: introduce immutable reviewed native evaluation suites and candidate receipts (0129), exact dependency impact, isolated structural/synthetic policy comparison, deterministic shadow cohort and stop, independent native merge/release gate and candidate evaluation UI. No external evidence or activation claimed.

@@ -285,3 +285,7 @@ At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector retu
 ## Offline reconciliation and branch audit — 2026-12-05
 
 See [the exact reconciliation](OFFLINE_RECONCILIATION_20261205.md). At PR #69 head, all 47 extra remote branches had zero ahead commits; no further source merge was needed. Physical deletion is pending supported ref deletion. The historical offline M2 integration tree matches the recovered develop tree; the four M6 offline paths are preserved without overwriting newer code or ledgers. The main WIP stash is not applied. Main is unchanged; no test, build, deployment or new acceptance is claimed.
+
+## 2026-12-05 — M6/M7 integration and branch audit
+
+PRs #82–84 merged to develop. See [the exact checkpoint](M6_M7_INTEGRATION_20261205.md) for merge SHAs, canonical coverage and 62 ancestor-proven non-main/non-develop branch tips. No physical deletion is claimed. M6 implementation remains partial; M7 source coverage is 8/12. Codex owns acceptance.
