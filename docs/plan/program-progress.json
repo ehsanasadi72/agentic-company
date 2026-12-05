@@ -369,6 +369,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: native pinned 2025-11-25 stateless JSON-RPC endpoint over existing OIDC service grants; exact workspace/task tool, resource and prompt, current scope and grant revalidation, redacted audit. Automatic OAuth protected-resource discovery, stateful inbound lifecycle, broader capability coverage and real client/IdP conformance remain open. No Codex acceptance evidence."
+    },
+    "E-MCP-01": {
+      "status": "in_progress",
+      "branch": "feat/m6-mcp-session-read",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/74",
+      "commit": "9104516454787d4e0819b081b732edf9652783b0",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: preserve stateless pinned JSON discovery/read and add explicit one-use session lifecycle, isolated memory-only session ID, same-session catalog verification, no automatic retry/fallback, native target revalidation before/after. SSE, pagination, downstream credential issuance and real conformance remain open. No Codex acceptance evidence."
     }
   }
 }

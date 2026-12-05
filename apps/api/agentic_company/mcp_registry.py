@@ -69,13 +69,20 @@ def mcp_request(endpoint, method, params, request_id, *, initialized=False):
 
 
 def discover_catalog(endpoint):
+    from agentic_company.m6_mcp_session import stateful_endpoint, stateful_catalog
+    if stateful_endpoint(endpoint):
+        with stateful_catalog(endpoint) as (catalog, _client):
+            return catalog
     initial = mcp_request(endpoint, 'initialize', {'protocolVersion':PROTOCOL, 'capabilities':{},
         'clientInfo':{'name':'Agentic Company','version':API_VERSION}}, 1)
     if (initial.get('protocolVersion') != PROTOCOL or not isinstance(initial.get('capabilities'), dict)
             or not isinstance(initial['capabilities'].get('tools'), dict)):
         raise ValueError('MCP_CAPABILITIES_UNSUPPORTED')
     mcp_request(endpoint, 'notifications/initialized', {}, None, initialized=True)
-    found = mcp_request(endpoint, 'tools/list', {}, 2, initialized=True)
+    return catalog_json(mcp_request(endpoint, 'tools/list', {}, 2, initialized=True))
+
+
+def catalog_json(found):
     tools = found.get('tools')
     if found.get('nextCursor') or not isinstance(tools, list) or len(tools) > 32:
         raise ValueError('MCP_CATALOG_LIMIT')
@@ -151,7 +158,7 @@ def register_mcp_routes(app, factory):
         try:
             catalog = discover_catalog(endpoint)
         except (ProviderEgressError, ValueError, TypeError, RecursionError):
-            raise HTTPException(502, 'The MCP server did not provide a supported stateless JSON tool catalog') from None
+            raise HTTPException(502, 'The MCP server did not provide a supported approved JSON tool catalog') from None
         security = request.app.state.security
         if security.enabled and security.role(workspace_id, request.state.principal) != 'admin':
             raise HTTPException(403, 'MCP administration access changed')
