@@ -44,7 +44,7 @@ def diagnose(workspace):
             checks["docker_storage"] = {"pass": False, "error": "FILESYSTEM_UNAVAILABLE"}
     else:
         checks["docker_storage"] = {"pass": False, "error": "DOCKER_INFO_UNAVAILABLE" if local else "LOCAL_DOCKER_CONTEXT_REQUIRED"}
-    usage = docker_read("system", "df")
+    usage = docker_read("system", "df") if local else None
     return {"format": 1, "checked_at": datetime.now(timezone.utc).isoformat(),
             "status": "PASS" if all(row["pass"] for row in checks.values()) else "BLOCKED",
             "required_free_bytes": MIN_BYTES, "required_free_inodes": MIN_INODES,
