@@ -17,11 +17,11 @@ from test_model_run_results import prepared_turn, price
 from test_model_runs import setup
 
 
-def configure(client, wid, provider, model):
+def configure(client, wid, provider, model, *, context_tokens=20):
     price(client, wid, provider, model, 0, 1_000_000)
     route = f"/api/workspaces/{wid}/model-connections/{provider['id']}/models/{model['id']}/capacity"
     saved = client.put(route, json={"expected_revision": 0, "expected_connection_version": 1,
-        "expected_model_version": 1, "context_tokens": 20, "output_tokens": 10,
+        "expected_model_version": 1, "context_tokens": context_tokens, "output_tokens": 10,
         "source_kind": "operator_contract"})
     assert saved.status_code == 200, saved.text
     return route
