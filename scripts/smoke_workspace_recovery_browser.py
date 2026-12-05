@@ -497,6 +497,9 @@ def run(args):
                             page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
 
                             report.begin(width, height, appearance, 'command-menu')
+                            command_trigger = page.get_by_role('button', name=(
+                                'Find a page or action' if width >= 960 else 'Open workspace navigation'))
+                            command_trigger.focus()
                             page.keyboard.press('Control+k')
                             command_dialog = page.get_by_role('dialog', name='Find a page or action')
                             expect(command_dialog).to_be_visible()
@@ -512,7 +515,6 @@ def run(args):
                             page.keyboard.press('ArrowDown')
                             page.keyboard.press('Enter')
                             expect(page.get_by_role('heading', name='Projects')).to_be_visible()
-                            command_trigger = page.get_by_role('button', name='Find a page or action')
                             expect(command_dialog).to_be_hidden()
                             expect(command_trigger).to_be_focused()
                             page.keyboard.press('Control+k')
