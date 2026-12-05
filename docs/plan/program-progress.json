@@ -387,6 +387,24 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: opt-in native-read virtual gateway aggregates exact current service grants, bounds/namespaces catalogs, rate-limits and revalidates scope. Remote aggregation, downstream credential policy and conformance remain open. No Codex acceptance evidence."
+    },
+    "E-INT-04": {
+      "status": "in_progress",
+      "branch": "feat/m6-event-and-openapi-adapters",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/76",
+      "commit": "257268fee27846ebfef0bfa13ab453f2e64c0895",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: native Run-bound authorized AG-UI STATE_SNAPSHOT SSE observer and reconnect, with live role/owner/Project checks and bounded streaming. Full agent lifecycle/message/tool and real client conformance remain open. No Codex acceptance evidence."
+    },
+    "E-INT-06": {
+      "status": "in_progress",
+      "branch": "feat/m6-event-and-openapi-adapters",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/76",
+      "commit": "257268fee27846ebfef0bfa13ab453f2e64c0895",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: signed CloudEvents 1.0 structured ingress mapping to deduplicated native occurrence intent and restricted exact approved public GET OpenAPI import preview. Durable imported-operation provenance, outbound outbox and conformance remain open. No Codex acceptance evidence."
     }
   }
 }
