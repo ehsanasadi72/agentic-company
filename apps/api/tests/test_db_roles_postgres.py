@@ -74,6 +74,8 @@ def test_model_role_reads_only_admitted_assistant_images(monkeypatch, master_key
     with TestClient(create_app(api_url)) as client:
         wid, _, _, provider, model = setup(client, image_input_enabled=True)
         configure(client, wid, provider, model, context_tokens=4096)
+        budget = f"/api/workspaces/{wid}/model-connections/budget-policy/current"
+        assert client.put(budget, json={"expected_version": 1, "limit_microusd": 10000}).is_success
         base = f"/api/workspaces/{wid}"
         artifact = upload(client, wid, CLIPBOARD_PNG, name="scope.png",
                           headers={"Content-Type": "image/png"}).json()
@@ -447,6 +449,8 @@ def test_api_and_model_roles_complete_two_private_turns_without_provider(monkeyp
     with TestClient(create_app(api_url)) as client:
         wid, agent, _, provider, model = setup(client)
         configure(client, wid, provider, model, context_tokens=4096)
+        budget = f"/api/workspaces/{wid}/model-connections/budget-policy/current"
+        assert client.put(budget, json={"expected_version": 1, "limit_microusd": 10000}).is_success
         conv, turns, turn, _ = prepared_turn(client, wid, agent)
         base = f"/api/workspaces/{wid}/conversations/{conv['id']}"
         readiness = client.get(base + "/readiness").json()
