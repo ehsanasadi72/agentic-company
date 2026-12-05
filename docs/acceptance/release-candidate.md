@@ -1,6 +1,6 @@
 # REL-04 — Integrated release candidate record
 
-**Status:** source-stage preparation only; NOT_RUN for integrated acceptance. This record is not a GATE-06 acceptance decision, release tag, image publication or deployment.
+**Status:** blocked for integrated acceptance. The [Codex integration record](m9-integration-evidence.md) covers scoped test and deployment results. GATE-06 acceptance remains open.
 
 ## Exact candidate inspector
 

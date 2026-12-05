@@ -28,3 +28,7 @@ For every check, record exact source SHA/tree, command, environment, executed/pa
 ## Ownership boundary
 
 The implementation owner wrote production code and docs only. Codex owns test-source changes, execution, builds, browser/PostgreSQL validation, CI/CD and typed evidence. User acceptance remains a separate human review.
+
+## Codex integration follow-up — 2026-12-05
+
+The [current integration record](m9-integration-evidence.md) covers the scoped browser journey and PostgreSQL role and migration checks. Full native request-to-delivery, independent rework, live model and exact integrated release evidence remain open.

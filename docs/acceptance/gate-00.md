@@ -49,3 +49,7 @@ Codex must execute the required plan and documentation checks against the exact 
 ## Acceptance decision
 
 **NOT ACCEPTED.** No plan validator, documentation build, test suite, browser run, PostgreSQL check, deployment or CI/CD job was executed by the implementation owner. Do not mark this gate complete or promote any predecessor card based on this record alone.
+
+## Codex integration follow-up — 2026-12-05
+
+The original observations above describe their historical checkpoints. See the [current integration record](m9-integration-evidence.md) for executed catalog, strict documentation and public-language checks. The final gate remains open.

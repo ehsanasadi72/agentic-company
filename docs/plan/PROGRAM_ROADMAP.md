@@ -71,6 +71,10 @@ Read [execution assurance](EXECUTION_ASSURANCE.md), [target architecture](ARCHIT
 
 ## Ledger-derived execution snapshot — 2026-12-02
 
+## Codex integration pass — 2026-12-05
+
+[Draft PR #96](https://github.com/ehsanasadi72/agentic-company/pull/96) fixes shared installation, Assistant readiness and validation gaps. The [integration record](../acceptance/m9-integration-evidence.md) identifies tested source revisions, disposable environments and remaining failures. Accepted card totals still match the snapshot below.
+
 ## Execution snapshot — 2026-12-05
 
 Derived from program.json and both progress ledgers. **Done** means accepted evidence. *Development coverage is the share of accepted or in-progress cards; it is not the percentage of finished implementation.*
