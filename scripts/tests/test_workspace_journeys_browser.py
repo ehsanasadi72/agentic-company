@@ -42,6 +42,7 @@ class JourneyGuardTests(unittest.TestCase):
                      '/projects?include_archived=false', '/reviews?offset=0', '/conversations?assistant=true',
                      '/conversations/' + CONVERSATION + '/readiness?turn_id=' + TURN,
                      '/action-readiness?action=save_task', f'/tasks/{TASK}/discussion',
+                     f'/action-readiness?action=assistant_reply&conversation_id={CONVERSATION}&turn_id={TURN}',
                      '/work-inbox?include_summary=true'):
             with self.subTest(path=path):
                 self.assertEqual(self.guard.classify('GET', self.prefix + path), 'api')
@@ -49,6 +50,7 @@ class JourneyGuardTests(unittest.TestCase):
                     self.prefix + '/manual-tasks/' + str(uuid4()),
                     f'{self.prefix}/tasks/{uuid4()}/discussion',
                     self.prefix + '/action-readiness?action=save_task&task_id=' + str(uuid4()),
+                    f'{self.prefix}/action-readiness?action=assistant_reply&conversation_id={CONVERSATION}&turn_id={uuid4()}',
                      self.prefix + '/work-inbox?include_summary=false',
                     self.prefix + '/projects?include_archived=true', self.prefix + '/work-inbox?project_id=foreign',
                     self.prefix + '/conversations/' + CONVERSATION + '/readiness?turn_id=' + str(uuid4()),

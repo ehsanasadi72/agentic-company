@@ -122,7 +122,8 @@ class JourneyGuard:
                               f'assistant/conversations/{self.conversation_id}/activity': ({},),
                               f'assistant/turns/{self.turn_id}/actions': ({},)})
                 reads['action-readiness'] += ({'action': ['assistant_reply'],
-                                                'conversation_id': [self.conversation_id]},)
+                                                'conversation_id': [self.conversation_id],
+                                                'turn_id': [self.turn_id]},)
             if key in reads and query in reads[key]:
                 return 'api'
         if path.startswith('/api'):
