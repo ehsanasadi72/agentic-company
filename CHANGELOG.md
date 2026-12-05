@@ -1,5 +1,10 @@
 # Changelog
 
+## M6 — Private native release registry and candidate installation
+
+- Project exact reviewed native Agent, Skill and Blueprint release revisions into a workspace-private catalog; revalidate live release review and native tree integrity.
+- Preview dependency impact and install an exact reviewed release only to an unprotected native configuration branch with preview/head CAS and idempotent native commit events. No activation or new acceptance.
+
 ## 2026-12-05 — Offline reconciliation and branch audit
 
 - Preserve the exact two historical M6 review documents alongside the two previously merged source blobs; record original bundle tree equivalence and exact remote branch ancestry.
