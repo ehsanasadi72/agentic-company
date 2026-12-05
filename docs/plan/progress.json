@@ -17660,13 +17660,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-04": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "test/qa04-native-scope",
       "pr": null,
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex scope matrix covers private Run reads, history, trace, AG-UI reconnect cursors, controls and artifact-derived revocation. Scoped API and browser checks remain distinct."
     },
     "QA-05": {
       "status": "not_started",

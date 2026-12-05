@@ -8225,11 +8225,10 @@
         "apps/api/tests/test_security.py",
         "scripts/data_integrity_audit.py",
         "scripts/smoke_ux1_scoped_lists_browser.py",
-        "apps/api/tests/test_action_readiness.py"
-      ],
-      "new_paths": [
+        "apps/api/tests/test_action_readiness.py",
         "apps/api/tests/test_native_scope_matrix.py"
       ],
+      "new_paths": [],
       "lock_keys": [
         "auth-route-registry",
         "file:apps/api/agentic_company/authorized_routes.py",
