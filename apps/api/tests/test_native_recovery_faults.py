@@ -7,10 +7,11 @@ import sys
 
 from fastapi.testclient import TestClient
 import pytest
+from sqlalchemy import select
 
 from agentic_company.chat_model_worker import ChatModelWorker
 from agentic_company.conversation_context import ConversationAuthoritySettings
-from agentic_company.db import ModelBudgetRow, ModelRunCallRow
+from agentic_company.db import ConversationTurnRow, ModelBudgetRow, ModelRunCallRow, ModelRunRow
 from agentic_company.main import create_app
 from test_chat_execution_path import configure_dispatch, start_body
 from test_model_connections import master_key  # noqa: F401
@@ -23,11 +24,14 @@ INTERRUPTED_WORKER = """
 import os
 import sys
 
+from sqlalchemy import select
+
 from agentic_company import chat_dispatch, chat_model_worker
 from agentic_company.conversation_context import ConversationAuthoritySettings
+from agentic_company.db import ModelRunRow
 from test_chat_dispatch import result
 
-fault, model_id, sends_file, fault_exit = sys.argv[1:]
+fault, run_id, model_id, sends_file, fault_exit = sys.argv[1:]
 exit_at_fault = int(fault_exit)
 
 def intercepted_send(*args, **kwargs):
@@ -60,9 +64,20 @@ else:
 
 worker = chat_model_worker.ChatModelWorker(os.environ["NATIVE_FAULT_DB_URL"],
     ConversationAuthoritySettings("local"), send=intercepted_send)
+with worker.factory() as session:
+    active = set(session.scalars(select(ModelRunRow.id).where(
+        ModelRunRow.state.in_(("queued", "dispatching")))))
+    assert active == {run_id}, "Expected only the admitted recovery fixture"
 worker.run_once()
 raise RuntimeError("The worker did not reach the selected fault point")
 """
+
+
+def assert_isolated_queue(factory, allowed_run_id=None):
+    with factory() as session:
+        active = set(session.scalars(select(ModelRunRow.id).where(
+            ModelRunRow.state.in_(("queued", "dispatching")))))
+    assert active <= ({allowed_run_id} if allowed_run_id else set()), "Expected an isolated recovery queue"
 
 
 @pytest.mark.parametrize(("fault", "state", "sent", "spent", "recovered"), [
@@ -72,14 +87,15 @@ raise RuntimeError("The worker did not reach the selected fault point")
 ])
 def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypatch, master_key,
                                                            fault, state, sent, spent, recovered):
-    api_url = os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL")
-    model_url = os.getenv("AGENTIC_COMPANY_TEST_DB_MODEL_URL")
+    api_url = os.getenv("AGENTIC_COMPANY_TEST_NATIVE_RECOVERY_DB_API_URL")
+    model_url = os.getenv("AGENTIC_COMPANY_TEST_NATIVE_RECOVERY_DB_MODEL_URL")
     assert bool(api_url) == bool(model_url)
     if api_url:
         monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
         monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
     url = api_url or f"sqlite:///{tmp_path / 'recovery.db'}"
     with TestClient(create_app(url)) as client:
+        assert_isolated_queue(client.app.state.security.factory)
         wid, agent, _, provider, model = setup(client)
         configure_dispatch(client, wid, provider, model)
         conversation, turns, turn, _ = prepared_turn(client, wid, agent)
@@ -90,6 +106,7 @@ def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypat
         started = client.post(prefix + "/start", json=start_body(readiness))
         assert started.status_code == 202, started.text
         run_id = started.json()["run_id"]
+        assert_isolated_queue(client.app.state.security.factory, run_id)
 
         sends_file = tmp_path / "synthetic-sends.txt"
         sends_file.touch(mode=0o600)
@@ -104,7 +121,8 @@ def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypat
         if model_url:
             env["AGENTIC_COMPANY_EXPECTED_DB_ROLE"] = "agentic_company_model_worker"
         crashed = subprocess.run(
-            [sys.executable, "-c", INTERRUPTED_WORKER, fault, model["model_id"], str(sends_file), str(EXIT_AT_FAULT)],
+            [sys.executable, "-c", INTERRUPTED_WORKER, fault, run_id, model["model_id"], str(sends_file),
+             str(EXIT_AT_FAULT)],
             env=env, capture_output=True, timeout=30,
         )
         assert crashed.returncode == EXIT_AT_FAULT, crashed.returncode
@@ -118,6 +136,7 @@ def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypat
 
         worker = ChatModelWorker(model_url or url, ConversationAuthoritySettings("local"), send=unexpected_send)
         try:
+            assert_isolated_queue(worker.factory, run_id)
             assert worker.recover_interrupted() == recovered
             assert worker.recover_interrupted() == 0
             assert not worker.run_once()
@@ -130,6 +149,8 @@ def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypat
         assert payload["id"] == run_id and payload["state"] == state
         assert payload["reservation"]["state"] == ("reserved" if state == "unknown" else "settled")
         with client.app.state.security.factory() as session:
+            turn_row = session.get(ConversationTurnRow, turn["id"])
+            assert turn_row.response_text == ("A recorded answer" if state == "completed" else None)
             budget = session.get(ModelBudgetRow, wid)
             assert budget.spent_microusd == spent
             assert budget.reserved_microusd == (readiness["max_reservation_microusd"] if state == "unknown" else 0)
