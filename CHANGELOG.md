@@ -1,5 +1,10 @@
 # Changelog
 
+## M6 — Persistent native Skill quarantine
+
+- Add API-only bounded immutable package storage and reviewed native Skill import receipts (migration 0126). Exact archive/manifest/native pins, independent OIDC reviewer and native version fencing produce a pending advisory revision only.
+- Export explicitly selected exact native revision bytes; no package scripts execute, no runtime authority or new acceptance is granted.
+
 ## M6 — Private native release registry and candidate installation
 
 - Project exact reviewed native Agent, Skill and Blueprint release revisions into a workspace-private catalog; revalidate live release review and native tree integrity.

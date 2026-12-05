@@ -127,8 +127,8 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results"),
-    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results", "registry_skill_packages", "registry_skill_imports"),
+    "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results", "registry_skill_packages", "registry_skill_imports"),
 }
 
 
@@ -236,7 +236,8 @@ def check_process_role_privileges(cursor, role: str) -> None:
     for permission in ("SELECT", "INSERT", "UPDATE", "DELETE"):
         _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions",
             "identity_policy_revisions", "identity_observations", "identity_managed_memberships",
-            "identity_managed_blocks", "identity_service_grants", "identity_provider_logout_fences"), permission, allowed=False)
+            "identity_managed_blocks", "identity_service_grants", "identity_provider_logout_fences",
+            "registry_skill_packages", "registry_skill_imports"), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)
