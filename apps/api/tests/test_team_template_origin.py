@@ -44,4 +44,5 @@ def test_team_origin_preserves_legacy_team_and_memberships(database, monkeypatch
         _, _, _, team, _ = prepare_team_upgrade(client)
         assert team["agent_ids"]
     guard = "team template provenance exists"
-    assert_legacy_and_current_downgrade_guards(database.config, HEAD, PARENT, guard, current_reason=guard)
+    assert_legacy_and_current_downgrade_guards(database.config, HEAD, PARENT, guard,
+        current_reason="Cannot discard recorded immutable Agent profile history")

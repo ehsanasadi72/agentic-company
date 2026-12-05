@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 
 from agentic_company.db import (
     CollaborationRequestRow, CollaborationRunRow, MissionRow,
-    MissionTaskConsultationRow, MissionTaskRow, TaskDelegationReturnRow, TaskInteractionRow,
+    MissionTaskConsultationRow, TaskDelegationReturnRow, TaskInteractionRow,
 )
-from migration_test_helpers import LegacyAgentProfileRow, schema_signature, verify_team_template_boundary_schema
+from migration_test_helpers import LegacyMissionTaskRow, LegacyAgentProfileRow, schema_signature, verify_team_template_boundary_schema
 from test_task_parent_scope_fk import database, seed as seed_parents, snapshot as parent_snapshot  # noqa: F401
 
 PARENT = "patch_qa_scope_fk"
@@ -24,7 +24,7 @@ CONSTRAINTS = {
     "fk_task_consultation_task_scope", "fk_task_interaction_request_scope",
     "fk_task_return_interaction_scope",
 }
-MODELS = (CollaborationRequestRow, CollaborationRunRow, MissionTaskRow,
+MODELS = (CollaborationRequestRow, CollaborationRunRow, LegacyMissionTaskRow,
           MissionTaskConsultationRow, TaskInteractionRow, TaskDelegationReturnRow)
 CASES = ("request_mission", "sender", "recipient", "parent", "run", "consult_request",
          "consult_task", "interaction_request", "return_parent", "return_child", "missing_child")
@@ -60,9 +60,9 @@ def seed(engine):
         delegate = request(wid, mid, ids["agent_a"], recipient.id, "delegate", kind="delegate")
         unbound = request(wid, None, ids["agent_a"], recipient.id, "unbound")
         foreign = request(ids["workspace_b"], None, ids["agent_b"], other_agent.id, "foreign")
-        child = MissionTaskRow(workspace_id=wid, mission_id=mid, task_key="child",
+        child = LegacyMissionTaskRow(workspace_id=wid, mission_id=mid, task_key="child",
                                title="Child", expected_result="Synthetic evidence")
-        alt = MissionTaskRow(workspace_id=wid, mission_id=mid, task_key="alt",
+        alt = LegacyMissionTaskRow(workspace_id=wid, mission_id=mid, task_key="alt",
                              title="Alternate", expected_result="Synthetic evidence")
         session.add_all([child, alt])
         session.flush()

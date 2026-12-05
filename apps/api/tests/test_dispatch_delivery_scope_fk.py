@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 
 from agentic_company.db import (
     ActiveSkillRow, GitWorktreeRow, MissionTaskConsultationRow,
-    RepositoryCheckoutRow, RepositorySourceRow, SkillRevisionRow, TaskDeliveryRow, TaskDispatchRow,
+    RepositoryCheckoutRow, RepositorySourceRow, SkillRevisionRow, TaskDeliveryRow,
 )
-from migration_test_helpers import (LegacyMissionExecutionRow, LegacyMissionPatchDraftRow,
+from migration_test_helpers import (LegacyMissionExecutionRow, LegacyMissionPatchDraftRow, LegacyTaskDispatchRow,
                                     schema_signature, verify_team_template_boundary_schema)
 from test_collaboration_scope_fk import seed as seed_collaboration, snapshot as collaboration_snapshot
 from test_task_parent_scope_fk import database  # noqa: F401
@@ -23,7 +23,7 @@ CONSTRAINTS = {
     "fk_dispatch_task_scope", "fk_dispatch_consultation_scope", "fk_delivery_task_scope",
     "fk_delivery_worktree_scope", "fk_delivery_patch_scope", "fk_delivery_execution_scope",
 }
-MODELS = (ActiveSkillRow, SkillRevisionRow, TaskDispatchRow, TaskDeliveryRow)
+MODELS = (ActiveSkillRow, SkillRevisionRow, LegacyTaskDispatchRow, TaskDeliveryRow)
 CASES = ("dispatch_task", "dispatch_consultation", "delivery_task", "delivery_worktree", "delivery_patch",
          "delivery_execution", "skill_slug", "skill_workspace", "skill_revision_workspace", "inactive_workspace")
 
@@ -72,10 +72,10 @@ def seed(engine):
         session.add_all([
             ActiveSkillRow(workspace_id=wid, slug="valid", revision_id=skill.id),
             ActiveSkillRow(workspace_id=wid, slug="inactive", revision_id=None),
-            TaskDispatchRow(workspace_id=wid, mission_id=mid, task_id=ids["bound"], expected_version=1,
+            LegacyTaskDispatchRow(workspace_id=wid, mission_id=mid, task_id=ids["bound"], expected_version=1,
                             owner_capabilities_json="[]", specialist_capabilities_json="[]",
                             consultation_id=ids["consultation"]),
-            TaskDispatchRow(workspace_id=wid, mission_id=mid, task_id=ids["alt"], expected_version=1,
+            LegacyTaskDispatchRow(workspace_id=wid, mission_id=mid, task_id=ids["alt"], expected_version=1,
                             owner_capabilities_json="[]", specialist_capabilities_json="[]"),
             TaskDeliveryRow(workspace_id=wid, mission_id=mid, task_id=ids["bound"], plan_sha256=sha,
                             worktree_id=tree.id, file_path="README.md", patch_id=patch.id, execution_id=execution.id,

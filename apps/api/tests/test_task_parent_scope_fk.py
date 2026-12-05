@@ -13,8 +13,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from agentic_company.db import MissionRow, MissionTaskRow
-from migration_test_helpers import LegacyAgentProfileRow, LegacyWorkspaceRow, verify_team_template_boundary_schema
+from agentic_company.db import MissionRow
+from migration_test_helpers import LegacyMissionTaskRow, LegacyAgentProfileRow, LegacyWorkspaceRow, verify_team_template_boundary_schema
 from agentic_company.plan_revisions import PlanRevisionRow
 
 API_ROOT = Path(__file__).resolve().parents[1]
@@ -83,9 +83,9 @@ def seed(engine):
         aa = LegacyAgentProfileRow(workspace_id=a.id, name='Agent A', role='Fixture')
         ab = LegacyAgentProfileRow(workspace_id=b.id, name='Agent B', role='Fixture')
         session.add_all([ma, mb, aa, ab]); session.flush()
-        bound = MissionTaskRow(workspace_id=a.id, mission_id=ma.id, owner_agent_id=aa.id,
+        bound = LegacyMissionTaskRow(workspace_id=a.id, mission_id=ma.id, owner_agent_id=aa.id,
                                task_key='bound', title='Synthetic task', expected_result='Fixture evidence')
-        standalone = MissionTaskRow(workspace_id=a.id, task_key='standalone', title='Human task',
+        standalone = LegacyMissionTaskRow(workspace_id=a.id, task_key='standalone', title='Human task',
                                     expected_result='Human evidence', owner_principal_id='fixture-human')
         plan = PlanRevisionRow(workspace_id=a.id, mission_id=ma.id, number=1,
             request_key=str(uuid4()), request_sha256='a'*64, requested_by_principal_id='fixture-human',
@@ -125,7 +125,7 @@ def names(engine):
 def snapshot(engine):
     with engine.connect() as connection:
         return {model.__tablename__: connection.execute(select(model.__table__).order_by(model.id)).all()
-                for model in (LegacyWorkspaceRow, MissionRow, LegacyAgentProfileRow, MissionTaskRow, PlanRevisionRow)}
+                for model in (LegacyWorkspaceRow, MissionRow, LegacyAgentProfileRow, LegacyMissionTaskRow, PlanRevisionRow)}
 
 
 @pytest.mark.parametrize('case', PREFLIGHT_CASES)

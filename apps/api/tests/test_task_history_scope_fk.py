@@ -7,8 +7,8 @@ from sqlalchemy import bindparam, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from agentic_company.db import ManualTaskProgressEventRow, MissionRow, MissionTaskRow
-from migration_test_helpers import LegacyMissionTaskEventRow, schema_signature, verify_team_template_boundary_schema
+from agentic_company.db import ManualTaskProgressEventRow, MissionRow
+from migration_test_helpers import LegacyMissionTaskRow, LegacyMissionTaskEventRow, schema_signature, verify_team_template_boundary_schema
 from test_task_parent_scope_fk import database, seed as seed_parents, snapshot as parent_snapshot  # noqa: F401
 
 PARENT = 'organization_scope_fk'
@@ -27,12 +27,12 @@ def seed(engine):
     with Session(engine, expire_on_commit=False) as session:
         third = MissionRow(workspace_id=ids['workspace_a'], objective='Other synthetic Mission in the same Workspace')
         session.add(third); session.flush()
-        other = MissionTaskRow(workspace_id=ids['workspace_b'], mission_id=ids['mission_b'],
+        other = LegacyMissionTaskRow(workspace_id=ids['workspace_b'], mission_id=ids['mission_b'],
             owner_agent_id=ids['agent_b'], task_key='other', title='Other scoped task', expected_result='Other evidence')
-        third_task = MissionTaskRow(workspace_id=ids['workspace_a'], mission_id=third.id,
+        third_task = LegacyMissionTaskRow(workspace_id=ids['workspace_a'], mission_id=third.id,
             owner_agent_id=ids['agent_a'], task_key='third', title='Third scoped task', expected_result='Third evidence')
         session.add_all([other, third_task]); session.flush()
-        human = session.get(MissionTaskRow, ids['standalone'])
+        human = session.get(LegacyMissionTaskRow, ids['standalone'])
         human.state = 'human_in_progress'; human.version = 2
         bound_event = LegacyMissionTaskEventRow(workspace_id=ids['workspace_a'], mission_id=ids['mission_a'],
             task_id=ids['bound'], to_state='pending', version=1, event_kind='fixture_recorded')
