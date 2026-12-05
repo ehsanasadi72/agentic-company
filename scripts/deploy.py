@@ -223,6 +223,13 @@ class Deployment:
                     key_path.stat().st_mode & 0o077):
                 raise ValueError("Provider master key path must be an existing private regular file")
             self.argv.extend(["-f", str(root / "compose.model-registry.yml")])
+        if self.values.get("AGENTIC_COMPANY_SKILL_TRUST_PATH"):
+            trust_path = Path(self.values["AGENTIC_COMPANY_SKILL_TRUST_PATH"])
+            if (not trust_path.is_absolute() or os.path.realpath(trust_path) != str(trust_path) or
+                    not trust_path.is_file() or trust_path.stat().st_nlink != 1 or
+                    trust_path.stat().st_mode & 0o077):
+                raise ValueError("Skill trust path must be an existing private regular file")
+            self.argv.extend(["-f", str(root / "compose.skill-trust.yml")])
         # The selected env file is authoritative; stale host Compose/Agentic Company
         # variables must not silently select another project or credential set.
         self.environment = {key: value for key, value in os.environ.items()
