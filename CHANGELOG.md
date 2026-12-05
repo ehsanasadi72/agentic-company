@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add release-pinned private A2A status server and explicit peer observation with dedicated distinct-audience service token verification and immutable API-only response quarantine (0127). No work admission, cancellation or claimed conformance.
+
 - M6: add a human-authorized MCP proposal-only adapter for the existing native staging draft-label effect; shared native proposal admission, no approval or execution bypass.
 
 - M6: add admin Protocol Studio source/configuration inventory, catalog change counts and non-executing exact MCP read preview; record conditional optional discovery/workload identity and commerce decisions without enabling new authority.
