@@ -18,6 +18,7 @@ from agentic_company.config_releases import _release
 from agentic_company.db import ManagedArtifactRow, ModelConnectionRow, SkillRevisionRow
 from agentic_company.managed_identity_models import ManagedMembershipRow
 from agentic_company.model_connections import cipher, read_bound_envelope
+from agentic_company.migration_check import verify_critical_scope_constraints
 from agentic_company.registry_skill_api import _parse_package
 from agentic_company.registry_skill_models import RegistrySkillImportRow, RegistrySkillPackageRow
 from agentic_company.secrets import database_url
@@ -47,6 +48,9 @@ def verify_restored(engine, expected_revision: str, *, row_limit: int = MAX_ROWS
         if actual != {expected_revision}:
             return {"format": 1, "status": "BLOCKED", "checks": checks,
                     "live_identity_review_required": True}
+
+        checks["critical_schema"] = {"pass": True, "constraints_checked":
+                                     verify_critical_scope_constraints(session.connection())}
 
         def scan(name, model, validate):
             count = session.scalar(select(func.count()).select_from(model))

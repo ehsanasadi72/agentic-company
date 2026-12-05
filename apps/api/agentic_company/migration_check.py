@@ -36,6 +36,75 @@ def verify_schema(engine, *, metadata: MetaData | None = None) -> int:
     return len(expected)
 
 
+# Explicit scoped constraints of the published schema. Compare structural
+# columns/targets, not generated constraint names or dialect-specific SQL.
+SCOPE_FOREIGN_KEYS = (
+    ("model_budget_reservations", ("workspace_id", "run_id"), "model_runs", ("workspace_id", "id")),
+    ("knowledge_revisions", ("workspace_id", "artifact_id"), "managed_artifacts", ("workspace_id", "id")),
+    ("workspace_config_commits", ("workspace_id", "parent_id"), "workspace_config_commits", ("workspace_id", "id")),
+    ("workspace_config_commits", ("workspace_id", "merge_parent_id"), "workspace_config_commits", ("workspace_id", "id")),
+    ("workspace_config_branches", ("workspace_id", "head_commit_id"), "workspace_config_commits", ("workspace_id", "id")),
+    ("workspace_config_ref_events", ("workspace_id", "branch_name"), "workspace_config_branches", ("workspace_id", "name")),
+    ("workspace_config_releases", ("workspace_id", "commit_id"), "workspace_config_commits", ("workspace_id", "id")),
+    ("workspace_config_releases", ("workspace_id", "change_id"), "workspace_config_changes", ("workspace_id", "id")),
+    ("workspace_config_channel_events", ("workspace_id", "release_id"), "workspace_config_releases", ("workspace_id", "id")),
+    ("registry_skill_imports", ("workspace_id", "package_id"), "registry_skill_packages", ("workspace_id", "id")),
+    ("registry_skill_imports", ("workspace_id", "slug", "revision_id"), "skill_revisions", ("workspace_id", "slug", "id")),
+    ("identity_managed_memberships", ("workspace_id", "policy_version"), "identity_policy_revisions", ("workspace_id", "version")),
+)
+SCOPE_UNIQUES = (
+    ("model_budget_reservations", ("workspace_id", "run_id")),
+    ("workspace_config_commits", ("workspace_id", "commit_sha256")),
+    ("workspace_config_ref_events", ("workspace_id", "branch_name", "generation")),
+    ("workspace_config_releases", ("workspace_id", "tag")),
+    ("workspace_config_channel_events", ("workspace_id", "channel", "generation")),
+    ("registry_skill_packages", ("workspace_id", "archive_sha256")),
+    ("registry_skill_imports", ("workspace_id", "slug", "revision_id")),
+)
+SCOPE_INDEXES = (
+    ("workspace_config_commits", ("workspace_id",)),
+    ("registry_skill_packages", ("workspace_id",)),
+    ("identity_managed_memberships", ("principal_id", "expires_at")),
+)
+REQUIRED_NONNULL = (
+    ("model_budget_reservations", ("workspace_id", "run_id", "state")),
+    ("workspace_config_branches", ("workspace_id", "generation", "protected")),
+    ("registry_skill_packages", ("workspace_id", "archive_sha256", "manifest_sha256", "package_format")),
+    ("registry_skill_imports", ("workspace_id", "package_id", "revision_id")),
+)
+
+
+def verify_critical_scope_constraints(connection) -> int:
+    """Fail closed on the explicitly supported current PostgreSQL schema."""
+    if connection.dialect.name != "postgresql":
+        raise RuntimeError("Scope constraint inspection requires PostgreSQL")
+    inspector = inspect(connection)
+    checked = 0
+    for table, columns, target, target_columns in SCOPE_FOREIGN_KEYS:
+        actual = {(tuple(fk["constrained_columns"]), fk["referred_table"],
+                   tuple(fk["referred_columns"])) for fk in inspector.get_foreign_keys(table)}
+        if (columns, target, target_columns) not in actual:
+            raise RuntimeError(f"Missing critical scoped foreign key: {table}")
+        checked += 1
+    for table, columns in SCOPE_UNIQUES:
+        actual = {frozenset(key["column_names"]) for key in inspector.get_unique_constraints(table)}
+        actual.add(frozenset(inspector.get_pk_constraint(table)["constrained_columns"]))
+        if frozenset(columns) not in actual:
+            raise RuntimeError(f"Missing critical scoped uniqueness: {table}")
+        checked += 1
+    for table, columns in SCOPE_INDEXES:
+        actual = {tuple(index["column_names"]) for index in inspector.get_indexes(table)}
+        if columns not in actual:
+            raise RuntimeError(f"Missing critical scope index: {table}")
+        checked += 1
+    for table, required in REQUIRED_NONNULL:
+        actual = {column["name"] for column in inspector.get_columns(table) if not column["nullable"]}
+        if not set(required).issubset(actual):
+            raise RuntimeError(f"Missing critical non-null columns: {table}")
+        checked += len(required)
+    return checked
+
+
 def main() -> None:
     engine = create_engine(resolve_database_url(), pool_pre_ping=True)
     try:
