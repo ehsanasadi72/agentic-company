@@ -24,7 +24,7 @@ REVOKE UPDATE, DELETE ON TABLE native_eval_suites, native_eval_suite_reviews, na
 REVOKE UPDATE, DELETE ON TABLE memory_proposals, memory_proposal_decisions FROM agentic_company_api;
 REVOKE UPDATE ON TABLE mcp_review_app_sessions FROM agentic_company_api;
 GRANT UPDATE (initialized) ON TABLE mcp_review_app_sessions TO agentic_company_api;
-REVOKE UPDATE, DELETE ON TABLE conversation_compactions FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE conversation_compactions, skill_improvement_changes FROM agentic_company_api;
 GRANT SELECT ON TABLE conversation_compactions TO agentic_company_model_worker;
 GRANT UPDATE (generation, latest_version, state) ON TABLE routines TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;

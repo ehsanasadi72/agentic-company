@@ -288,8 +288,10 @@ def comparison(session, row, base, candidate):
 
 
 def detail(session, row):
+    from agentic_company.m7_improvement_changes import link_view
     summary = {"id": row.id, "slug": row.slug, "applied_revision_id": row.applied_revision_id,
-               "applied_at": row.applied_at, "created_at": row.created_at}
+               "applied_at": row.applied_at, "created_at": row.created_at,
+               "configuration_change": link_view(session, row)}
     try:
         source = current_source(session, row)
     except HTTPException:
@@ -324,7 +326,11 @@ def detail(session, row):
         if row.applied_revision_id:
             item.update(state="applied", rollback_revision_id=revision.id)
         elif evidence["improved"]:
-            item.update(state="ready", review_sha256=review_digest(row, revision, sha, evidence))
+            latest = session.scalar(select(SkillRevisionRow.version).where(
+                SkillRevisionRow.workspace_id == row.workspace_id, SkillRevisionRow.slug == row.slug)
+                .order_by(SkillRevisionRow.version.desc()).limit(1))
+            item.update(state="ready", review_sha256=review_digest(row, revision, sha, evidence),
+                        latest_skill_version=latest, suite_pinned=row.evaluation_suite_id is not None)
         elif all(evidence[label]["turn"]["run_id"] and evidence[label]["turn"]["state"] != "queued"
                  for label in ("baseline", "candidate")):
             item["state"] = "evaluation_inconclusive"
@@ -475,6 +481,9 @@ def register_skill_improvement_routes(app: FastAPI, factory: sessionmaker):
                 require_admin_in_transaction(session, request, workspace_id, actor)
                 row = load_improvement(session, workspace_id, improvement_id, actor, lock=True)
                 current_source(session, row, lock=True)
+                from agentic_company.m7_improvement_changes import link_view
+                if link_view(session, row):
+                    raise HTTPException(409, "Use the staged native configuration review and merge")
                 if row.applied_revision_id and row.activation_sha256 == payload.review_sha256:
                     return {"revision_id": row.applied_revision_id}
                 item = detail(session, row)

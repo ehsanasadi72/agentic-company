@@ -288,6 +288,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("POST", "/api/workspaces/{}/skill-improvements"): "admin",
     ("POST", "/api/workspaces/{}/skill-improvements/{}/evaluate"): "admin",
     ("POST", "/api/workspaces/{}/skill-improvements/{}/apply"): "admin",
+    ("POST", "/api/workspaces/{}/skill-improvements/{}/configuration-change"): "admin",
     ("GET", "/api/workspaces/{}/projects/{}/process-improvements"): "admin",
     ("POST", "/api/workspaces/{}/projects/{}/process-improvements"): "admin",
     ("GET", "/api/workspaces/{}/projects/{}/process-improvements/{}/evaluation"): "admin",
