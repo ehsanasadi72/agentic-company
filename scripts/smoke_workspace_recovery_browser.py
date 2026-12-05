@@ -554,21 +554,23 @@ def run(args):
                             report.begin(width, height, appearance, 'work-filter')
                             page.goto(base + 'tasks', wait_until='networkidle')
                             expect(page.get_by_role('button', name='Filters', exact=False)).to_be_visible()
+                            work_summary = page.locator('.work-inbox-overview').filter(
+                                has=page.get_by_text('Summary for this view', exact=True))
                             mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine&include_summary=true'
                             with page.expect_request(lambda request: request.method == 'GET' and request.url == mine_url):
                                 page.get_by_role('button', name='My tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(1)
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 matching task in this view')
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('No agent profiles are assigned in this view.')
+                            expect(work_summary).to_contain_text('1 matching task in this view')
+                            expect(work_summary).to_contain_text('No agent profiles are assigned in this view.')
                             expect(page.locator('.work-inbox')).to_contain_text('Write the preview release notes')
                             page.get_by_role('button', name='All tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(3)
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('3 matching tasks in this view')
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
+                            expect(work_summary).to_contain_text('3 matching tasks in this view')
+                            expect(work_summary).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
                             assert not unexpected and not failures, (unexpected, failures)
                             report.passed()
                             report.begin(width, height, appearance, 'work')
-                            expect(page.locator('.work-inbox-overview')).to_be_visible()
+                            expect(work_summary).to_be_visible()
                             capture('work')
                             report.passed()
 
