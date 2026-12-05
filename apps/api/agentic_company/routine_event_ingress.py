@@ -99,12 +99,16 @@ def _authorize_review(session, security, row, version):
         raise HTTPException(409, "Routine reviewer authority changed")
 
 
-def _view(row):
+def _view(row, session=None, actor=None):
+    from agentic_company.routine_admission import admission_view
+    admitted = admission_view(session, row, actor) if session is not None else None
     return {"id": row.id, "routine_id": row.routine_id, "routine_version": row.routine_version,
             "routine_generation": row.routine_generation, "version_sha256": row.version_sha256,
             "trigger_kind": row.trigger_kind, "source": row.source, "event_id": row.event_id,
             "payload_sha256": row.payload_sha256, "scheduled_at": row.scheduled_at,
-            "created_at": row.created_at, "state": "blocked", "blocker": "ROUTINE_DISPATCH_NOT_IMPLEMENTED"}
+            "created_at": row.created_at, "state": admitted["state"] if admitted else "blocked",
+            "blocker": admitted.get("blocker") if admitted else "ROUTINE_OWNER_ADMISSION_REQUIRED",
+            "admission": admitted}
 
 
 def _intent(session, security, wid, rid, generation, version_sha, source, event_id, payload_sha, kind, slot=None):
@@ -188,14 +192,15 @@ def register_occurrence_routes(app, factory):
     base = "/api/workspaces/{wid}/routines/{rid}/occurrences"
 
     @app.get(base)
-    def occurrences(wid: str, rid: str, response: Response):
+    def occurrences(wid: str, rid: str, request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             _routine(session, wid, rid)
             rows = session.scalars(select(RoutineOccurrenceRow).where(
                 RoutineOccurrenceRow.workspace_id == wid, RoutineOccurrenceRow.routine_id == rid
             ).order_by(RoutineOccurrenceRow.created_at.desc(), RoutineOccurrenceRow.id).limit(51)).all()
-            return {"items": [_view(row) for row in rows[:50]], "truncated": len(rows) > 50}
+            from agentic_company.conversations import principal
+            return {"items": [_view(row, session, principal(request)) for row in rows[:50]], "truncated": len(rows) > 50}
 
     @app.post(base + "/materialize", status_code=201)
     def materialize(wid: str, rid: str, payload: Materialize, request: Request):

@@ -116,6 +116,9 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
+            from agentic_company.routine_admission import routine_turn_bound
+            if routine_turn_bound(session, workspace_id, tid):
+                raise HTTPException(409, "Routine occurrences cannot be replayed or resumed as ordinary chat turns")
             if conversation.test_agent_version is not None:
                 if (payload.output_tokens is None or payload.output_tokens > 256 or not payload.expected_context_sha256 or
                         payload.model_preset != "default" or payload.selected_references or payload.tool_grant_id or

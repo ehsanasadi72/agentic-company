@@ -1,9 +1,9 @@
-"""Reviewed native routine templates. Deliberately never enqueue or execute work.
+"""Reviewed native routine templates and bounded owner-admission definitions.
 
 Version 1 is Workspace-only, text-only and tool-free. The reviewed state is a
 recorded exact human/local decision, not a running schedule or authorization
-to reserve spend. Scheduler, project/grant bundles and occurrence admission
-are separate future contracts.
+to reserve spend. Occurrence admission remains a separate explicit native Run boundary.
+Automatic scheduling and project/grant bundles are not enabled.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -48,6 +48,7 @@ class RoutineDefinition(BaseModel):
     aggregate_limit: int = Field(ge=1, le=MAX_ALLOWANCE, strict=True)
     max_occurrences: int = Field(ge=1, le=366, strict=True)
     confirm_workspace_visibility: Literal[True]
+    execution_profile: Literal["review_only", "owner_admitted_native_v1"] = "review_only"
 
     @model_validator(mode="after")
     def validate_bounds(self):
@@ -93,7 +94,14 @@ def _snapshot(session, wid, definition):
     capacity = confirmed_capacity(session, wid, model.profile_id)
     if not price or not capacity:
         raise HTTPException(409, "MODEL_PRICE_OR_CAPACITY_UNCONFIRMED")
-    if (definition.input_tokens + definition.output_tokens > capacity.context_tokens
+    if definition.execution_profile == "owner_admitted_native_v1":
+        from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
+        # The existing native chat contract reserves the entire attested
+        # context ceiling. Do not silently widen an earlier reviewed limit.
+        if (definition.input_tokens != capacity.context_tokens
+                or definition.output_tokens > min(MAX_REQUEST_OUTPUT_TOKENS, capacity.output_tokens)):
+            raise HTTPException(409, "ROUTINE_NATIVE_FULL_CONTEXT_LIMIT_REQUIRED")
+    elif (definition.input_tokens + definition.output_tokens > capacity.context_tokens
             or definition.output_tokens > capacity.output_tokens):
         raise HTTPException(409, "ROUTINE_TOKEN_LIMIT_EXCEEDS_CAPACITY")
     amount = max(1, estimate_revision_cost(price, definition.input_tokens, definition.output_tokens))
@@ -189,8 +197,11 @@ def _summary(session, row):
     version, value, definition = _version(session, row, row.latest_version)
     return {"id": row.id, "owner": row.owner, "generation": row.generation, "latest_version": row.latest_version,
             "version_sha256": version.content_sha256, "title": definition.title, "state": row.state,
-            "definition": value["definition"], "pins": value["pins"], "execution_ready": False,
-            "execution_blocker": "ROUTINE_DISPATCH_NOT_IMPLEMENTED",
+            "definition": value["definition"], "pins": value["pins"],
+            "execution_ready": False,
+            "execution_blocker": ("ROUTINE_OWNER_ADMISSION_REQUIRED"
+                if definition.execution_profile == "owner_admitted_native_v1" and row.state == "reviewed"
+                else "ROUTINE_REVIEW_OR_NATIVE_PROFILE_REQUIRED"),
             "schedule_preview": preview_slots(definition.schedule, datetime.now(timezone.utc))}
 
 

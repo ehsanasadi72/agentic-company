@@ -257,6 +257,8 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
             raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     if transcript.sha256 != run.context_sha256:
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
+    from agentic_company.routine_admission import require_routine_run_current
+    require_routine_run_current(session, settings, run, turn, conversation)
     policy = checked_native_work_policy(run, turn=turn, require_current=True)
     if policy is not None:
         validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
