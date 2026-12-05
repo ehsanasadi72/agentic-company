@@ -8,7 +8,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 
 | Card | Development source status | Remaining work |
 | --- | --- | --- |
-| E-REG-01 | Partial: native reviewed release registry and immutable scoped references | Broader registry kinds, upstream metadata and publication/runtime integration. |
+| E-REG-01 | Partial: native reviewed release registry including exact routine revisions and immutable scoped references | Broader registry kinds, upstream metadata and publication/runtime integration. |
 | E-REG-02 | Partial: persistent bounded native quarantine, exact reviewed import and native export | General upstream Agent Skills frontmatter compatibility, operator retention, broader assets/UI. |
 | E-REG-03 | Partial: exact dependency lock, impact preview and native reviewed candidate installation CAS | Runtime activation, broader registry kinds and optional upstream MCP metadata. |
 | E-MCP-01 | Partial: stateless and explicitly approved one-use JSON sessions | SSE, broader transport/credential matrix and conformance. |
@@ -20,7 +20,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-INT-03 | Partial: ACP v1 stdio bridge to exact native one-file proposal, diff and QA observation | Full IDE prompt/progress/cancel lifecycle, actual remote cancellation and real client evidence. |
 | E-INT-04 | Partial: authorized, reconnectable AG-UI state snapshot SSE observer | Full agent lifecycle/message/tool adapter and supported client evidence. |
 | E-INT-05 | Partial: fixed native A2UI review surface and exact prepare-only action | General catalog and external client conformance. |
-| E-INT-06 | Partial: restricted OpenAPI read preview and signed CloudEvents ingress mapping | Durable imported-operation provenance, outbound event outbox and real interoperability evidence. |
+| E-INT-06 | Partial: reviewed static GET import and native grant provenance, signed CloudEvents ingress and durable operator-pull outbox | Automatic remote delivery and real client/receiver interoperability evidence. |
 | E-GATE-03 | Not accepted | Exact scoped interoperability evidence, pinned client/peer/IdP matrix. |
 | E-OPT-01 | Written assessment: defer directory and workload identity without concrete approved need | Owner decision and conditional bounded proof; no automatic enablement. |
 | E-OPT-02 | Written assessment: defer commerce/payment without authorized use case | Explicit scope and conditional sandbox evidence; no live payment. |
@@ -119,3 +119,11 @@ The native External Operations UI has optional A2UI and MCP App views. The App i
 ## M6 source coverage checkpoint — 2026-12-05
 
 All 15 implementation-bearing cards have substantive source work. Both optional discovery decisions have written conditional deferrals. Canonical coverage is 17/18 (94.4%); no M6 card is accepted and this is not a measurement of implementation completeness. E-GATE-03 remains the Codex acceptance gate. The source slices retain explicit unimplemented behavior; in particular broad remote tool aggregation and downstream credentials, external MCP effect experiment, general A2A admission/cancel/delivery and outbound work delegation, full ACP cancellation/progress, full AG-UI lifecycle, upstream Skill interoperability/retention, broader registry/runtime integration, durable OpenAPI operation provenance/outbox and multi-replica Apps sessions remain development gaps. Do not equate started cards or this percentage with release readiness. See [Codex M6 handoff](CODEX_M6_HANDOFF.md).
+
+## Interop provenance and native event outbox — PR #82
+
+Migration 0128 records immutable exact imported static GET metadata and native grant provenance. The admin imports the same bounded OpenAPI JSON and selected path with a UUID request key, exact preview SHA and explicit confirmation; only selected metadata and source digest are retained, never the full document or a credential. The exact URL must remain operator-approved. Native HTTP read grant creation accepts optional `openapi_operation_id` and `openapi_preview_sha256` paired with the same exact approved URL, creates an immutable link in the native grant transaction, and preserves original runtime scope/receipt/limit behavior. Import is not permission. Existing native grants are not modified; current grant list reports any attached import identity.
+
+New CloudEvents 1.0 occurrence records generated from authenticated structured ingress atomically append an immutable event with exact native occurrence/version/payload digests. The admin outbox uses a bounded explicitly configured consumer list (`AGENTIC_COMPANY_CLOUDEVENT_CONSUMERS`, default empty; JSON array of objects with `workspace_id`, `consumer`). Pull is paginated, excludes acknowledged events for that consumer, and an exact event digest plus explicit operator receipt acknowledgment records a separate immutable receipt. This is a pull transport, not autonomous network delivery or verified external delivery. Existing historic occurrences are not backfilled, and the payload contains no source event body. Worker privileges deny the new tables; guarded downgrade refuses data loss. No event means Run admission or success.
+
+The reviewed release registry also exposes Routine revisions without mutable live definitions, and legacy native names receive a separate registry namespace when needed. Codex: verify migration 0128, role grants, exact import/replay/URL denial, native grant receipt/provenance, transaction rollback, dedup and cursor/consumer scope, changed digest denial, no external effect/activation, legacy registry identities and routine dependency mapping. No tests/build/deploy by development owner.

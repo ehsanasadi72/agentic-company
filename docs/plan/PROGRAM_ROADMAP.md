@@ -71,7 +71,7 @@ Read [execution assurance](EXECUTION_ASSURANCE.md), [target architecture](ARCHIT
 
 ## Ledger-derived execution snapshot — 2026-12-02
 
-## Execution snapshot — 2026-12-04
+## Execution snapshot — 2026-12-05
 
 Derived from program.json and both progress ledgers. **Done** means accepted evidence. *Development coverage is the share of accepted or in-progress cards; it is not the percentage of finished implementation.*
 
@@ -97,6 +97,7 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 - M5: **16/18** cards started (88.9% canonical; 16/16 implementation-bearing cards, excluding E-GATE-01/02). [PR #64](https://github.com/ehsanasadi72/agentic-company/pull/64) adds release candidates, provenance and portable reference manifests. [PR #67](https://github.com/ehsanasadi72/agentic-company/pull/67) adds a dedicated offline local Git bridge, verified object proof, native preview and unprotected-branch import. Runtime activation, cross-workspace content portability, wider resource coverage and acceptance remain incomplete.
 - M6: **17/18** cards started (94.4% canonical; no accepted cards). [PR #69](https://github.com/ehsanasadi72/agentic-company/pull/69) transfers exact bounded registry metadata, dependency lock/upgrade preview and inert native Skill archive primitives. Native authorized discovery, quarantine persistence, reviewed installation, and protocol adapters remain open. See [M6 implementation status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M6_IMPLEMENTATION_STATUS.md) for all 18 cards and Codex handoff.
 - M6 A2A/ACP/UI: PRs [#79](https://github.com/ehsanasadi72/agentic-company/pull/79), [#80](https://github.com/ehsanasadi72/agentic-company/pull/80), and [#81](https://github.com/ehsanasadi72/agentic-company/pull/81) add scoped A2A status/peer quarantine, exact native ACP proposal bridge, A2UI and MCP Apps review surfaces. All 15 implementation-bearing M6 cards now have substantive partial source; both optional protocol assessments are documented. E-GATE-03 is unaccepted; remaining development and Codex checks are listed in [M6 status](https://github.com/ehsanasadi72/agentic-company/blob/develop/docs/plan/M6_IMPLEMENTATION_STATUS.md).
+- M6 follow-up: [PR #82](https://github.com/ehsanasadi72/agentic-company/pull/82) adds immutable OpenAPI native read-grant provenance, transactional CloudEvents operator-pull outbox and routine release registry metadata. No new acceptance; automatic remote delivery and broader remaining M6 integration are not claimed.
 - M6 registry integration: [PR #71](https://github.com/ehsanasadi72/agentic-company/pull/71) adds exact reviewed private release metadata and preview-bound native candidate installation; no activation or new acceptance. Counts unchanged.
 - M6 Skill package integration: [PR #72](https://github.com/ehsanasadi72/agentic-company/pull/72) adds persistent quarantine, exact independent import review and pending native Skill provenance; no script execution, activation or acceptance. Counts unchanged.
 - M6 inbound MCP: [PR #73](https://github.com/ehsanasadi72/agentic-company/pull/73) adds exact service-grant tools/resources/prompts and a bounded JSON-only endpoint. No new acceptance.

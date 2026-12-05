@@ -22,6 +22,7 @@ from agentic_company.woo_catalog import CatalogTarget, agent_catalog_origin
 from agentic_company.mcp_read_invocation import McpReadTarget, current_mcp_target
 from agentic_company.workbench_contract import WorkbenchTarget, checked_source, checked_runner
 from agentic_company.interop_provenance import reviewed_import, add_grant_provenance, grant_provenance
+from agentic_company.config_repository import write_actor
 
 
 class GrantCreate(BaseModel):
@@ -144,6 +145,8 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
             values.append(scope)
         request_sha = hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
         with factory() as session:
+            if payload.openapi_operation_id is not None:
+                write_actor(session, request, workspace_id, "admin")
             imported = reviewed_import(session, workspace_id, str(payload.openapi_operation_id),
                         payload.openapi_preview_sha256, payload.approved_url) if payload.openapi_operation_id else None
             profile = agent(session, workspace_id, agent_id)

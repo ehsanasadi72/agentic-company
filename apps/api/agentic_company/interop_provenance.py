@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 from datetime import timezone
 from typing import Literal
 from uuid import UUID, uuid4
@@ -31,6 +33,30 @@ OUTBOX = BASE + "/cloudevents/outbox"
 SHA = r"^[a-f0-9]{64}$"
 MAX_IMPORTS = 128
 MAX_PAGE = 50
+CONSUMER_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
+
+
+def require_consumer(wid, name):
+    try:
+        raw = os.getenv("AGENTIC_COMPANY_CLOUDEVENT_CONSUMERS", "[]")
+        if len(raw.encode("utf-8")) > 16384:
+            raise ValueError()
+        entries = strict_json(raw)
+        if not isinstance(entries, list) or len(entries) > 64:
+            raise ValueError()
+        keys = set()
+        for entry in entries:
+            if (not isinstance(entry, dict) or set(entry) != {"workspace_id", "consumer"}
+                    or not isinstance(entry["consumer"], str) or not CONSUMER_NAME.fullmatch(entry["consumer"])):
+                raise ValueError()
+            key = (str(UUID(entry["workspace_id"])), entry["consumer"])
+            if key in keys:
+                raise ValueError()
+            keys.add(key)
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError, UnicodeError):
+        raise HTTPException(503, "Outbox consumer configuration unavailable") from None
+    if (wid, name) not in keys:
+        raise HTTPException(404, "Outbox consumer unavailable")
 
 
 def _canonical(value):
@@ -83,6 +109,8 @@ def add_grant_provenance(session, grant, imported):
 
 
 def grant_provenance(session, grant):
+    if grant.tool_key != "http.read":
+        return None
     link = session.get(ImportedReadGrantRow, (grant.workspace_id, grant.id))
     if link is None:
         return None
@@ -90,6 +118,8 @@ def grant_provenance(session, grant):
     if not row or row.workspace_id != grant.workspace_id or row.preview_sha256 != link.preview_sha256:
         raise HTTPException(409, "Grant import provenance unavailable")
     value = _preview_value(row)
+    if grant.scope_json != json.dumps({"url": value["url"]}, separators=(",", ":")):
+        raise HTTPException(409, "Grant import URL identity changed")
     return {"operation_id": row.id, "preview_sha256": row.preview_sha256,
             "document_sha256": value["document_sha256"]}
 
@@ -208,6 +238,7 @@ def register_interop_provenance_routes(app, factory):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             _workspace(session, workspace_id)
+            require_consumer(workspace_id, consumer)
             acked = select(CloudEventAckRow.event_id).where(
                 CloudEventAckRow.workspace_id == workspace_id, CloudEventAckRow.consumer == consumer)
             query = select(CloudEventOutboxRow).where(CloudEventOutboxRow.workspace_id == workspace_id,
@@ -223,6 +254,7 @@ def register_interop_provenance_routes(app, factory):
     def acknowledge(workspace_id: str, event_id: UUID, payload: Ack, request: Request):
         with factory.begin() as session:
             actor = write_actor(session, request, workspace_id, "admin")
+            require_consumer(workspace_id, payload.consumer)
             row = session.get(CloudEventOutboxRow, str(event_id), populate_existing=True)
             if not row or row.workspace_id != workspace_id:
                 raise HTTPException(404, "Outbox event unavailable")
@@ -235,6 +267,10 @@ def register_interop_provenance_routes(app, factory):
                 if prior.event_sha256 != row.event_sha256:
                     raise HTTPException(409, "Acknowledgment integrity failed")
             else:
+                count = session.scalar(select(func.count()).select_from(CloudEventAckRow).where(
+                    CloudEventAckRow.workspace_id == workspace_id, CloudEventAckRow.event_id == row.id))
+                if count >= 64:
+                    raise HTTPException(409, "Outbox acknowledgment limit reached")
                 session.add(CloudEventAckRow(workspace_id=workspace_id, event_id=row.id,
                     consumer=payload.consumer, event_sha256=row.event_sha256, actor=actor))
             return {"event_id": row.id, "event_sha256": row.event_sha256,

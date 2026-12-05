@@ -49,12 +49,13 @@ def _registry_ref(ref):
     kind = ref.resource_kind
     # Native resource identity, never a mutable display name.
     name = ref.resource_id if kind == "skill" else kind + "-" + ref.resource_id
+    namespace = "w-" + ref.workspace_id
     if not NAME.fullmatch(name):
-        # Native slugs may include a trailing hyphen. Do not lose an otherwise
-        # valid revision, change archive validation, or collide with native IDs.
+        # Keep legacy native slugs separate from ordinary valid registry names.
+        namespace += "-legacy"
         name = "r-" + hashlib.sha256(ref.resource_id.encode("utf-8")).hexdigest()[:60]
     try:
-        return RegistryRef(kind, "w-" + ref.workspace_id, name,
+        return RegistryRef(kind, namespace, name,
                            str(ref.revision_number), ref.content_sha256)
     except RegistryContractError:
         raise HTTPException(409, "Registry revision identity unavailable") from None
