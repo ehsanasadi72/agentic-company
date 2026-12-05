@@ -921,10 +921,11 @@ None.
 - `scripts/data_integrity_audit.py`
 - `scripts/smoke_ux1_scoped_lists_browser.py`
 - `apps/api/tests/test_action_readiness.py`
+- `apps/api/tests/test_native_scope_matrix.py`
 
 #### Proposed new paths
 
-- `apps/api/tests/test_native_scope_matrix.py` (proposed)
+None.
 
 #### Exclusive lock keys
 
