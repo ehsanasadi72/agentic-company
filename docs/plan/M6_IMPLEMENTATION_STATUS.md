@@ -14,7 +14,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-MCP-01 | Partial: stateless and explicitly approved one-use JSON sessions | SSE, broader transport/credential matrix and conformance. |
 | E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint | OAuth metadata, broader capability and real client/IdP evidence. |
 | E-MCP-03 | Partial: explicit virtual native-read gateway, filtered live grants and namespaced bounded catalog | Remote tool aggregation, downstream credential policy and conformance. |
-| E-MCP-04 | Not started | Reviewed staged native action and effect-specific remote write experiment. |
+| E-MCP-04 | Partial: MCP proposal-only bridge to native staged draft-label effect owner | Actual external MCP write experiment, exact approval/receipt conformance and real evidence. |
 | E-INT-01 | Not started | A2A server and native task/artifact projection. |
 | E-INT-02 | Not started | Reviewed A2A peer/client federation. |
 | E-INT-03 | Not started | ACP scoped native coding adapter. |
@@ -27,7 +27,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | A-13 | Not started | Sandboxed MCP Apps and checked action boundary. |
 | A-14 | Partial: admin Protocol Studio inventory, catalog diff and non-executing exact MCP preview | Real pinned client evidence, broader protocol diagnostics and redacted live trace review. |
 
-Canonical M6 development coverage after source integration: 11/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
+Canonical M6 development coverage after source integration: 12/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
 
 ## Native integration requirements
 
@@ -87,3 +87,7 @@ E-INT-06: explicit CloudEvents 1.0 structured JSON mode on the existing authenti
 A-14: native admin-only inventory at `/api/workspaces/{workspace_id}/interop/studio`, explicit source profiles/configuration requirements and unverified conformance, bounded current registration metadata, exact MCP read classification preview via existing native target validation (no network or grant creation), and a settings UI with catalog change counts. Unsupported A2A/ACP/A2UI/MCP Apps are shown explicitly. Codex: verify route/UI permission inventory, cross-Workspace isolation, stale catalog/disabled endpoint, schema mismatch, no network/credential disclosure or write, UI refresh/access changes, and later exact client evidence. Full conformance playground/live trace review remains open.
 
 E-OPT-01 and E-OPT-02: see [M6 optional protocol decisions](M6_OPTIONAL_PROTOCOL_DECISIONS.md) for written tradeoffs, explicit deferrals and conditional proof requirements. No external directory, workload identity deployment or payment authority is enabled. Both decisions remain pending acceptance and any applicable approved proof. No tests/build/deploy run by the development owner.
+
+## Reviewed staged MCP proposal slice
+
+E-MCP-04 now has a human-OIDC-only proposal adapter at `/api/workspaces/{workspace_id}/projects/{project_id}/mcp-staged`. It reuses pinned strict JSON framing, current human and Project execution authority, Origin/normal CSRF, a fixed `native.propose_draft_label` tool and the extracted native `propose_operation` admission. Calls create only an exact idempotent native staging draft-label proposal; independent native approval, dispatch, version/receipt checks and unknown reconciliation are unchanged. Replay reports actual operation state and cannot approve or dispatch. No service grant widening, production write, generic remote MCP executor or remote credentials. The separate effect-specific external MCP write experiment and real evidence remain open. Codex: route inventory, human vs service/local denial, Origin/CSRF, Project and staging scope, exact idempotency and stale versions, extra/unsupported tool arguments, independent review, unknown/readback and no approval or dispatch from MCP. No tests/build/deploy run by the development owner.

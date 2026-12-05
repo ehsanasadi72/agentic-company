@@ -378,6 +378,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_site_routes(app, factory)
     from agentic_company.external_operations import register_external_operation_routes
     register_external_operation_routes(app, factory)
+    from agentic_company.m6_staged_mcp import register_staged_mcp_routes
+    register_staged_mcp_routes(app, factory)
     register_goal_routes(app, factory)
     register_goal_mission_routes(app, factory)
     register_goal_review_routes(app, factory)

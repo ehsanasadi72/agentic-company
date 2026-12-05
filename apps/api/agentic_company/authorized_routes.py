@@ -44,6 +44,8 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/projects/{}/external-operations"): "read",
     ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}"): "read",
     ("POST", "/api/workspaces/{}/projects/{}/external-operations"): "edit",
+    ("GET", "/api/workspaces/{}/projects/{}/mcp-staged"): "edit",
+    ("POST", "/api/workspaces/{}/projects/{}/mcp-staged"): "edit",
     ("POST", "/api/workspaces/{}/projects/{}/external-operations/{}/approve"): "review",
     ("POST", "/api/workspaces/{}/projects/{}/external-operations/{}/reconcile"): "review",
     ("GET", "/api/workspaces/{}/sites"): "read",
