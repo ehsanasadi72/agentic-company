@@ -1,0 +1,56 @@
+# M8 — Production Readiness: development checkpoint
+
+Date: 2026-12-05. Integration: [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) into `develop`. Base `b23e899ad8fd0a714b2c3d7d85d062f0333bf4bd`.
+
+## Ownership and evidence
+
+Development owner: source changes, static inspection, documentation, Git integration.
+Codex: all test-source changes, test execution, builds, migration execution, deployments, live-provider/identity/restore/sandbox rehearsals, evidence registration and gates.
+No acceptance evidence is added. No runtime operation was performed by the development owner.
+
+The canonical M8 count is 23 cards: **14 in progress, 9 not started, 0 accepted**. All 14 source/runbook-bearing cards now have a concrete checkpoint; the other 9 are acceptance/rehearsal/release-verification cards. This is 60.9% canonical started coverage, not 60.9% implementation completion. The 14/14 count is source coverage, not a declaration that all required behavior is finished.
+
+| Card | Source checkpoint and remaining boundary |
+|---|---|
+| OPS-01 | Reservation ownership and state checks at native send fence, bounded usage shape and settlement against reserved amount. Full dispatch inventory and concurrency evidence pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/3fbe96f7819a8c0e204fb151f79070645a998263) |
+| OPS-02 | Versioned replace/disable/enable operational procedure, explicit unknown-outcome handling and current dispatch revalidation mapped to existing connection contract. Disposable lifecycle tests and provider rehearsal pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/e5e2f12174e3f9000691c3aaecd1b50f0eed3188) |
+| OPS-03 | Bounded atomic PostgreSQL envelope rotation and old/new key preflight; operator cutover and recovery runbook. No rotation or recovery rehearsal executed. [Source](https://github.com/ehsanasadi72/agentic-company/commit/3fbe96f7819a8c0e204fb151f79070645a998263) |
+| OPS-04 | Scoped DB-role and OIDC secret maintenance runbook; keeps owner credential private and defines interruption/rollback. Disposable rehearsals pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/e5e2f12174e3f9000691c3aaecd1b50f0eed3188) |
+| OPS-05 | Native Run/attempt/model/tool trace inspection and opt-in redacted HTTP observations. Cross-process request propagation and broader trace integration remain incomplete. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c53507e3c21a8326de289bdc155296ad66efbdc5) |
+| OPS-06 | Shared worker inventory and reservation diagnostics with queue and lease observations; watch thresholds, request metrics and deployment evidence pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/3fbe96f7819a8c0e204fb151f79070645a998263) |
+| OPS-07 | Atomic outstanding model-reservation quota and single-owner worker fair selection. Other native work/resource quotas and multi-worker fairness remain open. [Source](https://github.com/ehsanasadi72/agentic-company/commit/3fbe96f7819a8c0e204fb151f79070645a998263) |
+| OPS-08 | Sandbox operational boundary inventory and local-only Docker capacity observation. Actual containment/independent QA denial rehearsal remains Codex-owned. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c252f0922a144468fd55e46c8196dcb95ca77e67) |
+| OPS-09 | Owner-scoped count/byte retention preview and conservative retention policy. Reference-safe bounded cleanup/export expansion remains open; physical purge disabled. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c53507e3c21a8326de289bdc155296ad66efbdc5) |
+| OPS-10 | Redacted bounded audit export, integrity envelope, private atomic operator-pull sink; authoritative audit is never deleted. Outage, durable cursor and automated delivery expansion remain open. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c53507e3c21a8326de289bdc155296ad66efbdc5) |
+| QA-06 | Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/e5e2f12174e3f9000691c3aaecd1b50f0eed3188) |
+| E-OPS-01 | Scoped Run trace and audit correlation aliases plus bounded redacted export. Full protocol/registry/release durable receipt correlation remains open. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c53507e3c21a8326de289bdc155296ad66efbdc5) |
+| E-OPS-02 | Offline bounded read-only restored typed ref, release, artifact, Skill, provider envelope and identity inventory checks; live identity reconciliation and automatic prevention of authority resurrection not completed. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c252f0922a144468fd55e46c8196dcb95ca77e67) |
+| E-OPS-03 | Detached Ed25519 Skill package signature, explicit workspace trust allow-set and current-policy quarantine/review/import guards; native packaging remains default; external OCI distribution deferred pending separate review. Live trust rotation and deployment evidence pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/db8ac7642702b70283884c2de3101e556650b0fd) |
+
+## Open verification-only cards
+
+- GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
+- QA-02: isolated PostgreSQL process-role matrix.
+- QA-03: private server recovery gate.
+- QA-04: authorization/revocation matrix.
+- QA-05: real IdP/browser session lifecycle.
+- QA-07: native crash and unknown-effect recovery.
+- QA-08: supported-host capacity and recovery measurements.
+- REL-01: actual native model compatibility and user acceptance.
+- REL-02: candidate provenance, dependency and licensing checks.
+
+## Implementation still open
+
+The model quota presently applies to outstanding model reservations, not every resource class. Fair dispatch is a bounded single-owner cursor, not a distributed fairness proof. Retention preview does not authorize bulk cleanup or purge. The first-party trace covers native Run state and model/tool receipts but does not yet provide every protocol and release receipt correlation. Restore inspection detects unsafe historical state; it does not automatically reconcile live IdP authorities. Current package trust is a verification gate for quarantine/review/import, not retroactive runtime authorization. Optional external distribution is deferred; the native offline format is supported by design without mandatory OCI infrastructure. These boundaries prevent a false implementation-complete claim.
+
+See [Codex handoff](CODEX_M8_HANDOFF.md), [operations](../OPERATIONS.md), [credential lifecycle](../MODEL_CONNECTIONS.md), [retention policy](../retention-policy.md) and [signed Skill packages](../SIGNED_SKILL_PACKAGES.md).
+
+## Source revisions
+
+- `3fbe96f7819a8c0e204fb151f79070645a998263`: accounting, quota, inventory, recovery-key tool.
+- `c53507e3c21a8326de289bdc155296ad66efbdc5`: trace, audit export/spool and retention inventory.
+- `db8ac7642702b70283884c2de3101e556650b0fd`: signed package contract, trust policy, additive migration 0137.
+- `c252f0922a144468fd55e46c8196dcb95ca77e67`: restore integrity and local runner boundary.
+- `e5e2f12174e3f9000691c3aaecd1b50f0eed3188`: PostgreSQL critical schema readiness.
+
+Documentation and ledger are part of the same PR. No test/build/deploy status has been manufactured.

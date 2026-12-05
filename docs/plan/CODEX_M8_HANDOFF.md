@@ -1,0 +1,24 @@
+# Codex M8 handoff — exact integrated source
+
+Use the merged `develop` revision from [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94), not the base commit. Record the exact SHA and actual executed/passed/failed/skipped counts per card and gate. Test-source implementation, execution, builds, migrations and deployment are assigned to Codex. All new checks are NOT_RUN until evidence is collected.
+
+## Validation sequence
+
+1. Inspect Python imports, FastAPI route policies, dependency wiring, generated plan views and schema head `0137_signed_skill_packages`. Run existing API/unit/scope and PostgreSQL role suites. Verify that migrations are offline with writers stopped; fresh and supported prior revision fixtures preserve identities, artifacts and budgets. Remove a critical composite FK/unique/index in an isolated fixture and verify readiness rejects it. Prove guarded downgrade refuses signed records.
+2. OPS-01/07: concurrent exact replay, 63/64/65 outstanding reservations, both currencies, project and workspace reservations, mismatched/finalized reservation at send fence, unknown outcomes retaining capacity, settlement idempotence, malformed usage pairs, over-reservation results, fairness with multiple busy workspaces, restart, and stale connection/tool grants. Inventory all native send paths against the authoritative ledger. No automatic retry of an unknown external effect.
+3. OPS-02/03/04: use disposable credentials and database. Verify versioned replace, disable, enable, queued/in-flight behavior, wrong and copied envelope, bad key permissions, missing/wrong keys, lock contention, interruption before/after atomic rotation commit, all-old/all-new detection, encrypted backup recovery, and owner-vs-worker credential segregation. Rehearse OIDC client-secret and scoped DB password rotation separately. Report sanitized observations only; never use paid/live credentials without explicit authorization.
+4. OPS-05/06 and E-OPS-01: check all new routes for unauthorized/foreign workspace/turn/run access, historical lineage, truncated event history, tool receipt mismatch, request/attempt correlation, event reason redaction, collector disabled/unavailable, stopped worker and stale lease/queue, unknown reservations, missing observations and watch delivery. Inventory remaining protocol/registry/release receipt linkage and metrics gaps. No prompts, payloads or credentials in logs.
+5. OPS-08: run disposable actual Docker mount, network, resource, timeout, kill, fork/output limit and receipt-forgery checks using the existing functional QA and Workbench harnesses. Verify no Docker socket reaches a model worker. Distinguish mocked and actual container evidence.
+6. OPS-09/10: prove owner/workspace isolation, read-only retention counts, references unchanged, audit redaction, action scope, exact checksum/size bound, private spool permission, duplicate exact envelope, interrupted disk write, unavailable sink, authoritative audit preservation. Record bounded cleanup/retention functionality not yet present as development gaps, not skips.
+7. E-OPS-02: restore matching isolated backups with current source/image/schema; run read-only restore inspector, missing/corrupt archive, tree/release/hash/reference corruption, identity/service-grant state, wrong provider key and current trust policy. Keep writers stopped on BLOCKED; verify current identity authority before reopening. Measure actual recovery and compare data to backup. Never reactivate a stale grant automatically.
+8. E-OPS-03: sign/verify both archive formats with synthetic Ed25519 keys; exact workspace/archive/manifest binding, wrong key, malformed headers, untrusted/removed signer, unsigned required-policy rejection, optional unsigned policy, replay, tampered signatures, rotation, independent review and no activation. Ensure trust-file mount is readable by intended API UID only.
+9. QA-02 through QA-08, REL-01/02 and GATE-05: apply the authoritative per-card contracts in [P5](tasks-P5.md) and [ecosystem extension](ECOSYSTEM_EXTENSION.md). Live model and real IdP runs require configured isolated targets and explicit scope. Collect provenance/license/dependency and supported host reports. Do not mark the gate done while any required evidence or implementation is missing.
+
+## Expected deliverables
+
+- Codex branch/commits containing test source and evidence updates only, followed by review.
+- Exact result SHA, schema and image identifiers, command/gate results and sanitized failure reports.
+- Separate current implementation defects from unconfigured live dependencies.
+- Preserve all historical evidence; do not convert the 14 started cards into accepted cards by counting test names or merging this PR.
+
+Development owner performed no tests, builds, migrations, deployment or provider dispatch.

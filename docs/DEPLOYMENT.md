@@ -47,3 +47,7 @@ Set `AGENTIC_COMPANY_APPROVED_MCP_URLS` in the instance environment to a JSON ar
 Use `make server-report` for the exact deployed source revision, image identity, and schema. Before upgrades, make a protected backup with `make server-backup` and validate a restoration to a separate empty installation. See `make help` for `server-validate-backup`, `server-restore`, and `server-upgrade` and for the required confirmation flags. Backup media carries workspace data and must receive the same access controls as the live installation. Private keys and credentials have their own recovery procedure.
 
 [Operations and recovery](OPERATIONS.md)
+
+## Production readiness source checkpoint
+
+Before running a candidate with M8 changes, read the [operations contracts](OPERATIONS.md) and [M8 Codex handoff](plan/CODEX_M8_HANDOFF.md). Readiness includes explicit critical PostgreSQL scope constraints. Additive migration 0137 preserves signature provenance. All upgrade, restore, role, identity and live-provider evidence remains required; no acceptance is inferred from source integration.

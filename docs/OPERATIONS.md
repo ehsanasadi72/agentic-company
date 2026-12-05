@@ -44,3 +44,30 @@ make server-smoke
 If upgrade fails, the tool leaves application writers stopped and reports the backup location. Recover into an empty Compose project with the prior matching source, images, and backup. Review the recovered state before changing the browser destination.
 
 For an incident, record the first observed time, version, affected scope and sanitized evidence. Use synthetic data in a public issue. The repository's **Security** tab describes how to submit a private report.
+
+
+## M8 production operations contracts
+
+See [M8 development status](plan/M8_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](plan/CODEX_M8_HANDOFF.md). These are source-stage controls, not evidence that a production installation passed.
+
+### Native admission and observations
+
+The current hard limit is 64 outstanding model reservations per Workspace, serialized under its budget lock. Unknown outcomes retain the reservation and slot. The existing monetary/project limits and exact replay rules still apply. The model worker visits Workspaces in cyclic key order and preserves FIFO within a Workspace; this is a single-worker selection policy, not cluster-wide fairness. It does not impose a new hard limit on every non-model job or storage resource.
+
+The scoped operations endpoint adds quota counts. The Run trace endpoint is `GET /api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/trace` with optional `run_id` for the authorized attempt lineage. It returns bounded state events, timings and exact model/tool receipt metadata without content bodies. Opt in to redacted route-template/status/latency/request-ID logs by setting `AGENTIC_COMPANY_HTTP_TELEMETRY_ENABLED=true` on the API process. No external collector is needed for DB-backed inspection. A send fence alone is not a provider receipt. Worker inventory is versioned; missing/stale observation and inconsistent reservations are distinct alerts.
+
+### Restore integrity and authority
+
+After a restore, keep writers stopped. Use the matching application source and a read-only PostgreSQL credential from private configuration; mount the matching provider master key and current reviewed Skill trust policy. Run `python -m agentic_company.restore_integrity --expected-db-revision 0137_signed_skill_packages` in the configured API environment. The command uses a bounded repeatable-read inspection and outputs counts only. Missing scope constraints, invalid refs/releases/artifacts, wrong credential envelopes, current signature policy mismatch, retained sessions, enabled restored service grants or managed identity leases block the report. Resolve historical authority with the reviewed current IdP/DB policy and documented revocation procedure before starting any writer. This command never deletes records, activates a channel or claims live identity acceptance; even PASS requires independent current identity review. Roll back by validated backup restore to a matching isolated revision, not forced destructive downgrade.
+
+### Scoped database and OIDC credentials
+
+Schedule downtime; keep the validated encrypted backup and old private secret versions separately. Stop application writers first. Inventory the selected Compose overlays and the exact installed role mapping, keeping the migration owner credential separate from all runtime roles. For a database role rotation, coordinate the new password on PostgreSQL with the corresponding owner-only role URL file (preserve expected role/host/database, encode URL credentials correctly). Never copy the migration owner URL into a worker file. Validate the complete private file set using the existing doctor/role configuration checks. Recreate only the affected services with their new bind mounts after the maintenance operation; a restart alone may retain an old file inode. Verify actual scoped identities and denied cross-role writes before reopening. If a partial write or role mismatch occurs, keep writers stopped, restore matching old password and private file set, revalidate, then recreate; do not broaden privileges.
+
+Rotate OIDC separately: coordinate an authorized IdP client-secret replacement, then use the existing `make server-set-secret SECRET=oidc_client_secret` interactive private-file path for the selected environment. Recreate the API with the updated file, verify current issuer/client/audience, browser login/logout and session revocation with a disposable account, and retire old recovery material only after successful rehearsal. If the IdP rejects the replacement, restore the matching authorized old secret or approved new version and keep access closed until the identity check succeeds. Never place secrets in shell arguments, public logs or Git.
+
+### Execution isolation inventory
+
+Keep preflight, actual execution, and independent signed QA receipts separate. The existing functional QA sandbox and Workbench runner define the allowed mounts, network restrictions, process/runtime and output limits; do not grant the host Docker socket to a model worker. Preflight reports only local Docker daemon capacity; for remote daemon storage inspect on the actual host, not from local paths. Never clean resources automatically based on preflight. Denial, kill/timeout cleanup and exact revision-bound QA receipt tests require real disposable containers and Codex evidence.
+
+See [retention and audit policy](retention-policy.md), [signed Skill packages](SIGNED_SKILL_PACKAGES.md), and [provider credential lifecycle](MODEL_CONNECTIONS.md#credential-replacement-and-revocation).
