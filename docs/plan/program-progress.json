@@ -459,6 +459,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: explicit operator peer binding to exact Project/Task, pinned card/endpoint/remote Task and context, verified dedicated short-lived same-issuer downstream service token, bounded read-only exchange and immutable API-only external response quarantine (0127). Outbound work delegation, broader federation and real two-installation evidence remain open. No Codex acceptance evidence."
+    },
+    "E-INT-03": {
+      "status": "in_progress",
+      "branch": "feat/m6-acp-native-coding",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/80",
+      "commit": "cb22c3541b68f95f202cd8583148a0c9a0c66008",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: exact approved Task/Agent/contract/Project checkout/worktree/file binding, in-transaction guard on native proposal admission and bounded verified native patch diff/QA observation. ACP v1 stdio adapter for one ephemeral text session and explicit source consent, no IDE filesystem/terminal or review authority. Remote cancellation, full ACP prompt/progress lifecycle and real IDE interoperability remain open. No Codex acceptance evidence."
     }
   }
 }

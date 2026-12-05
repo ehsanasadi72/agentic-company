@@ -50,7 +50,7 @@ def register_protocol_studio_routes(app, factory):
             ("OpenAPI", "3.1.0 / 3.1.1", "static_get_preview", "exact_public_read_url"),
             ("A2A server", "0.3.0", "exact_grant_status", "reviewed_release_and_service_grant"),
             ("A2A peer", "0.3.0", "quarantined_status_observation", "operator_peer_and_distinct_service_audience"),
-            ("ACP", None, "not_implemented", "disabled"),
+            ("ACP", "1", "scoped_stdio_proposal", "human_oidc_exact_task_contract_and_checkout"),
             ("A2UI", None, "not_implemented", "disabled"),
             ("MCP Apps", None, "not_implemented", "disabled"),
         ]

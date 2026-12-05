@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add exact human/Task/contract/checkout-scoped native ACP v1 stdio coding proposal bridge, bounded native diff and QA status; preserve native patch approval and no IDE filesystem/terminal or claimed remote cancellation.
+
 - M6: add release-pinned private A2A status server and explicit peer observation with dedicated distinct-audience service token verification and immutable API-only response quarantine (0127). No work admission, cancellation or claimed conformance.
 
 - M6: add a human-authorized MCP proposal-only adapter for the existing native staging draft-label effect; shared native proposal admission, no approval or execution bypass.

@@ -322,6 +322,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_model_capacity_routes(app, factory)
     register_task_interaction_routes(app, factory)
     register_task_delivery_routes(app, factory)
+    from agentic_company.m6_acp_api import register_acp_routes
+    register_acp_routes(app, factory)
     register_task_functional_qa_routes(app, factory)
     register_organization_routes(app, factory)
     register_resource_history_routes(app, factory)
