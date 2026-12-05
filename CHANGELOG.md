@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add exact path-specific MCP protected-resource metadata and 401 discovery through the web proxy; replace process-local MCP Apps sessions with short-lived hashed database sessions and narrow API-only privileges (0131). No new execution authority or acceptance.
+
 - Record exact M6/M7 merged source checkpoints, current ledgers and ancestry of the 62 retained historical branches. Physical ref deletion remains unsupported by the connector; no acceptance claimed.
 
 - M7: add exact private reply memory proposals and immutable owner decisions (0130), shared native memory creation, live source-reference revalidation, bounded current relationship graph and revision timeline/diff; integrate staged proposals and Memory Studio in Conversation/Knowledge UI. No automatic extraction, retrieval or acceptance claimed.

@@ -50,3 +50,7 @@ Migration 0129 adds API-only immutable suite/version/decision/stop and exact can
 ### Native evaluation and reviewed memory (M7)
 
 Native configuration comparison receipts pin the exact candidate and reviewed suite, and block evaluated merge/release on missing required evidence, regression, stop or stale scope. Isolated structural and synthetic policy results are not live-model quality or runtime acceptance. Migration 0130 records private reply-excerpt proposal identity and an immutable owner decision; acceptance uses the native memory writer in the same transaction. Derived memory revalidates settled reply and current recorded references. Memory Studio reads bounded visible relationships and exact revision history/diff without creating execution authority. See [M7 implementation status](plan/M7_IMPLEMENTATION_STATUS.md).
+
+### MCP protected-resource discovery and shared App sessions
+
+The private native MCP service endpoints expose path-bound OAuth resource metadata without resource existence or credential disclosure. Existing service-token and exact native grant policy stays authoritative. Migration 0131 stores bounded hashed MCP App transport sessions shared by replicas with matching security configuration; current native reviewer and proposal scope is revalidated on each request. This is not a token issuer or runtime authorization layer.
