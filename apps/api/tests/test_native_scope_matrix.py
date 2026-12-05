@@ -3,7 +3,7 @@ import os
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from agentic_company.db import ConversationTurnRow, ModelRunRow
 from agentic_company.project_scope_models import ProjectBudgetRow, ProjectConversationRow, ProjectRunRow
@@ -21,8 +21,13 @@ def secured(request, signing_key, monkeypatch):
         yield request.getfixturevalue("sqlite_security")
         return
     monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
-    with secured_client(database_url, signing_key) as client:
-        yield client
+    monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
+    with secured_client(database_url, signing_key) as context:
+        _, app, _, _ = context
+        with app.state.security.factory() as session:
+            assert session.bind.dialect.name == "postgresql"
+            assert session.scalar(text("SELECT current_user")) == "agentic_company_api"
+        yield context
 
 
 def test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor(private_run):
@@ -37,29 +42,59 @@ def test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor(priv
     grant(client, token, other_wid, "member", "editor")
     assert client.post(f"/api/workspaces/{other_wid}/projects", headers=owner,
         json={**project_body, "request_id": str(uuid4()), "name": "Separate assigned project"}).status_code == 201
-    executor = f"/api/workspaces/{wid}/projects/{project}/execution/executors/{fixture['member']}"
-    enrolled = client.put(executor, headers=fixture["admin"], json={"expected_version": 0, "enabled": True})
-    assert enrolled.status_code == 200
-    version = enrolled.json()["version"]
+    second_project = client.post(f"/api/workspaces/{wid}/projects", headers=owner,
+        json={"request_id": str(uuid4()), "name": "Second assigned project"})
+    assert second_project.status_code == 201
+    second_project_id = second_project.json()["id"]
+    assignments = {}
+    for project_id in (project, second_project_id):
+        executor_path = f"/api/workspaces/{wid}/projects/{project_id}/execution/executors/{fixture['member']}"
+        enrolled = client.put(executor_path, headers=fixture["admin"], json={"expected_version": 0, "enabled": True})
+        assert enrolled.status_code == 200
+        assignments[project_id] = (executor_path, enrolled.json()["version"])
+    executor, version = assignments[project]
     run_id = fixture["run"]
+    with fixture["factory"]() as session:
+        agent_id = session.get(ModelRunRow, run_id).agent_id
+    base = f"/api/workspaces/{wid}/conversations"
+    second_conversation = client.post(base, headers=owner,
+        json={"request_id": str(uuid4()), "title": "Second private fixture", "agent_id": agent_id})
+    assert second_conversation.status_code == 201
+    second_conversation_id = second_conversation.json()["id"]
+    second_path = f"{base}/{second_conversation_id}"
+    second_message = client.post(second_path + "/messages", headers=owner,
+        json={"request_id": str(uuid4()), "content": "Second Project request"})
+    assert second_message.status_code == 201
+    second_turn = client.post(second_path + "/turns", headers=owner,
+        json={"request_id": str(uuid4()), "message_id": second_message.json()["id"]})
+    assert second_turn.status_code == 201
+    second_turn_id = second_turn.json()["id"]
+    second_path += f"/turns/{second_turn_id}/run"
     unrelated_id = str(uuid4())
     with fixture["factory"].begin() as session:
         run = session.get(ModelRunRow, run_id)
+        other_turn = session.get(ConversationTurnRow, second_turn_id)
         run.request_key = session.get(ConversationTurnRow, fixture["turn"]).request_key
         session.add(ProjectConversationRow(workspace_id=wid, conversation_id=fixture["conversation"], project_id=project))
         session.add(ProjectRunRow(workspace_id=wid, run_id=run_id,
                                   conversation_id=fixture["conversation"], executor_version=version))
         session.add(ProjectBudgetRow(workspace_id=wid, project_id=project, limit_microusd=100,
                                      reserved_microusd=run.budget_microusd, spent_microusd=0, version=1))
-        session.add(ModelRunRow(id=unrelated_id, workspace_id=wid, request_key=str(uuid4()), agent_id=run.agent_id,
+        session.add(ModelRunRow(id=unrelated_id, workspace_id=wid, request_key=other_turn.request_key, agent_id=agent_id,
                                 budget_microusd=1, config_snapshot_json="{}", state="queued", version=1))
+        session.add(ProjectConversationRow(workspace_id=wid, conversation_id=second_conversation_id,
+                                           project_id=second_project_id))
+        session.add(ProjectRunRow(workspace_id=wid, run_id=unrelated_id, conversation_id=second_conversation_id,
+                                  executor_version=assignments[second_project_id][1]))
         session.flush()
+        other_turn.run_id, other_turn.state, other_turn.blocked_reason = unrelated_id, "queued", ""
         for item in (run_id, unrelated_id):
             record_run_state(session, wid, item, 1, "queued")
     path = fixture["path"]
     assert client.post(path + "/pause", headers=owner).status_code == 200
     stream = "/ag-ui/events"
     surfaces = ("", "/events", "/trace", "/history", f"/history/{run_id}/events", stream)
+    assert client.get(second_path, headers=owner).json()["id"] == unrelated_id
     for suffix in surfaces:
         response = client.get(path + suffix, headers=owner)
         assert response.status_code == 200, (suffix, response.text)
@@ -67,6 +102,7 @@ def test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor(priv
         assert "never expose configuration" not in response.text
         assert client.get(path + suffix, headers=fixture["admin"]).status_code == 404
         assert client.get((path + suffix).replace(wid, other_wid, 1), headers=owner).status_code == 404
+        assert client.get(path.replace(fixture["turn"], second_turn_id, 1) + suffix, headers=owner).status_code == 404
 
     for role in ("viewer", "editor", "reviewer"):
         grant(client, token, wid, f"separate-{role}", role)
@@ -91,6 +127,7 @@ def test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor(priv
         assert response.status_code == 404 and run_id not in response.text
     for action in ("/pause", "/cancel"):
         assert client.post(path + action, headers=owner).status_code == 404
+    assert client.get(second_path, headers=owner).json()["id"] == unrelated_id
 
 
 def test_shared_artifact_revocation_invalidates_current_citation_download_and_export(secured):
