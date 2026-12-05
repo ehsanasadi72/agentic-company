@@ -444,6 +444,7 @@ def run(args):
                                 expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
                                 expect(page.get_by_role('heading', name='Team')).to_be_visible()
                             page.goto(overview_url, wait_until='networkidle')
+                            report.passed()
 
                             report.begin(width, height, appearance, 'home')
                             base = args.base_url.rstrip('/') + f'/workspaces/{WORKSPACE}/'
