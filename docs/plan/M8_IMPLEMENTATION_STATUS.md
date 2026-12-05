@@ -29,12 +29,13 @@ The canonical M8 count is 23 cards: **14 in progress, 9 not started, 0 accepted*
 
 ## Codex role verification — 2026-12-06
 
-QA-02 passed on `2deaf4d36d52b7d0078b8a98737c00302773f88f`. The branch records seven focused harness checks, 27 real PostgreSQL process-role cases with zero skips, a same-tree hosted receipt, and all 13 PostgreSQL identities in the packaged role-enabled deployment. See the [actual integration evidence](../acceptance/m9-integration-evidence.md). Current M8 acceptance is 1 of 23 cards.
+QA-02 passed on `2deaf4d36d52b7d0078b8a98737c00302773f88f`. The branch records seven focused harness checks, 27 real PostgreSQL process-role cases with zero skips, a same-tree hosted receipt, and all 13 PostgreSQL identities in the packaged role-enabled deployment. See the [actual integration evidence](../acceptance/m9-integration-evidence.md).
+
+QA-03 passed on `01a2495011ba59442535325e7076019cf40f2a3c`. Both Local and hosted recovery verified a fresh restricted-role server, backup and restore, and bounded capacity. The Local report retains the restored Workspace and artifact fingerprints, recovery timing and exact image IDs. Current M8 acceptance is 2 of 23 cards. See the [recovery evidence](../acceptance/m8-private-recovery.md).
 
 ## Open verification-only cards
 
 - GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
-- QA-03: private server recovery gate.
 - QA-04: authorization/revocation matrix.
 - QA-05: real IdP/browser session lifecycle.
 - QA-07: native crash and unknown-effect recovery.

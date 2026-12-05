@@ -468,14 +468,14 @@ def fake_deployment(configured, monkeypatch):
     workspace = root / "fixture-workspace"
     workspace.mkdir()
     (workspace / "evidence.txt").write_text("exact fixture bytes\n")
-    state = {"running": "db\napi\nworker\nweb\n", "tables": "0", "fail_dump": False}
+    state = {"running": "db\napi\nworker\nweb\n", "tables": "0", "fail_dump": False, "schema_ready": True}
     monkeypatch.setattr(instance, "api_revision", lambda: ("a" * 40, "sha256:fixture"))
     monkeypatch.setattr(instance, "writers", lambda: ["api", "worker", "web"])
     def compose(*args, **kwargs):
         calls.append(args)
         output = ""
-        if args[:3] == ("ps", "--status", "running"):
-            output = state["running"]
+        if args[0] == "ps" and "--services" in args:
+            output = "".join(state.get(args[i + 1], "") for i, arg in enumerate(args) if arg == "--status")
         elif "pg_dump" in args:
             if state["fail_dump"]:
                 raise subprocess.CalledProcessError(1, "fixture pg_dump")
@@ -484,7 +484,7 @@ def fake_deployment(configured, monkeypatch):
             create_archive(workspace, kwargs["stdout"])
         elif "psql" in args:
             output = state["tables"] if "count(*)" in args[-1] else "phase5_identity"
-        return SimpleNamespace(stdout=output)
+        return SimpleNamespace(stdout=output, returncode=int(args[-1] == "schema" and not state["schema_ready"]))
     monkeypatch.setattr(instance, "compose", compose)
     return instance, root, state, calls
 
@@ -513,6 +513,20 @@ def test_backup_failure_has_no_completion_manifest_and_resumes_original_services
     assert calls[-1] == ("start", "api", "worker", "web")
 
 
+def test_backup_stops_restartable_writers_and_preserves_a_paused_service(fake_deployment):
+    instance, root, state, calls = fake_deployment
+    state["running"] = "db\napi\nweb\n"
+    state["restarting"] = "worker\n"
+    state["paused"] = "worker\n"
+    with pytest.raises(ValueError, match="paused application services"):
+        instance.backup(root / "paused")
+    assert not (root / "paused").exists()
+    assert not any("pg_dump" in call for call in calls)
+    state["paused"] = ""
+    instance.backup(root / "snapshot")
+    assert calls.index(("stop", "api", "web", "worker")) < next(i for i, call in enumerate(calls) if "pg_dump" in call)
+
+
 def test_tampered_backup_is_rejected_before_restore_commands(fake_deployment):
     instance, root, _, calls = fake_deployment
     directory = instance.backup(root / "snapshot")
@@ -523,7 +537,7 @@ def test_tampered_backup_is_rejected_before_restore_commands(fake_deployment):
     assert len(calls) == before
 
 
-@pytest.mark.parametrize("condition", ["missing-confirm", "running-app", "nonempty-db", "wrong-revision"])
+@pytest.mark.parametrize("condition", ["missing-confirm", "running-app", "restarting-app", "paused-app", "nonempty-db", "wrong-revision"])
 def test_restore_requires_explicit_matching_empty_destination(fake_deployment, condition):
     instance, root, state, calls = fake_deployment
     directory = instance.backup(root / "snapshot")
@@ -531,6 +545,8 @@ def test_restore_requires_explicit_matching_empty_destination(fake_deployment, c
     confirm = "RESTORE_EMPTY"
     if condition == "missing-confirm": confirm = ""
     if condition == "running-app": state["running"] += "api\n"
+    if condition == "restarting-app": state["restarting"] = "api\n"
+    if condition == "paused-app": state["paused"] = "api\n"
     if condition == "nonempty-db": state["tables"] = "1"
     if condition == "wrong-revision": instance.values["AGENTIC_COMPANY_RELEASE"] = "b" * 40
     before = len(calls)
@@ -851,6 +867,20 @@ def test_standalone_migration_refuses_running_writers(fake_deployment, monkeypat
     state['running'] = 'db\n'
     instance.standalone_migrate()
     assert calls[-1][-1] == 'migrate'
+
+
+def test_server_up_blocks_pending_migration_when_api_is_absent_and_worker_is_restarting(fake_deployment, monkeypatch):
+    instance, _, state, calls = fake_deployment
+    monkeypatch.setattr(instance, "doctor", lambda: None)
+    monkeypatch.setattr(instance, "api_revision", lambda: (instance.values["AGENTIC_COMPANY_RELEASE"], None))
+    monkeypatch.setattr(instance, "runtime_services", lambda: ["db", "api", "worker", "web"])
+    state.update(running="db\n", restarting="worker\n", schema_ready=False)
+    with pytest.raises(ValueError, match="pending server migration"):
+        instance.up()
+    assert not any(call[-1] == "migrate" for call in calls)
+    state["schema_ready"] = True
+    instance.up()
+    assert calls[-1] == ("up", "-d", "--no-build", "--wait", "db", "api", "worker", "web")
 
 
 @pytest.mark.parametrize('status,returncode', [('PRECHECKS_PASS',0),('BLOCKED',2)])
