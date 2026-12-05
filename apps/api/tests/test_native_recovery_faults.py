@@ -1,5 +1,6 @@
 """Verify durable native model state after an abrupt worker process exit."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -13,6 +14,7 @@ from agentic_company.chat_model_worker import ChatModelWorker
 from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import ConversationTurnRow, ModelBudgetRow, ModelRunCallRow, ModelRunRow
 from agentic_company.main import create_app
+from test_chat_dispatch import result
 from test_chat_execution_path import configure_dispatch, start_body
 from test_model_connections import master_key  # noqa: F401
 from test_model_run_results import prepared_turn
@@ -21,6 +23,7 @@ from test_model_runs import setup
 
 EXIT_AT_FAULT = 73
 INTERRUPTED_WORKER = """
+import json
 import os
 import sys
 
@@ -29,15 +32,14 @@ from sqlalchemy import select
 from agentic_company import chat_dispatch, chat_model_worker
 from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import ModelRunRow
-from test_chat_dispatch import result
 
-fault, run_id, model_id, sends_file, fault_exit = sys.argv[1:]
+fault, run_id, response_fixture, sends_file, fault_exit = sys.argv[1:]
 exit_at_fault = int(fault_exit)
 
 def intercepted_send(*args, **kwargs):
     with open(sends_file, "a", encoding="utf-8") as file:
         file.write("synthetic send" + chr(10))
-    return result(model_id)
+    return json.loads(response_fixture)
 
 def terminate_before_call(*args, **kwargs):
     os._exit(exit_at_fault)
@@ -121,7 +123,8 @@ def test_model_worker_process_exit_preserves_call_and_budget(tmp_path, monkeypat
         if model_url:
             env["AGENTIC_COMPANY_EXPECTED_DB_ROLE"] = "agentic_company_model_worker"
         crashed = subprocess.run(
-            [sys.executable, "-c", INTERRUPTED_WORKER, fault, run_id, model["model_id"], str(sends_file),
+            [sys.executable, "-c", INTERRUPTED_WORKER, fault, run_id, json.dumps(result(model["model_id"])),
+             str(sends_file),
              str(EXIT_AT_FAULT)],
             env=env, capture_output=True, timeout=30,
         )
