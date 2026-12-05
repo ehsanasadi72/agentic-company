@@ -12,8 +12,8 @@ import re
 from typing import Iterable, Literal
 
 
-RegistryKind = Literal["agent", "skill", "blueprint", "tool", "mcp", "model", "evaluation", "connector"]
-KINDS = frozenset({"agent", "skill", "blueprint", "tool", "mcp", "model", "evaluation", "connector"})
+RegistryKind = Literal["agent", "skill", "blueprint", "routine", "tool", "mcp", "model", "evaluation", "connector"]
+KINDS = frozenset({"agent", "skill", "blueprint", "routine", "tool", "mcp", "model", "evaluation", "connector"})
 NAME = re.compile(r"[a-z][a-z0-9-]{0,62}[a-z0-9]|[a-z]")
 VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}")
 DIGEST = re.compile(r"[0-9a-f]{64}")

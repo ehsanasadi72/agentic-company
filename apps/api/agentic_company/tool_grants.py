@@ -21,6 +21,7 @@ from agentic_company.tool_registry import (APPROVED_HTTP_READ, KNOWLEDGE_READ_KE
 from agentic_company.woo_catalog import CatalogTarget, agent_catalog_origin
 from agentic_company.mcp_read_invocation import McpReadTarget, current_mcp_target
 from agentic_company.workbench_contract import WorkbenchTarget, checked_source, checked_runner
+from agentic_company.interop_provenance import reviewed_import, add_grant_provenance, grant_provenance
 
 
 class GrantCreate(BaseModel):
@@ -32,6 +33,8 @@ class GrantCreate(BaseModel):
     expires_in_minutes: int = Field(ge=1, le=1440)
     confirm_workspace_data_to_agent: Literal[True]
     approved_url: str | None = Field(default=None, min_length=9, max_length=500)
+    openapi_operation_id: UUID | None = None
+    openapi_preview_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     approved_checkout_id: UUID | None = None
     expected_checkout_sha: str | None = Field(default=None, pattern=r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
     knowledge_scope: KnowledgeReadScope | None = None
@@ -51,6 +54,9 @@ class GrantCreate(BaseModel):
             raise ValueError("Source restrictions apply only to knowledge reads")
         if (self.tool_key == APPROVED_HTTP_READ.key) != (self.approved_url is not None):
             raise ValueError("An exact approved URL is required for the HTTPS read tool")
+        if ((self.openapi_operation_id is None) != (self.openapi_preview_sha256 is None)
+                or self.openapi_operation_id is not None and self.tool_key != APPROVED_HTTP_READ.key):
+            raise ValueError("An exact imported GET operation pin is required")
         checkout_pinned = self.approved_checkout_id is not None and self.expected_checkout_sha is not None
         if ((self.tool_key == REPOSITORY_INSPECT.key and not checkout_pinned) or
                 (self.tool_key != REPOSITORY_INSPECT.key and
@@ -101,7 +107,11 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
             rows = session.scalars(select(ToolGrantRow).where(
                 ToolGrantRow.workspace_id == workspace_id,
                 ToolGrantRow.agent_id == agent_id).order_by(ToolGrantRow.created_at, ToolGrantRow.id)).all()
-            return {"items": [grant_view(row) for row in rows]}
+            items = []
+            for row in rows:
+                provenance = grant_provenance(session, row)
+                items.append({**grant_view(row), **({"openapi_provenance": provenance} if provenance else {})})
+            return {"items": items}
 
     @app.post(base, status_code=201)
     def create_grant(workspace_id: str, agent_id: str, request: Request, payload: GrantCreate):
@@ -116,6 +126,8 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
                 raise HTTPException(422, "This exact HTTPS URL is not approved")
             values.append(payload.approved_url)
             scope = json.dumps({"url": payload.approved_url}, separators=(",", ":"))
+        if payload.openapi_operation_id is not None:
+            values.extend((str(payload.openapi_operation_id), payload.openapi_preview_sha256))
         if payload.approved_checkout_id is not None:
             values.extend((str(payload.approved_checkout_id), payload.expected_checkout_sha))
         if payload.knowledge_scope is not None:
@@ -132,6 +144,8 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
             values.append(scope)
         request_sha = hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
         with factory() as session:
+            imported = reviewed_import(session, workspace_id, str(payload.openapi_operation_id),
+                        payload.openapi_preview_sha256, payload.approved_url) if payload.openapi_operation_id else None
             profile = agent(session, workspace_id, agent_id)
             if not profile.enabled:
                 raise HTTPException(409, "Agent is disabled")
@@ -140,7 +154,11 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
             if existing:
                 if existing.request_sha256 != request_sha or existing.granted_by_principal_id != actor:
                     raise HTTPException(409, "Grant request conflicts")
-                return grant_view(existing)
+                provenance = grant_provenance(session, existing)
+                if imported is not None and (not provenance or provenance["operation_id"] != imported.id
+                        or provenance["preview_sha256"] != imported.preview_sha256):
+                    raise HTTPException(409, "Grant import identity changed")
+                return {**grant_view(existing), **({"openapi_provenance": provenance} if provenance else {})}
             if payload.knowledge_scope:
                 knowledge = payload.knowledge_scope
                 if knowledge.project_id:
@@ -188,11 +206,15 @@ def register_tool_grant_routes(app: FastAPI, factory: sessionmaker):
                 expires_at=now + timedelta(minutes=payload.expires_in_minutes), created_at=now)
             session.add(row)
             try:
+                if imported is not None:
+                    session.flush()
+                    add_grant_provenance(session, row, imported)
                 session.commit()
             except IntegrityError:
                 session.rollback()
                 raise HTTPException(409, "Concurrent grant request; refresh") from None
-            return grant_view(row, now)
+            provenance = grant_provenance(session, row)
+            return {**grant_view(row, now), **({"openapi_provenance": provenance} if provenance else {})}
 
     @app.post(base + "/{grant_id}/revoke")
     def revoke_grant(workspace_id: str, agent_id: str, grant_id: str, payload: GrantRevoke):
