@@ -3,8 +3,10 @@ import os
 from uuid import uuid4
 
 import pytest
+from fastapi.routing import APIRoute
 from sqlalchemy import select, text
 
+from agentic_company.authorized_routes import ROLES, WORKSPACE_ROUTE_POLICY, workspace_route_key
 from agentic_company.db import ConversationTurnRow, ModelRunRow
 from agentic_company.project_scope_models import ProjectBudgetRow, ProjectConversationRow, ProjectRunRow
 from agentic_company.run_events import ModelRunStateEventRow, record_run_state
@@ -28,6 +30,51 @@ def secured(request, signing_key, monkeypatch):
             assert session.bind.dialect.name == "postgresql"
             assert session.scalar(text("SELECT current_user")) == "agentic_company_api"
         yield context
+
+
+def test_workspace_routes_enforce_registered_denials_for_every_member_role(secured):
+    client, app, token, _ = secured
+    own = workspace(client, token, "Route policy fixture")
+    other = workspace(client, token, "Separate route policy fixture")
+    operator = {"Authorization": "Bearer " + token()}
+    roles = ("viewer", "editor", "reviewer", "admin")
+    registered = {workspace_route_key(method, route.path)
+                  for route in app.routes if isinstance(route, APIRoute) and route.path.startswith("/api/workspaces/")
+                  for method in route.methods}
+    assert registered == set(WORKSPACE_ROUTE_POLICY)
+    missing_resource = str(uuid4())
+    counts = dict.fromkeys((*roles, "revoked", "separate_workspace"), 0)
+    routes = sorted(registered)
+    batch_size = 50
+    for offset in range(0, len(routes), batch_size):
+        # Each synthetic identity stays below the normal limit of 60 writes per minute.
+        identities = {}
+        for role in (*roles, "revoked"):
+            subject = f"route-policy-{offset}-{role}"
+            member_id = grant(client, token, own, subject, "editor" if role == "revoked" else role)
+            identities[role] = {"Authorization": "Bearer " + token(subject)}
+            if role == "revoked":
+                assert client.delete(f"/api/workspaces/{own}/members/{member_id}", headers=operator).status_code == 204
+            else:
+                assert client.get(f"/api/workspaces/{own}", headers=identities[role]).status_code == 200
+        for method, template in routes[offset:offset + batch_size]:
+            own_path = template.replace("{}", own, 1).replace("{}", missing_resource)
+            other_path = template.replace("{}", other, 1).replace("{}", missing_resource)
+            policy = WORKSPACE_ROUTE_POLICY[method, template]
+            for role, headers in identities.items():
+                if role in ROLES[policy]:
+                    continue
+                response = client.request(method, own_path, headers=headers, json={})
+                assert response.status_code == 403, (method, template, role, response.status_code)
+                counts[role] += 1
+            response = client.request(method, other_path, headers=identities["admin"], json={})
+            assert response.status_code == 403, (method, template, "separate_workspace", response.status_code)
+            counts["separate_workspace"] += 1
+    assert counts["revoked"] == counts["separate_workspace"] == len(registered)
+    assert counts["viewer"] > counts["editor"] > 0
+    assert counts["viewer"] > counts["reviewer"] > 0
+    assert counts["admin"] == 0
+    print({"registered_routes": len(registered), "denials": counts})
 
 
 def test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor(private_run):
