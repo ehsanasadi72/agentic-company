@@ -349,6 +349,8 @@ class Security:
         register_identity_mapping_preview(app)
         register_managed_identity_routes(app, self)
         register_service_identity_routes(app, self)
+        from agentic_company.m6_service_mcp import register_service_mcp_routes
+        register_service_mcp_routes(app, self)
         register_backchannel_logout(app, self)
 
         @app.middleware("http")
