@@ -14,3 +14,7 @@ Source integration: PR #83 (migration 0129) and PR #84 (migration 0130). Verify 
 ### Follow-up #87
 
 Verify CTX-04 versioned suite pins and 0132 upgrade/guarded downgrade; preserve legacy visual results, run actual matched tool-free baseline/candidate evaluations using an independently configured Agent, confirm all required writing/research cases, reject stale source/suite, incomparable settings/bounds, duplicate JSON and non-improvement. Record held-out cases and actual evidence; no quality/activation proof from source alone. Latest source coverage 9/12.
+
+### Follow-up #88
+
+Verify CTX-02 migration 0133 and SELECT-only worker grants; exact owner/cutoff/source and bounded extraction, retained canonical/recent messages, stale/unknown/unauthorized prefix denial, immutable request replay, exact quote and actual worker send using the rebuilt compacted transcript; check ordinary unselected history remains unchanged, and browser preview/confirm and invalidation. Model-produced summarization and broader scope remain open. Latest coverage 10/12.

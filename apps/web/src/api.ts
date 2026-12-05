@@ -285,6 +285,13 @@ export type ActionReadinessView = {
   execution_kind?: 'advisory' | 'code' | 'functional_qa';
 };
 export type HarnessName = 'fast'|'research'|'engineering'|'high_assurance';
+export type CompactionSource = {source_sha256:string;first_recent_sequence:number;
+  items:{index:number;role:'user'|'assistant';length:number;preview:string}[];execution_authority:false};
+export type CompactionSelection = {first_recent_message_id:string;excerpts:{index:number;start:number;end:number}[];current_constraints:string};
+export type CompactionPreview = {profile:string;selection_sha256:string;source_sha256:string;first_recent_sequence:number;
+  older_item_count:number;selected_excerpt_count:number;recent_item_count:number;original_utf8_bytes:number;
+  derived_utf8_bytes:number;context_sha256:string;derived_context:string;canonical_history_changed:false;
+  model_summary_generated:false;execution_authority:false};
 export type ConversationReadiness = {
   details_available: boolean; recipient_name?: string; agent?: string; model?: string; connection?: string; connection_verified?: boolean;
   declared_pricing?: boolean; budget?: string; operator_attested_limits?: boolean; token_bound_verified?: boolean;
@@ -298,7 +305,7 @@ export type ConversationReadiness = {
     tools:{grant_id:string;tool_key:ReadToolKey;grant_version:number;expires_at:string;remaining_calls:number}[]};
   execution_available: boolean; ready: boolean;
   history_state?: 'available' | 'unavailable'; context_sha256?: string; omitted_prior_replies?: number;
-  history_blocker?: 'PRIOR_TURN_UNRESOLVED';
+  history_blocker?: string; compaction_sha256?:string;
   image_input?: {manifest_sha256:string; image_count:number};
   suggested_knowledge?: KnowledgeHit[];
   knowledge_suggestions_unavailable?: boolean;
@@ -1034,6 +1041,12 @@ export const api = {
     for (const [key, value] of Object.entries(scope)) if (value !== undefined && value !== null) params.set(key, String(value));
     return request<ActionReadinessView>(`/workspaces/${encodeURIComponent(wid)}/action-readiness?${params}`);
   },
+  compactionSource: (wid:string,cid:string,target:string,firstRecent:string) => request<CompactionSource>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/compaction/${encodeURIComponent(target)}/source/${encodeURIComponent(firstRecent)}`),
+  previewCompaction: (wid:string,cid:string,target:string,body:CompactionSelection) => request<CompactionPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/compaction/${encodeURIComponent(target)}/preview`,{method:'POST',body:JSON.stringify(body)}),
+  confirmCompaction: (wid:string,cid:string,target:string,body:CompactionSelection & {request_id:string;expected_selection_sha256:string;confirm_current_constraints:true}) => request<CompactionPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/compaction/${encodeURIComponent(target)}`,{method:'POST',body:JSON.stringify(body)}),
   conversationReadiness: (wid: string, cid: string, toolGrantId?: string, turnId?: string, outputTokens?: number, toolGrantIds?: string[], modelPreset?: string, harnessProfile?: HarnessName) => {
     const params = new URLSearchParams();
     if (toolGrantId) params.set('tool_grant_id', toolGrantId);

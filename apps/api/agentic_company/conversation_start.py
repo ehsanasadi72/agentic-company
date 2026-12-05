@@ -209,7 +209,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     expected_capability_sha256=payload.expected_capability_sha256,
                     expected_native_quote_sha256=payload.expected_native_quote_sha256,
                     selection_preset=payload.model_preset, harness_name=payload.harness_profile)
-                if payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256:
+                if (transcript.compaction_sha256 and not payload.expected_context_sha256
+                        or payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256):
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
                 snapshot = json.loads(run.config_snapshot_json)
                 if (run.price_revision_id != admission.price_revision_id or

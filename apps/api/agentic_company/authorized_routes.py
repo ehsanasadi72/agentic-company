@@ -19,6 +19,9 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/conversations/{}/compaction/{}/source/{}"): "read",
+    ("POST", "/api/workspaces/{}/conversations/{}/compaction/{}/preview"): "edit",
+    ("POST", "/api/workspaces/{}/conversations/{}/compaction/{}"): "edit",
     ("GET", "/api/workspaces/{}/memory-proposals"): "read",
     ("POST", "/api/workspaces/{}/memory-proposals"): "edit",
     ("POST", "/api/workspaces/{}/memory-proposals/{}/decision"): "edit",

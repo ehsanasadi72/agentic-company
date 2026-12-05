@@ -287,6 +287,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_conversation_turn_routes(app, factory)
     from agentic_company.conversation_start import register_conversation_start_routes
     register_conversation_start_routes(app, factory)
+    from agentic_company.conversation_compaction import register_compaction_routes
+    register_compaction_routes(app, factory)
     from agentic_company.conversation_task_origin import register_conversation_task_origin_routes
     register_conversation_task_origin_routes(app, factory)
     from agentic_company.memory_records import register_memory_routes

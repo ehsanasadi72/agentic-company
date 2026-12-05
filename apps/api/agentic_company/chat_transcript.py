@@ -6,7 +6,7 @@ import json
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from agentic_company.conversation_context import build_conversation_context, reauthorize_and_build_context
+from agentic_company.conversation_context import build_conversation_context, reauthorize_context_owner
 from agentic_company.db import (ASSISTANT_PROJECT_CLARIFICATION, ConversationMessageRow, ConversationRow, ConversationTurnRow,
                          ModelBudgetReservationRow, ModelRunRow, NativeDecisionRow)
 from agentic_company.model_runs import ModelRunError
@@ -44,12 +44,14 @@ class ChatTranscript:
     utf8_bytes: int
     sha256: str
     items: tuple[ChatItem, ...] = field(repr=False)
+    compaction_sha256: str | None = None
 
     def snapshot(self) -> dict:
         return {"workspace_id": self.workspace_id, "conversation_id": self.conversation_id,
                 "through_message_id": self.through_message_id, "user_count": self.user_count,
                 "assistant_count": self.assistant_count, "utf8_bytes": self.utf8_bytes,
-                "sha256": self.sha256}
+                "sha256": self.sha256,
+                **({"compaction_sha256": self.compaction_sha256} if self.compaction_sha256 else {})}
 
 
 def _transcript_digest(workspace_id: str, conversation_id: str, through_message_id: str,
@@ -61,8 +63,9 @@ def _transcript_digest(workspace_id: str, conversation_id: str, through_message_
     return hashlib.sha256(canonical).hexdigest()
 
 
-def build_chat_transcript(session: Session, workspace_id: str, conversation_id: str,
-                          owner_principal_id: str, through_message_id: str, *, allow_completed_turn=False) -> ChatTranscript:
+def _build_raw_transcript(session: Session, workspace_id: str, conversation_id: str,
+                          owner_principal_id: str, through_message_id: str, *, allow_completed_turn=False,
+                          expanded=False) -> ChatTranscript:
     """Include only responses with a completed run and settled budget reservation.
 
     An earlier unknown or queued turn blocks the next response; skipping one
@@ -70,7 +73,7 @@ def build_chat_transcript(session: Session, workspace_id: str, conversation_id: 
     The caller must recheck current Workspace authority before calling this.
     """
     context = build_conversation_context(session, workspace_id, conversation_id,
-                                         owner_principal_id, through_message_id)
+                                         owner_principal_id, through_message_id, expanded=expanded)
     conversation = session.get(ConversationRow, conversation_id)
     project = visible_project_scope(session, workspace_id, conversation_id)
     project_id = project.project_id if project else None
@@ -184,7 +187,7 @@ def build_chat_transcript(session: Session, workspace_id: str, conversation_id: 
         size = sum(len(item.content.encode("utf-8")) for item in items)
     except UnicodeError:
         raise ChatTranscriptError("TRANSCRIPT_INVALID") from None
-    if size > MAX_TRANSCRIPT_BYTES:
+    if size > (2_000_000 if expanded else MAX_TRANSCRIPT_BYTES):
         raise ChatTranscriptError("TRANSCRIPT_BYTE_LIMIT")
     return ChatTranscript(workspace_id=workspace_id, conversation_id=conversation_id,
                           through_message_id=through_message_id, user_count=context.message_count,
@@ -194,11 +197,22 @@ def build_chat_transcript(session: Session, workspace_id: str, conversation_id: 
                           items=tuple(items))
 
 
+def build_chat_transcript(session: Session, workspace_id: str, conversation_id: str,
+                          owner_principal_id: str, through_message_id: str, *, allow_completed_turn=False) -> ChatTranscript:
+    from agentic_company.conversation_compaction_models import ConversationCompactionRow
+    row = session.get(ConversationCompactionRow, through_message_id, populate_existing=True)
+    if row is not None:
+        from agentic_company.conversation_compaction import compacted_transcript
+        return compacted_transcript(session, workspace_id, conversation_id, owner_principal_id,
+                                    through_message_id, row, allow_completed_turn=allow_completed_turn)
+    return _build_raw_transcript(session, workspace_id, conversation_id, owner_principal_id,
+                                 through_message_id, allow_completed_turn=allow_completed_turn)
+
+
 def reauthorize_and_build_chat_transcript(session: Session, settings: SecuritySettings,
                                            actor_principal_id: str, workspace_id: str,
                                            conversation_id: str, through_message_id: str) -> ChatTranscript:
     """Lock current membership before reading private two-way context."""
-    reauthorize_and_build_context(session, settings, actor_principal_id,
-                                  workspace_id, conversation_id, through_message_id)
+    reauthorize_context_owner(session, settings, actor_principal_id, workspace_id)
     return build_chat_transcript(session, workspace_id, conversation_id,
                                  actor_principal_id, through_message_id)
