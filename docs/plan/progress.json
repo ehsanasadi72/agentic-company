@@ -18078,13 +18078,250 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex isolated rehearsal: a prebuilt fallback on the preceding integration candidate passed restricted-role recovery and bounded capacity. The original Node builder digest was unavailable on the test host. The refreshed pin and dedicated CI receipt require exact-candidate validation.\nCodex exact-source validation passed local and hosted two-stack isolated recovery with restored Workspace and artifact fingerprints. The hosted rerun passed after a registry rate limit. See docs/acceptance/m8-private-recovery.md."
     },
     "QA-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "test/qa04-native-scope",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/98",
+      "commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-native-scope-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
+          "source_tree": "96e25ce5334df83388f59bc04786a7184cd541a2",
+          "tested_commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
+          "tested_tree": "96e25ce5334df83388f59bc04786a7184cd541a2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dac0851226f14447744b5acbafdeff85b2a0c73c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-scope-matrix",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q apps/api/tests/test_native_scope_matrix.py (fresh migrated PostgreSQL and restricted API role)",
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-disposable-scope-postgres",
+            "configuration_sha256": "0112b710ddd7f6b853fb04f08921fe52724374ab069f0cc8f59659cfcc15fdd4",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-native-scope-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
+          "source_tree": "96e25ce5334df83388f59bc04786a7184cd541a2",
+          "tested_commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
+          "tested_tree": "96e25ce5334df83388f59bc04786a7184cd541a2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dac0851226f14447744b5acbafdeff85b2a0c73c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-scope-matrix",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q apps/api/tests/test_native_scope_matrix.py (fresh migrated PostgreSQL and restricted API role)",
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-disposable-scope-postgres",
+            "configuration_sha256": "0112b710ddd7f6b853fb04f08921fe52724374ab069f0cc8f59659cfcc15fdd4",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-verified-peer-project-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2",
+          "source_tree": "3dd52fbaf48c8412d1a1ab92082a677d226dbc5c",
+          "tested_commit": "46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2",
+          "tested_tree": "3dd52fbaf48c8412d1a1ab92082a677d226dbc5c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-scope-matrix",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q apps/api/tests/test_native_scope_matrix.py (fresh migrated PostgreSQL and restricted API role)",
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-peer-project-scope-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-verified-peer-project-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2",
+          "source_tree": "3dd52fbaf48c8412d1a1ab92082a677d226dbc5c",
+          "tested_commit": "46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2",
+          "tested_tree": "3dd52fbaf48c8412d1a1ab92082a677d226dbc5c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/46dad97ce1a017fa7014cdaa3e8dc1cb8edee7e2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-scope-matrix",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q apps/api/tests/test_native_scope_matrix.py (fresh migrated PostgreSQL and restricted API role)",
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-peer-project-scope-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex scope matrix covers private Run reads, history, trace, AG-UI reconnect cursors, controls and artifact-derived revocation. Scoped API and browser checks remain distinct.\nBoth matrix cases passed with the restricted API process on fresh PostgreSQL. Four narrow stale-list checks passed on the packaged fixture and captures were retained locally. See docs/acceptance/m8-native-scope.md.\nIndependent review corrections verified at 46dad97. PostgreSQL explicitly checks the restricted API identity, a second same-Workspace Project has an independent valid Run, and retained screenshots use synthetic responses and private permissions. The full route/action inventory and persisted stale-tab recovery after a Workspace switch remain open."
     },
     "QA-05": {
       "status": "not_started",

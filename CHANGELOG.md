@@ -24,6 +24,7 @@
 
 ## M8 — Production readiness source checkpoint (PR #94)
 
+- Extend the native authorization matrix to peer Projects, Run reconnect and revoked artifacts. Keep retained browser snapshots in an isolated synthetic fixture.
 - Native reservation and settlement guards, outstanding-reservation quota and fair single-worker selection.
 - Shared worker inventory, reservation health, scoped Run trace and optional redacted HTTP logs.
 - Private redacted audit export/spool and retention inventory; no physical purge.
