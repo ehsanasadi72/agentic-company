@@ -336,12 +336,12 @@
     },
     "E-REG-01": {
       "status": "in_progress",
-      "branch": "feat/m6-registry-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/69",
-      "commit": "d4bc96e0e2739c29c1d2eea20256274e395b3a4f",
+      "branch": "feat/m6-native-registry",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/71",
+      "commit": "50906a6d57ad5b43ff857c3d355f86349c44906f",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: bounded typed namespaced catalog records and exact immutable pins; native authorized discovery and publication remain open. No Codex acceptance evidence."
+      "notes": "Partial source: bounded typed namespaced catalog records and exact immutable pins; scoped Agent/Skill/Blueprint metadata browse over live-reviewed native releases, with current native tree/revision verification. Other registry kinds and UI/publication lifecycle remain open. No Codex acceptance evidence."
     },
     "E-REG-02": {
       "status": "in_progress",
@@ -354,12 +354,12 @@
     },
     "E-REG-03": {
       "status": "in_progress",
-      "branch": "feat/m6-registry-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/69",
-      "commit": "d4bc96e0e2739c29c1d2eea20256274e395b3a4f",
+      "branch": "feat/m6-native-registry",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/71",
+      "commit": "50906a6d57ad5b43ff857c3d355f86349c44906f",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: deterministic exact dependency lock and read-only upgrade/impact preview; native reviewed installation transaction, release integration and optional MCP metadata import remain open. No Codex acceptance evidence."
+      "notes": "Partial source: deterministic exact dependency lock and read-only upgrade/impact preview; native release-to-unprotected-branch candidate installation with live review, tree/head/generation preview digest, replay identity and CAS. Runtime installation/activation and optional upstream MCP metadata remain open. No Codex acceptance evidence."
     }
   }
 }
