@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "apps/api"))
 from agentic_company.secrets import SERVER_SECRET_NAMES
 from agentic_company.storage_ops import validate_archive
 from agentic_company.db_role_config import DB_ROLE_FILES, validated_role_urls
+from agentic_company.worker_inventory import KINDS, WORKER_SERVICES, WORKER_INVENTORY_VERSION
 from local_db_role_secrets import prepare_runtime_copy, verify_runtime_copy
 from server_watch_delivery import send_watch_status, watch_delivery
 
@@ -475,8 +476,12 @@ class Deployment:
                 "s.close(); e.dispose()"
             )
             observations = json.loads(self.compose("exec", "-T", "api", "python", "-c", code, capture=True, timeout=15).stdout)
-            if len(observations) != 12 or any(row["state"] != "observed_recently" for row in observations):
-                raise ValueError("Missing or stale process observations")
+            expected = set(KINDS)
+            if (not set(WORKER_SERVICES).issubset(self.runtime_services()) or
+                    len(observations) != len(expected) or
+                    {row["kind"] for row in observations} != expected or
+                    any(row["state"] != "observed_recently" for row in observations)):
+                raise ValueError("Worker inventory mismatch or missing/stale process observations")
         def queue_progress():
             raw = self.compose("exec", "-T", "api", "python", "-m", "agentic_company.runtime_work_status",
                                capture=True, timeout=15).stdout
@@ -490,8 +495,8 @@ class Deployment:
             if stalled:
                 raise ValueError("Work has remained queued beyond the alert threshold")
         def lease_progress():
-            if work["stalled_leases"]:
-                raise ValueError("In-progress work has an expired or missing lease")
+            if "stalled_leases" not in work or work["stalled_leases"]:
+                raise ValueError("Lease observation missing or in-progress work has an expired/missing lease")
         check("workspace_disk_headroom", workspace_capacity)
         if check("local_docker_context", self.require_local_context):
             check("containers_and_source_images", containers)
@@ -504,7 +509,8 @@ class Deployment:
         return {"format": 1, "created_at": datetime.now(timezone.utc).isoformat(),
                 "source_revision": self.values.get("AGENTIC_COMPANY_RELEASE"),
                 "status": "RUNTIME_CHECKS_PASS" if passed else "BLOCKED", "checks": checks,
-                "images": images, "workers": observations, "resources": resources, "work": work, "release_ready": False,
+                "images": images, "workers": observations, "worker_inventory_version": WORKER_INVENTORY_VERSION,
+                "resources": resources, "work": work, "release_ready": False,
                 "real_identity_acceptance": "NOT_RUN", "real_model_uat": "NOT_RUN"}
 
     def runtime_report(self, destination: Path | None):

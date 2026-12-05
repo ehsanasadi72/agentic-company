@@ -96,6 +96,9 @@ def settle_dispatched_model_usage(session: Session, run: ModelRunRow,
             budget_unit(price.input_microcredits_per_million) != budget_unit(run.budget_microcredits)):
         raise ModelRunError("PRICE_UNAVAILABLE")
     actual = sum(estimate_revision_cost(price, step_input, step_output) for step_input, step_output in steps)
+    reserved = run.budget_microcredits if run.budget_microcredits is not None else run.budget_microusd
+    if actual > reserved:
+        raise ModelRunError("USAGE_EXCEEDS_RESERVATION")
     settle_model_budget(session, run.workspace_id, run.id, actual)
     run.input_tokens_used = input_tokens
     run.output_tokens_used = output_tokens

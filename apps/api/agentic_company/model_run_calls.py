@@ -7,7 +7,8 @@ from uuid import NAMESPACE_URL, uuid5
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from agentic_company.db import ModelRunCallRow, ModelRunRow
+from agentic_company.db import ModelBudgetReservationRow, ModelRunCallRow, ModelRunRow
+from agentic_company.model_budgets import reservation_matches
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.model_prices import MAX_TOKENS
 
@@ -39,6 +40,11 @@ def start_model_call(session, workspace_id, run_id, sequence, *, context_payload
         raise ModelCallError("RUN_NOT_SENDABLE")
     if run.stop_requested:
         raise ModelCallError(run.stop_reason or "RUN_CANCELLED")
+    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+        ModelBudgetReservationRow.workspace_id == workspace_id,
+        ModelBudgetReservationRow.run_id == run_id).execution_options(populate_existing=True))
+    if not reservation_matches(run, reservation) or reservation.state != "reserved":
+        raise ModelCallError("RESERVATION_UNAVAILABLE")
     # The durable bundle is checked again at the existing send fence. Legacy
     # Runs have no native policy and retain their original semantics.
     from agentic_company.native_work_policy import checked_native_work_policy
@@ -72,7 +78,8 @@ def finish_model_call(session, run, sequence, usage=None):
             row.workspace_id != run.workspace_id or row.state != "started"):
         raise ModelCallError("CALL_RECEIPT_CONFLICT")
     if usage is not None:
-        if any(type(value) is not int or not 0 <= value <= MAX_TOKENS for value in usage):
+        if (not isinstance(usage, (tuple, list)) or len(usage) != 2 or
+                any(type(value) is not int or not 0 <= value <= MAX_TOKENS for value in usage)):
             raise ModelCallError("CALL_USAGE_INVALID")
         row.input_tokens, row.output_tokens = usage
     row.state = "not_sent" if usage is None else "recorded"

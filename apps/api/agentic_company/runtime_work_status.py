@@ -20,6 +20,8 @@ QUEUES = (
     ("patch_preparation", MissionPatchDraftRow, MissionPatchDraftRow.created_at),
     ("file_execution", MissionExecutionRow, MissionExecutionRow.created_at),
     ("static_qa", QAAuditRow, QAAuditRow.created_at),
+    ("knowledge_import", KnowledgeImportRow, KnowledgeImportRow.created_at),
+    ("functional_qa", TaskQAJobRow, TaskQAJobRow.created_at),
 )
 
 LEASES = (
@@ -60,7 +62,11 @@ def work_status(session, now: datetime) -> dict:
         .join(ModelBudgetReservationRow, and_(ModelBudgetReservationRow.workspace_id == ModelRunRow.workspace_id,
                                               ModelBudgetReservationRow.run_id == ModelRunRow.id))
         .where(ModelRunRow.state == "unknown", ModelBudgetReservationRow.state == "reserved"))
-    return {"queues": queues, "stalled_leases": stalled_leases, "unknown_runs_with_reservation": reserved_unknown}
+    # Counts contain no workspace IDs, model names, prompts or output content.
+    from agentic_company.operational_metrics import reservation_health
+    return {"queues": queues, "stalled_leases": stalled_leases,
+            "unknown_runs_with_reservation": reserved_unknown,
+            "reservation_health": reservation_health(session)}
 
 
 def main() -> None:
