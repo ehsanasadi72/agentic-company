@@ -24,6 +24,7 @@ from agentic_company.research_briefs import research_brief
 from agentic_company.native_run_projection import model_run_scope, model_run_view, model_state_events
 from agentic_company.security import allowed
 from agentic_company.run_history import authorized_lineage, attempt_view, attempt_events
+from agentic_company.telemetry import run_trace
 
 
 def _private_run(session, workspace_id: str, conversation_id: str, turn_id: str, owner: str):
@@ -171,6 +172,21 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'native': model_run_view(session, workspace_id, turn, run, owner, calls=model_calls,
                     reservation=reservation, unknown_close=unknown_close, can_edit=can_edit),
             }
+
+    @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/trace')
+    def inspect_trace(workspace_id: str, conversation_id: str, turn_id: str, request: Request,
+                      response: Response, run_id: UUID | None = None):
+        owner = principal(request)
+        with factory() as session:
+            turn, current = _private_run(session, workspace_id, conversation_id, turn_id, owner)
+            conversation = session.get(ConversationRow, conversation_id, populate_existing=True)
+            chain, scope = authorized_lineage(session, conversation, turn, current, owner)
+            selected = current if run_id is None else next((r for r in chain if r.id == str(run_id)), None)
+            if selected is None or selected.workspace_id != workspace_id:
+                raise HTTPException(404, "Run trace unavailable")
+            response.headers["Cache-Control"] = "no-store"
+            return {**run_trace(session, selected), "scope": scope,
+                    "current_run_id": current.id, "resume_from_run_id": selected.resume_from_run_id}
 
     @app.get('/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/history')
     def list_attempts(workspace_id: str, conversation_id: str, turn_id: str,

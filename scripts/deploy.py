@@ -497,6 +497,11 @@ class Deployment:
         def lease_progress():
             if "stalled_leases" not in work or work["stalled_leases"]:
                 raise ValueError("Lease observation missing or in-progress work has an expired/missing lease")
+        def reservation_integrity():
+            health = work.get("reservation_health")
+            if (not isinstance(health, dict) or health.get("active_missing_reservation") != 0
+                    or health.get("terminal_with_reservation") != 0):
+                raise ValueError("Reservation accounting observation unavailable or inconsistent")
         check("workspace_disk_headroom", workspace_capacity)
         if check("local_docker_context", self.require_local_context):
             check("containers_and_source_images", containers)
@@ -505,6 +510,7 @@ class Deployment:
             check("worker_process_observations", workers)
             check("queue_progress", queue_progress)
             check("lease_progress", lease_progress)
+            check("reservation_integrity", reservation_integrity)
         passed = all(row["status"] == "PASS" for row in checks)
         return {"format": 1, "created_at": datetime.now(timezone.utc).isoformat(),
                 "source_revision": self.values.get("AGENTIC_COMPANY_RELEASE"),

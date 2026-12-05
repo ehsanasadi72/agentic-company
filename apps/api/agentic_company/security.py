@@ -74,6 +74,7 @@ class MemberGrant(BaseModel):
 
 class AuditExport(BaseModel):
     action: str | None = Field(default=None, max_length=32, pattern=AUDIT_ACTION_PATTERN)
+    redacted: bool = False
 
 
 class BrowserSession(BaseModel):
@@ -146,7 +147,7 @@ class Security:
         route = getattr(request.scope.get("route"), "path", "/api/auth")
         bindings = {}
         for name, value in request.path_params.items():
-            if name.endswith("_id") or name in {"wid", "mid", "tid"}:
+            if name.endswith("_id") or name in {"wid", "mid", "tid", "rid", "pid", "oid", "cid"}:
                 try:
                     bindings[name] = str(UUID(str(value)))
                 except ValueError:
@@ -368,6 +369,9 @@ class Security:
 
         @app.middleware("http")
         async def security_headers(request, call_next):
+            from time import perf_counter_ns
+            from agentic_company.telemetry import observe_http
+            started_ns = perf_counter_ns()
             request.state.request_id = str(uuid4())
             try:
                 response = await call_next(request)
@@ -407,6 +411,7 @@ class Security:
             if self.enabled:
                 response.headers["Cache-Control"] = "no-store"
                 response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            observe_http(request, response.status_code, started_ns)
             return response
 
         @app.get("/api/auth/session")
@@ -663,9 +668,13 @@ class Security:
                     raise HTTPException(404, "Workspace not found")
                 rows = session.scalars(workspace_audit_query(workspace_id, payload.action)
                                        .limit(AUDIT_EXPORT_LIMIT + 1)).all()
-                items = [serialize_audit_event(row) for row in rows[:AUDIT_EXPORT_LIMIT]]
+                if payload.redacted:
+                    from agentic_company.audit_sink import redacted_event
+                    items = [redacted_event(row) for row in rows[:AUDIT_EXPORT_LIMIT]]
+                else:
+                    items = [serialize_audit_event(row) for row in rows[:AUDIT_EXPORT_LIMIT]]
             self.audit(request, "audit_export", 200)
-            return {
+            result = {
                 "workspace_id": workspace_id,
                 "request_id": request.state.request_id,
                 "exported_at": int(time.time()),
@@ -674,3 +683,7 @@ class Security:
                 "truncated": len(rows) > AUDIT_EXPORT_LIMIT,
                 "items": items,
             }
+            if payload.redacted:
+                from agentic_company.audit_sink import seal_export
+                return seal_export(result)
+            return result

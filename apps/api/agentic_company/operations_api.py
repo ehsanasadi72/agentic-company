@@ -1,11 +1,14 @@
 """Workspace-scoped summaries of durable model run state and diagnostics."""
 from datetime import datetime, timedelta, timezone
 
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Query, Request, Response
 from sqlalchemy import func, select
 
 from agentic_company.db import ModelRunRow, WorkspaceRow
 from agentic_company.run_events import ModelRunStateEventRow
+from agentic_company.conversations import principal
+from agentic_company.retention_policy import retention_preview
+from agentic_company.workload_quotas import MAX_OUTSTANDING_MODEL_RESERVATIONS, outstanding_model_reservations
 
 
 def register_operations_routes(app, factory):
@@ -32,6 +35,20 @@ def register_operations_routes(app, factory):
                     event.state.in_(('unknown', 'cancelled')), event.reason.not_in((
                         '', 'RUN_CANCELLED', 'UNKNOWN_RESERVATION_CHARGED_FULL', 'UNKNOWN_RESERVATION_RECONCILED')))
                 .group_by(event.reason).order_by(count.desc(), event.reason).limit(20))]
+            outstanding = outstanding_model_reservations(session, workspace_id)
         response.headers['Cache-Control'] = 'no-store'
         return {'observed_at': now, 'active': active, 'recent': recent,
-                'oldest_queued_at': oldest, 'failures': failures}
+                'oldest_queued_at': oldest, 'failures': failures,
+                'native_model_quota': {'limit': MAX_OUTSTANDING_MODEL_RESERVATIONS,
+                                       'outstanding_reservations': outstanding,
+                                       'available': max(0, MAX_OUTSTANDING_MODEL_RESERVATIONS - outstanding)}}
+
+    @app.get('/api/workspaces/{workspace_id}/operations/retention-preview')
+    def preview_retention(workspace_id: str, request: Request, response: Response,
+                          older_than_days: int = Query(default=90, ge=1, le=3650)):
+        actor = principal(request)
+        with factory() as session:
+            if not session.get(WorkspaceRow, workspace_id):
+                raise HTTPException(404, 'Workspace not found')
+            response.headers['Cache-Control'] = 'no-store'
+            return retention_preview(session, workspace_id, actor, older_than_days)
