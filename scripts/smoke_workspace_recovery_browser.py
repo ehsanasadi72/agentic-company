@@ -401,7 +401,11 @@ def run(args):
                         try:
                             page.goto(args.base_url + '/__design/components', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
-                            expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
+                            swatches = page.locator('.ux-sheet-swatches')
+                            for token in ('--ux-page', '--ux-text', '--ux-focus', '--ux-lead-action',
+                                          '--ux-nav-selection', '--ux-success', '--ux-warning',
+                                          '--ux-danger', '--ux-info'):
+                                expect(swatches.get_by_text(token, exact=True)).to_be_visible()
                             expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
                             if width >= 1366:
                                 page.evaluate("document.documentElement.style.zoom = '2'")
