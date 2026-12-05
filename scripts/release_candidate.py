@@ -15,7 +15,6 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 import tomllib
 
 from implementation_plan import safe_public_reference, validate, validate_evidence
@@ -249,7 +248,7 @@ def evidence_case(receipts, link):
 
 def check_packet(root, identity, packet, gates):
     required = {"schema_version", "candidate", "images", "evidence", "scenario_bindings",
-                "unresolved_reservations", "limitations"}
+                "unresolved_reservations", "limitations", "support_matrix"}
     require(isinstance(packet, dict) and set(packet) == required
             and type(packet["schema_version"]) is int and packet["schema_version"] == 1,
             "Unsupported release packet structure")
@@ -289,17 +288,13 @@ def check_packet(root, identity, packet, gates):
 
     images = packet["images"]
     require(isinstance(images, dict) and set(images) == {"api", "web"}, "Missing candidate image identity")
-    actual_images = set()
-    for component, image in images.items():
+    for image in images.values():
         require(isinstance(image, dict) and set(image) == {
             "image_id", "distribution_digest", "source_commit", "attestations"
         }, "Invalid image binding")
         require(valid_digest(image["image_id"], DIGEST)
                 and (image["distribution_digest"] is None or valid_digest(image["distribution_digest"], DIGEST))
                 and image["source_commit"] == identity["commit"], "Image source or digest mismatch")
-        actual_images.add(image["image_id"])
-        if image["distribution_digest"]:
-            actual_images.add(image["distribution_digest"])
         attestations = image["attestations"]
         require(isinstance(attestations, dict) and set(attestations) == {"provenance", "sbom", "scan"},
                 "Missing supply-chain evidence")
@@ -310,12 +305,42 @@ def check_packet(root, identity, packet, gates):
             require(any(a["id"] == item["artifact_id"] and a["sha256"] == item["sha256"]
                         and item["check_id"] in a["check_ids"] for a in record.get("artifacts", [])),
                     "Image attestation is not an identified evidence artifact")
-    observed_images = {
-        digest for row in rows if row["status"] == "PASS" and row["evidence_class"] == "real_service"
-        for digest in row.get("service", {}).get("image_digests", [])
-    }
-    require(all({image["image_id"], image["distribution_digest"]} & observed_images
-                for image in images.values()), "Actual service receipts do not identify both candidate images")
+    observed_images = [
+        set(row["service"].get("image_digests", []))
+        for row in rows if row["status"] == "PASS" and row["evidence_class"] == "real_service"
+        and row["service"]["kind"] in {"docker", "native_stack"}
+    ]
+    require(any(all({image["image_id"], image["distribution_digest"]} & observed
+                    for image in images.values()) for observed in observed_images),
+            "No actual integrated service receipt identifies both candidate images")
+
+    matrix = packet["support_matrix"]
+    require(isinstance(matrix, list) and 1 <= len(matrix) <= 32, "Missing bounded supported combination matrix")
+    profile_pattern = re.compile(r"[a-z0-9][a-z0-9._-]{0,79}\Z")
+    profiles = set()
+    for combination in matrix:
+        require(isinstance(combination, dict) and set(combination) == {
+            "host_profile", "provider_profile", "identity_profile",
+            "host_case", "provider_case", "identity_case", "database_case"
+        }, "Invalid supported combination")
+        profile = tuple(combination[key] for key in ("host_profile", "provider_profile", "identity_profile"))
+        require(all(isinstance(value, str) and profile_pattern.fullmatch(value) for value in profile)
+                and profile not in profiles, "Invalid or duplicate supported combination identity")
+        profiles.add(profile)
+        host = evidence_case(receipts, combination["host_case"])
+        provider = evidence_case(receipts, combination["provider_case"])
+        identity_record = evidence_case(receipts, combination["identity_case"])
+        database = evidence_case(receipts, combination["database_case"])
+        require(host["gate"] == "docker" and host["evidence_class"] == "real_service"
+                and host["service"]["kind"] in {"docker", "native_stack"}
+                and all({image["image_id"], image["distribution_digest"]}
+                        & set(host["service"].get("image_digests", [])) for image in images.values())
+                and provider["gate"] == "live-model" and provider["evidence_class"] == "live_model"
+                and identity_record["gate"] == "api-scope" and identity_record["evidence_class"] == "real_service"
+                and identity_record["service"]["kind"] == "oidc"
+                and database["gate"] == "postgres" and database["evidence_class"] == "real_service"
+                and database["service"]["schema_revision"] in identity["schema_heads"],
+                "Supported combination lacks matching actual environment evidence")
 
     unresolved = packet["unresolved_reservations"]
     require(type(unresolved) is int and unresolved >= 0, "Invalid unresolved reservation count")
@@ -326,6 +351,7 @@ def check_packet(root, identity, packet, gates):
     return {"receipt_count": len(receipts), "scenario_count": len(bindings),
             "image_ids": {key: value["image_id"] for key, value in images.items()},
             "unresolved_reservations": unresolved, "limitation_reference_count": len(limitations),
+            "support_combination_count": len(matrix),
             "external_artifact_authenticity_verified": False}
 
 
@@ -353,7 +379,10 @@ def inspect_candidate(root, candidate=None, ledger_ref=None, packet=None):
             detail = check_packet(root, identity, packet, gates)
             if detail["unresolved_reservations"]:
                 blockers.append("UNRESOLVED_RESERVATIONS_REMAIN")
-        except (CandidateError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        except CandidateError as error:
+            blockers.append("INTEGRATED_EVIDENCE_PACKET_INVALID")
+            detail = {"contract_error": str(error)}
+        except (ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
             blockers.append("INTEGRATED_EVIDENCE_PACKET_INVALID")
     return {"schema_version": 1, "status": "BLOCKED" if blockers else "REVIEW_PACKET_COMPLETE",
             "candidate": identity, "ledger_commit": ledger,

@@ -25,3 +25,7 @@ Use `--output` with a new directory to reproduce a bundle alongside an earlier o
 ## Documentation site
 
 Run `python -m pip install -r requirements-docs.txt` and `python -m mkdocs build --strict` from a virtual environment. Open the built site at `dist/site/index.html` through a local HTTP server. To publish reviewed docs, configure the repository's Pages source to **GitHub Actions** and dispatch **Documentation** on `main`. The deployment job publishes the artifact produced by that run.
+
+## Integrated candidate review
+
+Before any tag or image publication, use the [release candidate evidence contract](acceptance/release-candidate.md) and [upgrade packet](UPGRADE_RELEASE_PACKET.md). The read-only inspector records actual source identity and blocked prerequisites; a complete metadata packet still requires actual evidence inspection and the owner's promotion authorization. The current development handoff is [here](plan/CODEX_FINAL_HANDOFF.md).

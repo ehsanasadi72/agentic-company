@@ -1,5 +1,11 @@
 # Changelog
 
+## M9 — Release preparation and final Codex handoff (PR #95)
+
+- Add a read-only exact-candidate release inspector for Git source/tree, migration ancestry, dependency inputs, canonical ledgers, typed integrated receipts, image/attestation identity, support matrix and scenario coverage.
+- Prepare source-aligned user journeys, explicit unsupported boundaries, a data-preserving upgrade/recovery contract, and an integrated candidate record.
+- Transfer remaining declared development, tests, builds and isolated validation/evidence work to Codex. REL-03/04 are in progress; GATE-06, E-GATE-05 and A-17 remain unaccepted. No runtime execution, release tag, image publication or deployment.
+
 ## M8 — Production readiness source checkpoint (PR #94)
 
 - Native reservation and settlement guards, outstanding-reservation quota and fair single-worker selection.

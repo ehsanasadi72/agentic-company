@@ -51,3 +51,7 @@ Use `make server-report` for the exact deployed source revision, image identity,
 ## Production readiness source checkpoint
 
 Before running a candidate with M8 changes, read the [operations contracts](OPERATIONS.md) and [M8 Codex handoff](plan/CODEX_M8_HANDOFF.md). Readiness includes explicit critical PostgreSQL scope constraints. Additive migration 0137 preserves signature provenance. All upgrade, restore, role, identity and live-provider evidence remains required; no acceptance is inferred from source integration.
+
+## Candidate operator handoff
+
+Follow the [candidate user journeys](USER_JOURNEYS.md) and [upgrade and recovery packet](UPGRADE_RELEASE_PACKET.md) for the next isolated validation pass. No production readiness claim is implied by the merged source.

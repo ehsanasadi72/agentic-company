@@ -71,3 +71,7 @@ Rotate OIDC separately: coordinate an authorized IdP client-secret replacement, 
 Keep preflight, actual execution, and independent signed QA receipts separate. The existing functional QA sandbox and Workbench runner define the allowed mounts, network restrictions, process/runtime and output limits; do not grant the host Docker socket to a model worker. Preflight reports only local Docker daemon capacity; for remote daemon storage inspect on the actual host, not from local paths. Never clean resources automatically based on preflight. Denial, kill/timeout cleanup and exact revision-bound QA receipt tests require real disposable containers and Codex evidence.
 
 See [retention and audit policy](retention-policy.md), [signed Skill packages](SIGNED_SKILL_PACKAGES.md), and [provider credential lifecycle](MODEL_CONNECTIONS.md#credential-replacement-and-revocation).
+
+## Integrated candidate operations
+
+The [upgrade and recovery packet](UPGRADE_RELEASE_PACKET.md) identifies the required exact-source, image, schema, role, credential, backup and recovery evidence. Keep real deployment and promotion under separate owner authorization. The [final Codex handoff](plan/CODEX_FINAL_HANDOFF.md) assigns remaining implementation and isolated validation work.

@@ -18,3 +18,8 @@ For native-platform implementation, select a dependency-ready card from [the exe
 ## Program and repository language
 
 Use [the unified roadmap](docs/plan/PROGRAM_ROADMAP.md) to coordinate the original core, ecosystem and execution-assurance cards. Preserve existing ledger evidence; the program view is not an executor or a substitute for the original validator. Before assigning an additional card, freeze its exact write paths, locks and acceptance checks. Every repository-authored word, including code comments, UI labels, default prompts, documentation, tests, diagrams and commit messages, is English. User-authored runtime content retains its language. No unapproved design change, fabricated evidence, or completion based only on documentation.
+
+
+## Final Codex development and acceptance handoff
+
+The owner directed the next implementation and validation pass to Codex on 2026-12-05. Start with [the final handoff](docs/plan/CODEX_FINAL_HANDOFF.md), the actual current develop SHA and each milestone's current implementation status. Codex may implement remaining declared source gaps, resolve integration defects, write tests and run isolated builds/acceptance rehearsals. Earlier phase-specific handoffs describe historical test-only ownership; the final handoff extends it to remaining scoped development. This does not authorize an arbitrary redesign, new roadmap milestone, production deployment, paid external effect, main promotion, or release publication. Keep the existing scope, security contracts, typed evidence and branch discipline.

@@ -15,10 +15,11 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% |
 | M8 — Production Readiness | 23 | 0 | 14 | 9 | 0 | 60.9% | 0.0% |
-| M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
-| **Total** | 171 | 8 | 138 | 19 | 6 | 85.4% | 4.7% |
+| M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
+| **Total** | 171 | 8 | 140 | 19 | 4 | 86.5% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **146/171 (85.4%)**. No new acceptance is claimed.
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **148/171 (86.5%)**. No new acceptance is claimed.
+- M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](docs/plan/CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](docs/plan/M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
 - M8: **14/23** source/runbook-bearing cards started (60.9% canonical coverage; 14/14 source coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrates production operations foundations and additive migration 0137. Implementation gaps and nine verification-only cards remain; no new acceptance. See [status](docs/plan/M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](docs/plan/CODEX_M8_HANDOFF.md).
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
 - M2: **35/36** cards started or accepted (97.2% canonical; 35/35 implementation-bearing cards, excluding GATE-02). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds Work/Assistant/Mission and review continuity. [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) adds a durable human-associated native Run Workbench job/receipt bridge, exact artifact/image/grant pins and a separate operator runner. Automatic model invocation and wider native integration remain open. No new acceptance is claimed.
