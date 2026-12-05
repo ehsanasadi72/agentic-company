@@ -353,6 +353,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_operations_routes(app, factory)
     from agentic_company.mcp_registry import register_mcp_routes
     register_mcp_routes(app, factory)
+    from agentic_company.m6_protocol_studio import register_protocol_studio_routes
+    register_protocol_studio_routes(app, factory)
     register_workspace_overview_routes(app, factory)
     register_workspace_assistant_routes(app, factory)
     register_assistant_intake_routes(app, factory)

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {api,ApiError,type McpServer} from './api';
 import {useAccess} from './Access';
 import './WorkspaceAdministration.css';
+import ProtocolStudio from './ProtocolStudio';
 
 export default function McpServers({workspaceId}:{workspaceId:string}) {
   const access=useAccess();
@@ -45,7 +46,13 @@ function Registry({workspaceId}:{workspaceId:string}) {
       if(ticket.current!==id)return;
       if(action==='register'){setName('');setEndpoint('');}
       setServers(current=>[...(current??[]).filter(row=>row.id!==server.id),server].sort((a,b)=>a.name.localeCompare(b.name)));
-      setNotice(action==='discover'?`Catalog saved for ${server.name}.`
+      const before=servers?.find(row=>row.id===server.id);
+      const oldTools=new Map(before?.tools.map(tool=>[tool.name,JSON.stringify(tool)])??[]);
+      const newTools=new Map(server.tools.map(tool=>[tool.name,JSON.stringify(tool)]));
+      const added=[...newTools.keys()].filter(name=>!oldTools.has(name)).length;
+      const removed=[...oldTools.keys()].filter(name=>!newTools.has(name)).length;
+      const changed=[...newTools.keys()].filter(name=>oldTools.has(name)&&oldTools.get(name)!==newTools.get(name)).length;
+      setNotice(action==='discover'?`Catalog saved for ${server.name}: ${added} added, ${removed} removed, ${changed} changed.`
         : action==='register'?`Registered ${server.name}. Use Discover tools to load its catalog.`
         : `${server.name} ${server.enabled?'enabled':'disabled'}.`);
     }catch(cause){
@@ -53,7 +60,7 @@ function Registry({workspaceId}:{workspaceId:string}) {
       if(cause instanceof ApiError&&cause.status===409&&action!=='register'){
         setError('The registration changed. Refresh the list and check the current state before retrying.');
       }else if(cause instanceof ApiError&&cause.status===502&&action==='discover'){
-        setError('Discovery failed. Check that the endpoint serves stateless JSON for MCP 2025-11-25. Any saved catalog remains available.');
+        setError('Discovery failed. Check the explicitly approved JSON transport profile for MCP 2025-11-25. Any saved catalog remains available.');
       }else setError(cause instanceof Error?cause.message:'MCP request failed.');
     }finally{
       submitting.current=false;
@@ -63,7 +70,7 @@ function Registry({workspaceId}:{workspaceId:string}) {
   const unavailable=busy||loading;
   return <div className="workspace-administration">
     <div className="workspace-admin-toolbar"><button type="button" disabled={unavailable} onClick={()=>void load()}>Refresh</button></div>
-    <p className="quiet">Register an operator-approved HTTPS endpoint to inspect its tool catalog. Agent execution for MCP tools is planned.</p>
+    <p className="quiet">Register an operator-approved HTTPS endpoint to inspect its tool catalog. Only explicitly classified argument-free reads with a current native grant and Run admission can execute.</p>
     <p className="quiet">The host operator adds the exact endpoint to <code>AGENTIC_COMPANY_APPROVED_MCP_URLS</code> before registration.</p>
     {error&&<p role="alert">{error}</p>}
     {notice&&<p role="status" dir="auto">{notice}</p>}
@@ -74,6 +81,7 @@ function Registry({workspaceId}:{workspaceId:string}) {
       <label>Server name <input value={name} required minLength={2} maxLength={120} onChange={event=>setName(event.target.value)}/></label>
       <button type="submit" disabled={unavailable||servers===null}>Register server</button>
     </form>
+    <ProtocolStudio workspaceId={workspaceId} servers={servers}/>
     {servers===null&&!error&&<p role="status">Loading MCP servers…</p>}
     {servers?.length===0&&<p>No registered MCP servers.</p>}
     {!!servers?.length&&<ul className="workspace-audit-list">{servers.map(server=><li key={server.id}>

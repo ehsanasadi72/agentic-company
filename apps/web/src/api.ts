@@ -212,6 +212,16 @@ export type WorkspaceAudit = {id: string; request_id: string; principal_id: stri
   target_role: string|null; action: string; route: string; method: string; status_code: number; created_at: number};
 export type McpServer = {id:string;name:string;endpoint:string;enabled:boolean;approved:boolean;version:number;
   catalog_sha256:string|null;tools:{name:string;description:string;input_schema:Record<string,unknown>}[]};
+export type ProtocolStudioSnapshot = {
+  workspace_id:string;service_audience_configured:boolean;
+  profiles:{protocol:string;version:string|null;source_profile:string;configuration_requirement:string;conformance:string}[];
+  mcp_servers:{id:string;version:number;enabled:boolean;operator_approved:boolean;transport:string;catalog_sha256:string|null}[];
+  truncated:boolean;probe_mode:'non_executing';execution_authority:false;
+};
+export type McpReadPreview = {target:{server_id:string;server_version:number;catalog_sha256:string;tool_name:string};
+  transport:string;method:string;arguments:Record<string,never>;operator_classified_read:boolean;
+  requires_native_agent_grant:boolean;requires_native_run_admission:boolean;network_performed:false;
+  conformance:string;execution_authority:false};
 export type OperationsSnapshot = {observed_at: string; active: Record<string,number>; recent: Record<string,number>;
   oldest_queued_at: string|null; failures: {reason:string;count:number}[]};
 export type BudgetCurrency = 'USD'|'codex_credit';
@@ -1020,6 +1030,10 @@ export const api = {
     }
     return result;
   },
+  protocolStudio: (wid:string) => request<ProtocolStudioSnapshot>(`/workspaces/${encodeURIComponent(wid)}/interop/studio`),
+  previewMcpRead: (wid:string,server:McpServer,tool:string) => request<McpReadPreview>(
+    `/workspaces/${encodeURIComponent(wid)}/interop/studio/mcp-read-preview`,
+    {method:'POST',body:JSON.stringify({server_id:server.id,server_version:server.version,catalog_sha256:server.catalog_sha256,tool_name:tool})}),
   mcpServers: (wid:string) => request<McpServer[]>(`/workspaces/${encodeURIComponent(wid)}/mcp-servers`),
   addMcpServer: (wid:string,name:string,endpoint:string) => request<McpServer>(
     `/workspaces/${encodeURIComponent(wid)}/mcp-servers`,{method:'POST',body:JSON.stringify({name,endpoint})}),
