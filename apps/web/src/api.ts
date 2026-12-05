@@ -50,6 +50,14 @@ export type ExternalOperation = {
   applied_revision:number|null; observed_revision:number|null; receipt_sha256:string|null;
   reconcile_attempts:number; next_check_at:string|null;
 };
+export type ReviewContext = {operation_id:string;expected_version:number;proposal_sha256:string};
+export type ReviewSnapshot = ReviewContext & {state:'proposed';tool_key:string;origin:string;environment_version:number;
+  resource_id:string;expected_revision:number;proposed_value:string;approved_or_dispatched:false};
+export type ReviewSurface = {messages:unknown[];snapshot:ReviewSnapshot};
+export type PreparedReview = ReviewContext & {review_ready:true;approved_or_dispatched:false;native_confirmation_required:true};
+export type ReviewAppResource = {uri:string;mime_type:string;html:string;sha256:string;surface_id:string;snapshot:ReviewSnapshot};
+export type ReviewSurfaceAction = {version:'v0.9.1';action:{name:'prepare_native_review';surfaceId:string;
+  sourceComponentId:'prepare';timestamp:string;context:ReviewContext}};
 export type CatalogEvidence = {
   status:'found'|'not_found'; environment_id:string; origin:string; sku:string; observed_at:string; sha256:string;
   workspace_id:string; project_id:string; site_id:string; project_version:number; environment_version:number;
@@ -901,6 +909,13 @@ export const api = {
   reviewExternalOperation: (wid:string,pid:string,operation:ExternalOperation,action:'approve'|'reconcile') => request<ExternalOperation>(
     `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations/${encodeURIComponent(operation.id)}/${action}`,
     {method:'POST',body:JSON.stringify({expected_version:operation.version,proposal_sha256:operation.proposal_sha256})}),
+  operationReviewSurface: (wid:string,pid:string,oid:string) => request<ReviewSurface>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations/${encodeURIComponent(oid)}/a2ui`),
+  prepareOperationReview: (wid:string,pid:string,oid:string,body:ReviewSurfaceAction) => request<PreparedReview>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations/${encodeURIComponent(oid)}/a2ui/action`,
+    {method:'POST',body:JSON.stringify(body)}),
+  operationReviewApp: (wid:string,pid:string,oid:string) => request<ReviewAppResource>(
+    `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/external-operations/${encodeURIComponent(oid)}/review-app-resource`),
   catalogStatus: (wid:string,pid:string,sid:string,eid:string) => request<{status:'configured'|'unconfigured'}>(
     `/workspaces/${encodeURIComponent(wid)}/projects/${encodeURIComponent(pid)}/sites/${encodeURIComponent(sid)}/environments/${encodeURIComponent(eid)}/catalog`),
   inspectCatalog: (wid:string,pid:string,sid:string,eid:string,sku:string,environmentVersion:number,projectVersion:number) => request<CatalogEvidence>(

@@ -51,8 +51,8 @@ def register_protocol_studio_routes(app, factory):
             ("A2A server", "0.3.0", "exact_grant_status", "reviewed_release_and_service_grant"),
             ("A2A peer", "0.3.0", "quarantined_status_observation", "operator_peer_and_distinct_service_audience"),
             ("ACP", "1", "scoped_stdio_proposal", "human_oidc_exact_task_contract_and_checkout"),
-            ("A2UI", None, "not_implemented", "disabled"),
-            ("MCP Apps", None, "not_implemented", "disabled"),
+            ("A2UI", "v0.9.1", "fixed_staging_review_surface", "current_independent_native_review"),
+            ("MCP Apps", "2026-01-26", "sandboxed_staging_review_app", "human_oidc_current_review_and_mime_session"),
         ]
         return {"workspace_id": workspace_id, "service_audience_configured": service_enabled,
                 "profiles": [{"protocol": name, "version": version, "source_profile": profile,
