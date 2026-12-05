@@ -1,9 +1,9 @@
-"""Reviewed native routine templates. Deliberately never enqueue or execute work.
+"""Reviewed native routine templates and bounded owner-admission definitions.
 
 Version 1 is Workspace-only, text-only and tool-free. The reviewed state is a
 recorded exact human/local decision, not a running schedule or authorization
-to reserve spend. Scheduler, project/grant bundles and occurrence admission
-are separate future contracts.
+to reserve spend. Occurrence admission remains a separate explicit native Run boundary.
+Automatic scheduling and project/grant bundles are not enabled.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -13,7 +13,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, or_, select, update, text
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.agent_revision_codec import canonical_json
@@ -48,6 +48,7 @@ class RoutineDefinition(BaseModel):
     aggregate_limit: int = Field(ge=1, le=MAX_ALLOWANCE, strict=True)
     max_occurrences: int = Field(ge=1, le=366, strict=True)
     confirm_workspace_visibility: Literal[True]
+    execution_profile: Literal["review_only", "owner_admitted_native_v1"] = "review_only"
 
     @model_validator(mode="after")
     def validate_bounds(self):
@@ -82,6 +83,18 @@ class RoutineReview(RoutineTransition):
     decision: Literal["accepted", "changes_required"]
 
 
+def lock_routine_state(session, wid, rid):
+    """Serialize review/pause/revision with the exact native pre-send fence.
+
+    PostgreSQL workers only need read privileges on the routine tables. A
+    transaction advisory lock avoids granting them routine mutation rights.
+    """
+    if session.get_bind().dialect.name == "postgresql":
+        raw = hashlib.sha256(("agentic-company:routine-state:" + wid + ":" + rid).encode("ascii")).digest()
+        key = int.from_bytes(raw[:8], "big", signed=True)
+        session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
+
+
 def _snapshot(session, wid, definition):
     """Server-derived model and budget pins; no credentials or provider calls."""
     try:
@@ -93,7 +106,14 @@ def _snapshot(session, wid, definition):
     capacity = confirmed_capacity(session, wid, model.profile_id)
     if not price or not capacity:
         raise HTTPException(409, "MODEL_PRICE_OR_CAPACITY_UNCONFIRMED")
-    if (definition.input_tokens + definition.output_tokens > capacity.context_tokens
+    if definition.execution_profile == "owner_admitted_native_v1":
+        from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
+        # The existing native chat contract reserves the entire attested
+        # context ceiling. Do not silently widen an earlier reviewed limit.
+        if (definition.input_tokens != capacity.context_tokens
+                or definition.output_tokens > min(MAX_REQUEST_OUTPUT_TOKENS, capacity.output_tokens)):
+            raise HTTPException(409, "ROUTINE_NATIVE_FULL_CONTEXT_LIMIT_REQUIRED")
+    elif (definition.input_tokens + definition.output_tokens > capacity.context_tokens
             or definition.output_tokens > capacity.output_tokens):
         raise HTTPException(409, "ROUTINE_TOKEN_LIMIT_EXCEEDS_CAPACITY")
     amount = max(1, estimate_revision_cost(price, definition.input_tokens, definition.output_tokens))
@@ -108,11 +128,21 @@ def _snapshot(session, wid, definition):
         raise HTTPException(409, "ROUTINE_BUDGET_INVALID") from None
     if remaining is None or remaining < definition.per_occurrence_limit:
         raise HTTPException(409, "ROUTINE_BUDGET_UNAVAILABLE")
-    return {"model": model.public_snapshot(), "price_revision_id": price.id,
+    pins = {"model": model.public_snapshot(), "price_revision_id": price.id,
             "capacity_revision_id": capacity.id, "budget_unit": unit,
             "estimated_upper_bound": amount, "allowed_capabilities": [],
             "scope": "workspace_only", "output_kind": "text",
             "effect": "none", "max_concurrent_occurrences": 1}
+    if definition.execution_profile == "owner_admitted_native_v1":
+        from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
+        from agentic_company.model_runs import ModelRunError
+        try:
+            skills = prompt_skills_for_agent(session, wid, definition.agent_id, "conversation")
+            pins["prompt_skill_pins_sha256"] = hashlib.sha256(
+                (skills.pin if skills.revisions else "").encode("utf-8")).hexdigest()
+        except ModelRunError as exc:
+            raise HTTPException(409, exc.code) from None
+    return pins
 
 
 def _routine(session, wid, rid):
@@ -189,8 +219,11 @@ def _summary(session, row):
     version, value, definition = _version(session, row, row.latest_version)
     return {"id": row.id, "owner": row.owner, "generation": row.generation, "latest_version": row.latest_version,
             "version_sha256": version.content_sha256, "title": definition.title, "state": row.state,
-            "definition": value["definition"], "pins": value["pins"], "execution_ready": False,
-            "execution_blocker": "ROUTINE_DISPATCH_NOT_IMPLEMENTED",
+            "definition": value["definition"], "pins": value["pins"],
+            "execution_ready": False,
+            "execution_blocker": ("ROUTINE_OWNER_ADMISSION_REQUIRED"
+                if definition.execution_profile == "owner_admitted_native_v1" and row.state == "reviewed"
+                else "ROUTINE_REVIEW_OR_NATIVE_PROFILE_REQUIRED"),
             "schedule_preview": preview_slots(definition.schedule, datetime.now(timezone.utc))}
 
 
@@ -294,6 +327,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             if row.owner != actor or row.state == "archived":
                 raise HTTPException(403, "Current routine owner and non-archived routine required")
@@ -311,6 +345,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             security = request.app.state.security
             if row.state != "draft" or not _owner_live(session, security, row):
@@ -333,6 +368,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             if row.owner != actor:
                 raise HTTPException(403, "Routine owner required")

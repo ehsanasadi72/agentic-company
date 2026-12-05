@@ -205,6 +205,9 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
     from agentic_company.config_run_pins import record_admission_pin
     record_admission_pin(session, run, skills)
+    # The native link owner requires a clean session; immutable provenance
+    # must be flushed in this same transaction, not committed separately.
+    session.flush()
     link_queued_run(session, settings, actor_principal_id, workspace_id,
                     conversation_id, turn_id, run.id)
     session.flush()
@@ -257,6 +260,8 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
             raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     if transcript.sha256 != run.context_sha256:
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
+    from agentic_company.routine_admission import require_routine_run_current
+    require_routine_run_current(session, settings, run, turn, conversation)
     policy = checked_native_work_policy(run, turn=turn, require_current=True)
     if policy is not None:
         validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)

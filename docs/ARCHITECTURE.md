@@ -62,3 +62,7 @@ Conversation compaction is opt-in per unstarted ordinary private turn. Migration
 ### Evaluated Skill improvement boundary (M7)
 
 An exact reviewed pinned-suite comparison may be explicitly staged into a clean unprotected native configuration branch. The pending Skill revision and change are bound by immutable provenance (0134). Independent native evaluation and review precede protected merge; activation remains explicit and checks current protected-tree membership. Private feedback remains private; no automatic activation is implied.
+
+### Native routine admission (M4)
+
+Migration 0135 adds immutable one-occurrence native admission. Explicitly selected reviewed owner-admitted definitions pin the native full context reservation, exact model/rate/capacity and active Skill snapshot. The owner confirms each existing occurrence and its exact reservation; native chat preparation, budget reservation and occurrence link are atomic. Prior unsettled/unknown/paused runs prevent overlap. Shared routine-state transaction locking and live owner/reviewer/version checks fence native claim and first send; a pause after the committed send fence does not imply cancellation of an in-flight provider request. Routine payloads cannot select tools or effects. Automatic admission and verified delivery are not supplied by this slice.

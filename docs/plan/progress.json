@@ -12932,7 +12932,7 @@
           "reason": "Metadata migration of the previously observed command and counts. Named cases come from the unchanged test sources; applicable file hashes come from the exact published blobs verified for that source revision. This partial mirror had no Git checkout identity. The scope is these executed checks, with no live provider or deployment acceptance."
         }
       ],
-      "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed."
+      "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed. PR #91: Shared Run link explicitly flushes native configuration provenance in the admission transaction before clean-session check. No new acceptance evidence."
     },
     "RUN-02": {
       "status": "in_progress",
@@ -13103,7 +13103,7 @@
       "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
       "local_reason": null,
       "evidence": [],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence."
     },
     "RUN-07": {
       "status": "in_progress",
@@ -13310,7 +13310,7 @@
       "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: Workspace-only, text-only/tool-free immutable native Routine versions; owner edits, current manual-role check, exact model/price/capacity/finite budget envelope, actor-bound idempotency, exact independent OIDC review (Local confirmation distinct), pause/archive and append-only lifecycle. Reviewed is not activated; project and grant bundles, occurrence authority and admission remain open."
+      "notes": "Partial: Workspace-only, text-only/tool-free immutable native Routine versions; owner edits, current manual-role check, exact model/price/capacity/finite budget envelope, actor-bound idempotency, exact independent OIDC review (Local confirmation distinct), pause/archive and append-only lifecycle. Reviewed is not activated; project and grant bundles, occurrence authority and admission remain open. PR #91: Explicit reviewed owner-admission profile with exact full native context/price/capacity and active Skill pins. No new acceptance evidence."
     },
     "AUTO-02": {
       "status": "in_progress",
@@ -13319,7 +13319,7 @@
       "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented. Subsequent source: migration 0124 and explicit due-slot occurrence materialization with durable deduplication; worker/cursor/dispatch and settlement remain open."
+      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented. Subsequent source: migration 0124 and explicit due-slot occurrence materialization with durable deduplication; worker/cursor/dispatch and settlement remain open. PR #91: Immutable one-occurrence native Run admission (0135), finite aggregate reservations, overlap/unknown fence, live claim and pre-send routine checks; no automatic scheduler yet. No new acceptance evidence."
     },
     "AUTO-03": {
       "status": "in_progress",
@@ -13328,7 +13328,7 @@
       "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Signed event ingress with operator-bound source, timestamp/HMAC and bounded body validation, replay/conflict detection, current reviewed routine/owner/model checks and durable blocked occurrence intent. Event-source administration and real dispatch remain open."
+      "notes": "Signed event ingress with operator-bound source, timestamp/HMAC and bounded body validation, replay/conflict detection, current reviewed routine/owner/model checks and durable blocked occurrence intent. Event-source administration and real dispatch remain open. PR #91: Signed event occurrence may be explicitly admitted through the same bounded native owner path; event payload is not sent to model. No new acceptance evidence."
     },
     "AUTO-04": {
       "status": "in_progress",
@@ -13337,7 +13337,7 @@
       "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending."
+      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending. PR #91: Existing Routine UI exposes materialized occurrences, exact paid-send confirmation and owner-only native Run link. No new acceptance evidence."
     },
     "AUTO-05": {
       "status": "in_progress",
