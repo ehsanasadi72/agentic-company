@@ -441,6 +441,24 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: human-OIDC and current Project-authorized proposal-only MCP bridge to exact native staged draft-label effect; shared native proposal admission and idempotency, independent approval/dispatch/reconciliation unchanged. Actual effect-specific external MCP write experiment and conformance remain open. No Codex acceptance evidence."
+    },
+    "E-INT-01": {
+      "status": "in_progress",
+      "branch": "feat/m6-a2a-scoped-federation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/79",
+      "commit": "f2210fc4194d460b7b57d1cedb31bf7ae4976473",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: private A2A 0.3.0 Agent Card pinned to live reviewed native release and Agent, exact Task read grant; tasks/get and constrained status message/send, honest native state and status-only artifact projection. New work admission, native output artifacts, cancellation and conformance remain open. No Codex acceptance evidence."
+    },
+    "E-INT-02": {
+      "status": "in_progress",
+      "branch": "feat/m6-a2a-scoped-federation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/79",
+      "commit": "f2210fc4194d460b7b57d1cedb31bf7ae4976473",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: explicit operator peer binding to exact Project/Task, pinned card/endpoint/remote Task and context, verified dedicated short-lived same-issuer downstream service token, bounded read-only exchange and immutable API-only external response quarantine (0127). Outbound work delegation, broader federation and real two-installation evidence remain open. No Codex acceptance evidence."
     }
   }
 }
