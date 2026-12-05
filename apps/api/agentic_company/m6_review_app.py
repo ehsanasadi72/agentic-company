@@ -1,6 +1,6 @@
 """Optional reviewed MCP App for an exact native staging review.
 
-MCP transport and app/host bridge are separate. A short-lived, process-local
+MCP transport and app/host bridge are separate. A short-lived, database-backed
 session records negotiated MIME support and exact reviewer/proposal identity.
 Every tool and resource call rechecks native authorization; no approval tool
 exists on this endpoint. Only repository-authored UI bytes are served.
@@ -8,16 +8,18 @@ exists on this endpoint. Only repository-authored UI bytes are served.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass
 import hashlib
 import re
 import secrets
-from threading import Lock
-from time import monotonic
+from time import time
 from uuid import UUID
 
 from fastapi import HTTPException, Request, Response
 from pydantic import ValidationError
+from sqlalchemy import delete, func, select
+from agentic_company.review_app_session_models import ReviewAppSessionRow
+from agentic_company.workspace_invitations import lock_membership_workspace
+from agentic_company.config_repository import digest
 from starlette.concurrency import run_in_threadpool
 
 from agentic_company.m6_a2ui import (
@@ -130,69 +132,70 @@ APP_HTML = (
 APP_SHA256 = hashlib.sha256(APP_HTML.encode("utf-8")).hexdigest()
 
 
-@dataclass(frozen=True)
-class AppSession:
-    key: str
-    scope: tuple
-    expires: float
-    initialized: bool
-
-
-_sessions: dict[str, AppSession] = {}
-_lock = Lock()
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{43}$")
 
 
 def _scope(row, actor, reviewer_version, session_hash, request):
-    return (row.workspace_id, row.project_id, row.id, actor, reviewer_version,
-            session_hash, row.version, row.proposal_sha256, APP_SHA256, id(request.app))
+    security = request.app.state.security
+    # Exact resource, reviewer, human session (when present), native pins and
+    # deployment identity. No process-local IDs, raw bearer or UI content.
+    return (row.workspace_id, actor, digest({
+        "workspace_id": row.workspace_id, "project_id": row.project_id,
+        "operation_id": row.id, "actor": actor, "reviewer_version": reviewer_version,
+        "browser_session": session_hash, "operation_version": row.version,
+        "proposal_sha256": row.proposal_sha256, "app_sha256": APP_SHA256,
+        "issuer": security.settings.issuer, "audience": security.settings.audience,
+        "public_url": security.settings.public_url, "protocol": PROTOCOL, "ui_version": UI_VERSION,
+    }))
 
 
-def _prune(now):
-    for key in list(_sessions):
-        if _sessions[key].expires <= now:
-            del _sessions[key]
+def _token_sha(key):
+    if not isinstance(key, str) or not SESSION_ID.fullmatch(key):
+        raise HTTPException(404, "MCP App session unavailable")
+    return hashlib.sha256(key.encode("ascii")).hexdigest()
 
 
-def _create(scope):
-    now = monotonic()
-    with _lock:
-        _prune(now)
-        if len(_sessions) >= MAX_SESSIONS or sum(s.scope[3] == scope[3] for s in _sessions.values()) >= 4:
-            raise HTTPException(429, "MCP App session capacity reached")
-        key = secrets.token_urlsafe(32)
-        _sessions[key] = AppSession(key, scope, now + SESSION_SECONDS, False)
+def _create(session, scope):
+    wid, actor, scope_sha = scope
+    now = int(time())
+    session.execute(delete(ReviewAppSessionRow).where(
+        ReviewAppSessionRow.workspace_id == wid, ReviewAppSessionRow.expires_at <= now))
+    count = session.scalar(select(func.count()).select_from(ReviewAppSessionRow).where(
+        ReviewAppSessionRow.workspace_id == wid))
+    actor_count = session.scalar(select(func.count()).select_from(ReviewAppSessionRow).where(
+        ReviewAppSessionRow.workspace_id == wid, ReviewAppSessionRow.actor == actor))
+    if count >= MAX_SESSIONS or actor_count >= 4:
+        raise HTTPException(429, "MCP App session capacity reached")
+    key = secrets.token_urlsafe(32)
+    session.add(ReviewAppSessionRow(token_sha256=_token_sha(key), workspace_id=wid,
+        actor=actor, scope_sha256=scope_sha, expires_at=now + SESSION_SECONDS, initialized=False))
+    session.flush()
     return key
 
 
-def _check(key, scope, *, initialized=True):
-    now = monotonic()
-    with _lock:
-        _prune(now)
-        session = _sessions.get(key)
-        if session is None or session.scope != scope:
-            raise HTTPException(404, "MCP App session unavailable")
-        if initialized and not session.initialized:
-            raise HTTPException(400, "MCP App initialization incomplete")
-        return session
+def _check(session, key, scope, *, initialized=True):
+    wid, actor, scope_sha = scope
+    row = session.get(ReviewAppSessionRow, _token_sha(key), populate_existing=True)
+    if (not row or row.workspace_id != wid or row.actor != actor
+            or row.scope_sha256 != scope_sha or row.expires_at <= int(time())):
+        raise HTTPException(404, "MCP App session unavailable")
+    if initialized and not row.initialized:
+        raise HTTPException(400, "MCP App initialization incomplete")
+    return row
 
 
-def _initialize(key, scope):
-    now = monotonic()
-    with _lock:
-        _prune(now)
-        session = _sessions.get(key)
-        if session is None or session.scope != scope or session.initialized:
-            raise HTTPException(404, "MCP App session unavailable")
-        _sessions[key] = AppSession(key, scope, session.expires, True)
+def _initialize(session, key, scope):
+    row = _check(session, key, scope, initialized=False)
+    if row.initialized:
+        raise HTTPException(409, "MCP App session already initialized")
+    row.initialized = True
+    session.flush()
 
 
-def _end(key, scope):
-    with _lock:
-        session = _sessions.get(key)
-        if session is None or session.scope != scope or session.expires <= monotonic():
-            raise HTTPException(404, "MCP App session unavailable")
-        del _sessions[key]
+def _end(session, key, scope):
+    row = _check(session, key, scope, initialized=False)
+    session.delete(row)
+    session.flush()
 
 
 def _session_header(request, *, required):
@@ -222,7 +225,8 @@ def _tool_result(value):
 
 def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
     try:
-        with factory() as session:
+        with factory.begin() as session:
+            lock_membership_workspace(session, wid)
             row, actor, version, session_hash = _app_access(session, request, wid, pid, oid)
             scope = _scope(row, actor, version, session_hash, request)
             if method == "initialize":
@@ -237,7 +241,7 @@ def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
                         or not _bounded_info(info.get("version")) or not isinstance(types, list)
                         or MIME not in types):
                     raise RpcError(-32602, "MCP Apps MIME negotiation required on this endpoint")
-                key = _create(scope)
+                key = _create(session, scope)
                 response = _result(request_id, {"protocolVersion": PROTOCOL,
                     "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False},
                                      "extensions": {EXTENSION: {}}},
@@ -248,9 +252,9 @@ def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
                 _params(params)
                 if request_id is not None:
                     raise RpcError(-32600, "Expected initialization notification")
-                _initialize(key, scope)
+                _initialize(session, key, scope)
                 return Response(status_code=202, headers={"Cache-Control": "no-store"})
-            _check(key, scope)
+            _check(session, key, scope)
             if method == "ping":
                 _params(params)
                 result = {}
@@ -298,7 +302,7 @@ def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
                 raise RpcError(-32601, "Method not found")
             # Recheck both the native review and exact session before delivery.
             current, actor, version, session_hash = _app_access(session, request, wid, pid, oid)
-            _check(key, _scope(current, actor, version, session_hash, request))
+            _check(session, key, _scope(current, actor, version, session_hash, request))
         return _result(request_id, result)
     except RpcError as exc:
         return _error(request_id, exc.code, exc.message, 400 if request_id is None else 200)
@@ -309,7 +313,7 @@ def register_review_app_routes(app, factory):
     def resource(workspace_id: str, project_id: UUID, operation_id: UUID,
                  request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
-        with factory() as session:
+        with factory.begin() as session:
             row, actor, version, _ = _app_access(session, request, workspace_id,
                                                 str(project_id), str(operation_id))
             return {"uri": UI_URI, "mime_type": MIME, "html": APP_HTML, "sha256": APP_SHA256,
@@ -317,18 +321,20 @@ def register_review_app_routes(app, factory):
 
     @app.get(ROUTE)
     def no_stream(workspace_id: str, project_id: UUID, operation_id: UUID, request: Request):
-        with factory() as session:
+        with factory.begin() as session:
+            lock_membership_workspace(session, workspace_id)
             row, actor, version, browser = _app_access(session, request, workspace_id,
                                                        str(project_id), str(operation_id))
-            _check(_session_header(request, required=True), _scope(row, actor, version, browser, request))
+            _check(session, _session_header(request, required=True), _scope(row, actor, version, browser, request))
         return Response(status_code=405, headers={"Allow": "POST, DELETE", "Cache-Control": "no-store"})
 
     @app.delete(ROUTE)
     def end(workspace_id: str, project_id: UUID, operation_id: UUID, request: Request):
-        with factory() as session:
+        with factory.begin() as session:
+            lock_membership_workspace(session, workspace_id)
             row, actor, version, browser = _app_access(session, request, workspace_id,
                                                        str(project_id), str(operation_id))
-            _end(_session_header(request, required=True), _scope(row, actor, version, browser, request))
+            _end(session, _session_header(request, required=True), _scope(row, actor, version, browser, request))
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     @app.post(ROUTE)

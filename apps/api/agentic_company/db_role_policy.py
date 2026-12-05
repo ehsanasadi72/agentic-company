@@ -127,7 +127,7 @@ MODEL_WORKFLOW_ROLES = {
 QA_API_TABLE_RESTRICTIONS = {
     "SELECT": ("task_qa_recipe_pins",),
     "INSERT": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts"),
-    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results", "registry_skill_packages", "registry_skill_imports", "a2a_observations", "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks", "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops", "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions"),
+    "UPDATE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results", "registry_skill_packages", "registry_skill_imports", "a2a_observations", "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks", "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops", "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions", "mcp_review_app_sessions"),
     "DELETE": ("alembic_version", "task_qa_recipe_pins", "task_qa_trusted_receipts", "task_qa_reviews", "task_qa_jobs", "work_discussion_revisions", "identity_policy_revisions", "identity_service_grants", "agent_profile_revisions", "workspace_config_commits", "workspace_config_ref_events", "workspace_config_branches", "workspace_config_changes", "workspace_config_reviews", "routines", "routine_versions", "routine_events", "workspace_config_releases", "workspace_config_channel_events", "native_run_configuration_pins", "routine_occurrences", "attention_preference_events", "routine_attention_reads", "workbench_jobs", "workbench_job_results", "registry_skill_packages", "registry_skill_imports", "a2a_observations", "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks", "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops", "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions"),
 }
 
@@ -201,6 +201,10 @@ def check_process_role_privileges(cursor, role: str) -> None:
         for permission, restricted in QA_API_TABLE_RESTRICTIONS.items():
             _table_privileges(cursor, (table for table in tables if table not in restricted), permission, allowed=True)
             _table_privileges(cursor, restricted, permission, allowed=False)
+        _column_privileges(cursor, "mcp_review_app_sessions", "UPDATE", {
+            "initialized": True, "token_sha256": False, "workspace_id": False,
+            "actor": False, "scope_sha256": False, "expires_at": False,
+        })
         _column_privileges(cursor, "routines", "UPDATE", {
             "generation": True, "latest_version": True, "state": True,
             "id": False, "workspace_id": False, "owner": False, "created_at": False,
@@ -237,7 +241,7 @@ def check_process_role_privileges(cursor, role: str) -> None:
         _table_privileges(cursor, ("security_workspace_invitations", "work_discussion_revisions",
             "identity_policy_revisions", "identity_observations", "identity_managed_memberships",
             "identity_managed_blocks", "identity_service_grants", "identity_provider_logout_fences",
-            "registry_skill_packages", "registry_skill_imports", "a2a_observations", "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks", "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops", "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions"), permission, allowed=False)
+            "registry_skill_packages", "registry_skill_imports", "a2a_observations", "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks", "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops", "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions", "mcp_review_app_sessions"), permission, allowed=False)
     if role == "agentic_company_model_worker":
         _check_advisory_bridge(cursor, model_worker=True)
         _table_privileges(cursor, MODEL_READ, "SELECT", allowed=True)
