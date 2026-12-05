@@ -41,11 +41,14 @@ class JourneyGuardTests(unittest.TestCase):
         for path in ('/capabilities', '/manual-tasks/' + TASK, '/manual-tasks/' + TASK + '/relationships',
                      '/projects?include_archived=false', '/reviews?offset=0', '/conversations?assistant=true',
                      '/conversations/' + CONVERSATION + '/readiness?turn_id=' + TURN,
-                      '/work-inbox?include_summary=true'):
+                     '/action-readiness?action=save_task', f'/tasks/{TASK}/discussion',
+                     '/work-inbox?include_summary=true'):
             with self.subTest(path=path):
                 self.assertEqual(self.guard.classify('GET', self.prefix + path), 'api')
         for url in (self.prefix.replace(WORKSPACE, str(uuid4())) + '/capabilities',
                     self.prefix + '/manual-tasks/' + str(uuid4()),
+                    f'{self.prefix}/tasks/{uuid4()}/discussion',
+                    self.prefix + '/action-readiness?action=save_task&task_id=' + str(uuid4()),
                      self.prefix + '/work-inbox?include_summary=false',
                     self.prefix + '/projects?include_archived=true', self.prefix + '/work-inbox?project_id=foreign',
                     self.prefix + '/conversations/' + CONVERSATION + '/readiness?turn_id=' + str(uuid4()),

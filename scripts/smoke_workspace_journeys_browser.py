@@ -107,19 +107,22 @@ class JourneyGuard:
                      'organization/agents': ({},), 'organization/teams': ({},), 'organization/relations': ({},),
                      'work-inbox': ({}, {'include_summary': ['true']}), 'work-tags': ({},), 'assistant/settings': ({},),
                      'projects': ({'include_archived': ['false']},), 'reviews': ({'offset': ['0']},),
-                     'conversations': ({'assistant': ['true']},)}
+                     'conversations': ({'assistant': ['true']},),
+                     'action-readiness': ({'action': ['save_task']},)}
             if self.task_id:
                 reads.update({f'manual-tasks/{self.task_id}': ({},),
                               f'manual-tasks/{self.task_id}/relationships': ({},),
-                              f'work-inbox/{self.task_id}/tags': ({},)})
+                              f'work-inbox/{self.task_id}/tags': ({},),
+                              f'tasks/{self.task_id}/discussion': ({},)})
             if self.conversation_id and self.turn_id:
                 conversation = f'conversations/{self.conversation_id}'
                 reads.update({conversation: ({},), conversation + '/messages': ({},),
                               conversation + '/turns': ({},),
                               conversation + '/readiness': ({'turn_id': [self.turn_id]},),
                               f'assistant/conversations/{self.conversation_id}/activity': ({},),
-                              f'assistant/turns/{self.turn_id}/actions': ({},),
-                              'action-readiness': ({'action': ['assistant_reply'], 'conversation_id': [self.conversation_id]},)})
+                              f'assistant/turns/{self.turn_id}/actions': ({},)})
+                reads['action-readiness'] += ({'action': ['assistant_reply'],
+                                                'conversation_id': [self.conversation_id]},)
             if key in reads and query in reads[key]:
                 return 'api'
         if path.startswith('/api'):
