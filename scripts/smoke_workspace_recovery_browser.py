@@ -511,6 +511,9 @@ def run(args):
                             page.keyboard.press('ArrowDown')
                             page.keyboard.press('Enter')
                             expect(page.get_by_role('heading', name='Projects')).to_be_visible()
+                            command_trigger = page.get_by_role('button', name='Find a page or action')
+                            expect(command_dialog).to_be_hidden()
+                            expect(command_trigger).to_be_focused()
                             page.keyboard.press('Control+k')
                             expect(command_dialog).to_be_visible()
                             records['capabilities'] = {'mode': 'local', 'role': 'viewer', 'edit': False,
@@ -524,7 +527,7 @@ def run(args):
                             expect(command_dialog.get_by_role('status')).to_contain_text('No matching pages or actions.')
                             page.keyboard.press('Escape')
                             expect(command_dialog).to_be_hidden()
-                            expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
+                            expect(command_trigger).to_be_focused()
                             records['capabilities'] = {'mode': 'local', 'role': 'operator', 'edit': True,
                                 'review': True, 'manage': False, 'operations': []}
                             page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
