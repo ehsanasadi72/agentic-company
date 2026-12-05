@@ -1,5 +1,9 @@
 # Changelog
 
+## M6 — Exact service-grant MCP read endpoint
+
+- Add a bounded stateless native MCP endpoint for existing OIDC service grants, with exact workspace or Task tool/resource/prompt projections, pinned version and live scope revalidation. No arbitrary execution, human token forwarding, automatic OAuth discovery or new acceptance.
+
 ## M6 — Persistent native Skill quarantine
 
 - Add API-only bounded immutable package storage and reviewed native Skill import receipts (migration 0126). Exact archive/manifest/native pins, independent OIDC reviewer and native version fencing produce a pending advisory revision only.

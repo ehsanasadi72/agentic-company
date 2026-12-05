@@ -360,6 +360,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: deterministic exact dependency lock and read-only upgrade/impact preview; native release-to-unprotected-branch candidate installation with live review, tree/head/generation preview digest, replay identity and CAS. Runtime installation/activation and optional upstream MCP metadata remain open. No Codex acceptance evidence."
+    },
+    "E-MCP-02": {
+      "status": "in_progress",
+      "branch": "feat/m6-native-mcp-read",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/73",
+      "commit": "abb07bd4b154eedbce3348eee5b683d2a8731f07",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: native pinned 2025-11-25 stateless JSON-RPC endpoint over existing OIDC service grants; exact workspace/task tool, resource and prompt, current scope and grant revalidation, redacted audit. Automatic OAuth protected-resource discovery, stateful inbound lifecycle, broader capability coverage and real client/IdP conformance remain open. No Codex acceptance evidence."
     }
   }
 }

@@ -12,7 +12,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-REG-02 | Partial: bounded deterministic native archive, metadata and digest validation, inert quarantine value | Persistent quarantine, authorized import/export, reviewed manifest mapping and approved native Skill revision. No general upstream Agent Skills compatibility claim. |
 | E-REG-03 | Partial: exact dependency lock and deterministic upgrade/impact preview | Native authorized reviewed installation transaction, stale-preview rejection, releases and optional upstream MCP metadata import. |
 | E-MCP-01 | Not started in M6 | Finish pinned read client, negotiation, transports and scoped sessions using native receipts. |
-| E-MCP-02 | Not started | Native inbound scoped read server. |
+| E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint | OAuth metadata, broader capability and real client/IdP evidence. |
 | E-MCP-03 | Not started | Private virtual gateway, aggregation, namespace, rate and egress policy. |
 | E-MCP-04 | Not started | Reviewed staged native action and effect-specific remote write experiment. |
 | E-INT-01 | Not started | A2A server and native task/artifact projection. |
@@ -27,7 +27,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | A-13 | Not started | Sandboxed MCP Apps and checked action boundary. |
 | A-14 | Not started | Native Protocol Studio and conformance playground. |
 
-Canonical M6 development coverage after source integration: 3/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
+Canonical M6 development coverage after source integration: 4/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
 
 ## Native integration requirements
 
@@ -61,3 +61,9 @@ E-REG-01 and E-REG-03 advance beyond offline primitives. Remaining: broader regi
 Migration 0126 adds API-only immutable package and import receipt tables. The administrator uploads bounded raw ZIP bytes with exact archive SHA; canonical manifest and file hashes are checked, and the original bytes remain inert in quarantine. A separate reviewer in OIDC mode maps only exact SKILL.md text to a native advisory Skill, verifies both package identities and the derived native SHA, and creates a pending revision using native optimistic version checks. Local confirmation is explicitly distinguished. The immutable receipt binds package, review authority, exact native revision and request. The admin can explicitly export an exact native revision to the native archive profile; metadata is self-asserted and not a signature. No script execution, tool grant, evaluation, activation or third-party network. Quarantine capacity is bounded to 32 packages per workspace, 4 MiB each; operator retention and general upstream Agent Skills frontmatter compatibility are still open.
 
 Codex: validate migration 0126 (fresh/upgrade/guarded downgrade), least-privilege API/worker role provisioning, exact route policy, streamed over-limit and malformed ZIP rejection, cross-workspace and archived access, duplicate and concurrent request, independent reviewer, source/native digest mismatch, stale native version, no active pointer change, inert scripts/assets, deterministic export, and receipt integrity. No testing/build/deploy by development owner.
+
+## Inbound native MCP scoped read slice
+
+E-MCP-02 now has a real, OIDC-service-only stateless Streamable HTTP endpoint at `/api/service/workspaces/{workspace_id}/grants/{grant_id}/mcp`. Pinned version 2025-11-25, one bounded JSON-RPC request, JSON response only; no server SSE, session ID, remote writes or automatic OAuth discovery. GET returns 405. Authentication uses the existing exact service-audience token and current native service grant, not a human API bearer. Origin is checked; each initialize/list/read rechecks live grant, archive and Project scope. The service exposes only its exact workspace metadata or Task status tool, corresponding resource and read-only summary prompt. Arguments cannot expand scope, and no private text or downstream credential is exposed. Redacted audit entries record successful data reads. References: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports and https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle. OAuth protected-resource discovery, a real client/IdP conformance run, stateful inbound lifecycle, broader authorized capabilities and vMCP remain open.
+
+Codex: verify route inventory/service allowlist, strict JSON-RPC framing and version/Origin checks, initialize/initialized/list/call/resource/prompt, bearer audience and human token rejection, expiry/revocation/wrong grant and workspace/project, absent or malformed session, response size, no arbitrary arguments, GET 405, no remote mutation, concurrent revocation and no sensitive audit data. No test/build/deploy by development owner.

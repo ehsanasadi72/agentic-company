@@ -26,6 +26,7 @@ from agentic_company.workspace_invitations import lock_membership_workspace, req
 ADMIN = "/api/workspaces/{workspace_id}/identity/service-grants"
 SERVICE = "/api/service/workspaces/{workspace_id}/grants/{grant_id}"
 SERVICE_ROUTES = frozenset({SERVICE + "/workspace", SERVICE + "/projects/{project_id}/tasks/{task_id}"})
+SERVICE_MCP = SERVICE + "/mcp"
 TOKEN_MAX_SECONDS = 300
 SERVICE_SCOPE = "agentic-company-service"
 Operation = Literal["workspace.metadata.read", "project.task.read"]
@@ -120,9 +121,15 @@ def _require_enabled(security):
 
 
 def authenticate_service_request(security, request: Request) -> ServicePrincipal:
+    route = request.scope["route"].path
+    mcp = route == SERVICE_MCP and request.method in {"GET", "POST"}
     if (not security.enabled or not security.settings.service_audience or
-            request.method != "GET" or request.scope["route"].path not in SERVICE_ROUTES):
+            not (mcp or request.method == "GET" and route in SERVICE_ROUTES)):
         raise HTTPException(403, "Service route unavailable")
+    if mcp:
+        origins = request.headers.getlist("origin")
+        if origins and origins != [security.settings.public_url]:
+            raise HTTPException(403, "MCP Origin unavailable")
     if request.cookies.get("__Host-agentic_company_session"):
         raise HTTPException(401, "Service access requires a service bearer token only")
     scheme, separator, token = request.headers.get("authorization", "").partition(" ")
