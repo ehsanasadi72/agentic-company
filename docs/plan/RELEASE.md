@@ -50,3 +50,7 @@ Prepare the complete candidate and evidence before asking for any final deployme
 Track task completion and recovery success, help requests, time to first useful output, rejected/stale decisions, failure causes, unresolved costs, queue delay and source/citation correctness. Collect only purposeful operational data under explicit retention; do not add private prompt capture by default. Review recurrent failures and turn them into bounded task cards with reproducible evidence.
 
 Improve native skills/processes through versioned proposals and held-out evaluation. A favorable model opinion or aggregate score cannot hide a scope/security regression. Each later capability enters the same contracts and release evidence; the platform grows without making its normal user flow progressively harder.
+
+## Source-stage candidate tooling and final handoff
+
+The read-only `scripts/release_candidate.py` inspector and its [candidate record](../acceptance/release-candidate.md) define exact source and evidence identities without running tests or promoting a release. See the [user journeys](../USER_JOURNEYS.md), [upgrade and recovery packet](../UPGRADE_RELEASE_PACKET.md), [M9 status](M9_IMPLEMENTATION_STATUS.md) and [final Codex development and validation handoff](CODEX_FINAL_HANDOFF.md). Structural packet completion is not independent evidence authenticity, acceptance or release authorization.

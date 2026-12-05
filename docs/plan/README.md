@@ -6,6 +6,8 @@ Start with the [M0-M9 unified roadmap](PROGRAM_ROADMAP.md). The program preserve
 
 M8 development checkpoint: [implementation status](M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](CODEX_M8_HANDOFF.md). Source coverage and accepted completion remain separate.
 
+M9 release preparation: [implementation status](M9_IMPLEMENTATION_STATUS.md), [candidate record](../acceptance/release-candidate.md) and [final Codex development and validation handoff](CODEX_FINAL_HANDOFF.md). The program contains ten milestones, M0 through M9; no M10 card is defined.
+
 ## Product outcome
 
 Build Agentic Company into a complete, self-hosted workspace where an owner describes an outcome, the platform’s own agents plan and perform bounded work, the result remains inspectable, and a human can make the right decision on the exact evidence. The product owns agent identity, lifecycle, execution policy, memory, tools, collaboration, delivery and operations.

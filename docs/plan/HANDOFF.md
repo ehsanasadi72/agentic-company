@@ -1,6 +1,10 @@
 # Execution guide for lower-cost models
 
-## Current owner split
+## Final handoff
+
+The owner has assigned remaining scoped product development, test-source changes, isolated execution/build/acceptance, and integration coordination to Codex. The current entry point is [CODEX_FINAL_HANDOFF.md](CODEX_FINAL_HANDOFF.md). The historical split below documents the development-only phase and is not a restriction on the newly assigned Codex work. No acceptance or release promotion is inferred from this handoff.
+
+## Historical owner split
 
 For the active Agentic Company M0/M1 completion workflow, responsibilities are deliberately separated:
 

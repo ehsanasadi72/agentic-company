@@ -13610,22 +13610,22 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "REL-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m9-release-codex-handoff",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
+      "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Prepared the integrated user journeys, scoped support matrix and data-preserving upgrade/recovery packet; exact installation, operator and documentation acceptance remain Codex-owned."
     },
     "REL-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m9-release-codex-handoff",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
+      "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Implemented the read-only exact-source release candidate inspector, typed integrated-evidence and image identity contract, scenario bindings and prepared release candidate record. No execution, evidence acceptance or promotion."
     }
   }
 }

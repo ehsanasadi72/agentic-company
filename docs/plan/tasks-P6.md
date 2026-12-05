@@ -268,12 +268,14 @@ None.
 #### Proposed new paths
 
 - `docs/acceptance/release-candidate.md` (proposed)
+- `scripts/release_candidate.py` (proposed)
 
 #### Exclusive lock keys
 
 - `file:docs/acceptance/release-candidate.md`
 - `file:docs/plan/RELEASE.md`
 - `plan-catalog`
+- `file:scripts/release_candidate.py`
 - `release-candidate`
 - `release-evidence`
 
@@ -283,6 +285,7 @@ None.
 - Run required complete-checkout, selected deployment, real-native journey and provenance evidence against that exact candidate.
 - Assemble sanitized candidate manifest with source/tree/images/schema, actual counts, UX captures, upgrades/restore, unknown costs and limitations.
 - Prepare the authorized repository handoff and verify actual remote status before stating pushed/merged/released; perform promotion only within current session authorization.
+- Use the read-only exact-source release inspector to bind the candidate identity, evidence-only ledger, integrated scenarios and image/support matrix; structural completion is not acceptance.
 
 #### Acceptance criteria
 
