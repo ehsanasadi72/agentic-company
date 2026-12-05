@@ -2458,8 +2458,120 @@
       "pr": null,
       "commit": null,
       "local_reason": null,
-      "evidence": [],
-      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-plan-validation-20261205",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "implementation_plan.py validate",
+            "program_plan.py validate"
+          ],
+          "checks": [
+            {
+              "id": "implementation_plan.py validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py"
+              ]
+            },
+            {
+              "id": "program_plan.py validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/program_plan.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3 scripts/implementation_plan.py validate && python3 scripts/program_plan.py validate",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-strict-doc-build-20261205",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "strict MkDocs build",
+            "public language check",
+            "workspace diff check"
+          ],
+          "checks": [
+            {
+              "id": "strict MkDocs build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "public language check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/check_public_language.py"
+              ]
+            },
+            {
+              "id": "workspace diff check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "Makefile"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m mkdocs build --strict --site-dir <disposable-site> && python3 scripts/check_public_language.py && make check PYTHON=/usr/bin/python3.12",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        }
+      ],
+      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance.\nCodex integration pass: Ran the plan and documentation checks. Broader baseline acceptance remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-01": {
       "status": "done",
@@ -11636,8 +11748,1293 @@
       "pr": null,
       "commit": null,
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-api-baseline-failure-rerun-20261205",
+          "gate": "api-unit",
+          "status": "FAIL",
+          "evidence_class": "unit_fixture",
+          "commit": "9180b63402ad7b383813e4e0a2f3463a0f574207",
+          "source_tree": "c52e7992e1a5158530c962248da9ec37cbe9faf7",
+          "tested_commit": "9180b63402ad7b383813e4e0a2f3463a0f574207",
+          "tested_tree": "c52e7992e1a5158530c962248da9ec37cbe9faf7",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/9180b63402ad7b383813e4e0a2f3463a0f574207"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+            "apps/api/tests/test_agent_model_bindings.py::test_binding_downgrade_refuses_to_discard_selection",
+            "apps/api/tests/test_assistant_intake.py::test_assistant_saves_one_authorized_task_and_reuses_the_open_task",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[ambiguous]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[approved_unscoped]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[archived]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[multiple]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[named]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[preauthorized]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[single]",
+            "apps/api/tests/test_assistant_intake.py::test_intake_routes_intent_and_persists_approved_effects",
+            "apps/api/tests/test_chat_dispatch.py::test_bad_usage_is_unknown_and_never_replayed",
+            "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[disabled]",
+            "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[rotated]",
+            "apps/api/tests/test_chat_dispatch.py::test_dispatch_commits_claim_then_stores_answer_once",
+            "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send",
+            "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+            "apps/api/tests/test_chat_dispatch.py::test_proven_pre_send_failure_releases_reservation",
+            "apps/api/tests/test_chat_dispatch.py::test_second_turn_receives_only_settled_first_answer",
+            "apps/api/tests/test_chat_dispatch.py::test_transport_exception_is_unknown_without_leaking_secret",
+            "apps/api/tests/test_chat_execution_path.py::test_credit_run_keeps_usd_separate_through_settlement[completed]",
+            "apps/api/tests/test_chat_execution_path.py::test_credit_run_keeps_usd_separate_through_settlement[unknown]",
+            "apps/api/tests/test_chat_execution_path.py::test_two_turn_api_to_worker_flow_is_durable_and_never_resends",
+            "apps/api/tests/test_chat_run_preparation.py::test_chat_context_hash_migration_refuses_downgrade_with_prepared_run",
+            "apps/api/tests/test_chat_run_preparation.py::test_prepare_reserves_links_and_pins_context_atomically",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_empty_roundtrip_and_populated_downgrade_guard[sqlite]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-consult_request]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-consult_task]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-interaction_request]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-missing_child]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-parent]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-recipient]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-request_mission]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-return_child]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-return_parent]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-run]",
+            "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-sender]",
+            "apps/api/tests/test_conversation_runs.py::test_private_turn_links_once_to_reserved_run_without_dispatch",
+            "apps/api/tests/test_conversation_task_origin.py::test_only_settled_owned_reply_can_create_idempotent_sourced_task",
+            "apps/api/tests/test_database_process_role.py::test_api_role_cannot_write_migration_history",
+            "apps/api/tests/test_database_process_role.py::test_executor_role_rejects_schema_create_or_model_secret_read",
+            "apps/api/tests/test_database_process_role.py::test_git_role_rejects_model_read_and_unowned_job_creation",
+            "apps/api/tests/test_database_process_role.py::test_model_role_denies_missing_read_or_extra_write",
+            "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_advisory_worker]",
+            "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_patch_model_worker]",
+            "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_planner_worker]",
+            "apps/api/tests/test_database_process_role.py::test_qa_role_cannot_approve_or_modify_mission",
+            "apps/api/tests/test_database_process_role.py::test_snapshot_role_cannot_read_model_secrets_or_create_drafts",
+            "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_dispatcher]",
+            "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_interactions]",
+            "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_coordinator]",
+            "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_delivery]",
+            "apps/api/tests/test_deploy_runtime.py::test_migrations_and_readiness_from_database_file",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_empty_roundtrip_and_populated_downgrade_guard[sqlite]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_execution]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_patch]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_task]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_worktree]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_consultation]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_task]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-inactive_workspace]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_revision_workspace]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_slug]",
+            "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_workspace]",
+            "apps/api/tests/test_knowledge_chunks.py::test_candidate_limit_fails_without_partial_hits",
+            "apps/api/tests/test_memory_records.py::test_reply_sourced_memory_stays_marked_as_model_suggestion",
+            "apps/api/tests/test_mission_lifecycle_scope_fk.py::test_lifecycle_constraints_preserve_snapshots_and_do_not_redefine_approval_authority[sqlite]",
+            "apps/api/tests/test_model_knowledge_acceptance.py::test_two_turn_grounded_and_no_answer_scenario_settles_every_run_once",
+            "apps/api/tests/test_model_runs.py::test_consultation_readiness_keeps_existing_binding_and_budget",
+            "apps/api/tests/test_model_runs.py::test_run_downgrade_refuses_to_discard_intent",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+            "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_empty_round_trip_and_populated_downgrade_preserve_all_protections[sqlite]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_agent_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_agent_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_team_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_team_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_agent_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_agent_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_mission_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_mission_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_source_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_source_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_target_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_target_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-team_workspace_cross]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-team_workspace_orphan]",
+            "apps/api/tests/test_organization_scope_fk.py::test_organization_scope_constraints_preserve_disabled_membership_and_reject_invalid_writes[sqlite]",
+            "apps/api/tests/test_patch_qa_scope_fk.py::test_patch_qa_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+            "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_preflight_stops_before_ddl[sqlite-cross-workspace-agent]",
+            "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_preflight_stops_before_ddl[sqlite-orphan-content]",
+            "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_scope_enforced_with_legacy_rows_intact[sqlite]",
+            "apps/api/tests/test_qa_receipt_scope_fk.py::test_qa_receipt_scope_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+            "apps/api/tests/test_repository_scope_fk.py::test_repository_scope_constraints_preserve_metadata_and_refuse_orphan_cross_workspace_and_parent_delete[sqlite]",
+            "apps/api/tests/test_run_references.py::test_reference_migration_preserves_existing_runs_and_guards_downgrade",
+            "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[after_claim-False]",
+            "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[expired-False]",
+            "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[forgotten-False]",
+            "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[revised-False]",
+            "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity",
+            "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[accept]",
+            "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[same_quality]",
+            "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[stale_skill]",
+            "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[stale_source]",
+            "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[unequal_quote]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_constraints_reject_scope_mismatch_and_keep_standalone_progress[sqlite]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_empty_round_trip_and_populated_guard_before_constraint_removal[sqlite]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_human_claim]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_cross]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_orphan]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_same_workspace]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_cross]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_no_mission]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_orphan]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_other_mission]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_workspace_cross]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_workspace_orphan]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_task_cross]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_task_orphan]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_workspace_cross]",
+            "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_workspace_orphan]",
+            "apps/api/tests/test_task_interactions.py::test_parent_advisory_review_cannot_bypass_accepted_child",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_empty_database_round_trip_and_populated_downgrade_refusal[sqlite]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-agent_workspace]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-mission_workspace]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-plan_cross]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-plan_workspace_orphan]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_mission_cross]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_mission_orphan]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_owner_cross]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_owner_orphan]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_workspace]",
+            "apps/api/tests/test_task_parent_scope_fk.py::test_upgrade_preserves_records_and_rejects_orphan_cross_scope_and_parent_delete[sqlite]",
+            "apps/api/tests/test_team_template_origin.py::test_team_origin_preserves_legacy_team_and_memberships[sqlite]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_action_readiness.py::test_active_prompt_skill_failures_are_detected_before_chat_and_plan[capacity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_action_readiness.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_model_bindings.py::test_binding_downgrade_refuses_to_discard_selection",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_model_bindings.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_assistant_saves_one_authorized_task_and_reuses_the_open_task",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[ambiguous]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[approved_unscoped]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[archived]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[multiple]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[named]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[preauthorized]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[single]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_intake_routes_intent_and_persists_approved_effects",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_bad_usage_is_unknown_and_never_replayed",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[disabled]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[rotated]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_dispatch_commits_claim_then_stores_answer_once",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_proven_pre_send_failure_releases_reservation",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_second_turn_receives_only_settled_first_answer",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_transport_exception_is_unknown_without_leaking_secret",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_execution_path.py::test_credit_run_keeps_usd_separate_through_settlement[completed]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_execution_path.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_execution_path.py::test_credit_run_keeps_usd_separate_through_settlement[unknown]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_execution_path.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_execution_path.py::test_two_turn_api_to_worker_flow_is_durable_and_never_resends",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_execution_path.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_run_preparation.py::test_chat_context_hash_migration_refuses_downgrade_with_prepared_run",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_run_preparation.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_run_preparation.py::test_prepare_reserves_links_and_pins_context_atomically",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_run_preparation.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_empty_roundtrip_and_populated_downgrade_guard[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-consult_request]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-consult_task]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-interaction_request]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-missing_child]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-parent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-recipient]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-request_mission]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-return_child]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-return_parent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-run]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_collaboration_scope_fk.py::test_collaboration_scope_preflight_refuses_invalid_rows_before_any_ddl[sqlite-sender]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_collaboration_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_runs.py::test_private_turn_links_once_to_reserved_run_without_dispatch",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_runs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_conversation_task_origin.py::test_only_settled_owned_reply_can_create_idempotent_sourced_task",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_conversation_task_origin.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_api_role_cannot_write_migration_history",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_executor_role_rejects_schema_create_or_model_secret_read",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_git_role_rejects_model_read_and_unowned_job_creation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_model_role_denies_missing_read_or_extra_write",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_advisory_worker]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_patch_model_worker]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_planner_worker]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_qa_role_cannot_approve_or_modify_mission",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_snapshot_role_cannot_read_model_secrets_or_create_drafts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_dispatcher]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_interactions]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_coordinator]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_database_process_role.py::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_delivery]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_database_process_role.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_deploy_runtime.py::test_migrations_and_readiness_from_database_file",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_deploy_runtime.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_empty_roundtrip_and_populated_downgrade_guard[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_execution]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_patch]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_task]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_worktree]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_consultation]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_task]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-inactive_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_revision_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_slug]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_chunks.py::test_candidate_limit_fails_without_partial_hits",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_chunks.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_memory_records.py::test_reply_sourced_memory_stays_marked_as_model_suggestion",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_memory_records.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_lifecycle_scope_fk.py::test_lifecycle_constraints_preserve_snapshots_and_do_not_redefine_approval_authority[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_lifecycle_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_knowledge_acceptance.py::test_two_turn_grounded_and_no_answer_scenario_settles_every_run_once",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_knowledge_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_runs.py::test_consultation_readiness_keeps_existing_binding_and_budget",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_runs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_runs.py::test_run_downgrade_refuses_to_discard_intent",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_runs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_empty_round_trip_and_populated_downgrade_preserve_all_protections[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_agent_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_agent_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_team_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-member_team_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_agent_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_agent_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_mission_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-owner_mission_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_source_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_source_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_target_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-relation_target_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-team_workspace_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_preflight_rejects_invalid_data_before_unique_or_fk_ddl[sqlite-team_workspace_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_organization_scope_fk.py::test_organization_scope_constraints_preserve_disabled_membership_and_reject_invalid_writes[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_organization_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_patch_qa_scope_fk.py::test_patch_qa_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_patch_qa_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_preflight_stops_before_ddl[sqlite-cross-workspace-agent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_private_record_workspace_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_preflight_stops_before_ddl[sqlite-orphan-content]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_private_record_workspace_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_private_record_workspace_scope_fk.py::test_private_record_scope_enforced_with_legacy_rows_intact[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_private_record_workspace_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_receipt_scope_fk.py::test_qa_receipt_scope_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_receipt_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_repository_scope_fk.py::test_repository_scope_constraints_preserve_metadata_and_refuse_orphan_cross_workspace_and_parent_delete[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_repository_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_references.py::test_reference_migration_preserves_existing_runs_and_guards_downgrade",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_references.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[after_claim-False]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_references.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[expired-False]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_references.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[forgotten-False]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_references.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_references.py::test_stale_memory_replies_and_their_descendants_are_not_resent[revised-False]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_references.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_every_registered_business_route_requires_identity",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[accept]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skill_improvements.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[same_quality]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skill_improvements.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[stale_skill]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skill_improvements.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[stale_source]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skill_improvements.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skill_improvements.py::test_improvement_compares_exact_versions_before_promotion[unequal_quote]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skill_improvements.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_constraints_reject_scope_mismatch_and_keep_standalone_progress[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_empty_round_trip_and_populated_guard_before_constraint_removal[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_human_claim]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_mission_same_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_no_mission]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_task_other_mission]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_workspace_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-event_workspace_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_task_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_task_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_workspace_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_history_scope_fk.py::test_history_preflight_preserves_invalid_rows_and_schema_without_partial_ddl[sqlite-progress_workspace_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_history_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_interactions.py::test_parent_advisory_review_cannot_bypass_accepted_child",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_interactions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_empty_database_round_trip_and_populated_downgrade_refusal[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-agent_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-mission_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-plan_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-plan_workspace_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_mission_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_mission_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_owner_cross]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_owner_orphan]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_legacy_invalid_rows_stop_before_any_new_ddl[sqlite-task_workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_parent_scope_fk.py::test_upgrade_preserves_records_and_rejects_orphan_cross_scope_and_parent_delete[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_parent_scope_fk.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_team_template_origin.py::test_team_origin_preserves_legacy_team_and_memberships[sqlite]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_team_template_origin.py"
+              ]
+            }
+          ],
+          "executed": 139,
+          "failed": 48,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -n 3 -q -ra <139 baseline failed or errored node IDs from retained JUnit>",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: The selected baseline-failure rerun recovered 91 of 139 cases. Browser journey passed on the recorded source. Full acceptance remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "RUN-01": {
       "status": "done",
@@ -13480,8 +14877,314 @@
       "pr": null,
       "commit": null,
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-postgres-role-matrix-20261205",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "api",
+              "model_worker",
+              "executor",
+              "git_worker",
+              "qa_worker",
+              "snapshot_worker",
+              "dispatcher",
+              "task_coordinator",
+              "task_delivery",
+              "interactions",
+              "planner",
+              "advisory",
+              "patch_model"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_db_roles_postgres.py::test_advisory_role_answers_one_scoped_consultation_without_owner_credential",
+            "apps/api/tests/test_db_roles_postgres.py::test_api_and_model_roles_complete_two_private_turns_without_provider",
+            "apps/api/tests/test_db_roles_postgres.py::test_api_role_closes_unknown_reservation_without_model_role_access",
+            "apps/api/tests/test_db_roles_postgres.py::test_checkpoint_provision_requires_migration_owner",
+            "apps/api/tests/test_db_roles_postgres.py::test_delivery_role_tracks_proposed_patch_without_approving_it",
+            "apps/api/tests/test_db_roles_postgres.py::test_dispatcher_and_coordinator_roles_preserve_owner_and_review_boundary",
+            "apps/api/tests/test_db_roles_postgres.py::test_executor_recovery_skips_file_effect_while_claim_fence_is_held",
+            "apps/api/tests/test_db_roles_postgres.py::test_executor_role_applies_one_approved_file_edit_without_owner_credential",
+            "apps/api/tests/test_db_roles_postgres.py::test_executor_role_reconciles_interrupted_postimage_without_rewrite",
+            "apps/api/tests/test_db_roles_postgres.py::test_git_worker_role_runs_empty_queue_and_cannot_read_model_credentials",
+            "apps/api/tests/test_db_roles_postgres.py::test_interaction_role_creates_child_without_completing_parent",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_role_executes_one_granted_read_without_protected_write",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_role_reads_only_admitted_assistant_images[False]",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_role_reads_only_admitted_assistant_images[True]",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_advisory_worker-ADVISORY]",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_patch_model_worker-PATCH_MODEL]",
+            "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_planner_worker-PLANNER]",
+            "apps/api/tests/test_db_roles_postgres.py::test_patch_model_role_records_proposal_without_editing_disposable_file",
+            "apps/api/tests/test_db_roles_postgres.py::test_planner_role_records_one_scoped_plan_without_owner_credential",
+            "apps/api/tests/test_db_roles_postgres.py::test_qa_role_reviews_exact_disposable_edit_without_mission_write",
+            "apps/api/tests/test_db_roles_postgres.py::test_role_separated_model_runs_delegate_review_and_continue",
+            "apps/api/tests/test_db_roles_postgres.py::test_role_separated_worker_completes_one_consent_granted_read",
+            "apps/api/tests/test_db_roles_postgres.py::test_snapshot_role_reads_only_approved_disposable_file",
+            "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_dispatcher-DISPATCHER-dispatcher-process_one]",
+            "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_interactions-INTERACTIONS-interactions-process_one]",
+            "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_task_coordinator-TASK_COORDINATOR-task_coordinator-process_one]",
+            "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_task_delivery-TASK_DELIVERY-task_delivery-process_one]",
+            "apps/api/tests/test_mission_plan_model.py::test_budgeted_mission_under_separate_postgres_roles"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_advisory_role_answers_one_scoped_consultation_without_owner_credential",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_api_and_model_roles_complete_two_private_turns_without_provider",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_api_role_closes_unknown_reservation_without_model_role_access",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_checkpoint_provision_requires_migration_owner",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_delivery_role_tracks_proposed_patch_without_approving_it",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_dispatcher_and_coordinator_roles_preserve_owner_and_review_boundary",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_executor_recovery_skips_file_effect_while_claim_fence_is_held",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_executor_role_applies_one_approved_file_edit_without_owner_credential",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_executor_role_reconciles_interrupted_postimage_without_rewrite",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_git_worker_role_runs_empty_queue_and_cannot_read_model_credentials",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_interaction_role_creates_child_without_completing_parent",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_role_executes_one_granted_read_without_protected_write",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_role_reads_only_admitted_assistant_images[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_role_reads_only_admitted_assistant_images[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_advisory_worker-ADVISORY]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_patch_model_worker-PATCH_MODEL]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_model_workflow_role_persists_private_checkpoint_without_ddl[agentic_company_planner_worker-PLANNER]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_patch_model_role_records_proposal_without_editing_disposable_file",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_planner_role_records_one_scoped_plan_without_owner_credential",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_qa_role_reviews_exact_disposable_edit_without_mission_write",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_role_separated_model_runs_delegate_review_and_continue",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_role_separated_worker_completes_one_consent_granted_read",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_snapshot_role_reads_only_approved_disposable_file",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_dispatcher-DISPATCHER-dispatcher-process_one]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_interactions-INTERACTIONS-interactions-process_one]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_task_coordinator-TASK_COORDINATOR-task_coordinator-process_one]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_task_worker_role_empty_queue_and_model_read_denied[agentic_company_task_delivery-TASK_DELIVERY-task_delivery-process_one]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_mission_plan_model.py::test_budgeted_mission_under_separate_postgres_roles",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_plan_model.py"
+              ]
+            }
+          ],
+          "executed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -ra apps/api/tests/test_db_roles_postgres.py apps/api/tests/test_mission_plan_model.py -k \"postgres or role\"",
+          "artifact": "docs/acceptance/m9-integration-evidence.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "isolated-postgres-upgrade-role-matrix",
+            "configuration_sha256": "db8d467727e929fce26389ea93f88d2eaabceb9d3ca1f3dff746b33a63cb8c4c",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: Selected restricted role matrix passed 28 cases on an isolated local database. The required CI matrix remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-03": {
       "status": "not_started",
@@ -13489,8 +15192,89 @@
       "pr": null,
       "commit": null,
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-local-compose-restart-20261205",
+          "gate": "docker",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "3f18e83223dcc55d26dd089611d15963354ff8b6",
+          "source_tree": "e59d05f2eaf235ca41c477ffb1d88ad714c1d6fc",
+          "tested_commit": "3f18e83223dcc55d26dd089611d15963354ff8b6",
+          "tested_tree": "e59d05f2eaf235ca41c477ffb1d88ad714c1d6fc",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/3f18e83223dcc55d26dd089611d15963354ff8b6"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "isolated Local HTTP smoke",
+            "Workspace persists across API and planner restart",
+            "12 current worker observations",
+            "zero inconsistent model reservations"
+          ],
+          "checks": [
+            {
+              "id": "isolated Local HTTP smoke",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/deploy.py"
+              ]
+            },
+            {
+              "id": "Workspace persists across API and planner restart",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "compose.yml"
+              ]
+            },
+            {
+              "id": "12 current worker observations",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/worker_inventory.py"
+              ]
+            },
+            {
+              "id": "zero inconsistent model reservations",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/runtime_work_status.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Local Compose build and smoke, API and planner restart, Workspace and worker observation and reservation comparisons",
+          "artifact": "docs/acceptance/m9-integration-evidence.md",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-m9-disposable-local",
+            "configuration_sha256": "c45c4cdeaa49e77e80578ec786ea14aab064d4ac5df86ec441ecf21b267af78e",
+            "role_context": "local_operator",
+            "image_digests": [
+              "sha256:e79ac8c7baa9a4017469cb0299994de8a44e75248ca730569e9e32d55a135488",
+              "sha256:c8cd264a259a43e64a42cba8af15d6ab988e4f5cd38db805d685a7a7dce6591b"
+            ]
+          }
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-04": {
       "status": "not_started",
@@ -13517,7 +15301,7 @@
       "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-07": {
       "status": "not_started",
@@ -13615,8 +15399,69 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
       "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Prepared the integrated user journeys, scoped support matrix and data-preserving upgrade/recovery packet; exact installation, operator and documentation acceptance remain Codex-owned."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-strict-doc-build-20261205",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "strict MkDocs build",
+            "public language check",
+            "workspace diff check"
+          ],
+          "checks": [
+            {
+              "id": "strict MkDocs build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "public language check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/check_public_language.py"
+              ]
+            },
+            {
+              "id": "workspace diff check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "Makefile"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m mkdocs build --strict --site-dir <disposable-site> && python3 scripts/check_public_language.py && make check PYTHON=/usr/bin/python3.12",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        }
+      ],
+      "notes": "Prepared the integrated user journeys, scoped support matrix and data-preserving upgrade/recovery packet; exact installation, operator and documentation acceptance remain Codex-owned.\nCodex integration pass: Strict documentation build passed with the observed installation and upgrade limitations recorded. See docs/acceptance/m9-integration-evidence.md."
     },
     "REL-04": {
       "status": "in_progress",
@@ -13624,8 +15469,200 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
       "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Implemented the read-only exact-source release candidate inspector, typed integrated-evidence and image identity contract, scenario bindings and prepared release candidate record. No execution, evidence acceptance or promotion."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-plan-validation-20261205",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "implementation_plan.py validate",
+            "program_plan.py validate"
+          ],
+          "checks": [
+            {
+              "id": "implementation_plan.py validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py"
+              ]
+            },
+            {
+              "id": "program_plan.py validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/program_plan.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3 scripts/implementation_plan.py validate && python3 scripts/program_plan.py validate",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-strict-doc-build-20261205",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "source_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "tested_commit": "40e8e7ef34f854cb3fc03797d57fbf906989f1e4",
+          "tested_tree": "81a9fd775891f10591da4a2ece41247ceca0040e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/40e8e7ef34f854cb3fc03797d57fbf906989f1e4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "strict MkDocs build",
+            "public language check",
+            "workspace diff check"
+          ],
+          "checks": [
+            {
+              "id": "strict MkDocs build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "public language check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/check_public_language.py"
+              ]
+            },
+            {
+              "id": "workspace diff check",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "Makefile"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m mkdocs build --strict --site-dir <disposable-site> && python3 scripts/check_public_language.py && make check PYTHON=/usr/bin/python3.12",
+          "artifact": "docs/acceptance/m9-integration-evidence.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-local-compose-restart-20261205",
+          "gate": "docker",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "3f18e83223dcc55d26dd089611d15963354ff8b6",
+          "source_tree": "e59d05f2eaf235ca41c477ffb1d88ad714c1d6fc",
+          "tested_commit": "3f18e83223dcc55d26dd089611d15963354ff8b6",
+          "tested_tree": "e59d05f2eaf235ca41c477ffb1d88ad714c1d6fc",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/3f18e83223dcc55d26dd089611d15963354ff8b6"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "isolated Local HTTP smoke",
+            "Workspace persists across API and planner restart",
+            "12 current worker observations",
+            "zero inconsistent model reservations"
+          ],
+          "checks": [
+            {
+              "id": "isolated Local HTTP smoke",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/deploy.py"
+              ]
+            },
+            {
+              "id": "Workspace persists across API and planner restart",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "compose.yml"
+              ]
+            },
+            {
+              "id": "12 current worker observations",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/worker_inventory.py"
+              ]
+            },
+            {
+              "id": "zero inconsistent model reservations",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/runtime_work_status.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Local Compose build and smoke, API and planner restart, Workspace and worker observation and reservation comparisons",
+          "artifact": "docs/acceptance/m9-integration-evidence.md",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-m9-disposable-local",
+            "configuration_sha256": "c45c4cdeaa49e77e80578ec786ea14aab064d4ac5df86ec441ecf21b267af78e",
+            "role_context": "local_operator",
+            "image_digests": [
+              "sha256:e79ac8c7baa9a4017469cb0299994de8a44e75248ca730569e9e32d55a135488",
+              "sha256:c8cd264a259a43e64a42cba8af15d6ab988e4f5cd38db805d685a7a7dce6591b"
+            ]
+          }
+        }
+      ],
+      "notes": "Implemented the read-only exact-source release candidate inspector, typed integrated-evidence and image identity contract, scenario bindings and prepared release candidate record. No execution, evidence acceptance or promotion.\nCodex integration pass: Inspector, catalog and documentation checks passed. The full candidate packet remains blocked. See docs/acceptance/m9-integration-evidence.md.\nCodex integration pass: The exact isolated Local images and restart observations are recorded. The supported production combination remains open. See docs/acceptance/m9-integration-evidence.md."
     }
   }
 }
