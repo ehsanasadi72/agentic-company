@@ -197,7 +197,7 @@ The native chat path now recognizes a strict version-1 decision envelope for two
 
 The decision receipt is immutable and SHA-256-bound to the workspace, conversation, turn, message, Run, Run version, and context hash. Output references are independently resolved against the current conversation's authorized Work Outputs and must match the stored content hash. Invalid or unavailable references withhold the final response. The model-worker database role receives SELECT/INSERT only on the receipt table.
 
-The current ModelRun schema has no direct task/version relation. The receipt deliberately records null task identifiers rather than inventing a task binding. Actual answer submission and resume remain RUN-06 scope. See [Codex RUN-04 handoff](CODEX_RUN04_HANDOFF.md) and [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
+The current ModelRun schema has no direct task/version relation. The receipt deliberately records null task identifiers rather than inventing a task binding. Actual answer submission and resume remain RUN-06 scope. See the [Codex M2 handoff](CODEX_M2_HANDOFF.md) and [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
 
 Codex must validate migration 0108, database-role grants, idempotency, transcript behavior, and the focused acceptance cases before this branch is merged. No tests, builds, or deployments were run in this development pass.
 

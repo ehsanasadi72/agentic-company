@@ -295,6 +295,7 @@ def test_local_role_overlay_removes_shared_credentials_and_is_opt_in(tmp_path, m
         assert {item["source"] for item in row["secrets"]} == {secret}
     assert services["api"]["environment"]["AGENTIC_COMPANY_PROVIDER_MASTER_KEY_FILE"]
     assert services["chat-model-worker"]["environment"]["AGENTIC_COMPANY_PROVIDER_MASTER_KEY_FILE"]
+    assert services["api"]["environment"]["AGENTIC_COMPANY_DB_BOOTSTRAP"] == "false"
     assert "db-role-ops" not in selected.runtime_services()
     assert services["db-role-ops"]["environment"]["AGENTIC_COMPANY_ROLE_URL_ROOT"] == "/run/role-secrets"
     (source / "api_url").chmod(0o644)
@@ -323,6 +324,7 @@ def test_local_role_up_provisions_before_starting_applications(tmp_path, monkeyp
     assert calls == [
         ("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + "a" * 40),
         ("up", "-d", "--wait", "db"),
+        ("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic", "upgrade", "head"),
         ("run", "--rm", "--no-deps", "-T", "db-role-ops", "python", "-m",
          "agentic_company.checkpoint_schema", "provision"),
         ("run", "--rm", "--no-deps", "-T", "db-role-ops"),
@@ -544,14 +546,19 @@ def test_first_install_stops_on_failed_preflight(fake_deployment, monkeypatch):
     assert calls == [("run", "--rm", "--no-deps", "-T", "secrets-init")]
 
 
-@pytest.mark.parametrize("healthy,queue_age,lease_count", [(True, 299, 0), (True, 300, 0),
-                                                           (False, 0, 0), (True, 0, 1)])
-def test_runtime_report_checks_live_sources_and_never_certifies_release(fake_deployment, monkeypatch, healthy, queue_age, lease_count):
-    from agentic_company.worker_observation import KINDS
+@pytest.mark.parametrize("healthy,queue_age,lease_count,reservation_count", [
+    (True, 299, 0, 0), (True, 300, 0, 0), (False, 0, 0, 0),
+    (True, 0, 1, 0), (True, 0, 0, 1),
+])
+def test_runtime_report_checks_live_sources_and_never_certifies_release(
+    fake_deployment, monkeypatch, healthy, queue_age, lease_count, reservation_count,
+):
+    from agentic_company.worker_inventory import KINDS, WORKER_SERVICES
     instance, root, _, _ = fake_deployment
     monkeypatch.setattr(instance, "require_local_context", lambda: None)
     monkeypatch.setattr(deploy.shutil, "disk_usage", lambda _: SimpleNamespace(free=deploy.MIN_WORKSPACE_BYTES))
-    monkeypatch.setattr(instance, "runtime_services", lambda: ["api", "web", "db"])
+    services = ["api", "web", "db", *WORKER_SERVICES]
+    monkeypatch.setattr(instance, "runtime_services", lambda: services)
     monkeypatch.setattr(instance, "smoke", lambda **kwargs: None)
     monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs:
         json.dumps({"image": "sha256:" + "1" * 64, "revision": ("a" if healthy else "b") * 40}))
@@ -560,18 +567,20 @@ def test_runtime_report_checks_live_sources_and_never_certifies_release(fake_dep
     def compose(*args, **kwargs):
         if args[:2] == ("ps", "--all"):
             output = "\n".join(json.dumps({"Service": name, "State": "running", "Health": "healthy", "ID": "ci-fixture"})
-                               for name in ("api", "web", "db"))
+                                   for name in services)
         elif "agentic_company.runtime_work_status" in args:
             output = json.dumps({"queues": [{"kind": "model_requests", "queued_count": 1,
                                                "oldest_age_seconds": queue_age}], "stalled_leases": leases,
-                                 "unknown_runs_with_reservation": 2})
+                                     "unknown_runs_with_reservation": 2,
+                                     "reservation_health": {"active_missing_reservation": reservation_count,
+                                                            "terminal_with_reservation": 0}})
         elif "-c" in args:
             output = json.dumps([{"kind": kind, "state": "observed_recently", "model_configuration": "missing"} for kind in KINDS])
         else: output = "Deployment ready: PASS"
         return SimpleNamespace(stdout=output)
     monkeypatch.setattr(instance, "compose", compose)
     path = root / "runtime.json"
-    runtime_healthy = healthy and queue_age < 300 and not lease_count
+    runtime_healthy = healthy and queue_age < 300 and not lease_count and not reservation_count
     if runtime_healthy: instance.runtime_report(path)
     else:
         with pytest.raises(ValueError, match="Runtime checks blocked"):
@@ -582,6 +591,7 @@ def test_runtime_report_checks_live_sources_and_never_certifies_release(fake_dep
     assert report["work"]["stalled_leases"] == leases
     assert {"name": "lease_progress", "status": "BLOCKED" if lease_count else "PASS"} in report["checks"]
     assert report["work"]["unknown_runs_with_reservation"] == 2
+    assert {"name": "reservation_integrity", "status": "BLOCKED" if reservation_count else "PASS"} in report["checks"]
     assert report["release_ready"] is False and report["real_model_uat"] == "NOT_RUN"
     assert report["real_identity_acceptance"] == "NOT_RUN"
     assert path.stat().st_mode & 0o777 == 0o600

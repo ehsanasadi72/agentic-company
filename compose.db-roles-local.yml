@@ -8,6 +8,7 @@ services:
       <<: *role-env
       DATABASE_URL: !reset null
       AGENTIC_COMPANY_EXPECTED_DB_ROLE: agentic_company_api
+      AGENTIC_COMPANY_DB_BOOTSTRAP: "false"
     secrets: [{source: database_url_api, target: role_url}]
   chat-model-worker:
     environment:

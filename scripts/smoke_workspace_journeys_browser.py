@@ -259,7 +259,8 @@ class LocalAPI:
         self.thread = threading.Thread(target=self.server.run, kwargs={'sockets': [listener]}, daemon=True)
         self.thread.start()
         self.client = httpx.Client(base_url=self.origin, timeout=10, trust_env=False)
-        for _ in range(200):
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
             if self.server.started:
                 assert self.read('/api/health') == {'status': 'ok', 'scope': 'api-only'}
                 self.starts += 1

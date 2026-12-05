@@ -150,11 +150,23 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `apps/api/agentic_company/context_preview.py`
 - `apps/api/agentic_company/run_references.py`
 - `apps/api/agentic_company/chat_run_preparation.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/agentic_company/model_run_calls.py`
+- `apps/api/agentic_company/chat_dispatch.py`
+- `apps/api/agentic_company/advisory_model_bridge.py`
+- `apps/api/agentic_company/run_inspection.py`
+- `apps/api/agentic_company/collaboration_worker.py`
+- `apps/api/agentic_company/mission_tasks.py`
+- `apps/api/agentic_company/authorized_routes.py`
 
 #### Proposed new paths
 
 - `apps/api/agentic_company/context_manifest.py` (proposed)
 - `apps/api/tests/test_context_manifest.py` (proposed)
+- `apps/api/agentic_company/call_context.py` (proposed)
+- `apps/api/migrations/versions/0106_call_context_manifest.py` (proposed)
+- `apps/api/agentic_company/consultation_context.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -167,6 +179,19 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/tests/test_context_manifest.py`
 - `model-accounting`
 - `model-admission-contract`
+- `file:apps/api/agentic_company/db.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/agentic_company/model_run_calls.py`
+- `file:apps/api/agentic_company/chat_dispatch.py`
+- `file:apps/api/agentic_company/advisory_model_bridge.py`
+- `file:apps/api/agentic_company/run_inspection.py`
+- `file:apps/api/agentic_company/call_context.py`
+- `file:apps/api/migrations/versions/0106_call_context_manifest.py`
+- `file:apps/api/agentic_company/collaboration_worker.py`
+- `file:apps/api/agentic_company/mission_tasks.py`
+- `file:apps/api/agentic_company/authorized_routes.py`
+- `file:apps/api/agentic_company/consultation_context.py`
+- `auth-route-registry`
 
 #### Implementation steps
 
@@ -194,6 +219,7 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 
 - api-unit
 - api-scope
+- postgres
 
 #### Out of scope
 
@@ -246,6 +272,8 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `apps/api/agentic_company/task_work_reports.py`
 - `apps/api/agentic_company/mission_delivery.py`
 - `apps/api/agentic_company/task_delivery_worker.py`
+- `apps/api/agentic_company/research_briefs.py`
+- `apps/api/agentic_company/native_run_projection.py`
 
 #### Existing write paths
 
@@ -253,6 +281,8 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `apps/api/agentic_company/task_work_reports.py`
 - `apps/api/agentic_company/main.py`
 - `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/research_briefs.py`
+- `apps/api/agentic_company/native_run_projection.py`
 
 #### Proposed new paths
 
@@ -271,6 +301,8 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `auth-route-registry`
 - `file:apps/api/agentic_company/main.py`
 - `file:apps/api/agentic_company/authorized_routes.py`
+- `file:apps/api/agentic_company/research_briefs.py`
+- `file:apps/api/agentic_company/native_run_projection.py`
 
 #### Implementation steps
 
@@ -384,17 +416,25 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 
 #### Existing write paths
 
-None.
+- `docs/acceptance/gate-02.md`
+- `apps/api/agentic_company/main.py`
+- `apps/api/agentic_company/mission_plan_model.py`
+- `apps/web/src/assistantThreadDrafts.ts`
+- `scripts/smoke_workspace_journeys_browser.py`
 
 #### Proposed new paths
 
-- `docs/acceptance/gate-02.md` (proposed)
+None.
 
 #### Exclusive lock keys
 
 - `file:docs/acceptance/gate-02.md`
 - `milestone-evidence`
 - `plan-catalog`
+- `file:apps/api/agentic_company/main.py`
+- `file:apps/api/agentic_company/mission_plan_model.py`
+- `file:apps/web/src/assistantThreadDrafts.ts`
+- `file:scripts/smoke_workspace_journeys_browser.py`
 
 #### Implementation steps
 
@@ -587,11 +627,18 @@ None.
 
 - `apps/api/agentic_company/chat_run_preparation.py`
 - `apps/api/agentic_company/model_runs.py`
+- `apps/api/agentic_company/db.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/agentic_company/chat_admission.py`
+- `apps/api/agentic_company/conversation_start.py`
+- `apps/api/agentic_company/conversation_turns.py`
+- `apps/api/agentic_company/native_run_projection.py`
 
 #### Proposed new paths
 
 - `apps/api/agentic_company/native_work_policy.py` (proposed)
 - `apps/api/tests/test_native_work_policy.py` (proposed)
+- `apps/api/migrations/versions/0104_native_work_policy.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -603,6 +650,13 @@ None.
 - `model-accounting`
 - `model-admission-contract`
 - `native-policy-schema`
+- `file:apps/api/agentic_company/db.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/agentic_company/chat_admission.py`
+- `file:apps/api/agentic_company/conversation_start.py`
+- `file:apps/api/agentic_company/conversation_turns.py`
+- `file:apps/api/agentic_company/native_run_projection.py`
+- `file:apps/api/migrations/versions/0104_native_work_policy.py`
 
 #### Implementation steps
 
@@ -688,6 +742,7 @@ None.
 - `apps/api/agentic_company/tool_grants.py`
 - `apps/api/agentic_company/chat_tool_grant.py`
 - `apps/api/agentic_company/tool_registry.py`
+- `apps/api/agentic_company/tool_invocation.py`
 
 #### Proposed new paths
 
@@ -705,6 +760,7 @@ None.
 - `model-admission-contract`
 - `tool-grant-contract`
 - `tool-registry`
+- `file:apps/api/agentic_company/tool_invocation.py`
 
 #### Implementation steps
 
@@ -2226,6 +2282,10 @@ None.
 - `apps/api/agentic_company/provider_results.py`
 - `apps/api/tests/test_chat_tool_dispatch.py`
 - `apps/api/tests/test_model_tool_step.py`
+- `apps/api/agentic_company/model_run_calls.py`
+- `apps/api/agentic_company/tool_invocation.py`
+- `apps/web/src/api.ts`
+- `apps/web/src/ConversationsPanel.tsx`
 
 #### Proposed new paths
 
@@ -2240,6 +2300,10 @@ None.
 - `file:apps/api/tests/test_model_tool_step.py`
 - `native-dispatch`
 - `provider-result-contract`
+- `file:apps/api/agentic_company/model_run_calls.py`
+- `file:apps/api/agentic_company/tool_invocation.py`
+- `file:apps/web/src/api.ts`
+- `file:apps/web/src/ConversationsPanel.tsx`
 
 #### Implementation steps
 

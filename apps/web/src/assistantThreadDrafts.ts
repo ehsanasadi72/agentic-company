@@ -1,6 +1,6 @@
 import type {api} from './api';
 import type {AttachmentDraft} from './ConversationAttachments';
-import {readContextVersion} from './pendingReads';
+import {readContextVersion} from './pendingReads.ts';
 
 export type RepairTarget = {conversationId: string; id: string; title: string; revision: string | null; projectId: string | null};
 export type AssistantRequest = Parameters<typeof api.submitAssistantRequest>[1];

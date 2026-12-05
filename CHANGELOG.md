@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Local installation and release validation
+
+- Register the full schema for Alembic, standalone readiness and the read-only integrity audit.
+- Install the planner outcome view during Local bootstrap. Migrate opt-in Local role deployments before applying grants and start their API without schema bootstrap.
+- Restore assistant draft tests under Node.js 24 and bring validation fixtures and generated task views in line with current contracts.
+- Add release-inspector regression coverage and reject evidence that identifies one image as both API and Web.
+
 ## M9 — Release preparation and final Codex handoff (PR #95)
 
 - Add a read-only exact-candidate release inspector for Git source/tree, migration ancestry, dependency inputs, canonical ledgers, typed integrated receipts, image/attestation identity, support matrix and scenario coverage.

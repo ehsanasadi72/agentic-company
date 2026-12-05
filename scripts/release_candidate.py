@@ -305,13 +305,20 @@ def check_packet(root, identity, packet, gates):
             require(any(a["id"] == item["artifact_id"] and a["sha256"] == item["sha256"]
                         and item["check_id"] in a["check_ids"] for a in record.get("artifacts", [])),
                     "Image attestation is not an identified evidence artifact")
+    image_references = [
+        {image["image_id"], image["distribution_digest"]} - {None}
+        for image in images.values()
+    ]
+    require(image_references[0].isdisjoint(image_references[1]),
+            "API and Web image identities overlap")
+
     observed_images = [
         set(row["service"].get("image_digests", []))
         for row in rows if row["status"] == "PASS" and row["evidence_class"] == "real_service"
         and row["service"]["kind"] in {"docker", "native_stack"}
     ]
-    require(any(all({image["image_id"], image["distribution_digest"]} & observed
-                    for image in images.values()) for observed in observed_images),
+    require(any(all(references & observed for references in image_references)
+                for observed in observed_images),
             "No actual integrated service receipt identifies both candidate images")
 
     matrix = packet["support_matrix"]
@@ -333,8 +340,8 @@ def check_packet(root, identity, packet, gates):
         database = evidence_case(receipts, combination["database_case"])
         require(host["gate"] == "docker" and host["evidence_class"] == "real_service"
                 and host["service"]["kind"] in {"docker", "native_stack"}
-                and all({image["image_id"], image["distribution_digest"]}
-                        & set(host["service"].get("image_digests", [])) for image in images.values())
+                and all(references & set(host["service"].get("image_digests", []))
+                        for references in image_references)
                 and provider["gate"] == "live-model" and provider["evidence_class"] == "live_model"
                 and identity_record["gate"] == "api-scope" and identity_record["evidence_class"] == "real_service"
                 and identity_record["service"]["kind"] == "oidc"

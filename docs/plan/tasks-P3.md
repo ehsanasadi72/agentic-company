@@ -921,12 +921,16 @@ None.
 
 - `apps/api/agentic_company/security.py`
 - `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/workspace_lifecycle.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/migrations/env.py`
 
 #### Proposed new paths
 
 - `apps/api/agentic_company/workspace_invitations.py` (proposed)
 - `apps/api/agentic_company/workspace_invitation_models.py` (proposed)
 - `apps/api/tests/test_workspace_invitations.py` (proposed)
+- `apps/api/migrations/versions/0105_workspace_invitations.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -938,6 +942,10 @@ None.
 - `file:apps/api/agentic_company/workspace_invitations.py`
 - `file:apps/api/tests/test_workspace_invitations.py`
 - `membership-authority`
+- `file:apps/api/agentic_company/workspace_lifecycle.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/migrations/env.py`
+- `file:apps/api/migrations/versions/0105_workspace_invitations.py`
 
 #### Implementation steps
 
@@ -1030,6 +1038,7 @@ None.
 - `apps/web/src/WorkspaceAdministration.tsx`
 - `apps/web/src/WorkspaceAdministration.css`
 - `apps/web/src/api.ts`
+- `apps/web/src/main.tsx`
 
 #### Proposed new paths
 
@@ -1046,6 +1055,7 @@ None.
 - `file:apps/web/tests/workspace-membership.test.mjs`
 - `web-settings`
 - `web-team`
+- `file:apps/web/src/main.tsx`
 
 #### Implementation steps
 

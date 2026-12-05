@@ -797,6 +797,9 @@ None.
 - `scripts/tests/test_smoke_private_server.py`
 - `.github/workflows/ci.yml`
 - `docs/OPERATIONS.md`
+- `compose.db-roles-local.yml`
+- `scripts/deploy.py`
+- `scripts/tests/test_deployment.py`
 
 #### Proposed new paths
 
@@ -811,6 +814,9 @@ None.
 - `file:scripts/smoke_private_server.py`
 - `file:scripts/tests/test_smoke_private_server.py`
 - `private-server-rehearsal`
+- `file:compose.db-roles-local.yml`
+- `file:scripts/deploy.py`
+- `file:scripts/tests/test_deployment.py`
 
 #### Implementation steps
 
@@ -904,6 +910,7 @@ None.
 - `apps/api/tests/test_security.py`
 - `scripts/data_integrity_audit.py`
 - `scripts/smoke_ux1_scoped_lists_browser.py`
+- `apps/api/tests/test_action_readiness.py`
 
 #### Proposed new paths
 
@@ -918,6 +925,7 @@ None.
 - `file:scripts/data_integrity_audit.py`
 - `file:scripts/smoke_ux1_scoped_lists_browser.py`
 - `native-scope-matrix`
+- `file:apps/api/tests/test_action_readiness.py`
 
 #### Implementation steps
 
@@ -1114,10 +1122,13 @@ None.
 - `apps/api/tests/migration_test_helpers.py`
 - `scripts/data_integrity_audit.py`
 - `docs/OPERATIONS.md`
+- `apps/api/migrations/env.py`
+- `scripts/tests/test_data_integrity_audit.py`
 
 #### Proposed new paths
 
 - `apps/api/tests/test_postgres_upgrade_invariants.py` (proposed)
+- `apps/api/agentic_company/schema_metadata.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -1129,6 +1140,9 @@ None.
 - `file:scripts/data_integrity_audit.py`
 - `migration-fixtures`
 - `schema-invariant-checks`
+- `file:apps/api/migrations/env.py`
+- `file:scripts/tests/test_data_integrity_audit.py`
+- `file:apps/api/agentic_company/schema_metadata.py`
 
 #### Implementation steps
 

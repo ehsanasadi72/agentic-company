@@ -148,6 +148,7 @@ None.
 - `docs/OPERATIONS.md`
 - `CHANGELOG.md`
 - `docs/plan/RELEASE.md`
+- `docs/plan/INTEGRATION.md`
 
 #### Proposed new paths
 
@@ -166,6 +167,7 @@ None.
 - `file:docs/plan/RELEASE.md`
 - `plan-catalog`
 - `release-docs`
+- `file:docs/plan/INTEGRATION.md`
 
 #### Implementation steps
 
@@ -264,20 +266,22 @@ None.
 #### Existing write paths
 
 - `docs/plan/RELEASE.md`
+- `docs/acceptance/release-candidate.md`
+- `scripts/release_candidate.py`
 
 #### Proposed new paths
 
-- `docs/acceptance/release-candidate.md` (proposed)
-- `scripts/release_candidate.py` (proposed)
+- `scripts/tests/test_release_candidate.py` (proposed)
 
 #### Exclusive lock keys
 
 - `file:docs/acceptance/release-candidate.md`
 - `file:docs/plan/RELEASE.md`
-- `plan-catalog`
 - `file:scripts/release_candidate.py`
+- `plan-catalog`
 - `release-candidate`
 - `release-evidence`
+- `file:scripts/tests/test_release_candidate.py`
 
 #### Implementation steps
 
