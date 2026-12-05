@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""ACP v1 stdio adapter for one explicitly approved native coding binding.
+
+No IDE filesystem, shell, MCP subprocess or permission request is invoked.
+One prompt submits one native proposal; status is a separate read. Native
+approval, patch application, functional QA and cancellation remain native.
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+from pathlib import PurePath
+import re
+import sys
+import threading
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import (HTTPRedirectHandler, HTTPSHandler, ProxyHandler,
+                            Request, build_opener)
+from uuid import uuid4
+
+MAX_LINE = 65536
+MAX_RESPONSE = 131072
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+class RpcFailure(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
+def strict_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON member")
+        result[key] = value
+    return result
+
+
+def no_constant(_):
+    raise ValueError("Invalid JSON constant")
+
+
+def decode(raw):
+    return json.loads(raw, object_pairs_hook=strict_pairs, parse_constant=no_constant)
+
+
+class Adapter:
+    def __init__(self, args):
+        self.args = args
+        self.endpoint = args.endpoint
+        self.opener = build_opener(ProxyHandler({}), NoRedirect(), HTTPSHandler())
+        self.lock = threading.Lock()
+        self.output_lock = threading.Lock()
+        self.initialized = False
+        self.session = None
+        self.pending = None
+        self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+
+    def send(self, value):
+        encoded = json.dumps(value, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+        with self.output_lock:
+            sys.stdout.write(encoded + "\n")
+            sys.stdout.flush()
+
+    def result(self, ident, result):
+        self.send({"jsonrpc": "2.0", "id": ident, "result": result})
+
+    def error(self, ident, error):
+        self.send({"jsonrpc": "2.0", "id": ident, "error": {"code": error.code, "message": error.message}})
+
+    def notify(self, session, text):
+        self.send({"jsonrpc": "2.0", "method": "session/update", "params": {
+            "sessionId": session, "update": {"sessionUpdate": "agent_message_chunk",
+                                           "content": {"type": "text", "text": text}}}})
+
+    def request(self, method="GET", payload=None):
+        token = os.environ.get(self.args.token_env)
+        if not token or len(token) > 16384 or any(not 33 <= ord(ch) <= 126 for ch in token):
+            raise RpcFailure(-32000, "Configure the dedicated human API bearer token")
+        url = self.endpoint + ("/proposal" if method == "POST" else "")
+        body = json.dumps(payload, ensure_ascii=True, separators=(",", ":")).encode() if payload is not None else None
+        req = Request(url, data=body, method=method, headers={
+            "Authorization": "Bearer " + token, "Content-Type": "application/json",
+            "Accept": "application/json", "Accept-Encoding": "identity"})
+        try:
+            with self.opener.open(req, timeout=15) as response:
+                if (response.geturl() != url
+                        or response.headers.get_content_type() != "application/json"
+                        or response.headers.get("Content-Encoding", "identity").lower() != "identity"):
+                    raise ValueError()
+                raw = response.read(MAX_RESPONSE + 1)
+            if len(raw) > MAX_RESPONSE:
+                raise ValueError()
+            value = decode(raw)
+            if not isinstance(value, dict) or value.get("binding_sha256") != self.args.binding_sha:
+                raise ValueError()
+            return value
+        except HTTPError as exc:
+            code = -32000 if exc.code in (401, 403) else -32603
+            raise RpcFailure(code, "Native authorization or binding unavailable; inspect the native UI") from None
+        except (URLError, OSError, ValueError, UnicodeError, RecursionError):
+            raise RpcFailure(-32603, "Native exchange unavailable; a submitted proposal may already exist; inspect status") from None
+
+    def initialize(self, params):
+        if type(params.get("protocolVersion")) is not int or params["protocolVersion"] < 1:
+            raise RpcFailure(-32602, "ACP protocol version 1 required")
+        self.initialized = True
+        return {"protocolVersion": 1, "agentCapabilities": {"loadSession": False,
+                    "promptCapabilities": {"image": False, "audio": False, "embeddedContext": False},
+                    "mcpCapabilities": {"http": False, "sse": False}},
+                "agentInfo": {"name": "agentic-company-acp", "version": "1.0.0"},
+                "authMethods": []}
+
+    def new(self, params):
+        if (params.get("cwd") != self.args.cwd or params.get("mcpServers", []) != []
+                or self.session is not None):
+            raise RpcFailure(-32602, "One exact local directory label and no client MCP servers are supported")
+        self.request()
+        self.session = str(uuid4())
+        return {"sessionId": self.session}
+
+    def start_prompt(self, ident, params):
+        if self.session is None or params.get("sessionId") != self.session:
+            raise RpcFailure(-32602, "Session unavailable")
+        prompt = params.get("prompt")
+        if (not isinstance(prompt, list) or not 1 <= len(prompt) <= 8
+                or any(not isinstance(item, dict) or item.get("type") != "text"
+                       or not isinstance(item.get("text"), str)
+                       or set(item) - {"type", "text", "annotations", "_meta"}
+                       for item in prompt)):
+            raise RpcFailure(-32602, "Only bounded text prompts are supported")
+        instruction = "\n".join(item["text"] for item in prompt).strip()
+        if len(instruction) > 1200 or "\x00" in instruction:
+            raise RpcFailure(-32602, "Instruction exceeds limit")
+        if instruction != "status" and (len(instruction) < 10 or not self.args.confirm_send_source):
+            raise RpcFailure(-32602, "Explicit launch consent and a clear instruction are required")
+        with self.lock:
+            if self.pending is not None:
+                raise RpcFailure(-32602, "A prompt is already pending")
+            state = {"cancelled": False, "network_started": False}
+            self.pending = state
+        self.executor.submit(self.prompt, ident, self.session, instruction, state)
+
+    def prompt(self, ident, session, instruction, state):
+        try:
+            with self.lock:
+                cancelled = state["cancelled"]
+                if not cancelled:
+                    state["network_started"] = True
+            if cancelled:
+                self.result(ident, {"stopReason": "cancelled"})
+                return
+            if instruction == "status":
+                value = self.request()
+                self.notify(session, "Native status (not a completion or release decision):\n" +
+                            json.dumps(value, ensure_ascii=True, indent=2))
+            else:
+                value = self.request("POST", {"expected_binding_sha256": self.args.binding_sha,
+                    "instruction": instruction, "consent_send_source_to_model": True, "confirm": True})
+                self.notify(session, "Native proposal admission only. Independent review, application and QA remain required.\n" +
+                            json.dumps(value, ensure_ascii=True, indent=2))
+            with self.lock:
+                cancelled = state["cancelled"]
+            if cancelled:
+                # The remote call has crossed the boundary. Do not falsely
+                # report remote cancellation or repeat/undo the native write.
+                self.notify(session, "Cancellation arrived after the native request started. Remote work was not canceled; inspect native status.")
+            self.result(ident, {"stopReason": "end_turn"})
+        except RpcFailure as exc:
+            self.error(ident, exc)
+        except (ValueError, UnicodeError, OSError):
+            self.error(ident, RpcFailure(-32603, "Native proposal status unavailable"))
+        finally:
+            with self.lock:
+                self.pending = None
+
+    def receive(self, message):
+        ident = message.get("id")
+        if (message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str)
+                or "id" in message and (ident is None or type(ident) not in (int, str))):
+            raise RpcFailure(-32600, "Invalid JSON-RPC request")
+        method, params = message["method"], message.get("params", {})
+        if not isinstance(params, dict):
+            raise RpcFailure(-32602, "Invalid params")
+        if method == "session/cancel" and ident is None:
+            with self.lock:
+                if self.pending is not None and params.get("sessionId") == self.session:
+                    self.pending["cancelled"] = True
+            return
+        if ident is None:
+            return
+        if method == "initialize":
+            self.result(ident, self.initialize(params))
+            return
+        if not self.initialized:
+            raise RpcFailure(-32600, "Initialize before creating a session")
+        if method == "session/new":
+            self.result(ident, self.new(params))
+        elif method == "session/prompt":
+            self.start_prompt(ident, params)
+        else:
+            raise RpcFailure(-32601, "Method unavailable in the scoped proposal profile")
+
+    def run(self):
+        try:
+            while True:
+                raw = sys.stdin.buffer.readline(MAX_LINE + 1)
+                if not raw:
+                    break
+                if len(raw) > MAX_LINE or not raw.endswith(b"\n"):
+                    self.error(None, RpcFailure(-32600, "Request exceeds frame limit"))
+                    break
+                ident = None
+                try:
+                    value = decode(raw)
+                    if not isinstance(value, dict):
+                        raise RpcFailure(-32600, "One JSON-RPC object required")
+                    ident = value.get("id")
+                    self.receive(value)
+                except RpcFailure as exc:
+                    self.error(ident, exc)
+                except (ValueError, UnicodeError, RecursionError):
+                    self.error(None, RpcFailure(-32700, "Invalid JSON frame"))
+        finally:
+            with self.lock:
+                if self.pending is not None:
+                    self.pending["cancelled"] = True
+            self.executor.shutdown(wait=True, cancel_futures=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Scoped Agentic Company ACP v1 proposal adapter")
+    parser.add_argument("--endpoint", required=True, help="Exact HTTPS native ACP binding URL")
+    parser.add_argument("--binding-sha", required=True)
+    parser.add_argument("--cwd", required=True, help="Exact absolute IDE directory label; no local file access")
+    parser.add_argument("--token-env", default="AGENTIC_ACP_HUMAN_TOKEN")
+    parser.add_argument("--confirm-send-source", action="store_true")
+    args = parser.parse_args()
+    target = urlsplit(args.endpoint)
+    if (target.scheme != "https" or not target.hostname or target.username or target.password
+            or target.query or target.fragment or target.port not in (None, 443)
+            or not args.endpoint.isascii() or "%" in args.endpoint or "\\" in args.endpoint
+            or not re.fullmatch(r"/api/workspaces/[a-f0-9-]{36}/interop/acp/bindings/[a-z][a-z0-9_-]{0,63}", target.path)
+            or not re.fullmatch(r"[a-f0-9]{64}", args.binding_sha)
+            or not PurePath(args.cwd).is_absolute()
+            or not re.fullmatch(r"AGENTIC_ACP_[A-Z0-9_]{1,64}", args.token_env)):
+        parser.error("Exact HTTPS binding, SHA, absolute cwd and dedicated token variable required")
+    Adapter(args).run()
+
+
+if __name__ == "__main__":
+    main()
