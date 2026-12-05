@@ -540,7 +540,7 @@ def run(args):
                             page.get_by_label('Project context', exact=True).select_option(PROJECT)
                             page.locator('input[type=file]').set_input_files({'name': 'preview-notes.txt',
                                 'mimeType': 'text/plain', 'buffer': b'Synthetic preview checks.'})
-                            page.get_by_role('button', name='Open Assistant', exact=True).click()
+                            page.get_by_role('button', name='Continue in Assistant', exact=True).click()
                             expect(page.get_by_role('textbox', name='Message the Assistant')).to_have_value('Prepare the release brief from the saved checks.')
                             expect(page.get_by_label('Project context', exact=True)).to_have_value(PROJECT)
                             expect(page.get_by_role('list', name='Draft attachments')).to_contain_text('preview-notes.txt')
