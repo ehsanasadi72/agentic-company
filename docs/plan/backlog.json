@@ -9490,11 +9490,13 @@
         "docs/plan/RELEASE.md"
       ],
       "new_paths": [
-        "docs/acceptance/release-candidate.md"
+        "docs/acceptance/release-candidate.md",
+        "scripts/release_candidate.py"
       ],
       "lock_keys": [
         "file:docs/acceptance/release-candidate.md",
         "file:docs/plan/RELEASE.md",
+        "file:scripts/release_candidate.py",
         "plan-catalog",
         "release-candidate",
         "release-evidence"
@@ -9503,7 +9505,8 @@
         "Verify all selected implementation dependencies and milestone records on the integrated commit; resolve composition defects through new bounded cards, not a silent gate patch.",
         "Run required complete-checkout, selected deployment, real-native journey and provenance evidence against that exact candidate.",
         "Assemble sanitized candidate manifest with source/tree/images/schema, actual counts, UX captures, upgrades/restore, unknown costs and limitations.",
-        "Prepare the authorized repository handoff and verify actual remote status before stating pushed/merged/released; perform promotion only within current session authorization."
+        "Prepare the authorized repository handoff and verify actual remote status before stating pushed/merged/released; perform promotion only within current session authorization.",
+        "Use the read-only exact-source release inspector to bind the candidate identity, evidence-only ledger, integrated scenarios and image/support matrix; structural completion is not acceptance."
       ],
       "acceptance": [
         "Every release claim has candidate-matching evidence.",

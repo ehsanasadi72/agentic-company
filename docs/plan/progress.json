@@ -13613,7 +13613,7 @@
       "status": "in_progress",
       "branch": "feat/m9-release-codex-handoff",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
-      "commit": "e4c71a34d7af2175c43c2b505701b018a7fd4796",
+      "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
       "evidence": [],
       "notes": "Prepared the integrated user journeys, scoped support matrix and data-preserving upgrade/recovery packet; exact installation, operator and documentation acceptance remain Codex-owned."
@@ -13622,7 +13622,7 @@
       "status": "in_progress",
       "branch": "feat/m9-release-codex-handoff",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/95",
-      "commit": "e4c71a34d7af2175c43c2b505701b018a7fd4796",
+      "commit": "da7b26152f3b017728eddd8360e2d5d86a8e4d10",
       "local_reason": null,
       "evidence": [],
       "notes": "Implemented the read-only exact-source release candidate inspector, typed integrated-evidence and image identity contract, scenario bindings and prepared release candidate record. No execution, evidence acceptance or promotion."
