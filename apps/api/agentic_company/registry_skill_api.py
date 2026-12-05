@@ -20,6 +20,7 @@ from agentic_company.m6_native_registry import _active_workspace
 from agentic_company.m6_skill_archive import (
     MAX_ARCHIVE, SKILL, SkillArchiveError, export_skill_archive, import_skill_archive,
 )
+from agentic_company.agent_skill_portability import AgentSkillPackage, export_agent_skill, import_agent_skill
 from agentic_company.registry_skill_models import RegistrySkillPackageRow, RegistrySkillImportRow
 from agentic_company.skills_api import (
     SkillManifest, add_skill_revision, fingerprint, get_revision, revision_integrity,
@@ -27,6 +28,15 @@ from agentic_company.skills_api import (
 
 BASE = "/api/workspaces/{wid}/registry/skill-packages"
 MAX_PACKAGES = 32
+PackageFormat = Literal["native", "agent_skills"]
+
+
+def _parse_package(raw, package_format, expected_sha256=None):
+    if package_format == "native":
+        return import_skill_archive(raw, expected_sha256=expected_sha256)
+    if package_format == "agent_skills":
+        return import_agent_skill(raw, expected_sha256=expected_sha256)
+    raise SkillArchiveError("Unknown quarantine format")
 
 
 def _sha(raw):
@@ -57,11 +67,13 @@ class ExportRequest(BaseModel):
     license: str = Field(min_length=1, max_length=120)
     provenance: str = Field(min_length=1, max_length=500)
     confirm_selected_content: Literal[True]
+    package_format: PackageFormat = "native"
 
 
 def _summary(row):
     return {"id": row.id, "workspace_id": row.workspace_id, "archive_sha256": row.archive_sha256,
             "manifest_sha256": row.manifest_sha256, "size_bytes": row.size_bytes,
+            "package_format": row.package_format,
             "created_at": row.created_at, "execution_authority": False}
 
 
@@ -81,7 +93,7 @@ def _package(session, wid, pid):
     if len(row.archive) != row.size_bytes or _sha(row.archive) != row.archive_sha256:
         raise HTTPException(409, "Quarantine archive integrity failed")
     try:
-        package = import_skill_archive(row.archive, expected_sha256=row.manifest_sha256)
+        package = _parse_package(row.archive, row.package_format, row.manifest_sha256)
     except SkillArchiveError:
         raise HTTPException(409, "Quarantine manifest integrity failed") from None
     return row, package
@@ -92,7 +104,8 @@ def _mapping(row, package, payload):
             or row.manifest_sha256 != payload.manifest_sha256):
         raise HTTPException(409, "Inspect the exact quarantined package")
     try:
-        instructions = dict(package.files)[SKILL].decode("utf-8")
+        instructions = (package.body if isinstance(package, AgentSkillPackage)
+                        else dict(package.files)[SKILL].decode("utf-8"))
         manifest = SkillManifest(slug=package.name, title=payload.title,
                                  description=payload.description, instructions=instructions,
                                  scope=payload.scope)
@@ -106,11 +119,11 @@ def _mapping(row, package, payload):
     return manifest
 
 
-def _store(factory, request, wid, request_id, expected_sha256, raw):
+def _store(factory, request, wid, request_id, expected_sha256, raw, package_format="native"):
     if _sha(raw) != expected_sha256:
         raise HTTPException(409, "Archive byte identity mismatch")
     try:
-        package = import_skill_archive(raw)
+        package = _parse_package(raw, package_format)
     except SkillArchiveError:
         raise HTTPException(422, "Unsupported or invalid Skill archive") from None
     with factory.begin() as session:
@@ -119,7 +132,8 @@ def _store(factory, request, wid, request_id, expected_sha256, raw):
             RegistrySkillPackageRow.workspace_id == wid, RegistrySkillPackageRow.request_id == request_id))
         if existing:
             if (existing.owner != actor or existing.archive_sha256 != expected_sha256
-                    or existing.manifest_sha256 != package.content_sha256 or existing.archive != raw):
+                    or existing.manifest_sha256 != package.content_sha256 or existing.archive != raw
+                    or existing.package_format != package_format):
                 raise HTTPException(409, "Package request identity changed")
             return _summary(existing)
         if session.scalar(select(RegistrySkillPackageRow.id).where(
@@ -132,7 +146,7 @@ def _store(factory, request, wid, request_id, expected_sha256, raw):
             raise HTTPException(409, "Workspace quarantine capacity reached")
         row = RegistrySkillPackageRow(workspace_id=wid, request_id=request_id, owner=actor,
             archive_sha256=expected_sha256, manifest_sha256=package.content_sha256,
-            size_bytes=len(raw), archive=raw)
+            size_bytes=len(raw), archive=raw, package_format=package_format)
         session.add(row)
         session.flush()
         return _summary(row)
@@ -140,7 +154,8 @@ def _store(factory, request, wid, request_id, expected_sha256, raw):
 
 def register_registry_skill_routes(app: FastAPI, factory):
     @app.post(BASE, status_code=201)
-    async def upload(wid: Identifier, request_id: Identifier, expected_sha256: Digest, request: Request):
+    async def upload(wid: Identifier, request_id: Identifier, expected_sha256: Digest, request: Request,
+                     package_format: PackageFormat = "native"):
         if (request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
                 not in {"application/zip", "application/octet-stream"}
                 or request.headers.get("content-encoding", "identity").lower() != "identity"):
@@ -154,7 +169,7 @@ def register_registry_skill_routes(app: FastAPI, factory):
             if len(chunk) > MAX_ARCHIVE - len(data):
                 raise HTTPException(413, "Archive exceeds quarantine limit")
             data.extend(chunk)
-        return await run_in_threadpool(_store, factory, request, wid, request_id, expected_sha256, bytes(data))
+        return await run_in_threadpool(_store, factory, request, wid, request_id, expected_sha256, bytes(data), package_format)
 
     @app.get(BASE)
     def list_packages(wid: Identifier, response: Response, after: Identifier | None = None):
@@ -180,6 +195,7 @@ def register_registry_skill_routes(app: FastAPI, factory):
             receipt = session.get(RegistrySkillImportRow, (wid, pid))
             return {**_summary(row), "name": package.name, "version": package.version,
                     "license": package.license, "provenance": package.provenance,
+                    "frontmatter": package.frontmatter if isinstance(package, AgentSkillPackage) else None,
                     "files": [{"path": name, "size_bytes": len(content), "sha256": _sha(content)}
                               for name, content in package.files],
                     "import": _receipt(receipt) if receipt else None, "trusted_signature": False}
@@ -201,6 +217,8 @@ def register_registry_skill_routes(app: FastAPI, factory):
                     "manifest_sha256": row.manifest_sha256, "native_manifest": manifest.model_dump(mode="json"),
                     "native_sha256": fingerprint(manifest),
                     "ignored_members": [name for name, _ in package.files if name != SKILL],
+                    "package_format": row.package_format,
+                    "frontmatter_grants_authority": False,
                     "runtime_activated": False}
 
     @app.post(BASE + "/{pid}/import", status_code=201)
@@ -248,12 +266,18 @@ def register_registry_skill_routes(app: FastAPI, factory):
                 raise HTTPException(409, "Exact Skill revision unavailable")
             manifest = SkillManifest.model_validate_json(row.manifest_json)
             try:
-                raw = export_skill_archive(name=row.slug, version=str(row.version), license=payload.license,
-                    provenance=payload.provenance, files={SKILL: manifest.instructions.encode("utf-8")})
-                package = import_skill_archive(raw)
+                if payload.package_format == "agent_skills":
+                    raw = export_agent_skill(name=row.slug, version=str(row.version), license=payload.license,
+                        provenance=payload.provenance, description=manifest.description,
+                        instructions=manifest.instructions, native_sha256=row.content_sha256)
+                else:
+                    raw = export_skill_archive(name=row.slug, version=str(row.version), license=payload.license,
+                        provenance=payload.provenance, files={SKILL: manifest.instructions.encode("utf-8")})
+                package = _parse_package(raw, payload.package_format)
             except (SkillArchiveError, UnicodeError):
-                raise HTTPException(422, "Skill cannot be exported in native package format") from None
+                raise HTTPException(422, "Skill cannot be exported in the selected package format") from None
             return Response(raw, media_type="application/octet-stream",
-                headers={"Content-Disposition": 'attachment; filename="native-skill.zip"',
+                headers={"Content-Disposition": ('attachment; filename="agent-skill.zip"' if payload.package_format == "agent_skills"
+                                                 else 'attachment; filename="native-skill.zip"'),
                          "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
                          "X-Skill-Archive-SHA256": _sha(raw), "X-Skill-Manifest-SHA256": package.content_sha256})

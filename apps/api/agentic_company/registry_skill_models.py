@@ -26,6 +26,7 @@ class RegistrySkillPackageRow(Base):
     manifest_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     archive: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    package_format: Mapped[str] = mapped_column(String(16), nullable=False, default="native", server_default="native")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
 
