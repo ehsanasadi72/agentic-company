@@ -13277,13 +13277,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "CTX-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m7-reviewed-conversation-compaction",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/88",
+      "commit": "0e1bdfee31ea7747c516334ee8a275a1804cb1f1",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial source: explicit per-turn owner-reviewed extractive compaction, exact source cutoff/hash and current constraints, immutable native selection (0133), unchanged recent/canonical history, rebuilt at native admission/dispatch and manifest, worker SELECT only and conversation UI. Model-generated summarizer, broader Project support and acceptance remain open."
     },
     "CTX-03": {
       "status": "in_progress",

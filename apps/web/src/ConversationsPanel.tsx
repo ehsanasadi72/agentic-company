@@ -9,6 +9,7 @@ const WorkbenchJobsPanel = lazy(() => import('./WorkbenchJobsPanel'));
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
+import ConversationCompaction from './ConversationCompaction';
 import { MemoryProposalFromReply } from './MemoryStudio';
 import { responseRequestStatus } from './conversationTurnStatus';
 import { manualTaskPath, newManualTaskPath, projectPath, workspacePath } from './routes';
@@ -909,7 +910,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
               (assistantDesk ? <AssistantQuote workspaceId={workspaceId} turn={turn} allowRepair={!item.repair_mission_id}
                 onNewConversation={awaitingWrite ? undefined : onOpenTaskAssistant}
                 onStarted={next=>setTurns(rows=>rows.map(row=>row.id===next.id ? next : row))}/> :
-              <StartTurnControl workspaceId={workspaceId} conversationId={selected.id} agentId={selected.agent_id} agentName={agents.find(item => item.id === selected.agent_id)?.name} project={selected} turn={turn} onStarted={next => setTurns(rows => rows.map(row => row.id === next.id ? next : row))}/>)}</> : !!selected.agent_id && !assistantDesk?.archived &&
+              <StartTurnControl workspaceId={workspaceId} conversationId={selected.id} agentId={selected.agent_id} agentName={agents.find(item => item.id === selected.agent_id)?.name} project={selected} turn={turn} messages={messages} onStarted={next => setTurns(rows => rows.map(row => row.id === next.id ? next : row))}/>)}</> : !!selected.agent_id && !assistantDesk?.archived &&
                         <ActionButton permission="edit" type="button" className="conversation-request-button" disabled={busy || turnLoading || !!turnCursor || pendingCreate || pendingMessage || (!!pendingTurn && pendingTurn !== item.id)} onClick={() => void requestResponse(item)}>{pendingTurn === item.id ? 'Retry same response request' : 'Prepare Agent response'}</ActionButton>}
         </article>;
             }) : <div className="conversation-no-messages"><span aria-hidden="true"><Icon name="chat"/></span><h3>{selected.agent_id ? 'Start with a message' : 'Start with a note'}</h3><p>{messageLoading ? 'Loading messages…' : selected.agent_id ? 'Write what you need help with. You can request a model response after the message is saved.' : 'Choose an Agent when you start a new chat to get replies.'}</p></div>}</div>
@@ -1117,13 +1118,14 @@ function ReadinessDetails({ workspaceId, conversationId }: {
     {open && <ConversationReadiness workspaceId={workspaceId} conversationId={conversationId}/>}
   </details>;
 }
-function StartTurnControl({ workspaceId, conversationId, agentId, agentName, project, turn, onStarted }: {
+function StartTurnControl({ workspaceId, conversationId, agentId, agentName, project, turn, messages, onStarted }: {
     workspaceId: string;
     conversationId: string;
     agentId: string | null;
     agentName?: string;
     project: Pick<Conversation, 'project_id' | 'checkout_id' | 'checkout_revision_sha'>;
     turn: ConversationTurn;
+    messages: ConversationMessage[];
     onStarted: (turn: ConversationTurn) => void;
 }) {
     const [open, setOpen] = useState(false);
@@ -1263,6 +1265,9 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
           </option>)}
         </select>
       </label>}
+      {!project.project_id&&!turn.run_id&&<ConversationCompaction workspaceId={workspaceId} conversationId={conversationId}
+        targetId={turn.message_id} messages={messages} recorded={readiness?.compaction_sha256} disabled={busy}
+        onRecorded={()=>{setReadiness(null);void refresh();}}/>}
       <RunReferencePicker workspaceId={workspaceId} conversationId={conversationId} projectScoped={!!project.project_id}
         onChange={setSelectedReferences} onPendingChange={setReferencesPending}/>
       {agentId && <label>{project.project_id ? 'Project read grant' : 'Workspace read grant'} <select value={toolGrantId} disabled={busy} onChange={event => {

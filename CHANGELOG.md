@@ -1,5 +1,7 @@
 # Changelog
 
+- M7: add explicit exact per-turn owner-reviewed extractive compaction (0133), immutable source/constraint selection, unchanged canonical/recent history, native admission/dispatch and context inspection, and response setup review. No automatic model summary or acceptance.
+
 - M7: preserve legacy visual evaluation and add immutable writing/research Skill suite, exact suite pins (0132), matched native Run configuration/bounds and required case comparison, with suite choice and rubric/results in the existing improvement UI. No automatic activation or acceptance.
 
 - M6: add exact path-specific MCP protected-resource metadata and 401 discovery through the web proxy; replace process-local MCP Apps sessions with short-lived hashed database sessions and narrow API-only privileges (0131). No new execution authority or acceptance.

@@ -180,9 +180,11 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                                                            owner, turn.message_id)
                         context_summary = {'history_state': 'available', 'context_sha256': transcript.sha256,
                                            'omitted_prior_replies': transcript.omitted_assistant_count}
+                        if transcript.compaction_sha256:
+                            context_summary["compaction_sha256"] = transcript.compaction_sha256
                     except (ChatTranscriptError, ConversationContextError) as error:
                         context_summary = {'history_state': 'unavailable'}
-                        if error.code == 'PRIOR_TURN_UNRESOLVED':
+                        if error.code == 'PRIOR_TURN_UNRESOLVED' or error.code.startswith("COMPACTION_"):
                             context_summary['history_blocker'] = error.code
                     if context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                         try:

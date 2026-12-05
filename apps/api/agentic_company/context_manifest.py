@@ -171,6 +171,7 @@ def admitted_context_manifest(session, workspace_id: str, turn, run, actor: str)
             "user_message_count": current.user_count,
             "assistant_message_count": current.assistant_count,
             "purpose": "conversation_history", "availability": "current",
+            **({"compaction_sha256": current.compaction_sha256} if current.compaction_sha256 else {}),
         })
         if current.omitted_assistant_count:
             result["exclusions"].append({"kind": "history", "availability": "excluded",
