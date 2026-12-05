@@ -359,7 +359,14 @@ class Deployment:
             self.compose("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + local_build_revision(self.root))
             if self.local_role_source is not None:
                 self.compose("up", "-d", "--wait", "db")
-                self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic", "upgrade", "head")
+                running = self.compose("ps", "--status", "running", "--services", capture=True).stdout.split()
+                if any(name != "db" for name in running):
+                    current = self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops",
+                                           "python", "-m", "agentic_company.deploy_check", "schema", check=False)
+                    if current.returncode != 0:
+                        raise ValueError("Stop the Local application services before upgrading the database schema")
+                else:
+                    self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic", "upgrade", "head")
                 self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops",
                              "python", "-m", "agentic_company.checkpoint_schema", "provision")
                 self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops")

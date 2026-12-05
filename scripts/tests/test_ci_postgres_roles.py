@@ -1,6 +1,7 @@
 """Role CI receipt and disposable target guards."""
 
 from pathlib import Path
+import json
 import sys
 
 import pytest
@@ -58,3 +59,12 @@ def test_remote_docker_context_cannot_create_fixture(monkeypatch):
     with pytest.raises(ValueError, match="local Unix"), roles.database():
         pytest.fail("A remote context cannot start tests")
     assert len(calls) == 1
+
+
+def test_dirty_checkout_cannot_publish_passing_evidence(tmp_path, monkeypatch):
+    results = iter(("a" * 40, "b" * 40, " M apps/api/changed.py"))
+    monkeypatch.setattr(roles, "command", lambda *args: next(results))
+    monkeypatch.setattr(roles, "database", lambda: pytest.fail("A dirty checkout cannot start a fixture"))
+    report = tmp_path / "receipt.json"
+    assert roles.run(report) == 1
+    assert json.loads(report.read_text())["blocked_step"] == "source_checkout"

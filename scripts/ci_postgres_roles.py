@@ -110,8 +110,11 @@ def test_receipt(path):
 def run(report):
     result = {"source_commit": command("git", "rev-parse", "HEAD"),
               "source_tree": command("git", "rev-parse", "HEAD^{tree}"), "status": "BLOCKED"}
-    step = "fixture_start"
+    step = "source_checkout"
     try:
+        if command("git", "status", "--porcelain", "--untracked-files=all"):
+            raise RuntimeError("The exact checkout must be clean")
+        step = "fixture_start"
         with tempfile.TemporaryDirectory(prefix="agentic-ci-roles-") as directory, database() as (owner, port):
             target = Path(directory)
             # Do not inherit provider, database, Docker host, or user application settings.

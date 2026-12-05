@@ -68,7 +68,7 @@ def fix_secret_permissions(directory: Path, names=SERVER_SECRET_NAMES) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("config", "ready", "permissions"))
+    parser.add_argument("action", choices=("config", "ready", "schema", "permissions"))
     args = parser.parse_args()
     try:
         if args.action == "permissions":
@@ -78,6 +78,8 @@ def main() -> int:
                                        ("api_url", "model_url", "executor_url", "git_url", "qa_url", "snapshot_url",
                                         "dispatcher_url", "task_coordinator_url", "task_delivery_url", "interactions_url",
                                         "planner_url", "advisory_url", "patch_model_url"))
+        elif args.action == "schema":
+            check_database()
         else:
             check_configuration()
             if args.action == "ready":

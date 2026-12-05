@@ -303,7 +303,8 @@ def test_local_role_overlay_removes_shared_credentials_and_is_opt_in(tmp_path, m
         deploy.Deployment("local", env, ROOT)
 
 
-def test_local_role_up_provisions_before_starting_applications(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("running", "current"), [("db", True), ("db\napi", True), ("db\napi", False)])
+def test_local_role_up_provisions_before_starting_applications(tmp_path, monkeypatch, running, current):
     source = tmp_path / "source"
     source.mkdir(mode=0o700)
     for name, role in deploy.DB_ROLE_FILES.items():
@@ -319,12 +320,28 @@ def test_local_role_up_provisions_before_starting_applications(tmp_path, monkeyp
     calls = []
     monkeypatch.setattr(instance, "basic_checks", lambda: None)
     monkeypatch.setattr(deploy, "local_build_revision", lambda root: "a" * 40)
-    monkeypatch.setattr(instance, "compose", lambda *args: calls.append(args))
-    instance.up()
-    assert calls == [
+    def compose(*args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(stdout=running, returncode=0 if current else 255)
+    monkeypatch.setattr(instance, "compose", compose)
+    steps = [
         ("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + "a" * 40),
         ("up", "-d", "--wait", "db"),
-        ("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic", "upgrade", "head"),
+        ("ps", "--status", "running", "--services"),
+    ]
+    alembic = ("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic")
+    if running == "db":
+        steps.append(alembic + ("upgrade", "head"))
+    else:
+        steps.append(("run", "--rm", "--no-deps", "-T", "db-role-ops", "python", "-m",
+                      "agentic_company.deploy_check", "schema"))
+    if not current:
+        with pytest.raises(ValueError, match="Stop the Local application services"):
+            instance.up()
+        assert calls == steps
+        return
+    instance.up()
+    assert calls == steps + [
         ("run", "--rm", "--no-deps", "-T", "db-role-ops", "python", "-m",
          "agentic_company.checkpoint_schema", "provision"),
         ("run", "--rm", "--no-deps", "-T", "db-role-ops"),
