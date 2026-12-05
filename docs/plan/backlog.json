@@ -8032,19 +8032,22 @@
       ],
       "write_paths": [
         ".github/workflows/ci.yml",
-        "apps/api/tests/test_db_roles_postgres.py"
-      ],
-      "new_paths": [
+        "apps/api/tests/test_db_roles_postgres.py",
         "scripts/ci_postgres_roles.py",
-        "scripts/tests/test_ci_postgres_roles.py"
+        "scripts/tests/test_ci_postgres_roles.py",
+        "docs/plan/VALIDATION.md",
+        "CHANGELOG.md"
       ],
+      "new_paths": [],
       "lock_keys": [
         "ci",
         "file:.github/workflows/ci.yml",
         "file:apps/api/tests/test_db_roles_postgres.py",
         "file:scripts/ci_postgres_roles.py",
         "file:scripts/tests/test_ci_postgres_roles.py",
-        "postgres-role-fixture"
+        "postgres-role-fixture",
+        "file:docs/plan/VALIDATION.md",
+        "file:CHANGELOG.md"
       ],
       "steps": [
         "Provision a disposable database through the existing migration/checkpoint/grant path.",

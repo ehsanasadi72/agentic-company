@@ -689,11 +689,14 @@ None.
 
 - `.github/workflows/ci.yml`
 - `apps/api/tests/test_db_roles_postgres.py`
+- `scripts/ci_postgres_roles.py`
+- `scripts/tests/test_ci_postgres_roles.py`
+- `docs/plan/VALIDATION.md`
+- `CHANGELOG.md`
 
 #### Proposed new paths
 
-- `scripts/ci_postgres_roles.py` (proposed)
-- `scripts/tests/test_ci_postgres_roles.py` (proposed)
+None.
 
 #### Exclusive lock keys
 
@@ -703,6 +706,8 @@ None.
 - `file:scripts/ci_postgres_roles.py`
 - `file:scripts/tests/test_ci_postgres_roles.py`
 - `postgres-role-fixture`
+- `file:docs/plan/VALIDATION.md`
+- `file:CHANGELOG.md`
 
 #### Implementation steps
 
