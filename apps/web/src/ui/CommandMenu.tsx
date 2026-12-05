@@ -19,6 +19,7 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
     const access = useAccess();
     const dialog = useRef<HTMLDialogElement>(null);
     const input = useRef<HTMLInputElement>(null);
+    const opener = useRef<HTMLElement | null>(null);
     const [query, setQuery] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
     const pages = access ? workspaceSections.filter(section => {
@@ -70,6 +71,8 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
         const element = dialog.current;
         if (!element) return;
         if (open && !element.open) {
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
             setQuery('');
             setActiveIndex(0);
             element.showModal();
@@ -84,9 +87,14 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
     return <dialog ref={dialog} className="workspace-command-dialog" id="workspace-command-dialog"
         aria-labelledby="workspace-command-title"
         onCancel={event => {event.preventDefault(); onOpenChange(false);}}
-        onClose={() => window.requestAnimationFrame(() => {
-            if (!dialog.current?.open) triggerRef.current?.focus();
-        })}>
+        onClose={() => {
+            const previous = opener.current;
+            window.requestAnimationFrame(() => {
+                if (dialog.current?.open) return;
+                if (previous?.isConnected && previous.getClientRects().length) previous.focus();
+                else triggerRef.current?.focus();
+            });
+        }}>
         <div className="workspace-command-content">
             <header>
                 <p className="eyebrow">WORKSPACE COMMAND</p>
