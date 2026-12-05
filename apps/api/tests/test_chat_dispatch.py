@@ -12,6 +12,7 @@ from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, M
 from agentic_company.main import create_app
 from agentic_company.model_capacity import latest_capacity
 from agentic_company.oidc import SecuritySettings
+from agentic_company.native_decisions import NATIVE_DECISION_SYSTEM_PROMPT
 from agentic_company.provider_egress import ProviderEgressError
 from test_model_connections import body as connection_body, master_key  # noqa: F401
 from test_model_run_results import prepared_turn, price
@@ -19,22 +20,31 @@ from test_model_runs import setup
 from test_security import grant, secured, signing_key  # noqa: F401
 
 
+CONTEXT_TOKENS = 2048
+OUTPUT_TOKENS = 10
+RESERVATION = CONTEXT_TOKENS + OUTPUT_TOKENS
+CONTRACT_MESSAGE = {"role": "system", "content": NATIVE_DECISION_SYSTEM_PROMPT}
+
+
 def configured_run(tmp_path, master_key):
     url = f"sqlite:///{tmp_path / 'dispatch.db'}"
     client = TestClient(create_app(url))
     client.__enter__()
-    wid, agent, _, provider, model = setup(client)
+    wid, agent, connections, provider, model = setup(client)
+    assert client.put(connections + "/budget-policy/current", json={
+        "expected_version": 1, "limit_microusd": 10000,
+    }).is_success
     price(client, wid, provider, model, 0, 1_000_000)
     capacity = client.put(f"/api/workspaces/{wid}/model-connections/{provider['id']}/models/{model['id']}/capacity",
         json={"expected_revision": 0, "expected_connection_version": 1,
-              "expected_model_version": 1, "context_tokens": 20,
-              "output_tokens": 10, "source_kind": "operator_contract"})
+              "expected_model_version": 1, "context_tokens": CONTEXT_TOKENS,
+              "output_tokens": OUTPUT_TOKENS, "source_kind": "operator_contract"})
     assert capacity.status_code == 200, capacity.text
     conv, turns, turn, _ = prepared_turn(client, wid, agent)
     engine, factory = make_session_factory(url)
     with factory.begin() as session:
         run_id = prepare_linked_chat_run(session, SecuritySettings(), "local-operator",
-            wid, conv["id"], turn["id"], 20, 10,
+            wid, conv["id"], turn["id"], CONTEXT_TOKENS, OUTPUT_TOKENS,
             latest_capacity(session, wid, model["id"]).id)[0].id
     return client, engine, factory, wid, model, turns, turn, run_id
 
@@ -54,9 +64,13 @@ def test_dispatch_commits_claim_then_stores_answer_once(tmp_path, master_key):
         with factory() as session:
             assert session.get(ModelRunRow, run_id).state == "dispatching"
             assert session.get(ModelRunCallRow, (run_id, 1)).state == "started"
-        assert client.post(f'{turns}/{turn["id"]}/run/cancel').status_code == 409
+        stop_path = f'{turns}/{turn["id"]}/run'
+        assert client.post(stop_path + '/cancel').status_code == 200
+        pending = client.get(stop_path).json()
+        assert pending["state"] == "dispatching" and pending["stop_requested"]
+        assert not pending["can_cancel"] and not pending["can_pause"]
         assert base_url == "https://models.example/v1" and api_key == "test-secret-123"
-        assert payload["messages"] == [{"role": "user", "content": "Explain this briefly"}]
+        assert payload["messages"] == [CONTRACT_MESSAGE, {"role": "user", "content": "Explain this briefly"}]
         assert payload["max_completion_tokens"] == 10 and payload["reasoning_effort"] == "medium"
         assert timeout_seconds == 60
         sends.append(1)
@@ -98,13 +112,16 @@ def test_owner_can_cancel_after_claim_before_send(tmp_path, master_key, monkeypa
             assert client.get(base).json()["can_cancel"]
             stopped = client.post(base + "/cancel")
             assert stopped.status_code == 200
-            assert stopped.json()["blocked_reason"] == "RUN_CANCELLED"
+            waiting = client.get(base).json()
+            assert waiting["state"] == "dispatching" and waiting["stop_requested"]
 
     monkeypatch.setattr(chat_dispatch, "claim_linked_chat_dispatch", claim)
     event.listen(factory, "after_commit", cancel)
     try:
-        dispatch_reserved_chat_run(factory, SecuritySettings(), wid, run_id,
+        outcome = dispatch_reserved_chat_run(factory, SecuritySettings(), wid, run_id,
             send=lambda *_args, **_kwargs: pytest.fail("Cancelled run must never reach transport"))
+        assert (outcome.state, outcome.reason) == ("blocked", "RUN_CANCELLED")
+        assert client.get(f'{turns}/{turn["id"]}/run').json()["blocked_reason"] == "RUN_CANCELLED"
         with factory() as session:
             assert session.get(ModelRunRow, run_id).state == "cancelled"
             assert session.get(ModelRunCallRow, (run_id, 1)) is None
@@ -124,12 +141,15 @@ def test_membership_change_after_claim_blocks_plain_chat(secured, master_key, mo
     factory = app.state.security.factory
     admin = "Bearer " + token()
     client.headers["Authorization"] = admin
-    wid, agent, _, provider, model = setup(client)
+    wid, agent, connections, provider, model = setup(client)
+    assert client.put(connections + "/budget-policy/current", json={
+        "expected_version": 1, "limit_microusd": 10000,
+    }).is_success
     price(client, wid, provider, model, 0, 1_000_000)
     capacity = client.put(f"/api/workspaces/{wid}/model-connections/{provider['id']}/models/{model['id']}/capacity",
         json={"expected_revision": 0, "expected_connection_version": 1,
-              "expected_model_version": 1, "context_tokens": 20,
-              "output_tokens": 10, "source_kind": "operator_contract"})
+              "expected_model_version": 1, "context_tokens": CONTEXT_TOKENS,
+              "output_tokens": OUTPUT_TOKENS, "source_kind": "operator_contract"})
     assert capacity.status_code == 200, capacity.text
     principal = grant(client, token, wid, "writer", "editor")
     client.headers["Authorization"] = "Bearer " + token("writer")
@@ -137,7 +157,7 @@ def test_membership_change_after_claim_blocks_plain_chat(secured, master_key, mo
     client.headers["Authorization"] = admin
     with factory.begin() as session:
         run_id = prepare_linked_chat_run(session, settings, principal, wid, conv["id"],
-            turn["id"], 20, 10, latest_capacity(session, wid, model["id"]).id)[0].id
+            turn["id"], CONTEXT_TOKENS, OUTPUT_TOKENS, latest_capacity(session, wid, model["id"]).id)[0].id
     original = chat_dispatch.claim_linked_chat_dispatch
     changes = []
     sends = []
@@ -234,7 +254,7 @@ def test_bad_usage_is_unknown_and_never_replayed(tmp_path, master_key):
 
     def send(*args, **kwargs):
         sends.append(1)
-        return result(model["model_id"], input_tokens=21)
+        return result(model["model_id"], input_tokens=CONTEXT_TOKENS + 1)
 
     try:
         outcome = dispatch_reserved_chat_run(factory, SecuritySettings(), wid, run_id, send=send)
@@ -243,7 +263,7 @@ def test_bad_usage_is_unknown_and_never_replayed(tmp_path, master_key):
         assert len(sends) == 1
         with factory() as session:
             assert session.get(ModelRunRow, run_id).state == "unknown"
-            assert session.get(ModelBudgetRow, wid).reserved_microusd == 30
+            assert session.get(ModelBudgetRow, wid).reserved_microusd == RESERVATION
             assert session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).one().state == "reserved"
             assert session.get(ConversationTurnRow, turn["id"]).response_text is None
         saved_turn = client.get(turns).json()["items"][0]
@@ -312,7 +332,7 @@ def test_possible_send_failure_keeps_reservation(tmp_path, master_key):
         assert outcome.state == "unknown" and outcome.reason == "PROVIDER_TIMEOUT"
         with factory() as session:
             assert session.get(ModelRunRow, run_id).state == "unknown"
-            assert session.get(ModelBudgetRow, wid).reserved_microusd == 30
+            assert session.get(ModelBudgetRow, wid).reserved_microusd == RESERVATION
     finally:
         engine.dispose()
         client.__exit__(None, None, None)
@@ -330,11 +350,12 @@ def test_second_turn_receives_only_settled_first_answer(tmp_path, master_key):
         turn = client.post(turns, json={"request_id": str(uuid4()), "message_id": message["id"]}).json()
         with factory.begin() as session:
             second_id = prepare_linked_chat_run(session, SecuritySettings(), "local-operator",
-                wid, turn["conversation_id"], turn["id"], 20, 10,
+                wid, turn["conversation_id"], turn["id"], CONTEXT_TOKENS, OUTPUT_TOKENS,
                 latest_capacity(session, wid, model["id"]).id)[0].id
 
         def second_send(base_url, api_key, payload, *, timeout_seconds):
             assert payload["messages"] == [
+                CONTRACT_MESSAGE,
                 {"role": "user", "content": "Explain this briefly"},
                 {"role": "assistant", "content": "A recorded answer"},
                 {"role": "user", "content": "And why?"}]

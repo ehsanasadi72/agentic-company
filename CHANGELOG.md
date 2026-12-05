@@ -9,6 +9,7 @@
 - Bind Assistant readiness to the saved turn and exercise the real Local journey through an API restart.
 - Pin historical migration fixtures to their schema boundary. Record the [isolated integration results](docs/acceptance/m9-integration-evidence.md).
 - Add an isolated CI job for the complete PostgreSQL process-role suite with sanitized source, schema and case evidence.
+- Preserve exact queued Run replays and cancellation before provider dispatch. Scope displayed stop controls to the current editor.
 
 ## M9 — Release preparation and final Codex handoff (PR #95)
 

@@ -191,9 +191,9 @@ def test_escalation_and_report_require_relation_and_do_not_grant_authority(tmp_p
         close(client, engine)
 
 
-def test_parent_advisory_review_cannot_bypass_accepted_child(tmp_path, monkeypatch):
-    from agentic_company.db import MissionTaskRow
-    from agentic_company import mission_tasks
+def test_parent_advisory_review_cannot_bypass_accepted_child(tmp_path):
+    from agentic_company.collaboration_worker import process_one as run_adviser
+    from agentic_company.mission_task_worker import process_one as reconcile_advice
 
     client, engine, factory, wid, mid, url, org = setup(tmp_path)
     try:
@@ -209,14 +209,23 @@ def test_parent_advisory_review_cannot_bypass_accepted_child(tmp_path, monkeypat
         reply(client, org, collaboration_id, specialist)
         assert reconcile_interaction(factory)
 
-        with factory.begin() as session:
-            row = session.get(MissionTaskRow, parent["id"])
-            row.state = "review_ready"
-            row.evidence_kind = "consultation"
-            row.evidence_ref_id = collaboration_id
-            row.evidence_sha256 = "a" * 64
-        monkeypatch.setattr(mission_tasks, "advisory_proof", lambda session, request: "a" * 64)
-        current = client.get(url + "/" + parent["id"]).json()
+        reviewer = agent(client, org, "Parent adviser")
+        task_url = url + "/" + parent["id"]
+        current = client.get(task_url).json()
+        consultation = client.post(task_url + "/consult", json={
+            "expected_version": current["version"],
+            "request_key": "parent-review-advice",
+            "to_agent_id": reviewer,
+            "purpose": "Review the parent's advisory work",
+            "expected_result": "Record an independent recommendation for the parent",
+        })
+        assert consultation.status_code == 202, consultation.text
+        assert run_adviser(factory, str(engine.url), adviser=lambda *_: {
+            "answer": "The parent can prepare a review. The delegated child still needs independent review.",
+        })
+        assert reconcile_advice(factory)
+        current = client.get(task_url).json()
+        assert current["state"] == "review_ready"
         blocked = client.post(url + "/" + parent["id"] + "/review", json={
             "expected_version": current["version"],
             "decision": "accepted",

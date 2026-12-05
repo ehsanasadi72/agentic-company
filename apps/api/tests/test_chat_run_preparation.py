@@ -95,7 +95,8 @@ def test_chat_context_hash_migration_refuses_downgrade_with_prepared_run(tmp_pat
         with sqlite3.connect(database) as source, sqlite3.connect(copy) as target:
             source.backup(target)
         assert_legacy_and_current_downgrade_guards(
-            config, 'model_run_state_events', 'knowledge_sources', 'Run events')
+            config, 'model_run_state_events', 'knowledge_sources', 'Run events',
+            current_reason='Refusing to discard recorded configuration provenance')
         engine.dispose()
         copy_url = f"sqlite:///{copy}"
         monkeypatch.setenv("DATABASE_URL", copy_url)
@@ -103,7 +104,8 @@ def test_chat_context_hash_migration_refuses_downgrade_with_prepared_run(tmp_pat
         with copy_factory.begin() as session:
             session.query(ModelRunStateEventRow).delete()
         assert_legacy_and_current_downgrade_guards(
-            config, 'chat_run_context', 'knowledge_sources', 'chat run context hashes')
+            config, 'chat_run_context', 'knowledge_sources', 'chat run context hashes',
+            current_reason='Refusing to discard recorded configuration provenance')
         with copy_factory() as session:
             assert session.get(ModelRunRow, run_id).context_sha256
         copy_engine.dispose()

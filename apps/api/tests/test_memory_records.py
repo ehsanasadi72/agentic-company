@@ -12,7 +12,7 @@ from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import MemoryRevisionRow, make_session_factory
 from agentic_company.main import create_app
 from test_chat_dispatch import result
-from test_chat_execution_path import configure, start_body
+from test_chat_execution_path import configure_dispatch, start_body
 from test_model_connections import master_key  # noqa: F401
 from test_model_run_results import prepared_turn
 from test_model_runs import setup
@@ -90,7 +90,7 @@ def test_reply_sourced_memory_stays_marked_as_model_suggestion(tmp_path, master_
     url = f"sqlite:///{tmp_path / 'source.db'}"
     with TestClient(create_app(url)) as client:
         wid, agent, _, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         conv, turns, turn, _ = prepared_turn(client, wid, agent)
         base = f"/api/workspaces/{wid}/memory"
         payload = memory("A proposed fact", source_turn_id=turn["id"])

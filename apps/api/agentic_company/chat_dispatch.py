@@ -97,6 +97,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             session.refresh(run, with_for_update=True)
             if run.state != "dispatching" or current.sha256 != run.context_sha256:
                 raise ModelRunError("CHAT_CONTEXT_CHANGED")
+            if run.stop_requested:
+                raise ModelRunError(run.stop_reason or "RUN_CANCELLED")
             from agentic_company.routine_admission import require_routine_run_current
             require_routine_run_current(session, settings, run, turn, conversation)
             actor, conversation_id, message_id = conversation.owner_principal_id, conversation.id, turn.message_id

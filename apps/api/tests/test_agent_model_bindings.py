@@ -68,5 +68,6 @@ def test_binding_downgrade_refuses_to_discard_selection(tmp_path, monkeypatch, m
         path = f'/api/workspaces/{wid}/model-connections/agent-bindings/{agent}'
         assert client.put(path, json={'expected_version': 0, 'model_id': None}).status_code == 200
         assert_legacy_and_current_downgrade_guards(
-            config, 'agent_model_bindings', 'model_profiles', 'agent model bindings')
+            config, 'agent_model_bindings', 'model_profiles', 'agent model bindings',
+            current_reason='Cannot discard recorded immutable Agent profile history')
         assert client.get(path).json()['version'] == 1

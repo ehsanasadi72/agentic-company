@@ -226,7 +226,9 @@ def test_stale_memory_replies_and_their_descendants_are_not_resent(tmp_path, mas
             assert refreshed["context_sha256"] != original_context["context_sha256"]
             queue(third)
             assert worker.run_once()
-            assert len(sent) == 3 and all(item["role"] == "user" for item in sent[2])
+            assert len(sent) == 3
+            assert sent[2][0]["role"] == "system"
+            assert all(item["role"] == "user" for item in sent[2][1:])
             _, fourth, _ = add_message_turn(client, wid, conv["id"], "What should I do next?")
             queue(fourth)
             assert worker.run_once()
@@ -386,7 +388,8 @@ def test_reference_migration_preserves_existing_runs_and_guards_downgrade(tmp_pa
         with sqlite3.connect(database) as source, sqlite3.connect(copy) as target:
             source.backup(target)
         assert_legacy_and_current_downgrade_guards(
-            config, 'model_run_state_events', 'knowledge_chunks_v1', 'Run events')
+            config, 'model_run_state_events', 'knowledge_chunks_v1', 'Run events',
+            current_reason='Refusing to discard recorded configuration provenance')
         copy_url = f"sqlite:///{copy}"
         monkeypatch.setenv("DATABASE_URL", copy_url)
         scoped_engine, factory = make_session_factory(copy_url)
@@ -394,5 +397,6 @@ def test_reference_migration_preserves_existing_runs_and_guards_downgrade(tmp_pa
             session.query(ModelRunStateEventRow).delete()
         scoped_engine.dispose()
         assert_legacy_and_current_downgrade_guards(
-            config, 'run_pinned_references', 'knowledge_chunks_v1', 'pin selected references')
+            config, 'run_pinned_references', 'knowledge_chunks_v1', 'pin selected references',
+            current_reason='Refusing to discard recorded configuration provenance')
     create_engine(url).dispose()

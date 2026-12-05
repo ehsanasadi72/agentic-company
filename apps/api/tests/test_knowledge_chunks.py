@@ -70,7 +70,7 @@ def test_candidate_limit_fails_without_partial_hits(tmp_path, monkeypatch):
         base = f"/api/workspaces/{wid}/knowledge/sources"
         for _ in range(2):
             assert client.post(base, json=source(content="common phrase")).status_code == 201
-        assert client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "common"}).status_code == 503
+        assert client.get(f"/api/workspaces/{wid}/knowledge/search", params={"q": "common", "limit": 1}).status_code == 503
 
 
 def test_migration_backfills_existing_source_and_keeps_original_revision(tmp_path, monkeypatch):

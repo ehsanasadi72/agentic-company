@@ -10,7 +10,7 @@ from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import MissionTaskRow, make_session_factory
 from agentic_company.main import create_app
 from test_chat_dispatch import result
-from test_chat_execution_path import configure, start_body
+from test_chat_execution_path import configure, configure_dispatch, start_body
 from test_model_connections import master_key  # noqa: F401
 from test_model_run_results import prepared_turn
 from test_model_runs import setup
@@ -28,7 +28,7 @@ def test_only_settled_owned_reply_can_create_idempotent_sourced_task(tmp_path, m
     url = f"sqlite:///{tmp_path / 'task-origin.db'}"
     with TestClient(create_app(url)) as client:
         wid, agent, _, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         conv, turns, turn, _ = prepared_turn(client, wid, agent)
         route = f"{turns}/{turn['id']}/task"
         body = task_body()

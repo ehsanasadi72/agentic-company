@@ -62,7 +62,7 @@ def runner_setup(tmp_path, master_key):
                 text = json.dumps({"state": "answered", "answer": marker.group(), "citations": [1]})
             elif len(sends) == 2:
                 # Only the persisted assistant answer contains the marker here.
-                assert [item["role"] for item in payload["messages"]] == ["user", "assistant", "user"]
+                assert [item["role"] for item in payload["messages"]] == ["system", "user", "assistant", "user"]
                 assert marker.group() not in payload["messages"][-1]["content"]
                 text = marker.group()
             else:

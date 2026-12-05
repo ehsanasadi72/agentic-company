@@ -105,7 +105,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     resume_parent = None
     resume_checkpoint_sha256 = None
     request_key = turn.request_key
-    if previous is not None:
+    already_queued = previous is not None and previous.id == turn.run_id and previous.state == turn.state == "queued"
+    if previous is not None and not already_queued:
         if (previous.state != "paused" or turn.run_id != previous.id or
                 turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED"):
             raise ModelRunError("REQUEST_ALREADY_SETTLED")
@@ -144,14 +145,21 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                      previous.attachment_manifest_sha256 != attachment_manifest_sha256 or
                      previous.capacity_revision_id != capacity_revision_id or
                      previous.tool_grant_id != tool_grant_id or
-                     (previous.prompt_skill_pins_json != skills.pin if resume_parent else
-                      previous.prompt_skill_pins_json is not None and previous.prompt_skill_pins_json != skills.pin)):
+                     previous.prompt_skill_pins_json != (
+                         skills.pin if skills.revisions or skill_scope == "planning" else None)):
         raise ModelRunError("RESUME_REVIEW_REQUIRED" if resume_parent else "REQUEST_CONFLICT")
     run = prepare_priced_model_run(session, workspace_id, request_key,
         conversation.agent_id, input_token_upper_bound, output_token_upper_bound,
         steps=call_limit,
         project_binding=(scope.conversation_id, member.version) if scope else None,
         selection_preset=selection_preset)
+    if already_queued:
+        pin_selected_references(session, run, workspace_id, actor_principal_id, selected_references,
+                                transcript, input_token_upper_bound, is_new_run=False,
+                                project_id=scope.project_id if scope else None)
+        link_queued_run(session, settings, actor_principal_id, workspace_id,
+                        conversation_id, turn_id, run.id)
+        return run, transcript
     if conversation.test_agent_version is not None and json.loads(run.config_snapshot_json).get("agent_version") != conversation.test_agent_version:
         raise ModelRunError("AGENT_TEST_SCOPE_CHANGED")
     run.capacity_revision_id = capacity_revision_id

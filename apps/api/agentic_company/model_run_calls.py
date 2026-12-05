@@ -20,6 +20,10 @@ MAX_MODEL_CALLS = 4
 class ModelCallError(ValueError):
     """The send or receipt does not match the committed Run."""
 
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
 
 def call_rows(session, run):
     return list(session.scalars(select(ModelRunCallRow).where(

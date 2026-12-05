@@ -15,7 +15,7 @@ from agentic_company.main import create_app
 from agentic_company.mission_delivery import record_plan_approval
 from agentic_company.oidc import SecuritySettings
 from test_chat_dispatch import result
-from test_chat_execution_path import configure, start_body
+from test_chat_execution_path import configure, configure_dispatch, start_body
 from test_managed_artifacts import CLIPBOARD_PNG, upload
 from test_model_connections import master_key  # noqa: F401
 from test_model_runs import setup
@@ -84,7 +84,7 @@ def test_assistant_saves_one_authorized_task_and_reuses_the_open_task(tmp_path, 
     url = f"sqlite:///{tmp_path / 'assistant-task.db'}"
     with TestClient(create_app(url)) as client:
         wid, _, _, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         base = f"/api/workspaces/{wid}"
         request_url = base + "/assistant/requests"
         proposal = {"kind": "create_task", "title": "Check checkout",
@@ -132,7 +132,7 @@ def test_intake_routes_intent_and_persists_approved_effects(tmp_path, master_key
     url = f"sqlite:///{tmp_path / 'assistant.db'}"
     with TestClient(create_app(url)) as client:
         wid, agent, _, provider, model = setup(client, image_input_enabled=True, response_model_id="example-reported")
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         base = f"/api/workspaces/{wid}"
         specialist = client.post(base + "/organization/agents",
                                  json={"name":"Catalog specialist","role":"Catalog review"}).json()
@@ -355,7 +355,7 @@ def test_automatic_repair_at_settlement(tmp_path, master_key, case, monkeypatch)
     url = f"sqlite:///{tmp_path / 'auto-repair.db'}"
     with TestClient(create_app(url)) as client:
         wid, _, _, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         base = f"/api/workspaces/{wid}"
         project = client.post(base + "/projects", json={
             "request_id":str(uuid4()), "name":"Storefront", "description":"Repair fixture"}).json()
