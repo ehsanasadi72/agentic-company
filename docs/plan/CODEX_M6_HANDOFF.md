@@ -25,3 +25,7 @@ Run the repository's existing exact-candidate plan/docs checks, API unit and sco
 ### Follow-up #82
 
 Check migration 0128 and all API-only immutable table restrictions. Exercise reviewed exact OpenAPI import with native grant provenance and legacy grant compatibility, real approved read through existing Run/receipt path, current URL denial, exact request collision, signed CloudEvents ingress with atomic outbox insertion, configured consumer isolation and digest-bound operator acknowledgment. Verify rollback and no external effect or automatic delivery. Check reviewed routine/legacy registry reference projection. Real external event delivery and M6 acceptance remain open.
+
+### Follow-up #86
+
+Validate path-specific RFC 9728 metadata via deployed proxy, 401 challenge, origin/header spoofing, local/disabled profile denial, non-enumeration, unchanged service audience/scope/expiry and exact grant restrictions with a real IdP/client. Migration 0131: shared API-only session rows; test cross-replica initialize/read/delete, expiry and capacity concurrency, wrong reviewer/browser/proposal/deployment identity, changed app/protocol digest, no raw session token at rest, restricted SQL grants and legacy process-local session invalidation. Do not treat metadata or persisted sessions as live OAuth/host conformance.

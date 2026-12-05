@@ -368,7 +368,7 @@
       "commit": "abb07bd4b154eedbce3348eee5b683d2a8731f07",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: native pinned 2025-11-25 stateless JSON-RPC endpoint over existing OIDC service grants; exact workspace/task tool, resource and prompt, current scope and grant revalidation, redacted audit. Automatic OAuth protected-resource discovery, stateful inbound lifecycle, broader capability coverage and real client/IdP conformance remain open. No Codex acceptance evidence."
+      "notes": "Partial source: native pinned 2025-11-25 stateless JSON-RPC endpoint over existing OIDC service grants; exact workspace/task tool, resource and prompt, current scope and grant revalidation, redacted audit. Automatic OAuth protected-resource discovery, stateful inbound lifecycle, broader capability coverage and real client/IdP conformance remain open. No Codex acceptance evidence. PR #86 adds path-specific RFC 9728 resource metadata, exact 401 challenge and web proxy support. Existing service-only grant/audience restrictions unchanged; real client/IdP conformance remains open. No new acceptance."
     },
     "E-MCP-01": {
       "status": "in_progress",
@@ -485,7 +485,7 @@
       "commit": "16f44d50946901f9f80393d19dff1e2427f4b534",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: optional MCP Apps 2026-01-26 reviewed static HTML UI resource with CSP and short-lived exact authenticated proposal/reviewer-bound negotiated sessions; first-party opaque sandbox iframe and allowlisted exact prepare-only bridge. Separate native confirmation, no approval/dispatch via App. Multi-replica session lifecycle, additional hosts and real interoperability/browser evidence remain open. No Codex acceptance evidence."
+      "notes": "Partial source: optional MCP Apps 2026-01-26 reviewed static HTML UI resource with CSP and short-lived exact authenticated proposal/reviewer-bound negotiated sessions; first-party opaque sandbox iframe and allowlisted exact prepare-only bridge. Separate native confirmation, no approval/dispatch via App. Multi-replica session lifecycle, additional hosts and real interoperability/browser evidence remain open. No Codex acceptance evidence. PR #86 replaces process-local sessions with API-only short-lived hashed shared transport sessions (0131), scoped to exact reviewer/proposal/deployment and app identity. Live multi-replica/host conformance remains open. No new acceptance."
     },
     "E-CI-01": {
       "status": "in_progress",

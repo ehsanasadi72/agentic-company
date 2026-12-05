@@ -42,7 +42,7 @@ def register_protocol_studio_routes(app, factory):
             } for row in rows[:50]]
         profiles = [
             ("MCP client", PROTOCOL, "bounded_json_read", "explicit_endpoint_and_read_grant"),
-            ("MCP server", PROTOCOL, "exact_native_service_read", "service_audience_required"),
+            ("MCP server", PROTOCOL, "exact_native_service_read_with_oauth_discovery", "service_audience_required"),
             ("Virtual MCP", PROTOCOL, "filtered_native_read", "operator_binding_and_service_grant"),
             ("MCP staged proposal", PROTOCOL, "proposal_only", "current_human_project_authority"),
             ("AG-UI", "STATE_SNAPSHOT", "read_only_sse_observer", "current_private_run_access"),
@@ -52,7 +52,7 @@ def register_protocol_studio_routes(app, factory):
             ("A2A peer", "0.3.0", "quarantined_status_observation", "operator_peer_and_distinct_service_audience"),
             ("ACP", "1", "scoped_stdio_proposal", "human_oidc_exact_task_contract_and_checkout"),
             ("A2UI", "v0.9.1", "fixed_staging_review_surface", "current_independent_native_review"),
-            ("MCP Apps", "2026-01-26", "sandboxed_staging_review_app", "human_oidc_current_review_and_mime_session"),
+            ("MCP Apps", "2026-01-26", "sandboxed_staging_review_app_shared_session", "human_oidc_current_review_and_mime_session"),
         ]
         return {"workspace_id": workspace_id, "service_audience_configured": service_enabled,
                 "profiles": [{"protocol": name, "version": version, "source_profile": profile,

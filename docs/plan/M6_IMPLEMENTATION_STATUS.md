@@ -12,7 +12,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-REG-02 | Partial: persistent bounded native quarantine, exact reviewed import and native export | General upstream Agent Skills frontmatter compatibility, operator retention, broader assets/UI. |
 | E-REG-03 | Partial: exact dependency lock, impact preview and native reviewed candidate installation CAS | Runtime activation, broader registry kinds and optional upstream MCP metadata. |
 | E-MCP-01 | Partial: stateless and explicitly approved one-use JSON sessions | SSE, broader transport/credential matrix and conformance. |
-| E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint | OAuth metadata, broader capability and real client/IdP evidence. |
+| E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint, protected resource metadata and 401 discovery | Broader capability, OAuth client/IdP compatibility and real evidence. |
 | E-MCP-03 | Partial: explicit virtual native-read gateway, filtered live grants and namespaced bounded catalog | Remote tool aggregation, downstream credential policy and conformance. |
 | E-MCP-04 | Partial: MCP proposal-only bridge to native staged draft-label effect owner | Actual external MCP write experiment, exact approval/receipt conformance and real evidence. |
 | E-INT-01 | Partial: release-pinned private A2A Agent Card and exact native Task status artifact | New work admission, cancellation, authorized native output artifacts and conformance. |
@@ -24,7 +24,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-GATE-03 | Not accepted | Exact scoped interoperability evidence, pinned client/peer/IdP matrix. |
 | E-OPT-01 | Written assessment: defer directory and workload identity without concrete approved need | Owner decision and conditional bounded proof; no automatic enablement. |
 | E-OPT-02 | Written assessment: defer commerce/payment without authorized use case | Explicit scope and conditional sandbox evidence; no live payment. |
-| A-13 | Partial: reviewed sandboxed MCP App, negotiated session and exact native review preparation | Multi-replica session handling and real supported-host conformance. |
+| A-13 | Partial: reviewed sandboxed MCP App, shared bounded hashed sessions and exact native review preparation | Real multi-replica and supported-host conformance. |
 | A-14 | Partial: admin Protocol Studio inventory, catalog diff and non-executing exact MCP preview | Real pinned client evidence, broader protocol diagnostics and redacted live trace review. |
 
 Canonical M6 development coverage after source integration: 17/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
@@ -129,3 +129,9 @@ New CloudEvents 1.0 occurrence records generated from authenticated structured i
 The reviewed release registry also exposes Routine revisions without mutable live definitions, and legacy native names receive a separate registry namespace when needed. Codex: verify migration 0128, role grants, exact import/replay/URL denial, native grant receipt/provenance, transaction rollback, dedup and cursor/consumer scope, changed digest denial, no external effect/activation, legacy registry identities and routine dependency mapping. No tests/build/deploy by development owner.
 
 Current integration and branch ancestry are recorded in [the M6–M7 checkpoint](M6_M7_INTEGRATION_20261205.md). No new M6 acceptance is claimed.
+
+## MCP discovery and shared App sessions — PR #86
+
+The exact service and virtual MCP routes now advertise RFC 9728 metadata at the path-specific `/.well-known/oauth-protected-resource/api/service/...` route. Challenges on authentication failure include a metadata URL derived only from configured public origin and the exact route; discovery returns configured issuer and service scope without grant existence, private data or credentials. Web nginx and Vite proxy the restricted metadata prefix. OAuth client registration/token issuance belong to the configured IdP; existing short-lived service audience, claims and exact native grant checks remain mandatory. Reference: https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization and https://www.rfc-editor.org/rfc/rfc9728.html. Real client/IdP compatibility remains unverified.
+
+Migration 0131 replaces process-local MCP App transport sessions with API-only database rows. Session IDs are random, stored only by SHA-256; exact scope binds Workspace, Project, operation/version/digest, reviewer/version, browser session identity when present, app bytes, configured issuer/audience/public origin and protocol versions. Workspace locking serializes creation, initialization, expiry cleanup and deletion. Bounds: 120-second fixed expiry, 128 sessions per Workspace and four per reviewer. Only the initialized column can be updated by the API; workers cannot read or modify rows. Every request continues to recheck native review and current scope. Replicas sharing database and security configuration can resolve the same session; no replay or automatic approval is added. Real replica/host evidence and operational cleanup beyond the bounded per-Workspace purge remain open. No test/build/deploy by development owner.

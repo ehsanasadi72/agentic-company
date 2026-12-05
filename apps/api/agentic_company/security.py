@@ -250,8 +250,15 @@ class Security:
         # Only this exact POST is authenticated by the signed event ingress itself.
         if request.method == "POST" and request.scope["route"].path == "/api/routine-events/{source}":
             return
+        from agentic_company.m6_mcp_oauth import METADATA_ROUTES, add_discovery_challenge
+        if request.method == "GET" and request.scope["route"].path in METADATA_ROUTES:
+            return
         if request.scope["route"].path.startswith("/api/service/"):
-            who = authenticate_service_request(self, request)
+            try:
+                who = authenticate_service_request(self, request)
+            except HTTPException as exc:
+                add_discovery_challenge(self, request, exc)
+                raise
             self.rate_limit(who.id, "service-read", 120)
             request.state.service_principal = who
             return
@@ -355,6 +362,8 @@ class Security:
         register_service_a2a_routes(app, self)
         from agentic_company.m6_virtual_mcp import register_virtual_mcp_routes
         register_virtual_mcp_routes(app, self)
+        from agentic_company.m6_mcp_oauth import register_mcp_discovery
+        register_mcp_discovery(app, self)
         register_backchannel_logout(app, self)
 
         @app.middleware("http")
