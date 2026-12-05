@@ -1,11 +1,11 @@
 # M7 implementation status — Evaluation & Memory
 
-Checkpoint: PR #83. Canonical development coverage 6/12 (50.0%), accepted 0/12. Source coverage counts started cards, not completed features. M6 remains 17/18 coverage with explicit implementation gaps. No test/build/deploy by development owner.
+Checkpoint: PRs #83–84. Canonical development coverage 8/12 (66.7%), accepted 0/12. Source coverage counts started cards, not completed features. M6 remains 17/18 coverage with explicit implementation gaps. No test/build/deploy by development owner.
 
 | Card | Development source | Remaining |
 | --- | --- | --- |
 | CTX-02 | Not started in M7 | Exact authorized bounded compaction and native continuation. |
-| CTX-03 | Not started in M7 | Native owner-reviewed memory proposals. |
+| CTX-03 | Partial: exact private source-excerpt proposal and owner accept/edit/reject into native memory | Model-generated suggestions and acceptance evidence. |
 | CTX-04 | Not started in M7 | Versioned generalized Skill evaluation. |
 | E-CI-01 | Partial: immutable suite and exact tree comparison receipt, independent review and merge/release fence | Native external/functional/model evidence integration. |
 | E-CI-02 | Partial: verified native dependency impact and mandatory security / impacted-resource checks | Wider runtime regression selection. |
@@ -14,7 +14,7 @@ Checkpoint: PR #83. Canonical development coverage 6/12 (50.0%), accepted 0/12. 
 | E-CI-05 | Not started | Agent-authored native config improvement link. |
 | E-UX-03 | Partial: candidate evaluation suite/run/review/impact/history UI | Broader release center, safe live replay and browser evidence. |
 | E-GATE-04 | Not accepted | Exact original evaluated native release evidence. |
-| A-15 | Not started | Memory Studio and source relationships. |
+| A-15 | Partial: private review UI, visible relationship inventory, revision timeline and diff | Broader semantic/contradiction review and accepted UI/runtime evidence. |
 | A-16 | Partial: matched exact native tree structural and synthetic policy Arena | Pinned live Agent/Skill/Prompt/Model/Harness quality/cost/latency and model sandbox. |
 
 ## Native evaluation pipeline — PR #83
@@ -30,3 +30,7 @@ Entry: Configuration Repository -> Inspect exact candidate -> Candidate evaluati
 ## Codex handoff
 
 Verify 0129 fresh/upgrade/guarded downgrade, API-only immutable DB privileges, Workspace scoping, suite version/request replay, independent reviewer and revocation, required-case and stable cohort selection, exact tree/edge drift and native graph closure, incomparable/failed/not-run gate denial, stop and stale candidate denial, optional legacy behavior and enforced evaluated merge/release/channel path. Verify actual UI loading, scope and permission changes, per-check and blocked states. Confirm no provider, external tool, credential, hidden context or runtime activation from the isolated evaluation. Record exact candidate and actual results in original ledgers. Real model/functional/browser and live canary evidence are not supplied by this PR.
+
+## Reviewed memory and Memory Studio — PR #84
+
+Migration 0130 records immutable proposal offsets and digests, not duplicate proposal text. Private proposals require a current completed settled Workspace reply and exact response hash; Project and synthetic replies are excluded. Existing native references, completed reads and final decision outputs are revalidated before using derived text. Owner review explicitly accepts, edits, or rejects an exact proposal; shared notes require explicit consent. Native memory and decision are recorded atomically and replay cannot resurrect a forgotten record. No model extraction, automatic inclusion, or semantic contradiction inference is claimed. Memory Studio displays bounded authorized exact-content/source and query relationships, historical revision availability and exact text diff. Entry points: completed Conversation response → Stage a private memory proposal; Knowledge → Memory Studio. See [Codex M7 handoff](CODEX_M7_HANDOFF.md).

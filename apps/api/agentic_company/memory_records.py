@@ -314,13 +314,23 @@ def register_memory_routes(app: FastAPI, factory: sessionmaker):
     @app.delete(base + "/{record_id}", status_code=204)
     def forget_memory(workspace_id: str, record_id: UUID, request: Request,
                       expected_version: int = Query(ge=1)):
-        from agentic_company.config_repository import write_actor
+        from agentic_company.security import ROLES
+        from agentic_company.security_models import WorkspaceMemberRow
         rid = str(record_id)
         with factory() as session:
             # Forget is allowed for archived workspaces by the existing policy.
             from agentic_company.workspace_invitations import lock_membership_workspace
             lock_membership_workspace(session, workspace_id, active=False)
             actor = principal(request)
+            security = request.app.state.security
+            if security.enabled:
+                who = security.resolve(request)
+                if who is None or who.id != actor:
+                    raise HTTPException(401, "Session expired")
+                member = session.get(WorkspaceMemberRow, (workspace_id, actor), populate_existing=True)
+                role = "admin" if security.is_platform_admin(who) else member.role if member else None
+                if role not in ROLES["edit"]:
+                    raise HTTPException(403, "Current Workspace permission required")
             record = session.scalar(select(MemoryRecordRow).where(
                 MemoryRecordRow.id == rid, MemoryRecordRow.workspace_id == workspace_id).with_for_update())
             if not record or record.owner_principal_id != actor:

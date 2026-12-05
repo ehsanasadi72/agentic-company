@@ -540,6 +540,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: Native isolated Arena compares exact trees under identical selected structural and synthetic policy cases; actual measured execution duration, explicit zero provider/effects and unmeasured model quality, separate failed/required/regression checks. Live Agent/Skill/Model/Harness matched evaluation remains open. No Codex acceptance evidence."
+    },
+    "A-15": {
+      "status": "in_progress",
+      "branch": "feat/m7-reviewed-memory-studio",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/84",
+      "commit": "ade13883ebabaa43c6a805869313f25ed2f17a54",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: owner-reviewed memory proposals, live source/citation checks, bounded visible relationship graph, timeline and exact revision diff in Memory Studio UI. Wider graph operations, semantic contradiction review, full acceptance remain open."
     }
   }
 }

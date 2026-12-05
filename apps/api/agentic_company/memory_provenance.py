@@ -8,7 +8,7 @@ from sqlalchemy import select
 from agentic_company.db import (
     ConversationRow, ConversationTurnRow, ModelRunRow, ModelBudgetReservationRow, NativeDecisionRow,
 )
-from agentic_company.project_scope import visible_project_scope
+from agentic_company.project_scope import ProjectScopeError, visible_project_scope
 from agentic_company.security_models import WorkspaceMemberRow
 
 _active = ContextVar("memory_source_reply_stack", default=())
@@ -47,7 +47,11 @@ def current_source_reply(session, wid, owner, turn_id, *, require_owner_live=Fal
         if (not turn or turn.workspace_id != wid or not conversation or conversation.workspace_id != wid
                 or conversation.owner_principal_id != owner):
             raise HTTPException(404, "Source reply unavailable")
-        if conversation.test_agent_version is not None or visible_project_scope(session, wid, conversation.id):
+        try:
+            project_scope = visible_project_scope(session, wid, conversation.id)
+        except ProjectScopeError:
+            raise HTTPException(409, "Source reply scope unavailable") from None
+        if conversation.test_agent_version is not None or project_scope:
             raise HTTPException(409, "Synthetic or Project reply cannot become Workspace memory")
         run = session.get(ModelRunRow, turn.run_id, populate_existing=True) if turn.run_id else None
         reservation = session.scalar(select(ModelBudgetReservationRow).where(

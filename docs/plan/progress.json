@@ -13286,13 +13286,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "CTX-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m7-reviewed-memory-studio",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/84",
+      "commit": "ade13883ebabaa43c6a805869313f25ed2f17a54",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial source: bounded extractive private reply proposal, owner decision with exact source and explicit sharing, atomic native note, replay/forgotten fence, source revalidation, and review UI. Model-authored proposal extraction and acceptance evidence remain open."
     },
     "CTX-04": {
       "status": "not_started",

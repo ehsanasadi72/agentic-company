@@ -3,6 +3,7 @@ import {ActionButton, ActionForm} from './Access';
 import {api, type MemoryNoteKind, type MemoryRecord} from './api';
 import {SummaryRevision} from './ConversationSummary';
 import {conversationPath} from './routes';
+import {MemoryStudioPanel, MemoryTimeline} from './MemoryStudio';
 import './MemoryPanel.css';
 
 function utcExpiry(value:string):string|null {
@@ -34,6 +35,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
   const [items,setItems]=useState<MemoryRecord[]>([]);
   const [cursor,setCursor]=useState<string|null>(null);
   const [selected,setSelected]=useState<MemoryRecord|null>(null);
+  const [studioEpoch,setStudioEpoch]=useState(0);
   const [creating,setCreating]=useState(false);
   const [kind,setKind]=useState<MemoryNoteKind>('fact');
   const [visibility,setVisibility]=useState<MemoryRecord['visibility']>('private');
@@ -106,7 +108,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       kind,content,visibility,confirm_workspace_visibility:visibility==='workspace'&&confirmed,
       source_turn_id:null,expires_at:utcExpiry(expiry)});
       createKey.current=crypto.randomUUID();setAttemptedCreate(false);setContent('');setExpiry('');setConfirmed(false);setCreating(false);
-      searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);await load();await open(row.id);}
+      searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);setStudioEpoch(value=>value+1);await load();await open(row.id);}
     catch(cause){setError(cause instanceof Error?cause.message:'Could not save memory');}
     finally{setBusy(false);}
   }
@@ -116,7 +118,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     try {const row=await api.reviseMemory(workspaceId,selected.id,{request_id:revisionKey.current,
       expected_version:selected.version,content:revisionText,source_turn_id:null,
       expires_at:utcExpiry(revisionExpiry)});
-      revisionKey.current=crypto.randomUUID();setAttemptedRevision(false);searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);await load();await open(row.id);}
+      revisionKey.current=crypto.randomUUID();setAttemptedRevision(false);searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);setStudioEpoch(value=>value+1);await load();await open(row.id);}
     catch(cause){setError(cause instanceof Error?cause.message:'Could not save memory revision');}
     finally{setBusy(false);}
   }
@@ -124,14 +126,14 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     if(!selected||busy||!window.confirm('Forget this memory and delete its stored revisions?'))return;
     setBusy(true);setError('');
     try {await api.forgetMemory(workspaceId,selected.id,selected.version);
-      setSelected(null);searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);await load();}
+      setSelected(null);searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);setStudioEpoch(value=>value+1);await load();}
     catch(cause){setError(cause instanceof Error?cause.message:'Could not forget memory');}
     finally{setBusy(false);}
   }
 
   function summarySaved(row:MemoryRecord){
     setRevisingSummary(false);setSelected(row);searchTicket.current++;previewTicket.current++;
-    setHits(null);setPreview(null);void load();
+    setHits(null);setPreview(null);setStudioEpoch(value=>value+1);void load();
   }
 
   return <section className="memory-panel" aria-label="Workspace memory">
@@ -141,6 +143,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     {hits&&(hits.length===0?<p>No matching memory.</p>:<ul>{hits.map(hit=><li key={hit.record_id}><button type="button" onClick={()=>void open(hit.record_id,undefined,hit)}>{memoryKind(hit.kind)} · revision {hit.revision} · {memoryBasis(hit.confidence_basis)}</button><button type="button" onClick={()=>void previewHit(hit)}>Preview reference</button><p>{hit.snippet}</p></li>)}</ul>)}
     {preview&&<div role="status"><p>Reference preview only. This text was not sent to a model.</p><pre>{preview.items[0].text}</pre></div>}
     {error&&<p role="alert">{error}</p>}
+    <MemoryStudioPanel key={workspaceId+':'+studioEpoch} workspaceId={workspaceId} onOpen={id=>void open(id)} onSaved={id=>{searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);void load();void open(id);}}/>
     <div className="memory-toolbar"><div><h3>Saved memories</h3><p>Current notes you can read in this workspace.</p></div><div><ActionButton permission="edit" type="button" className="memory-new-button" aria-expanded={creating} onClick={()=>setCreating(value=>!value)}>{creating?'Cancel':'＋ New memory'}</ActionButton><button type="button" disabled={loading} onClick={()=>void load()}>Refresh</button></div></div>
     {creating&&<div className="memory-create"><h3>New memory</h3>
       <ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void create();}}>
@@ -163,11 +166,12 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     </aside>{selected&&<div>
       <h3>{memoryKind(selected.kind)} · revision {selected.revision} of {selected.current_revision}</h3>
       <p>{selected.visibility==='private'?'Only you':'Workspace members'} · {selected.expired?'Expired':'Active'} · {memoryBasis(selected.confidence_basis)}</p>
-      {selected.source_unavailable?<p>This summary’s source is unavailable.</p>:<pre dir="auto">{selected.content}</pre>}
+      {selected.source_unavailable?<p>This memory’s source is unavailable.</p>:<pre dir="auto">{selected.content}</pre>}
       {selected.source_conversation_id&&<p><a href={conversationPath(workspaceId,selected.source_conversation_id)}>Open source conversation</a>
         {selected.source_messages?.length?` · Messages ${selected.source_messages.map(item=>item.sequence).join(', ')}`:''}</p>}
       {selected.source_kind==='conversation_response'&&<p>Source is a private Agent reply.</p>}
       {selected.expires_at&&<p>Expires <time dateTime={selected.expires_at}>{new Date(selected.expires_at).toLocaleString()}</time></p>}
+      <MemoryTimeline workspaceId={workspaceId} record={selected}/>
       <label>View revision<select value={selected.revision} onChange={event=>void open(selected.id,Number(event.target.value))}>
         {Array.from({length:selected.current_revision},(_,index)=>index+1).map(number=><option key={number} value={number}>{number}</option>)}
       </select></label>
