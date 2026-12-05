@@ -12,6 +12,7 @@
 - Preserve exact queued Run replays and cancellation before provider dispatch. Scope displayed stop controls to the current editor.
 - Preserve the original Assistant follow-up consent across concurrent starts and honor the latest persisted pause or cancel at settlement.
 - Block Local schema upgrades while application writers are active and require a clean checkout for exact PostgreSQL CI receipts.
+- Fence server migration and recovery while writers are active, refresh the pinned Web builder, and verify restricted-role backup and restore in isolated CI.
 - Make Escape close the command palette and return focus to its visible opener. Update the recovery fixture to exercise current navigation, draft, work and Mission states.
 - Rehearse private-server backup and restore with isolated PostgreSQL roles and retain a sanitized CI receipt. Refresh the pinned Node builder and fence maintenance against active application writers.
 
