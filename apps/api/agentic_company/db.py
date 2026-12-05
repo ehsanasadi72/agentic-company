@@ -1250,6 +1250,8 @@ class SkillImprovementRow(Base):
     baseline_turn_id: Mapped[str | None] = mapped_column(String(36), unique=True)
     candidate_turn_id: Mapped[str | None] = mapped_column(String(36), unique=True)
     candidate_sha256: Mapped[str | None] = mapped_column(String(64))
+    evaluation_suite_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evaluation_suite_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     applied_revision_id: Mapped[str | None] = mapped_column(String(36))
     activation_sha256: Mapped[str | None] = mapped_column(String(64))
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

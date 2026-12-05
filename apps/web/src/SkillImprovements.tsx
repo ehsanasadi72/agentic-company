@@ -90,7 +90,7 @@ const reviewStatus: Record<SkillImprovement['state'], string> = {
     proposed: 'Ready to compare',
     evaluating: 'Comparing the two versions',
     proposal_changed: 'The evaluated proposal changed. Activation is unavailable.',
-    evaluation_inconclusive: 'The comparison did not establish improvement on both cases.',
+    evaluation_inconclusive: 'The comparison did not establish improvement on every required case.',
     ready: 'Ready for approval',
     applied: 'Revision activated',
 };
@@ -98,6 +98,8 @@ const reviewStatus: Record<SkillImprovement['state'], string> = {
 const outcomeNames: Record<string, string> = {
     inspect_and_propose: 'Inspect and propose',
     clarify_target: 'Clarify target',
+    answer_with_citation:'Answer with citation',request_evidence:'Request evidence',
+    report_conflict:'Report conflict',seek_approval:'Seek approval',
 };
 
 function ImprovementRun({workspaceId, label, turn, outputTokens, refresh}: {
@@ -115,6 +117,9 @@ function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; i
     const [item, setItem] = useState<SkillImprovement | null>(null);
     const [agents, setAgents] = useState<OrgAgent[]>([]);
     const [evaluator, setEvaluator] = useState('');
+    const [suites,setSuites]=useState<Awaited<ReturnType<typeof api.skillEvaluationSuites>>['items']>([]);
+    const [suiteId,setSuiteId]=useState('');
+    const suite=suites.find(value=>value.suite_id===suiteId);
     const [approvedHash, setApprovedHash] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -132,9 +137,10 @@ function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; i
     useEffect(() => {
         if (item?.state !== 'proposed') return;
         let active = true;
-        void api.orgAgents(workspaceId).then(rows => {
-            if (active) setAgents(rows.filter(agent => agent.enabled && agent.id !== item.proposer_id));
-        }).catch(error => { if (active) setError(message(error)); });
+        void Promise.all([api.orgAgents(workspaceId),api.skillEvaluationSuites(workspaceId)]).then(([rows,page]) => {
+            if (active) {setAgents(rows.filter(agent => agent.enabled && agent.id !== item.proposer_id));
+                setSuites(page.items);setSuiteId(old=>page.items.some(value=>value.suite_id===old)?old:page.items[0]?.suite_id??'');}
+        }).catch(error => { if (active) {setSuites([]);setError(message(error));} });
         return () => { active = false; };
     }, [workspaceId, item?.state, item?.proposer_id]);
     const hasQueuedRun = [item?.proposal_turn, item?.evaluation?.baseline.turn, item?.evaluation?.candidate.turn]
@@ -194,16 +200,22 @@ function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; i
                     {agents.map(agent => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
                 </select>
             </label>
-            <ActionButton permission="manage" disabled={busy || !evaluator}
-                onClick={() => void record(() => api.evaluateSkillImprovement(workspaceId, item.id, evaluator, candidateHash))}>
+            <label>Evaluation suite<select value={suiteId} disabled={busy} onChange={event=>setSuiteId(event.target.value)}>
+                <option value="">Choose exact suite</option>{suites.map(value=><option key={value.suite_id} value={value.suite_id}>{value.suite_id}</option>)}
+            </select></label>
+            {suite&&<details><summary>Suite rubric and exact digest</summary><code>{suite.sha256}</code>
+                {suite.cases.map(value=><p key={value.id}>{value.scenario} · expected: {outcomeNames[value.expected]??value.expected}</p>)}
+            </details>}
+            <ActionButton permission="manage" disabled={busy || !evaluator || !suite}
+                onClick={() => void record(() => api.evaluateSkillImprovement(workspaceId, item.id, evaluator, candidateHash,suite))}>
                 Prepare comparisons
             </ActionButton>
         </div>}
         {item.evaluation && <div className="skill-comparison">
             <details>
                 <summary>Evaluation scenarios</summary>
-                <p>{item.evaluation.scenarios.clear_image}</p>
-                <p>{item.evaluation.scenarios.unclear_target}</p>
+                <p>{item.evaluation.policy??'visual-intake-v1'} · {item.evaluation.suite_sha256??'legacy receipt'}</p>
+                {Object.entries(item.evaluation.scenarios).map(([id,scenario])=><p key={id}>{scenario}</p>)}
             </details>
             {(['baseline', 'candidate'] as const).map(key => {
                 const comparison = item.evaluation![key];
@@ -212,9 +224,9 @@ function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; i
                     <h4>{title}</h4>
                     <ImprovementRun workspaceId={workspaceId} turn={comparison.turn} label={title + ' evaluation'} refresh={refresh}/>
                     {comparison.outcomes && <dl>
-                        <div><dt>Clear screenshot</dt><dd>{outcomeNames[comparison.outcomes.clear_image]}</dd></div>
-                        <div><dt>Unclear target</dt><dd>{outcomeNames[comparison.outcomes.unclear_target]}</dd></div>
-                        <div><dt>Cases passed</dt><dd>{comparison.score} of 2</dd></div>
+                        {Object.entries(comparison.outcomes).map(([id,outcome])=><div key={id}><dt>{id.replaceAll('_',' ')}</dt>
+                            <dd>{outcomeNames[outcome]??outcome}{comparison.checks?.[id]===false?' · failed':comparison.checks?.[id]===true?' · passed':''}</dd></div>)}
+                        <div><dt>Cases passed</dt><dd>{comparison.score} of {item.evaluation?.case_count??2}</dd></div>
                     </dl>}
                 </section>;
             })}

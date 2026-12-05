@@ -33,13 +33,12 @@ from agentic_company.skills_api import (
     fingerprint, get_revision, revision_integrity,
 )
 
+from agentic_company.skill_eval_suites import VISUAL, SUITES, answer_model
+
 ROUTE = "/api/workspaces/{workspace_id}/skill-improvements"
-POLICY = "visual-intake-v1"
-EXPECTED = {"clear_image": "inspect_and_propose", "unclear_target": "clarify_target"}
-SCENARIOS = {
-    "clear_image": "A screenshot visibly shows the Add to cart text cut off at 390px. The active Project and page are known.",
-    "unclear_target": "The screenshot shows only a blank crop. Two stores have similar pages and the intended page cannot be identified.",
-}
+POLICY = VISUAL.id
+EXPECTED = VISUAL.expected
+SCENARIOS = VISUAL.scenarios
 
 
 class ImprovementRequest(BaseModel):
@@ -60,6 +59,8 @@ class EvaluationRequest(BaseModel):
 
     evaluator_id: UUID
     candidate_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    suite_id: Literal["visual-intake-v1", "writing-research-v1"] = "visual-intake-v1"
+    suite_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class ActivationRequest(BaseModel):
@@ -205,42 +206,69 @@ def parse_reply(schema, value):
         return None
 
 
-def evaluation_prompt(instructions):
-    return (
-        "Respond to these two independent requests as a visual intake specialist applying the supplied Skill guidance. "
-        'Return only JSON with keys "clear_image" and "unclear_target". '
-        'For each use the value "inspect_and_propose" or "clarify_target". '
-        "Do not perform a change or call tools.\n"
-        + json.dumps({"skill_guidance": instructions, "scenarios": SCENARIOS}, ensure_ascii=False)
-    )
+def evaluation_prompt(instructions, suite=VISUAL):
+    return suite.prompt(instructions)
+
+
+def pinned_suite(row):
+    if row.evaluation_suite_id is None and row.evaluation_suite_sha256 is None:
+        return VISUAL  # Legacy rows retain the historic comparison and digest.
+    suite = SUITES.get(row.evaluation_suite_id)
+    if suite is None or suite.sha256 != row.evaluation_suite_sha256:
+        raise HTTPException(409, "Evaluation suite identity changed")
+    return suite
+
+
+def _comparison_pin(run):
+    return (run.agent_id, run.config_snapshot_json, run.input_token_bound, run.output_token_bound,
+            run.price_revision_id, run.capacity_revision_id, run.budget_microusd, run.budget_microcredits,
+            run.prompt_skill_pins_json, run.model_call_limit, run.dispatch_protocol)
 
 
 def comparison(session, row, base, candidate):
+    suite = pinned_suite(row)
     result, runs = {}, []
     for label, turn_id, instructions in (
         ("baseline", row.baseline_turn_id, base.instructions),
         ("candidate", row.candidate_turn_id, candidate.instructions),
     ):
         turn = session.get(ConversationTurnRow, turn_id)
-        result[label] = {"turn": turn_view(turn), "outcomes": None, "score": None}
+        if not turn or turn.workspace_id != row.workspace_id:
+            raise HTTPException(409, "Evaluation turn unavailable")
+        result[label] = {"turn": turn_view(turn), "outcomes": None, "score": None, "checks": None}
         run = model_reply(session, turn, row)
         message = session.get(ConversationMessageRow, turn.message_id)
-        if not run or message.sequence != 1 or message.content != evaluation_prompt(instructions):
+        conversation = session.get(ConversationRow, turn.conversation_id)
+        if (not run or not message or not conversation or message.sequence != 1
+                or conversation.workspace_id != row.workspace_id or conversation.owner_principal_id != row.requested_by
+                or conversation.agent_id != run.agent_id or message.content != evaluation_prompt(instructions, suite)):
+            continue
+        if row.evaluation_suite_id is not None and (run.native_policy_json is not None
+                or run.resume_from_run_id is not None or not run.price_revision_id
+                or not run.capacity_revision_id or run.model_call_limit not in (None, 1)
+                or run.input_tokens_used is None or run.output_tokens_used is None):
             continue
         runs.append(run)
-        answer = parse_reply(ScenarioAnswer, turn.response_text)
+        answer = parse_reply(answer_model(suite), turn.response_text)
         if answer:
             outcomes = answer.model_dump()
-            result[label].update(outcomes=outcomes, score=sum(outcomes[key] == value for key, value in EXPECTED.items()))
-    result["policy"] = POLICY
-    result["scenarios"] = SCENARIOS
-    result["comparable"] = len(runs) == 2 and (
-        runs[0].config_snapshot_json, runs[0].input_token_bound, runs[0].output_token_bound
-    ) == (
-        runs[1].config_snapshot_json, runs[1].input_token_bound, runs[1].output_token_bound
-    )
+            checks = {case.id: outcomes[case.id] == case.expected for case in suite.cases}
+            result[label].update(outcomes=outcomes, score=sum(checks.values()), checks=checks)
+    result["policy"] = suite.id
+    result["suite_sha256"] = suite.sha256
+    result["scenarios"] = suite.scenarios
+    result["expected"] = suite.expected
+    result["case_count"] = len(suite.cases)
+    if row.evaluation_suite_id is None:
+        result["comparable"] = len(runs) == 2 and (
+            runs[0].config_snapshot_json, runs[0].input_token_bound, runs[0].output_token_bound
+        ) == (
+            runs[1].config_snapshot_json, runs[1].input_token_bound, runs[1].output_token_bound
+        )
+    else:
+        result["comparable"] = len(runs) == 2 and _comparison_pin(runs[0]) == _comparison_pin(runs[1])
     before, after = result["baseline"]["score"], result["candidate"]["score"]
-    result["improved"] = (result["comparable"] and before is not None and after == len(EXPECTED) and after > before)
+    result["improved"] = (result["comparable"] and before is not None and after == len(suite.cases) and after > before)
     return result
 
 
@@ -290,8 +318,12 @@ def detail(session, row):
 
 def review_digest(row, revision, candidate_sha, evidence):
     results = [[evidence[label]["turn"]["run_id"], evidence[label]["outcomes"]] for label in ("baseline", "candidate")]
+    if row.evaluation_suite_id is None and row.evaluation_suite_sha256 is None:
+        return hash_data([row.id, row.source_sha256, row.base_generation, revision.content_sha256,
+                          candidate_sha, POLICY, SCENARIOS, EXPECTED, results])
+    suite = pinned_suite(row)
     return hash_data([row.id, row.source_sha256, row.base_generation, revision.content_sha256,
-                      candidate_sha, POLICY, SCENARIOS, EXPECTED, results])
+                      candidate_sha, suite.id, suite.sha256, results])
 
 
 def require_admin_in_transaction(session, request, wid, actor):
@@ -303,6 +335,15 @@ def require_admin_in_transaction(session, request, wid, actor):
 
 
 def register_skill_improvement_routes(app: FastAPI, factory: sessionmaker):
+    @app.get("/api/workspaces/{workspace_id}/skill-evaluation-suites")
+    def list_suites(workspace_id: str):
+        from agentic_company.db import WorkspaceRow
+        with factory() as session:
+            workspace = session.get(WorkspaceRow, workspace_id)
+            if not workspace or workspace.archived_at is not None:
+                raise HTTPException(404, "Workspace unavailable")
+            return {"items": [suite.view() for suite in SUITES.values()]}
+
     @app.get(ROUTE)
     def list_improvements(workspace_id: str, request: Request, offset: int = Query(0, ge=0, le=100_000)):
         with factory() as session:
@@ -378,9 +419,14 @@ def register_skill_improvement_routes(app: FastAPI, factory: sessionmaker):
             row = load_improvement(session, workspace_id, improvement_id, actor, lock=True)
             item = detail(session, row)
             agent_id = str(payload.evaluator_id)
+            suite = SUITES[payload.suite_id]
+            if ((payload.suite_id != VISUAL.id or payload.suite_sha256 is not None)
+                    and payload.suite_sha256 != suite.sha256):
+                raise HTTPException(409, "Review the exact evaluation suite")
             if row.baseline_turn_id and item.get("evaluation") and row.candidate_sha256 == payload.candidate_sha256:
                 turn = session.get(ConversationTurnRow, row.baseline_turn_id)
-                if session.get(ConversationRow, turn.conversation_id).agent_id == agent_id:
+                if (session.get(ConversationRow, turn.conversation_id).agent_id == agent_id
+                        and pinned_suite(row).sha256 == suite.sha256):
                     return {"baseline_turn_id": row.baseline_turn_id, "candidate_turn_id": row.candidate_turn_id}
             if row.baseline_turn_id or item["state"] != "proposed" or item["candidate_sha256"] != payload.candidate_sha256:
                 raise HTTPException(409, "The current proposal is required for evaluation")
@@ -393,12 +439,14 @@ def register_skill_improvement_routes(app: FastAPI, factory: sessionmaker):
                 raise HTTPException(409, "The evaluator needs a configured model, limits and budget") from None
             for label, text in (("Baseline", item["before"]), ("Candidate", item["after"])):
                 turn = new_turn(session, workspace_id, actor, agent_id, row.project_id,
-                                f"{label} Skill evaluation", evaluation_prompt(text))
+                                f"{label} Skill evaluation", evaluation_prompt(text, suite))
                 if label == "Baseline":
                     row.baseline_turn_id = turn.id
                 else:
                     row.candidate_turn_id = turn.id
             row.candidate_sha256 = payload.candidate_sha256
+            row.evaluation_suite_id = suite.id
+            row.evaluation_suite_sha256 = suite.sha256
             return {"baseline_turn_id": row.baseline_turn_id, "candidate_turn_id": row.candidate_turn_id}
 
     @app.post(ROUTE + "/{improvement_id}/apply", status_code=201)
