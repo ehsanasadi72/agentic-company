@@ -19,6 +19,8 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/interop/a2a/peers"): "admin",
+    ("POST", "/api/workspaces/{}/interop/a2a/peers/{}/observe"): "admin",
     ("POST", "/api/workspaces/{}/registry/skill-packages"): "admin",
     ("GET", "/api/workspaces/{}/registry/skill-packages"): "review",
     ("GET", "/api/workspaces/{}/registry/skill-packages/{}"): "review",

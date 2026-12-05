@@ -18,6 +18,7 @@ REVOKE UPDATE, DELETE ON TABLE workspace_config_releases, workspace_config_chann
 REVOKE UPDATE, DELETE ON TABLE routine_occurrences, attention_preference_events, routine_attention_reads FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE workbench_jobs, workbench_job_results FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE registry_skill_packages, registry_skill_imports FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE a2a_observations FROM agentic_company_api;
 GRANT UPDATE (generation, latest_version, state) ON TABLE routines TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
 GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;

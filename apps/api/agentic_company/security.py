@@ -351,6 +351,8 @@ class Security:
         register_service_identity_routes(app, self)
         from agentic_company.m6_service_mcp import register_service_mcp_routes
         register_service_mcp_routes(app, self)
+        from agentic_company.m6_a2a_server import register_service_a2a_routes
+        register_service_a2a_routes(app, self)
         from agentic_company.m6_virtual_mcp import register_virtual_mcp_routes
         register_virtual_mcp_routes(app, self)
         register_backchannel_logout(app, self)
