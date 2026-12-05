@@ -17,7 +17,7 @@ from agentic_company.m7_evaluation_models import (
     EvaluationSuiteRow, EvaluationSuiteReviewRow, EvaluationSuiteStopRow,
     EvaluationRunRow, EvaluationRunReviewRow,
 )
-from agentic_company.m7_evaluation_engine import SuiteDefinition, canonical_definition, run_comparison, ENGINE
+from agentic_company.m7_evaluation_engine import SuiteDefinition, canonical_definition, run_comparison, impact, selection, ENGINE
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.workspace_invitations import principal_for
 
@@ -163,8 +163,37 @@ def require_evaluation_ready(session, security, change, *, force_required=False)
             raise HTTPException(409, "An exact reviewed evaluation is required")
         return
     receipt = _receipt(row)
-    suite, _ = _suite(session, change.workspace_id, row.suite_id)
+    suite, definition = _suite(session, change.workspace_id, row.suite_id)
     _approved_suite(session, security, suite)
+    from agentic_company.config_changes import _candidate
+    candidate = _candidate(session, change)
+    before = read_tree(session, change.workspace_id, change.target_head)
+    try:
+        comp = receipt["comparison"]
+        effects = impact(before, candidate)
+        plan = selection(definition, suite.definition_sha256, effects)
+        baseline = comp["results"]["baseline"]
+        proposed = comp["results"]["candidate"]
+        if (comp["impact"] != effects or comp["selection"] != plan
+                or baseline["tree_sha256"] != digest(before) or proposed["tree_sha256"] != digest(candidate)
+                or receipt["baseline_tree_sha256"] != digest(before)):
+            raise ValueError()
+        for side in (baseline, proposed):
+            if ([case["id"] for case in side["cases"]] != plan["cases"]
+                    or any(case["required"] != (case["id"] in plan["required"])
+                           or case["state"] not in ("passed", "failed", "not_run") for case in side["cases"])
+                    or side["provider_calls"] != 0 or side["external_effects"] != 0):
+                raise ValueError()
+        left = {case["id"]: case["state"] for case in baseline["cases"]}
+        right = {case["id"]: case["state"] for case in proposed["cases"]}
+        blockers = sorted(key for key in plan["required"] if right[key] != "passed")
+        regressions = sorted(key for key, state in left.items() if state == "passed" and right[key] != "passed")
+        failed = sorted(key for key, state in right.items() if state == "failed")
+        if (blockers or regressions or failed or comp["required_blockers"] != blockers
+                or comp["regressions"] != regressions or comp["failed_checks"] != failed):
+            raise ValueError()
+    except (ValueError, KeyError, TypeError, RecursionError):
+        raise HTTPException(409, "Current exact evaluation case matrix does not pass") from None
     review = session.get(EvaluationRunReviewRow, row.id, populate_existing=True)
     if (receipt["definition_sha256"] != suite.definition_sha256
             or receipt["candidate_tree_sha256"] != change.candidate_tree_sha256

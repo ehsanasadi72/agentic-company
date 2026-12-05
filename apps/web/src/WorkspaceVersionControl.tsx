@@ -4,6 +4,7 @@ import { useAccess } from './Access';
 import { readContextVersion } from './pendingReads';
 import { UiButton, UiPanel } from './ui/Primitives';
 import './ResourceHistory.css';
+import NativeEvaluationPanel from './NativeEvaluationPanel';
 
 function requestId() {
   const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128;
@@ -94,6 +95,7 @@ function Repository({workspaceId,archived,edit,manage,review,local}:{workspaceId
       <h4>Change requests</h4><ul className="resource-history-list">{changes.map(ch=><li key={ch.id}>{ch.source} → {ch.target} · {ch.state}{ch.stale?' · stale':''}<UiButton disabled={busy} onClick={()=>void action(async c=>{const d=await api.configChangeDetail(workspaceId,ch.id);if(c()){setDetail(d);setNote('');}})}>Inspect exact candidate</UiButton></li>)}</ul>
       {changeBefore&&<UiButton disabled={busy} onClick={()=>void action(async c=>{const p=await api.configChanges(workspaceId,changeBefore);if(c()){setChanges(old=>[...old,...p.items]);setChangeBefore(p.next_before);}})}>Older changes</UiButton>}
       {detail&&<><h4>{detail.source} → {detail.target}</h4><p>{detail.reason} · {detail.state}{detail.stale?' · stale':''}</p><code>{detail.candidate_tree_sha256}</code><Delta items={detail.changes}/>{detail.review&&<p>{detail.review.decision} ({detail.review.authority}): {detail.review.note}</p>}
+      <NativeEvaluationPanel key={workspaceId+':'+detail.id+':'+detail.version} workspaceId={workspaceId} change={detail} archived={archived} />
       {reviewable&&!detail.stale&&detail.state==='open'&&<><p>{local?'Local confirmation is not independent human review.':'The server requires an independent reviewer.'}</p><label>Review note<textarea maxLength={1000} value={note} disabled={busy} onChange={e=>setNote(e.target.value)}/></label>{(['accepted','changes_required'] as const).map(decision=><UiButton key={decision} disabled={busy||note.trim().length<10} onClick={()=>mutate(()=>api.configReview(workspaceId,detail.id,{...binding(detail),decision,note}))}>{decision==='accepted'?'Approve exact candidate':'Request changes'}</UiButton>)}</>}
       {reviewable&&!detail.stale&&detail.state==='approved'&&<UiButton disabled={busy} onClick={()=>mutate(()=>api.configMerge(workspaceId,detail.id,{...binding(detail),confirm:true}))}>Merge reviewed configuration (no activation)</UiButton>}</>}
       <h4>Reviewed releases</h4><p>Release artifacts and channel selections are validation candidates, not deployments or runtime activation.</p>

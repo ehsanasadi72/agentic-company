@@ -1,0 +1,32 @@
+# M7 implementation status — Evaluation & Memory
+
+Checkpoint: PR #83. Canonical development coverage 6/12 (50.0%), accepted 0/12. Source coverage counts started cards, not completed features. M6 remains 17/18 coverage with explicit implementation gaps. No test/build/deploy by development owner.
+
+| Card | Development source | Remaining |
+| --- | --- | --- |
+| CTX-02 | Not started in M7 | Exact authorized bounded compaction and native continuation. |
+| CTX-03 | Not started in M7 | Native owner-reviewed memory proposals. |
+| CTX-04 | Not started in M7 | Versioned generalized Skill evaluation. |
+| E-CI-01 | Partial: immutable suite and exact tree comparison receipt, independent review and merge/release fence | Native external/functional/model evidence integration. |
+| E-CI-02 | Partial: verified native dependency impact and mandatory security / impacted-resource checks | Wider runtime regression selection. |
+| E-CI-03 | Partial: bounded isolated structural/synthetic policy comparison, no provider or effect | Actual model preview sandbox and cleanup. |
+| E-CI-04 | Partial: reviewed stable synthetic shadow cohort and stop event, exact comparison gate | Live shadow/canary policy, bounded execution and rollback. |
+| E-CI-05 | Not started | Agent-authored native config improvement link. |
+| E-UX-03 | Partial: candidate evaluation suite/run/review/impact/history UI | Broader release center, safe live replay and browser evidence. |
+| E-GATE-04 | Not accepted | Exact original evaluated native release evidence. |
+| A-15 | Not started | Memory Studio and source relationships. |
+| A-16 | Partial: matched exact native tree structural and synthetic policy Arena | Pinned live Agent/Skill/Prompt/Model/Harness quality/cost/latency and model sandbox. |
+
+## Native evaluation pipeline — PR #83
+
+Migration 0129 introduces API-only immutable versioned suite definitions, independent suite decisions and stop records, exact candidate comparison receipts (one binding per change) and independent run decisions. All use native Workspace membership fencing and exact request identity. The fixed versioned engine validates the existing native tree/revision/dependency contract; impact is computed from both graphs, including changed dependency edges and their reverse closure. Required structural/scope/security checks and affected resource checks always run. Synthetic policy cases call the actual native policy intersection with fixed synthetic identifiers; they do not prove live authorization or runtime conformance.
+
+The isolated profile evaluates both exact baseline and candidate under identical selected checks. The optional synthetic-shadow profile deterministically selects a bounded subset of optional cases based on the suite digest and case ID; it never skips mandatory cases. Measured duration is the actual local structural/policy evaluation duration, not provider latency. Provider calls and external effects are zero; model quality is unmeasured. External-required checks (model quality, runtime scope, browser regression, functional QA) are recorded as not_run and block acceptance; request bodies cannot manufacture verdicts. Regression or any failed check blocks acceptance. A separate suite stop permanently disables its use, including attached gate approval; a new version/change is required rather than replacing failed evidence.
+
+Native merge and release paths recheck the exact suite, receipt, current candidate/tree/impact/case matrix, required passing outcomes, live independent reviewer and stop status. Every evaluated change is bound to this gate, even when optional global enforcement is off. Set AGENTIC_COMPANY_REQUIRE_EVALUATED_CHANGES=true to require the evaluated path for all native changes/releases; default false preserves legacy candidates. Neither successful evaluation nor native merge/release activates configuration. Do not equate static/synthetic pass with actual functional or production readiness.
+
+Entry: Configuration Repository -> Inspect exact candidate -> Candidate evaluation and isolated Arena. The existing surface shows real suite records, exact pin, preview/shadow configuration, separate review and stop, run receipt, per-check matched comparison, impact edges and bounded history. Native configuration review/merge remains separate. No reference redesign. Browser evidence is Codex-owned.
+
+## Codex handoff
+
+Verify 0129 fresh/upgrade/guarded downgrade, API-only immutable DB privileges, Workspace scoping, suite version/request replay, independent reviewer and revocation, required-case and stable cohort selection, exact tree/edge drift and native graph closure, incomparable/failed/not-run gate denial, stop and stale candidate denial, optional legacy behavior and enforced evaluated merge/release/channel path. Verify actual UI loading, scope and permission changes, per-check and blocked states. Confirm no provider, external tool, credential, hidden context or runtime activation from the isolated evaluation. Record exact candidate and actual results in original ledgers. Real model/functional/browser and live canary evidence are not supplied by this PR.

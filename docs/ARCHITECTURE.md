@@ -42,3 +42,7 @@ The target extends the current implementation with [mission contracts and verifi
 ### Interop provenance follow-up (M6)
 
 Migration 0128 adds immutable admin-reviewed static OpenAPI GET imports, exact native HTTP read grant provenance, and CloudEvents operator-pull outbox/ack records. The native grant remains execution authority and the URL allowlist remains current. Event capture is transactional with the authenticated native occurrence; acknowledgment is operator-reported, not external execution or delivery evidence. No external runtime or automatic outbound event dispatch is required.
+
+### Native candidate evaluation (M7)
+
+Migration 0129 adds API-only immutable suite/version/decision/stop and exact candidate evaluation receipt/review records. The engine reuses native configuration trees and dependency edges, runs bounded structural and synthetic policy checks, and records missing required external evidence as not_run. Native configuration merge and release paths recheck evaluated candidates and live reviewers; optional operator policy requires evaluation for all changes. The isolated Arena does not call models or external tools. See [M7 implementation status](plan/M7_IMPLEMENTATION_STATUS.md).

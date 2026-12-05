@@ -486,6 +486,60 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: optional MCP Apps 2026-01-26 reviewed static HTML UI resource with CSP and short-lived exact authenticated proposal/reviewer-bound negotiated sessions; first-party opaque sandbox iframe and allowlisted exact prepare-only bridge. Separate native confirmation, no approval/dispatch via App. Multi-replica session lifecycle, additional hosts and real interoperability/browser evidence remain open. No Codex acceptance evidence."
+    },
+    "E-CI-01": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Versioned immutable native suite and exact candidate receipts (0129), mandatory static checks, independent suite/run review, native merge/release gate, explicit optional global enforcement. Real external/model/functional evidence integration is open. No Codex acceptance evidence."
+    },
+    "E-CI-02": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Native before/after tree dependency impact and reverse closure; impacted resource checks and mandatory synthetic security cases always selected. Wider runtime regression suites remain open. No Codex acceptance evidence."
+    },
+    "E-CI-03": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Bounded isolated structural and synthetic policy preview uses no model provider, external tool, live effect or production input fixtures. Actual model sandbox and cleanup orchestration remain open. No Codex acceptance evidence."
+    },
+    "E-CI-04": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Reviewed immutable synthetic shadow cohort definition with deterministic suite/case assignment, finite bounds, separate stop event, baseline/candidate comparison and independent gate. Real live canary/rollback remains open. No Codex acceptance evidence."
+    },
+    "E-UX-03": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Native configuration candidate evaluation panel with versioned suite, exact run receipt, impact details, review/stop and bounded history; native release routes enforce bound evidence. Broader release-center replay/visual acceptance remain open. No Codex acceptance evidence."
+    },
+    "A-16": {
+      "status": "in_progress",
+      "branch": "feat/m7-native-evaluation-pipeline",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/83",
+      "commit": "3decc82231e020c6cf007f819a92f3c0de4dc744",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: Native isolated Arena compares exact trees under identical selected structural and synthetic policy cases; actual measured execution duration, explicit zero provider/effects and unmeasured model quality, separate failed/required/regression checks. Live Agent/Skill/Model/Harness matched evaluation remains open. No Codex acceptance evidence."
     }
   }
 }
