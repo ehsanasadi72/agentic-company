@@ -19,6 +19,10 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/registry/releases"): "read",
+    ("GET", "/api/workspaces/{}/registry/releases/{}"): "read",
+    ("GET", "/api/workspaces/{}/registry/branches/{}/install-preview"): "read",
+    ("POST", "/api/workspaces/{}/registry/branches/{}/install"): "edit",
     ("GET", "/api/workspaces/{}/tasks/{}/discussion"): "read",
     ("POST", "/api/workspaces/{}/tasks/{}/discussion"): "edit",
     ("PUT", "/api/workspaces/{}/tasks/{}/discussion/{}"): "edit",
