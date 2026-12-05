@@ -26,6 +26,7 @@ class ChatModelWorker:
         self.engine, self.factory = make_session_factory(url, expected_role=os.getenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE"))
         self.authority = authority
         self.send = send
+        self.last_workspace_id = None
 
     def recover_interrupted(self) -> int:
         """After exclusive ownership, mark old in-flight calls unknown, never replay."""
@@ -46,14 +47,25 @@ class ChatModelWorker:
 
     def run_once(self) -> bool:
         with self.factory() as session:
-            candidate = session.execute(select(ModelRunRow.workspace_id, ModelRunRow.id)
-                .join(ConversationTurnRow, ConversationTurnRow.run_id == ModelRunRow.id)
+            # Single-owner worker: visit eligible workspaces in cyclic key order,
+            # preserving FIFO within each workspace. The cursor is a scheduling
+            # hint only, not a claim or permission to send; restart is safe.
+            query = (select(ModelRunRow.workspace_id, ModelRunRow.id)
+                .join(ConversationTurnRow, (ConversationTurnRow.run_id == ModelRunRow.id) &
+                      (ConversationTurnRow.workspace_id == ModelRunRow.workspace_id))
                 .where(ModelRunRow.state == "queued", ModelRunRow.capacity_revision_id.is_not(None),
                        ConversationTurnRow.state == "queued")
-                .order_by(ModelRunRow.created_at).limit(1)).first()
+                .order_by(ModelRunRow.workspace_id, ModelRunRow.created_at, ModelRunRow.id).limit(1))
+            candidate = None
+            if self.last_workspace_id is not None:
+                candidate = session.execute(query.where(
+                    ModelRunRow.workspace_id > self.last_workspace_id)).first()
+            if candidate is None:
+                candidate = session.execute(query).first()
         if not candidate:
             return False
         workspace_id, run_id = candidate
+        self.last_workspace_id = workspace_id
         try:
             outcome = dispatch_reserved_chat_run(self.factory, self.authority, workspace_id, run_id,
                                                  send=self.send)

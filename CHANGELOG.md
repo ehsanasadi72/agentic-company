@@ -1,5 +1,14 @@
 # Changelog
 
+## M8 — Production readiness source checkpoint (PR #94)
+
+- Native reservation and settlement guards, outstanding-reservation quota and fair single-worker selection.
+- Shared worker inventory, reservation health, scoped Run trace and optional redacted HTTP logs.
+- Private redacted audit export/spool and retention inventory; no physical purge.
+- Offline atomic provider master-key rotation, scoped credential maintenance procedures and read-only restored-state inspection.
+- Private detached Ed25519 Skill signatures and workspace trust allow-set; additive schema revision 0137 and critical PostgreSQL readiness constraints.
+- Fourteen source/runbook cards in progress; nine verification-only cards not started. No tests, builds, migration execution, deployments or new acceptance by the development owner. Remaining development boundaries and Codex ownership documented.
+
 - M6: add explicitly selected Agent Skills named-directory ZIP quarantine, bounded strict frontmatter parsing, raw archive and local manifest pins, reviewed advisory-body mapping, and deterministic standard export (0136). No scripts or metadata grants, automatic activation, or new acceptance.
 
 - M4: add opt-in independently reviewed automatic schedule profile and bounded PostgreSQL API control-plane scheduler; one due slot commits one exact native occurrence and reservation atomically. No missed-slot catch-up, tool expansion or event-driven automatic dispatch. Show actual native settlement and owner-only recorded response digest; no verified delivery claim.

@@ -48,3 +48,22 @@ For a model with verified image support or an alternate response ID, see **Edit 
 - **Unknown.** The provider outcome could not be confirmed. Check the provider-side record before requesting another response. An administrator can reconcile usage from evidence under **Settings → Model connections → Budget and unresolved model requests → Unknown model requests**.
 
 If setup is incomplete, open the readiness details for the request and follow the missing model, limits, rate, or budget status. See [Operations and recovery](OPERATIONS.md) for worker diagnostics.
+
+
+## Credential replacement and revocation
+
+Use the existing Workspace-admin connection replace (PUT), enable and disable operations with the exact current `expected_version`. Inspect the current version and enabled state after an uncertain response before issuing another operation. Replacement invalidates the old connection version and requires current model limits/pricing and binding review. Disable the connection to prevent new sends, then independently revoke the provider-side credential. An already dispatched request cannot be unsent; preserve unknown outcome and its reservation until authoritative evidence permits reconciliation. Never retry a paid unknown outcome merely because a key changed. Reject cross-Workspace, connection or endpoint envelope substitutions; do not export provider keys.
+
+## Offline provider master-key rotation
+
+This is a distinct maintenance operation, not a provider-key replacement. Keep every application writer stopped and preserve a validated encrypted backup plus both owner-only Fernet key files. Use the matching PostgreSQL source revision and authorized maintenance DB credentials via private configuration. The command checks exact schema, key ownership/mode, distinct canonical key material, connection count and all bound envelopes under an exclusive table lock. It fails on mixed or invalid key state. No plaintext or key material is output.
+
+```sh
+python3 scripts/rotate_provider_master_key.py preflight \
+  --old-key-file /private/old.key --new-key-file /private/new.key \
+  --expected-db-revision 0137_signed_skill_packages
+```
+
+Inspect the sanitized count and all-old/all-new/empty state. In a reviewed maintenance window, repeat with action `rotate`, the exact preflight count via `--expected-count` and `--confirm ROTATE_STOPPED_WRITERS`. The update is one DB transaction; connection identity, versions and bound envelope contents are preserved. The command does not change mounts or restart services. After the commit, preflight again with both keys, confirm all-new or empty, select the new private mounted path and recreate affected API/model services. Verify decryptability and authorization on an isolated recovery installation before reopening traffic. If interrupted, keep writers stopped and re-run preflight: all-old means no committed cutover, all-new means the DB cutover committed and the mount still needs coordination; mixed/invalid blocks recovery. Restore matching backup and key if recovery cannot be verified. Keep the old key for old encrypted backups according to the reviewed recovery policy; old-key retirement is a separate approved step. Do not retire a key solely because the DB transaction committed.
+
+The development owner did not execute this maintenance operation. Codex owns interruption, wrong-key, concurrent writer and restore rehearsals.

@@ -85,11 +85,12 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M5 — Workspace GitOps | 18 | 0 | 16 | 0 | 2 | 88.9% | 0.0% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% |
-| M8 — Production Readiness | 23 | 0 | 0 | 20 | 3 | 0.0% | 0.0% |
+| M8 — Production Readiness | 23 | 0 | 14 | 9 | 0 | 60.9% | 0.0% |
 | M9 — Release & Adoption | 5 | 0 | 0 | 3 | 2 | 0.0% | 0.0% |
-| **Total** | 171 | 8 | 124 | 30 | 9 | 77.2% | 4.7% |
+| **Total** | 171 | 8 | 138 | 19 | 6 | 85.4% | 4.7% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **132/171 (77.2%)**. No new acceptance is claimed.
+- Accepted completion: **8/171 (4.7%)**. Development coverage: **146/171 (85.4%)**. No new acceptance is claimed.
+- M8: **14/23** source/runbook-bearing cards started (60.9% canonical coverage; 14/14 source coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrates production operations foundations and additive migration 0137. Implementation gaps and nine verification-only cards remain; no new acceptance. See [status](M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](CODEX_M8_HANDOFF.md).
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
 - M2: **35/36** cards started or accepted (97.2% canonical; 35/35 implementation-bearing cards, excluding GATE-02). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds Work/Assistant/Mission and review continuity. [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) adds a durable human-associated native Run Workbench job/receipt bridge, exact artifact/image/grant pins and a separate operator runner. Automatic model invocation and wider native integration remain open. No new acceptance is claimed.
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.

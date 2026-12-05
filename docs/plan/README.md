@@ -4,6 +4,8 @@
 
 Start with the [M0-M9 unified roadmap](PROGRAM_ROADMAP.md). The program preserves the original 100 core cards, includes the 54 ecosystem extension cards and adds 17 [execution assurance](EXECUTION_ASSURANCE.md) cards. The core ledger and generated task views retain their original semantics. Run `python3 scripts/program_plan.py status` for the combined count-based report.
 
+M8 development checkpoint: [implementation status](M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](CODEX_M8_HANDOFF.md). Source coverage and accepted completion remain separate.
+
 ## Product outcome
 
 Build Agentic Company into a complete, self-hosted workspace where an owner describes an outcome, the platform’s own agents plan and perform bounded work, the result remains inspectable, and a human can make the right decision on the exact evidence. The product owns agent identity, lifecycle, execution policy, memory, tools, collaboration, delivery and operations.

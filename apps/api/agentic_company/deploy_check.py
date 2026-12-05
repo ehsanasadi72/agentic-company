@@ -32,7 +32,7 @@ def check_configuration() -> None:
 
 
 def check_database() -> None:
-    from agentic_company.migration_check import verify_schema
+    from agentic_company.migration_check import verify_critical_scope_constraints, verify_schema
     config_path = os.getenv("AGENTIC_COMPANY_ALEMBIC_CONFIG", "alembic.ini")
     expected = set(ScriptDirectory.from_config(Config(config_path)).get_heads())
     engine, _ = make_session_factory(database_url(), expected_role=os.getenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE"))
@@ -42,6 +42,8 @@ def check_database() -> None:
         if not expected or actual != expected:
             raise RuntimeError("Database revision differs from packaged migrations; run the migration service")
         verify_schema(engine)
+        with engine.connect() as connection:
+            verify_critical_scope_constraints(connection)
     except SQLAlchemyError:
         raise RuntimeError("Database readiness failed; inspect database availability and migration status") from None
     finally:

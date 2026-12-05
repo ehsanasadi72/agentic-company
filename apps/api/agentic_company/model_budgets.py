@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from agentic_company.db import ModelBudgetReservationRow, ModelBudgetRow
 from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, USD, budget_fields, budget_unit
 from agentic_company.project_scope_models import ProjectBudgetRow, ProjectConversationRow, ProjectRunRow
+from agentic_company.workload_quotas import model_admission_available
 
 MAX_MICROUSD = 1_000_000_000_000
 
@@ -114,6 +115,9 @@ def reserve_model_budget(session: Session, workspace_id: str, run_id: str, amoun
         if existing.state != "reserved":
             raise ModelBudgetError("RESERVATION_FINALIZED")
         return existing
+    # The Workspace budget lock above serializes this count with admission and settlement.
+    if not model_admission_available(session, workspace_id):
+        raise ModelBudgetError("WORKSPACE_MODEL_QUOTA_EXCEEDED")
     limit, reserved, spent = budget_fields(unit)
     for model, _, budget in budgets:
         remaining = budget_remaining(budget, unit)

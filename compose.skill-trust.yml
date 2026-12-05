@@ -1,0 +1,12 @@
+# Optional private installation trust policy; public keys only, no signing key.
+services:
+  api:
+    environment:
+      AGENTIC_COMPANY_SKILL_TRUST_FILE: /run/secrets/skill_trust
+    volumes:
+      - type: bind
+        source: ${AGENTIC_COMPANY_SKILL_TRUST_PATH:?set the existing private Skill trust policy path}
+        target: /run/secrets/skill_trust
+        read_only: true
+        bind:
+          create_host_path: false

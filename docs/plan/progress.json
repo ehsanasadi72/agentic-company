@@ -13430,49 +13430,49 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "OPS-01": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Reservation ownership and state checks at native send fence, bounded usage shape and settlement against reserved amount. Full dispatch inventory and concurrency evidence pending. Development checkpoint only. No acceptance claimed."
     },
     "OPS-02": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Versioned replace/disable/enable operational procedure, explicit unknown-outcome handling and current dispatch revalidation mapped to existing connection contract. Disposable lifecycle tests and provider rehearsal pending. Development checkpoint only. No acceptance claimed."
     },
     "OPS-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Bounded atomic PostgreSQL envelope rotation and old/new key preflight; operator cutover and recovery runbook. No rotation or recovery rehearsal executed. Development checkpoint only. No acceptance claimed."
     },
     "OPS-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Scoped DB-role and OIDC secret maintenance runbook; keeps owner credential private and defines interruption/rollback. Disposable rehearsals pending. Development checkpoint only. No acceptance claimed."
     },
     "OPS-08": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c252f0922a144468fd55e46c8196dcb95ca77e67",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Sandbox operational boundary inventory and local-only Docker capacity observation. Actual containment/independent QA denial rehearsal remains Codex-owned. Development checkpoint only. No acceptance claimed."
     },
     "QA-02": {
       "status": "not_started",
@@ -13511,13 +13511,13 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "QA-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed."
     },
     "QA-07": {
       "status": "not_started",
@@ -13547,49 +13547,49 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "OPS-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Native Run/attempt/model/tool trace inspection and opt-in redacted HTTP observations. Cross-process request propagation and broader trace integration remain incomplete. Development checkpoint only. No acceptance claimed."
     },
     "OPS-06": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Shared worker inventory and reservation diagnostics with queue and lease observations; watch thresholds, request metrics and deployment evidence pending. Development checkpoint only. No acceptance claimed."
     },
     "OPS-07": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Atomic outstanding model-reservation quota and single-owner worker fair selection. Other native work/resource quotas and multi-worker fairness remain open. Development checkpoint only. No acceptance claimed."
     },
     "OPS-09": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Owner-scoped count/byte retention preview and conservative retention policy. Reference-safe bounded cleanup/export expansion remains open; physical purge disabled. Development checkpoint only. No acceptance claimed."
     },
     "OPS-10": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Redacted bounded audit export, integrity envelope, private atomic operator-pull sink; authoritative audit is never deleted. Outage, durable cursor and automated delivery expansion remain open. Development checkpoint only. No acceptance claimed."
     },
     "QA-08": {
       "status": "not_started",

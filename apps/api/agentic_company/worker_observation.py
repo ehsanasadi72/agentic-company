@@ -8,7 +8,7 @@ from agentic_company.db import make_session_factory
 from agentic_company.secrets import database_url, read_secret
 from agentic_company.ux_models import WorkerObservationRow
 
-KINDS = ("dispatcher", "git", "planner", "snapshot", "patch_model", "chat_model", "executor", "static_qa", "advisor", "task_coordinator", "task_delivery", "interactions")
+from agentic_company.worker_inventory import KINDS
 
 
 def record(factory, kind, configuration, *, now=None):

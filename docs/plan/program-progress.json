@@ -558,6 +558,33 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: exact owner-approved evaluated Skill candidate stages into a clean unprotected native branch; pending immutable revision/change provenance and independent native evaluation/review/activation fences. Broader Agent-authored changes, automatic proposal generation, runtime and acceptance evidence remain open."
+    },
+    "E-OPS-01": {
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Scoped Run trace and audit correlation aliases plus bounded redacted export. Full protocol/registry/release durable receipt correlation remains open. Development checkpoint only. No acceptance claimed."
+    },
+    "E-OPS-02": {
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "c252f0922a144468fd55e46c8196dcb95ca77e67",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Offline bounded read-only restored typed ref, release, artifact, Skill, provider envelope and identity inventory checks; live identity reconciliation and automatic prevention of authority resurrection not completed. Development checkpoint only. No acceptance claimed."
+    },
+    "E-OPS-03": {
+      "status": "in_progress",
+      "branch": "feat/m8-production-readiness-foundation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
+      "commit": "db8ac7642702b70283884c2de3101e556650b0fd",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Detached Ed25519 Skill package signature, explicit workspace trust allow-set and current-policy quarantine/review/import guards; native packaging remains default; external OCI distribution deferred pending separate review. Live trust rotation and deployment evidence pending. Development checkpoint only. No acceptance claimed."
     }
   }
 }

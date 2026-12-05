@@ -22,6 +22,7 @@ from agentic_company.m6_skill_archive import (
 )
 from agentic_company.agent_skill_portability import AgentSkillPackage, export_agent_skill, import_agent_skill
 from agentic_company.registry_skill_models import RegistrySkillPackageRow, RegistrySkillImportRow
+from agentic_company.signed_skill_packages import SkillTrustError, require_trust
 from agentic_company.skills_api import (
     SkillManifest, add_skill_revision, fingerprint, get_revision, revision_integrity,
 )
@@ -73,7 +74,8 @@ class ExportRequest(BaseModel):
 def _summary(row):
     return {"id": row.id, "workspace_id": row.workspace_id, "archive_sha256": row.archive_sha256,
             "manifest_sha256": row.manifest_sha256, "size_bytes": row.size_bytes,
-            "package_format": row.package_format,
+            "package_format": row.package_format, "signer_key_id": row.signer_key_id,
+            "detached_signature_present": row.detached_signature is not None,
             "created_at": row.created_at, "execution_authority": False}
 
 
@@ -119,7 +121,16 @@ def _mapping(row, package, payload):
     return manifest
 
 
-def _store(factory, request, wid, request_id, expected_sha256, raw, package_format="native"):
+def _require_trusted_package(row):
+    try:
+        return require_trust(row.workspace_id, row.package_format, row.archive_sha256,
+                             row.manifest_sha256, row.signer_key_id, row.detached_signature)
+    except SkillTrustError:
+        raise HTTPException(409, "Current Skill package signature policy is not satisfied") from None
+
+
+def _store(factory, request, wid, request_id, expected_sha256, raw, package_format="native",
+           signer_key_id=None, detached_signature=None):
     if _sha(raw) != expected_sha256:
         raise HTTPException(409, "Archive byte identity mismatch")
     try:
@@ -128,12 +139,19 @@ def _store(factory, request, wid, request_id, expected_sha256, raw, package_form
         raise HTTPException(422, "Unsupported or invalid Skill archive") from None
     with factory.begin() as session:
         actor = write_actor(session, request, wid, "admin")
+        try:
+            require_trust(wid, package_format, expected_sha256, package.content_sha256,
+                          signer_key_id, detached_signature)
+        except SkillTrustError:
+            raise HTTPException(409, "Skill package signature policy is not satisfied") from None
         existing = session.scalar(select(RegistrySkillPackageRow).where(
             RegistrySkillPackageRow.workspace_id == wid, RegistrySkillPackageRow.request_id == request_id))
         if existing:
             if (existing.owner != actor or existing.archive_sha256 != expected_sha256
                     or existing.manifest_sha256 != package.content_sha256 or existing.archive != raw
-                    or existing.package_format != package_format):
+                    or existing.package_format != package_format
+                    or existing.signer_key_id != signer_key_id
+                    or existing.detached_signature != detached_signature):
                 raise HTTPException(409, "Package request identity changed")
             return _summary(existing)
         if session.scalar(select(RegistrySkillPackageRow.id).where(
@@ -146,7 +164,8 @@ def _store(factory, request, wid, request_id, expected_sha256, raw, package_form
             raise HTTPException(409, "Workspace quarantine capacity reached")
         row = RegistrySkillPackageRow(workspace_id=wid, request_id=request_id, owner=actor,
             archive_sha256=expected_sha256, manifest_sha256=package.content_sha256,
-            size_bytes=len(raw), archive=raw, package_format=package_format)
+            size_bytes=len(raw), archive=raw, package_format=package_format,
+            signer_key_id=signer_key_id, detached_signature=detached_signature)
         session.add(row)
         session.flush()
         return _summary(row)
@@ -169,7 +188,13 @@ def register_registry_skill_routes(app: FastAPI, factory):
             if len(chunk) > MAX_ARCHIVE - len(data):
                 raise HTTPException(413, "Archive exceeds quarantine limit")
             data.extend(chunk)
-        return await run_in_threadpool(_store, factory, request, wid, request_id, expected_sha256, bytes(data), package_format)
+        signer = request.headers.get("x-skill-signer-key-id")
+        signature = request.headers.get("x-skill-detached-signature")
+        if ((signer is None) != (signature is None) or
+                (signer is not None and (len(signer) != 64 or len(signature) != 88))):
+            raise HTTPException(422, "Send both bounded detached signature headers")
+        return await run_in_threadpool(_store, factory, request, wid, request_id,
+                                       expected_sha256, bytes(data), package_format, signer, signature)
 
     @app.get(BASE)
     def list_packages(wid: Identifier, response: Response, after: Identifier | None = None):
@@ -193,12 +218,18 @@ def register_registry_skill_routes(app: FastAPI, factory):
         with factory() as session:
             row, package = _package(session, wid, pid)
             receipt = session.get(RegistrySkillImportRow, (wid, pid))
+            try:
+                signature_current = _require_trusted_package(row)
+                policy_satisfied = True
+            except HTTPException:
+                signature_current, policy_satisfied = False, False
             return {**_summary(row), "name": package.name, "version": package.version,
                     "license": package.license, "provenance": package.provenance,
                     "frontmatter": package.frontmatter if isinstance(package, AgentSkillPackage) else None,
                     "files": [{"path": name, "size_bytes": len(content), "sha256": _sha(content)}
                               for name, content in package.files],
-                    "import": _receipt(receipt) if receipt else None, "trusted_signature": False}
+                    "import": _receipt(receipt) if receipt else None,
+                    "trusted_signature": signature_current, "signature_policy_satisfied": policy_satisfied}
 
     @app.get(BASE + "/{pid}/download")
     def download(wid: Identifier, pid: Identifier):
@@ -212,13 +243,14 @@ def register_registry_skill_routes(app: FastAPI, factory):
     def preview(wid: Identifier, pid: Identifier, payload: MappingRequest):
         with factory() as session:
             row, package = _package(session, wid, pid)
+            signature_current = _require_trusted_package(row)
             manifest = _mapping(row, package, payload)
             return {"package_id": pid, "archive_sha256": row.archive_sha256,
                     "manifest_sha256": row.manifest_sha256, "native_manifest": manifest.model_dump(mode="json"),
                     "native_sha256": fingerprint(manifest),
                     "ignored_members": [name for name, _ in package.files if name != SKILL],
                     "package_format": row.package_format,
-                    "frontmatter_grants_authority": False,
+                    "frontmatter_grants_authority": False, "trusted_signature": signature_current,
                     "runtime_activated": False}
 
     @app.post(BASE + "/{pid}/import", status_code=201)
@@ -227,6 +259,7 @@ def register_registry_skill_routes(app: FastAPI, factory):
             with factory.begin() as session:
                 reviewer = write_actor(session, request, wid, "review")
                 row, package = _package(session, wid, pid)
+                _require_trusted_package(row)
                 security = request.app.state.security
                 if security.enabled and row.owner == reviewer:
                     raise HTTPException(403, "Independent package reviewer required")

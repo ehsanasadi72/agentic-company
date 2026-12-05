@@ -27,6 +27,8 @@ class RegistrySkillPackageRow(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     archive: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     package_format: Mapped[str] = mapped_column(String(16), nullable=False, default="native", server_default="native")
+    signer_key_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    detached_signature: Mapped[str | None] = mapped_column(String(88), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
 
