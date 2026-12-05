@@ -20,7 +20,7 @@ from agentic_company.agent_revision_codec import canonical_json
 from agentic_company.config_repository import write_actor
 from agentic_company.conversations import principal
 from agentic_company.db import (
-    AgentProfileRow, GitWorktreeRow, MissionPatchDraftRow, TaskDeliveryRow, WorkspaceRow,
+    AgentProfileRow, GitWorktreeRow, MissionApprovalRow, MissionPatchDraftRow, TaskDeliveryRow, WorkspaceRow,
 )
 from agentic_company.m6_cloudevents import strict_json
 from agentic_company.mission_delivery import validate_target
@@ -114,6 +114,14 @@ def _authorize(session, request, wid, binding, mission, task, plan_sha, *, mutat
         raise HTTPException(403, "Human OIDC authorization required")
     if mutate:
         actor = write_actor(session, request, wid, "edit")
+        # The admission owner already holds its Task graph lock. Reload the
+        # exact business rows after the Workspace membership fence as well.
+        session.refresh(mission)
+        session.refresh(task)
+        session.get(MissionApprovalRow, mission.id, populate_existing=True)
+        _, live_plan = approved_mission(session, wid, mission.id)
+        if live_plan != plan_sha:
+            raise HTTPException(409, "ACP approved Mission plan changed")
     else:
         who = security.resolve(request)
         if (who is None or who.id != principal(request)
