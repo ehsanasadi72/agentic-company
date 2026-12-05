@@ -46,6 +46,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
   const [revisionExpiry,setRevisionExpiry]=useState('');
   const [revisingSummary,setRevisingSummary]=useState(false);
   const [loading,setLoading]=useState(true);
+  const [listState,setListState]=useState<'unconfirmed'|'ready'|'failed'>('unconfirmed');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [query,setQuery]=useState('');
@@ -68,8 +69,13 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     try {const page=await api.memoryRecords(workspaceId,after);
       if(ticket!==listTicket.current)return;
       setItems(rows=>after?[...rows,...page.items.filter(item=>!rows.some(row=>row.id===item.id))]:page.items);
-      setCursor(page.next_cursor);setError('');}
-    catch(cause){if(ticket===listTicket.current){setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);setError(cause instanceof Error?cause.message:'Could not load memories');}}
+      setCursor(page.next_cursor);setListState('ready');setError('');}
+    catch {
+      if(ticket!==listTicket.current)return;
+      detailTicket.current++;searchTicket.current++;previewTicket.current++;
+      setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);
+      setSearching(false);setListState('failed');
+    }
     finally{if(ticket===listTicket.current)setLoading(false);}
   }
   async function open(id:string,revision?:number,expected?:Awaited<ReturnType<typeof api.searchMemory>>['items'][number]){
@@ -83,7 +89,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       setAttemptedRevision(false);revisionKey.current=crypto.randomUUID();setError('');}
     catch(cause){if(ticket===detailTicket.current){setSelected(null);setError(cause instanceof Error?cause.message:'Could not open memory');}}
   }
-  useEffect(()=>{const clear=()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);setQuery('');setContent('');setRevisionText('');setConfirmed(false);setCreating(false);setLoading(false);setSearching(false);};
+  useEffect(()=>{const clear=()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);setQuery('');setContent('');setRevisionText('');setConfirmed(false);setCreating(false);setLoading(false);setSearching(false);setListState('unconfirmed');};
     clear();void load();
     window.addEventListener('agentic_company:permissions-refresh',clear);window.addEventListener('agentic_company:session-expired',clear);
     return()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;window.removeEventListener('agentic_company:permissions-refresh',clear);window.removeEventListener('agentic_company:session-expired',clear);};},[workspaceId]);
@@ -159,7 +165,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       {attemptedCreate&&!busy&&<button type="button" onClick={()=>{createKey.current=crypto.randomUUID();setAttemptedCreate(false);setError('');}}>Start a new memory request</button>}
     </div>}
     <div className={`memory-layout ${selected?'':'memory-layout-empty'}`}><aside>
-      {loading?<p role="status">Loading memories…</p>:items.length===0?<div className="memory-empty"><h4>No memories saved yet</h4><p>Save a note you want to keep available and correct later.</p></div>:<ul>{items.map(row=><li key={row.id}>
+      {loading?<p role="status">Loading memories…</p>:listState==='failed'?<p role="alert">Memories could not be loaded. Refresh to try again.</p>:listState==='unconfirmed'?null:items.length===0?<div className="memory-empty"><h4>No memories saved yet</h4><p>Save a note you want to keep available and correct later.</p></div>:<ul>{items.map(row=><li key={row.id}>
         <button type="button" aria-pressed={selected?.id===row.id} onClick={()=>void open(row.id)}>{memoryKind(row.kind)} · v{row.current_revision} · {row.expired?'expired':row.visibility}</button>
       </li>)}</ul>}
       {cursor&&<button type="button" onClick={()=>void load(cursor)}>Load more</button>}

@@ -8231,7 +8231,8 @@
         "scripts/data_integrity_audit.py",
         "scripts/smoke_ux1_scoped_lists_browser.py",
         "apps/api/tests/test_action_readiness.py",
-        "apps/api/tests/test_native_scope_matrix.py"
+        "apps/api/tests/test_native_scope_matrix.py",
+        "apps/web/src/MemoryPanel.tsx"
       ],
       "new_paths": [],
       "lock_keys": [
@@ -8242,7 +8243,8 @@
         "file:scripts/data_integrity_audit.py",
         "file:scripts/smoke_ux1_scoped_lists_browser.py",
         "native-scope-matrix",
-        "file:apps/api/tests/test_action_readiness.py"
+        "file:apps/api/tests/test_action_readiness.py",
+        "file:apps/web/src/MemoryPanel.tsx"
       ],
       "steps": [
         "Inventory every added route and resource operation against viewer/editor/reviewer/admin/revoked membership.",

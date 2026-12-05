@@ -77,6 +77,9 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                 scope.get_by_role("button", name=refresh_label, exact=True).first.click()
                 scope.get_by_role("alert").first.wait_for()
                 assert scope.get_by_text(label, exact=False).count() == 0, (tab, section)
+                if section == "Memory":
+                    scope.get_by_text("Memories could not be loaded. Refresh to try again.", exact=True).wait_for()
+                    assert scope.get_by_text("No memories saved yet", exact=True).count() == 0
                 assert calls[0] >= 2 and not writes and not errors and not unexpected, unexpected
                 assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
                 if output is not None:
@@ -86,8 +89,15 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                     file.write_bytes(content)
                     screenshots.append({"file": file.name, "sha256": hashlib.sha256(content).hexdigest()})
                     assert not unexpected, unexpected
+                if section == "Memory":
+                    unavailable[0] = False
+                    payload["items"] = []
+                    scope.get_by_role("button", name=refresh_label, exact=True).first.click()
+                    scope.get_by_text("No memories saved yet", exact=True).wait_for()
+                    assert scope.get_by_role("alert").count() == 0 and not writes and not errors and not unexpected
                 page.close()
-            result = {"scoped_list_error_states": 4, "stale_records_visible": 0, "writes": 0, "pageerrors": 0}
+            result = {"scoped_list_error_states": 4, "memory_empty_after_success_only": True,
+                      "stale_records_visible": 0, "writes": 0, "pageerrors": 0}
             if output is not None:
                 report = {**result, "browser_version": browser.version, "viewport": {"width": 390, "height": 844},
                           "fixture": "read-only-synthetic", "screenshots": screenshots}
