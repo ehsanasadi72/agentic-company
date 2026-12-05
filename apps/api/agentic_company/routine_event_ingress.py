@@ -13,10 +13,11 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from sqlalchemy import func, select
 
 from agentic_company.config_repository import Identifier, Digest, digest, write_actor
+from agentic_company.m6_cloudevents import checked_source, parse_event, strict_json
 from agentic_company.db import WorkspaceRow
 from agentic_company.routine_models import RoutineOccurrenceRow, RoutineEventRow
 from agentic_company.routine_scheduler import resolve_slot
@@ -38,6 +39,12 @@ class EventBinding(BaseModel):
     version_sha256: Digest
     secret_env: str = Field(pattern=r"^AGENTIC_ROUTINE_SECRET_[A-Z0-9_]{1,64}$")
     event_kind: str = Field(pattern=r"^[a-z][a-z0-9_.-]{0,63}$")
+    cloud_event_source: str | None = None
+
+    @field_validator("cloud_event_source")
+    @classmethod
+    def valid_cloud_source(cls, value):
+        return checked_source(value) if value is not None else None
 
 
 class EventPayload(BaseModel):
@@ -59,15 +66,20 @@ def _binding(source):
         raw = os.getenv("AGENTIC_ROUTINE_EVENT_SOURCES", "{}")
         if len(raw.encode()) > 32768:
             raise ValueError()
-        obj = json.loads(raw)
+        obj = strict_json(raw)
         if not isinstance(obj, dict) or len(obj) > 32:
             raise ValueError()
-        binding = EventBinding.model_validate(obj[source])
+        bindings = {key: EventBinding.model_validate(value) for key, value in obj.items()}
+        sources = [(item.workspace_id, item.cloud_event_source) for item in bindings.values()
+                   if item.cloud_event_source is not None]
+        if len(sources) != len(set(sources)):
+            raise ValueError("Duplicate CloudEvents source binding")
+        binding = bindings[source]
         secret = os.environ[binding.secret_env].encode()
         if not 32 <= len(secret) <= 1024:
             raise ValueError()
         return binding, secret
-    except (ValueError, KeyError, TypeError, ValidationError):
+    except (ValueError, KeyError, TypeError, ValidationError, RecursionError):
         raise HTTPException(401, "Event authentication unavailable") from None
 
 
@@ -146,18 +158,27 @@ def register_occurrence_routes(app, factory):
         expected = hmac.new(secret, b"v1\n" + source.encode() + b"\n" + timestamp.encode() + b"\n" + bytes(raw), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, signature):
             raise HTTPException(401, "Event authentication failed")
-        security.rate_limit("routine-source:" + source, "routine-event", 30)
-        try:
-            event = EventPayload.model_validate_json(bytes(raw))
-        except ValidationError:
-            raise HTTPException(422, "Invalid event schema") from None
-        if event.kind != binding.event_kind:
-            raise HTTPException(422, "Unsupported event kind")
         from starlette.concurrency import run_in_threadpool
+        await run_in_threadpool(security.rate_limit, "routine-source:" + source, "routine-event", 30)
+        try:
+            if binding.cloud_event_source is not None:
+                media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                if (media != "application/cloudevents+json" or
+                        request.headers.get("content-encoding", "identity").lower() != "identity"):
+                    raise ValueError("Unsupported CloudEvents transport")
+                occurrence_source, event_id = parse_event(
+                    bytes(raw), binding.cloud_event_source, binding.event_kind)
+            else:
+                event = EventPayload.model_validate(strict_json(bytes(raw)))
+                if event.kind != binding.event_kind:
+                    raise ValueError("Unsupported event kind")
+                occurrence_source, event_id = "event:" + source, event.event_id
+        except (ValueError, ValidationError, UnicodeError, RecursionError):
+            raise HTTPException(422, "Invalid or unsupported event schema") from None
         def persist():
             with factory.begin() as session:
                 return _intent(session, security, binding.workspace_id, binding.routine_id,
-                    binding.generation, binding.version_sha256, "event:" + source, event.event_id,
+                    binding.generation, binding.version_sha256, occurrence_source, event_id,
                     hashlib.sha256(raw).hexdigest(), "event")
         return await run_in_threadpool(persist)
 

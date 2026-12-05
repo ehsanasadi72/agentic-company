@@ -334,9 +334,13 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_registry_skill_routes(app, factory)
     register_routine_routes(app, factory)
     register_occurrence_routes(app, factory)
+    from agentic_company.m6_openapi import register_openapi_routes
+    register_openapi_routes(app, factory)
     register_attention_preferences(app, factory)
     register_tool_grant_routes(app, factory)
     register_run_inspection_routes(app, factory)
+    from agentic_company.m6_ag_ui import register_ag_ui_routes
+    register_ag_ui_routes(app, factory)
     from agentic_company.workbench_jobs import register_workbench_routes
     register_workbench_routes(app, factory)
     register_work_output_routes(app, factory)
