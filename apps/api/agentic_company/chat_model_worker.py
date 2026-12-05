@@ -41,7 +41,7 @@ class ChatModelWorker:
                     run = session.get(ModelRunRow, run_id)
                     reason = run.stop_reason if run and run.stop_requested else "TOOL_CONTINUATION_STOPPED"
                     stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=reason)
-                    recovered += int(stopped or mark_model_outcome_unknown(session, workspace_id, run_id))
+                    recovered += int(bool(stopped) or mark_model_outcome_unknown(session, workspace_id, run_id))
             if len(rows) < 100:
                 return recovered
 

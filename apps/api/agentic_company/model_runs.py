@@ -194,8 +194,8 @@ def mark_model_outcome_unknown(session: Session, workspace_id: str, run_id: str,
 def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str,
                                 *, blocked_reason: str = "PROVIDER_NOT_SENT",
                                 proved_unsent_call: bool = False,
-                                terminal_state: str = "cancelled") -> bool:
-    """Release a claimed reservation only when trusted transport proves no send.
+                                terminal_state: str = "cancelled") -> str | None:
+    """Release a proved-unsent reservation and return the committed reason.
 
     This must never be used for HTTP errors, response validation, timeouts after
     request start, or a caller that cannot prove whether bytes were sent.
@@ -218,20 +218,22 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     if not budget or not run:
         raise ModelRunError("RUN_NOT_FOUND")
     if run.state != "dispatching":
-        return False
+        return None
     if run.dispatch_protocol == CALL_PROTOCOL:
         calls = call_rows(session, run)
         if proved_unsent_call and len(calls) == 1 and calls[0].state == "started":
             finish_model_call(session, run, 1)
         elif calls or proved_unsent_call:
-            return False
+            return None
+    if run.stop_requested and run.stop_reason == "RUN_CANCELLED":
+        blocked_reason, terminal_state = "RUN_CANCELLED", "cancelled"
     changed = session.execute(update(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id,
         ModelRunRow.state == "dispatching", ModelRunRow.version == run.version)
         .values(state=terminal_state, version=ModelRunRow.version + 1)
         .execution_options(synchronize_session=False))
     if changed.rowcount != 1:
-        return False
+        return None
     record_run_state(session, workspace_id, run_id, run.version + 1, terminal_state, blocked_reason)
     settle_model_budget(session, workspace_id, run_id, 0)
     session.execute(update(ConversationTurnRow).where(
@@ -239,7 +241,7 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
         ConversationTurnRow.run_id == run_id, ConversationTurnRow.state == "queued")
         .values(state="blocked", blocked_reason=blocked_reason)
         .execution_options(synchronize_session=False))
-    return True
+    return blocked_reason
 
 
 def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reason: str) -> bool:

@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_build_chat_transcript
 from agentic_company.context_preview import ContextSelection
 from agentic_company.conversation_runs import link_queued_run
-from agentic_company.db import AgentProfileRow, ConversationMessageRow, ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow
+from agentic_company.db import (AgentProfileRow, AssistantRepairIntentRow, ConversationMessageRow, ConversationRow,
+                                ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow)
 from agentic_company.agent_test_policy import AGENT_TEST_PROMPT, AGENT_TEST_MAX_OUTPUT_TOKENS
 from agentic_company.model_capacity import confirmed_capacity
 from agentic_company.model_prices import confirmed_price
@@ -26,6 +27,14 @@ from agentic_company.harness_profiles import HarnessName
 from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
                                                    resume_context_message)
 
+def assistant_followup_matches(session: Session, turn: ConversationTurnRow,
+                               followup: tuple[str, bool] | None) -> bool:
+    intent = session.get(AssistantRepairIntentRow, turn.id)
+    if intent is None:
+        return followup is None
+    return (intent.workspace_id == turn.workspace_id and
+            followup == (intent.work_kind, intent.start_after_scope))
+
 
 def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             actor_principal_id: str, workspace_id: str,
@@ -41,7 +50,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
                             expected_capability_sha256: str | None = None,
                             expected_native_quote_sha256: str | None = None,
                             selection_preset: str = "default",
-                            harness_name: HarnessName | None = None) -> tuple[ModelRunRow, ChatTranscript]:
+                            harness_name: HarnessName | None = None,
+                            assistant_followup: tuple[str, bool] | None = None) -> tuple[ModelRunRow, ChatTranscript]:
     """One transaction owns membership, transcript, price, reservation and link.
 
     The caller must prove the token bounds. This function is not an API endpoint,
@@ -65,6 +75,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             conversation.owner_principal_id != actor_principal_id or not conversation.agent_id or
             turn.state not in {"blocked", "queued"}):
         raise ModelRunError("CHAT_TURN_NOT_ELIGIBLE")
+    if assistant_followup is not None and not conversation.assistant_mode:
+        raise ModelRunError("ASSISTANT_FOLLOWUP_CONFLICT")
     if conversation.test_agent_version is not None:
         profile = session.get(AgentProfileRow, conversation.agent_id, populate_existing=True)
         message = session.get(ConversationMessageRow, turn.message_id)
@@ -106,6 +118,9 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     resume_checkpoint_sha256 = None
     request_key = turn.request_key
     already_queued = previous is not None and previous.id == turn.run_id and previous.state == turn.state == "queued"
+    if previous is not None and (already_queued or assistant_followup is not None):
+        if not assistant_followup_matches(session, turn, assistant_followup):
+            raise ModelRunError("ASSISTANT_FOLLOWUP_CONFLICT")
     if previous is not None and not already_queued:
         if (previous.state != "paused" or turn.run_id != previous.id or
                 turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED"):
@@ -218,6 +233,10 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     session.flush()
     link_queued_run(session, settings, actor_principal_id, workspace_id,
                     conversation_id, turn_id, run.id)
+    if previous is None and assistant_followup is not None:
+        work_kind, start_after_scope = assistant_followup
+        session.add(AssistantRepairIntentRow(turn_id=turn_id, workspace_id=workspace_id,
+                                             work_kind=work_kind, start_after_scope=start_after_scope))
     session.flush()
     return run, transcript
 

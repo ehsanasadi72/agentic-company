@@ -96,9 +96,11 @@ def test_dispatch_commits_claim_then_stores_answer_once(tmp_path, master_key):
         client.__exit__(None, None, None)
 
 
-def test_owner_can_cancel_after_claim_before_send(tmp_path, master_key, monkeypatch):
+@pytest.mark.parametrize("upgrade_pause", [False, True])
+def test_owner_can_cancel_after_claim_before_send(tmp_path, master_key, monkeypatch, upgrade_pause):
     client, engine, factory, wid, _, turns, turn, run_id = configured_run(tmp_path, master_key)
     original = chat_dispatch.claim_linked_chat_dispatch
+    settle = chat_dispatch.mark_model_pre_send_failure
 
     def claim(session, *args):
         result = original(session, *args)
@@ -110,12 +112,19 @@ def test_owner_can_cancel_after_claim_before_send(tmp_path, master_key, monkeypa
         if session.info.pop("cancel_before_transport", False):
             base = f'{turns}/{turn["id"]}/run'
             assert client.get(base).json()["can_cancel"]
-            stopped = client.post(base + "/cancel")
+            stopped = client.post(base + ("/pause" if upgrade_pause else "/cancel"))
             assert stopped.status_code == 200
             waiting = client.get(base).json()
             assert waiting["state"] == "dispatching" and waiting["stop_requested"]
 
+    def settle_after_cancel(session, *args, **kwargs):
+        assert kwargs["blocked_reason"] == "RUN_PAUSED"
+        assert client.post(f'{turns}/{turn["id"]}/run/cancel').status_code == 200
+        return settle(session, *args, **kwargs)
+
     monkeypatch.setattr(chat_dispatch, "claim_linked_chat_dispatch", claim)
+    if upgrade_pause:
+        monkeypatch.setattr(chat_dispatch, "mark_model_pre_send_failure", settle_after_cancel)
     event.listen(factory, "after_commit", cancel)
     try:
         outcome = dispatch_reserved_chat_run(factory, SecuritySettings(), wid, run_id,

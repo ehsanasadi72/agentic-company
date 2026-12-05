@@ -9,14 +9,14 @@ from sqlalchemy.orm import sessionmaker
 
 from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
 from agentic_company.chat_admission import MAX_CHAT_OUTPUT_TOKENS, MAX_REQUEST_OUTPUT_TOKENS, admission_for_agent
-from agentic_company.chat_run_preparation import prepare_linked_chat_run
+from agentic_company.chat_run_preparation import assistant_followup_matches, prepare_linked_chat_run
 from agentic_company.chat_transcript import ChatTranscriptError
 from agentic_company.conversation_context import ConversationContextError
 from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.conversation_turns import view
 from agentic_company.conversations import principal
 from agentic_company.context_preview import ContextSelection
-from agentic_company.db import AssistantRepairIntentRow, ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.mission_coordination import can_approve_repair
 from agentic_company.model_budgets import ModelBudgetError
 from agentic_company.model_budget_units import BudgetUnit, budget_unit
@@ -127,6 +127,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         turn.blocked_reason == "RUN_PAUSED"):
                     raise HTTPException(409, "Agent test requires one bounded quoted response without tools or references")
             work_kind = "repair" if payload.prepare_repair_plan else "task" if payload.save_proposed_task else None
+            assistant_followup = (work_kind, payload.start_repair_after_scope) if work_kind else None
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
                     or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
                 raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
@@ -166,9 +167,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     raise HTTPException(409, "Reservation, output limit or reference selection differs from the queued request")
                 if payload.expected_context_sha256 and run.context_sha256 != payload.expected_context_sha256:
                     raise HTTPException(409, "Conversation context differs from the queued request")
-                intent = session.get(AssistantRepairIntentRow, tid)
-                if ((intent.work_kind if intent else None) != work_kind or
-                        bool(intent and intent.start_after_scope) != payload.start_repair_after_scope):
+                if not assistant_followup_matches(session, turn, assistant_followup):
                     raise HTTPException(409, "Assistant follow-up consent differs from the queued request")
                 return view(turn)
             if turn.state != "blocked" or not conversation.agent_id:
@@ -211,7 +210,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     tool_grant_ids=tuple(payload.tool_grant_ids) if payload.tool_grant_ids is not None else None,
                     expected_capability_sha256=payload.expected_capability_sha256,
                     expected_native_quote_sha256=payload.expected_native_quote_sha256,
-                    selection_preset=payload.model_preset, harness_name=payload.harness_profile)
+                    selection_preset=payload.model_preset, harness_name=payload.harness_profile,
+                    assistant_followup=assistant_followup)
                 if (transcript.compaction_sha256 and not payload.expected_context_sha256
                         or payload.expected_context_sha256 and transcript.sha256 != payload.expected_context_sha256):
                     raise HTTPException(409, "Conversation context changed; refresh before starting")
@@ -225,6 +225,8 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
             except ModelRunError as error:
+                if error.code == "ASSISTANT_FOLLOWUP_CONFLICT":
+                    raise HTTPException(409, "Assistant follow-up consent differs from the original request") from None
                 if error.code in {"MODEL_PRESET_NOT_CONFIGURED", "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED",
                                   "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
                                   "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED"}:
@@ -249,8 +251,4 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             except (ModelResolutionError, ModelBudgetError,
                     ConversationRunLinkError, ConversationContextError, ChatTranscriptError):
                 raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
-            if work_kind:
-                session.add(AssistantRepairIntentRow(turn_id=tid, workspace_id=workspace_id,
-                                                      work_kind=work_kind,
-                                                      start_after_scope=payload.start_repair_after_scope))
             return view(turn)

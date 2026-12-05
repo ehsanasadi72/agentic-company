@@ -187,7 +187,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             released = mark_model_pre_send_failure(
                 session, workspace_id, run_id, blocked_reason=reason,
                 terminal_state="paused" if reason == "RUN_PAUSED" else "cancelled")
-        return ChatDispatchOutcome("blocked" if released else "unknown", run_id, reason)
+        return ChatDispatchOutcome("blocked" if released else "unknown", run_id, released or reason)
     sending_call = 1
     response_received = False
     deadline = time.monotonic() + config.timeout_seconds * 2 + 5
@@ -239,7 +239,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 with factory.begin() as session:
                     stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason)
                 if stopped:
-                    return ChatDispatchOutcome("blocked", run_id, stop_reason)
+                    return ChatDispatchOutcome("blocked", run_id, stopped)
                 with factory.begin() as session:
                     mark_model_outcome_unknown(session, workspace_id, run_id)
                 return ChatDispatchOutcome("unknown", run_id, stop_reason)
@@ -414,7 +414,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                     released = stop_chat_dispatch(session, workspace_id, run_id,
                         reason=stop_reason or "TOOL_CONTINUATION_STOPPED", continuation_proved_unsent=True)
                 if released:
-                    return ChatDispatchOutcome("blocked", run_id, stop_reason or error.code, error.http_status)
+                    detail = released if released in {"RUN_PAUSED", "RUN_CANCELLED", "RESUME_REVIEW_REQUIRED"} else error.code
+                    return ChatDispatchOutcome("blocked", run_id, detail, error.http_status)
         with factory.begin() as session:
             mark_model_outcome_unknown(session, workspace_id, run_id)
         return ChatDispatchOutcome("unknown", run_id, error.code, error.http_status)
@@ -423,8 +424,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         with factory.begin() as session:
             stop_reason = reason if reason in {"RUN_PAUSED", "RUN_CANCELLED"} else (
                 "TOOL_CALL_REPEATED" if reason == "TOOL_CALL_REPEATED" else "TOOL_CONTINUATION_STOPPED")
-            if stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason):
-                return ChatDispatchOutcome("blocked", run_id, stop_reason)
+            stopped = stop_chat_dispatch(session, workspace_id, run_id, reason=stop_reason)
+            if stopped:
+                return ChatDispatchOutcome("blocked", run_id, stopped)
             run = session.get(ModelRunRow, run_id)
             if run and run.workspace_id == workspace_id and run.state in {"cancelled", "paused", "completed"}:
                 return ChatDispatchOutcome("blocked", run_id, getattr(error, "code", "DISPATCH_STOPPED"))
