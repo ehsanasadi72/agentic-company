@@ -13,7 +13,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, or_, select, update, text
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.agent_revision_codec import canonical_json
@@ -83,6 +83,18 @@ class RoutineReview(RoutineTransition):
     decision: Literal["accepted", "changes_required"]
 
 
+def lock_routine_state(session, wid, rid):
+    """Serialize review/pause/revision with the exact native pre-send fence.
+
+    PostgreSQL workers only need read privileges on the routine tables. A
+    transaction advisory lock avoids granting them routine mutation rights.
+    """
+    if session.get_bind().dialect.name == "postgresql":
+        raw = hashlib.sha256(("agentic-company:routine-state:" + wid + ":" + rid).encode("ascii")).digest()
+        key = int.from_bytes(raw[:8], "big", signed=True)
+        session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
+
+
 def _snapshot(session, wid, definition):
     """Server-derived model and budget pins; no credentials or provider calls."""
     try:
@@ -116,11 +128,21 @@ def _snapshot(session, wid, definition):
         raise HTTPException(409, "ROUTINE_BUDGET_INVALID") from None
     if remaining is None or remaining < definition.per_occurrence_limit:
         raise HTTPException(409, "ROUTINE_BUDGET_UNAVAILABLE")
-    return {"model": model.public_snapshot(), "price_revision_id": price.id,
+    pins = {"model": model.public_snapshot(), "price_revision_id": price.id,
             "capacity_revision_id": capacity.id, "budget_unit": unit,
             "estimated_upper_bound": amount, "allowed_capabilities": [],
             "scope": "workspace_only", "output_kind": "text",
             "effect": "none", "max_concurrent_occurrences": 1}
+    if definition.execution_profile == "owner_admitted_native_v1":
+        from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
+        from agentic_company.model_runs import ModelRunError
+        try:
+            skills = prompt_skills_for_agent(session, wid, definition.agent_id, "conversation")
+            pins["prompt_skill_pins_sha256"] = hashlib.sha256(
+                (skills.pin if skills.revisions else "").encode("utf-8")).hexdigest()
+        except ModelRunError as exc:
+            raise HTTPException(409, exc.code) from None
+    return pins
 
 
 def _routine(session, wid, rid):
@@ -305,6 +327,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             if row.owner != actor or row.state == "archived":
                 raise HTTPException(403, "Current routine owner and non-archived routine required")
@@ -322,6 +345,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             security = request.app.state.security
             if row.state != "draft" or not _owner_live(session, security, row):
@@ -344,6 +368,7 @@ def register_routine_routes(app: FastAPI, factory: sessionmaker):
             prior = _replay(session, wid, actor, payload.request_id, sha)
             if prior is not None:
                 return prior
+            lock_routine_state(session, wid, rid)
             row = _routine(session, wid, rid)
             if row.owner != actor:
                 raise HTTPException(403, "Routine owner required")

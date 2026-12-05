@@ -205,6 +205,9 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
     from agentic_company.config_run_pins import record_admission_pin
     record_admission_pin(session, run, skills)
+    # The native link owner requires a clean session; immutable provenance
+    # must be flushed in this same transaction, not committed separately.
+    session.flush()
     link_queued_run(session, settings, actor_principal_id, workspace_id,
                     conversation_id, turn_id, run.id)
     session.flush()

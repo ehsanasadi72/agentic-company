@@ -45,8 +45,14 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
         ConversationTurnRow.conversation_id == conversation_id).with_for_update())
     if not turn:
         raise ConversationRunLinkError("TURN_NOT_FOUND")
-    context = reauthorize_and_build_context(session, settings, actor_principal_id,
-                                             workspace_id, conversation_id, turn.message_id)
+    from agentic_company.conversation_compaction_models import ConversationCompactionRow
+    if session.get(ConversationCompactionRow, turn.message_id) is not None:
+        from agentic_company.chat_transcript import reauthorize_and_build_chat_transcript
+        context = reauthorize_and_build_chat_transcript(session, settings, actor_principal_id,
+                                                        workspace_id, conversation_id, turn.message_id)
+    else:
+        context = reauthorize_and_build_context(session, settings, actor_principal_id,
+                                                 workspace_id, conversation_id, turn.message_id)
     conversation = session.get(ConversationRow, conversation_id)
     run = session.get(ModelRunRow, run_id)
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
@@ -72,6 +78,8 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
             (resume_parent is None and run.request_key != turn.request_key) or
             not reservation_matches(run, reservation) or reservation.state != "reserved"):
         raise ConversationRunLinkError("RUN_NOT_ELIGIBLE")
+    if getattr(context, "compaction_sha256", None) and run.context_sha256 != context.sha256:
+        raise ConversationRunLinkError("CHAT_CONTEXT_CHANGED")
     if resume_parent and (
             run.config_snapshot_json != resume_parent.config_snapshot_json or
             run.price_revision_id != resume_parent.price_revision_id or

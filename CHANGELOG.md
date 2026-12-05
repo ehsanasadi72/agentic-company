@@ -1,5 +1,8 @@
 # Changelog
 
+- M4: add explicit reviewed owner-confirmed native routine Run admission with exact full-capacity and active Skill pins, immutable occurrence link, overlap/aggregate limits, current routine-state claim and pre-send fences, and occurrence UI (0135). Legacy review-only definitions do not activate automatically.
+- M2/M5/M7: flush native configuration provenance before linking a reserved Run in the same transaction, and revalidate the exact reviewed compacted context in the native link owner rather than rejecting long compacted history as raw context.
+
 - M7: stage exact evaluated Skill improvements through pending native configuration changes with immutable provenance, independent evaluation/review, explicit protected activation fences and a scoped owner UI (PR #89).
 
 - M7: add explicit exact per-turn owner-reviewed extractive compaction (0133), immutable source/constraint selection, unchanged canonical/recent history, native admission/dispatch and context inspection, and response setup review. No automatic model summary or acceptance.

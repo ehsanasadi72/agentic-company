@@ -22,3 +22,7 @@ Verify CTX-02 migration 0133 and SELECT-only worker grants; exact owner/cutoff/s
 ## PR #89 — native evaluated improvement change
 
 Codex: verify migration 0134 and runtime role grants, exact source/candidate/suite comparison and review digest, clean branch and protected-head generation races, replay and transaction rollback, immutable provenance, alternate-branch bypass rejection, independent native evaluation/review and current protected-tree activation fencing, legacy comparisons, UI permissions and staging confirmation. Run applicable unit, integration, browser, migration and build checks; retain exact receipts. No acceptance or deployment is claimed.
+
+### Shared native Run-link correction — PR #91
+
+The link owner now supports the exact reviewed compacted transcript rather than enforcing the raw-history bound on compacted turns; the existing provenance row is flushed before the clean-session link fence, within the same transaction. Codex: verify admission rollback, exact config pin persistence, ordinary and compacted-history link/replay, and actual pre-send reconstruction. No test/build/deploy by development owner.

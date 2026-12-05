@@ -14,12 +14,15 @@ from uuid import UUID, NAMESPACE_URL, uuid5
 
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from agentic_company.agent_revision_codec import canonical_json
 from agentic_company.assistant_intake import prepared_message
 from agentic_company.chat_admission import admission_for_agent
+from agentic_company.chat_transcript import ChatTranscriptError
+from agentic_company.conversation_context import ConversationContextError
+from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.chat_run_preparation import prepare_linked_chat_run
 from agentic_company.config_repository import digest, write_actor
 from agentic_company.db import (
@@ -32,7 +35,8 @@ from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.routine_admission_models import RoutineRunAdmissionRow
 from agentic_company.routine_models import RoutineOccurrenceRow
-from agentic_company.routines import _routine, _version, _owner_live, _snapshot
+from agentic_company.routines import _routine, _version, _owner_live, _snapshot, lock_routine_state
+from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 
 BASE = "/api/workspaces/{wid}/routines/{rid}/occurrences/{oid}/admit"
 
@@ -64,6 +68,7 @@ def _occurrence(session, wid, rid, oid):
 def _current(session, security, occurrence):
     from agentic_company.routine_event_ingress import _authorize_review
     wid = occurrence.workspace_id
+    lock_routine_state(session, wid, occurrence.routine_id)
     workspace = session.get(WorkspaceRow, wid, populate_existing=True)
     row = _routine(session, wid, occurrence.routine_id)
     version, value, definition = _version(session, row, row.latest_version)
@@ -91,6 +96,7 @@ def _run_matches(run, definition, pins):
             and run.output_token_bound == definition.output_tokens
             and _amount(run) == pins["estimated_upper_bound"]
             and budget_unit(run.budget_microcredits) == definition.budget_unit
+            and hashlib.sha256((run.prompt_skill_pins_json or "").encode("utf-8")).hexdigest() == pins["prompt_skill_pins_sha256"]
             and run.model_call_limit == 1
             and not any((run.tool_grant_id, run.native_policy_json, run.reference_claims_json,
                          run.attachment_manifest_sha256, run.resume_from_run_id)))
@@ -146,6 +152,8 @@ def require_routine_run_current(session, settings, run, turn, conversation):
     try:
         occurrence = _occurrence(session, run.workspace_id, binding.routine_id, binding.occurrence_id)
         row, definition, pins = _current(session, _security(settings), occurrence)
+        skills = prompt_skills_for_agent(session, run.workspace_id, run.agent_id, "conversation")
+        live_skill_sha = hashlib.sha256((skills.pin if skills.revisions else "").encode("utf-8")).hexdigest()
         message = session.get(ConversationMessageRow, turn.message_id, populate_existing=True)
         if (binding.turn_id != turn.id or turn.run_id != run.id
                 or binding.owner != row.owner or conversation.owner_principal_id != row.owner
@@ -155,6 +163,7 @@ def require_routine_run_current(session, settings, run, turn, conversation):
                 or message.sequence != 1 or message.attachments_json
                 or message.content != _prompt(occurrence, definition)
                 or binding.reserved_amount != _amount(run) or binding.currency != definition.budget_unit
+                or live_skill_sha != pins["prompt_skill_pins_sha256"]
                 or not _run_matches(run, definition, pins)):
             raise ValueError()
     except (HTTPException, ValueError, KeyError, TypeError, UnicodeError):
@@ -162,17 +171,19 @@ def require_routine_run_current(session, settings, run, turn, conversation):
 
 
 def _check_overlap(session, wid, rid):
-    rows = session.execute(select(ModelRunRow, ModelBudgetReservationRow)
-        .join(RoutineRunAdmissionRow, (RoutineRunAdmissionRow.workspace_id == ModelRunRow.workspace_id)
+    blocked = session.scalar(select(RoutineRunAdmissionRow.occurrence_id)
+        .join(ModelRunRow, (RoutineRunAdmissionRow.workspace_id == ModelRunRow.workspace_id)
               & (RoutineRunAdmissionRow.run_id == ModelRunRow.id))
         .outerjoin(ModelBudgetReservationRow,
             (ModelBudgetReservationRow.workspace_id == ModelRunRow.workspace_id)
             & (ModelBudgetReservationRow.run_id == ModelRunRow.id))
-        .where(RoutineRunAdmissionRow.workspace_id == wid, RoutineRunAdmissionRow.routine_id == rid)).all()
-    for run, reservation in rows:
-        if (run.state not in {"completed", "cancelled"}
-                or reservation is None or reservation.state not in {"settled", "released"}):
-            raise HTTPException(409, "A prior routine Run still occupies the overlap slot")
+        .where(RoutineRunAdmissionRow.workspace_id == wid, RoutineRunAdmissionRow.routine_id == rid,
+               or_(ModelRunRow.state.not_in(("completed", "cancelled")),
+                   ModelBudgetReservationRow.run_id.is_(None),
+                   ModelBudgetReservationRow.state != "settled"))
+        .limit(1))
+    if blocked is not None:
+        raise HTTPException(409, "A prior routine Run still occupies the overlap slot")
 
 
 def register_routine_admission_routes(app, factory):
@@ -241,5 +252,6 @@ def register_routine_admission_routes(app, factory):
                 return admission_view(session, occurrence, actor)
         except IntegrityError:
             raise HTTPException(409, "Concurrent routine admission; refresh") from None
-        except (ModelRunError, ModelBudgetError, ModelResolutionError) as error:
+        except (ModelRunError, ModelBudgetError, ModelResolutionError, ChatTranscriptError,
+                ConversationContextError, ConversationRunLinkError) as error:
             raise HTTPException(409, getattr(error, "code", "Native routine admission unavailable")) from None
