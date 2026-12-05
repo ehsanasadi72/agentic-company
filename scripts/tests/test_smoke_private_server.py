@@ -1,4 +1,5 @@
 """The local restore harness must never clean up or reuse an unrelated project."""
+import json
 from pathlib import Path
 import sys
 
@@ -65,3 +66,29 @@ def test_nonlocal_docker_context_fails_before_start_or_cleanup(monkeypatch, tmp_
     with pytest.raises(ValueError, match="local Docker"):
         rehearsal.main()
     assert calls == []
+
+
+def test_recovery_receipt_keeps_only_the_synthetic_result_and_checks_source(monkeypatch, tmp_path):
+    revision = "a" * 40
+    image = {"image_id": "sha256:" + "b" * 64, "private_path": "private-fixture"}
+    runtime = {"source_revision": revision, "status": "RUNTIME_CHECKS_PASS",
+               "images": dict.fromkeys(("api", "web", "db"), image)}
+    for role in ("source", "restored"):
+        (tmp_path / f"runtime-{role}.json").write_text(json.dumps(runtime))
+    (tmp_path / "recovery-timings.json").write_text(json.dumps({
+        "quiesced_backup_seconds": 1, "empty_restore_seconds": 2, "restored_startup_and_smoke_seconds": 3,
+        "private_path": "private-fixture",
+    }))
+    monkeypatch.setattr(rehearsal, "validate_backup", lambda _: {
+        "runtime_revision": revision, "tooling_revision": revision,
+        "database_revision": "fixture-schema", "api_image_id": image["image_id"],
+        "files": {"database.dump": "c" * 64},
+    })
+    report = rehearsal.recovery_receipt(tmp_path, revision, capacity=False)
+    assert report["status"] == "PASS"
+    assert "restored_sessions_invalid" in report["checks"]
+    assert "private-fixture" not in json.dumps(report)
+    runtime["source_revision"] = "d" * 40
+    (tmp_path / "runtime-restored.json").write_text(json.dumps(runtime))
+    with pytest.raises(ValueError, match="Runtime snapshot did not pass"):
+        rehearsal.recovery_receipt(tmp_path, revision, capacity=False)

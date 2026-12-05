@@ -474,8 +474,8 @@ def fake_deployment(configured, monkeypatch):
     def compose(*args, **kwargs):
         calls.append(args)
         output = ""
-        if args[:3] == ("ps", "--status", "running"):
-            output = state["running"]
+        if args[0] == "ps" and "--services" in args:
+            output = "".join(state.get(args[i + 1], "") for i, arg in enumerate(args) if arg == "--status")
         elif "pg_dump" in args:
             if state["fail_dump"]:
                 raise subprocess.CalledProcessError(1, "fixture pg_dump")
@@ -513,6 +513,20 @@ def test_backup_failure_has_no_completion_manifest_and_resumes_original_services
     assert calls[-1] == ("start", "api", "worker", "web")
 
 
+def test_backup_stops_restartable_writers_and_preserves_a_paused_service(fake_deployment):
+    instance, root, state, calls = fake_deployment
+    state["running"] = "db\napi\nweb\n"
+    state["restarting"] = "worker\n"
+    state["paused"] = "worker\n"
+    with pytest.raises(ValueError, match="paused application services"):
+        instance.backup(root / "paused")
+    assert not (root / "paused").exists()
+    assert not any("pg_dump" in call for call in calls)
+    state["paused"] = ""
+    instance.backup(root / "snapshot")
+    assert calls.index(("stop", "api", "web", "worker")) < next(i for i, call in enumerate(calls) if "pg_dump" in call)
+
+
 def test_tampered_backup_is_rejected_before_restore_commands(fake_deployment):
     instance, root, _, calls = fake_deployment
     directory = instance.backup(root / "snapshot")
@@ -523,7 +537,7 @@ def test_tampered_backup_is_rejected_before_restore_commands(fake_deployment):
     assert len(calls) == before
 
 
-@pytest.mark.parametrize("condition", ["missing-confirm", "running-app", "nonempty-db", "wrong-revision"])
+@pytest.mark.parametrize("condition", ["missing-confirm", "running-app", "restarting-app", "paused-app", "nonempty-db", "wrong-revision"])
 def test_restore_requires_explicit_matching_empty_destination(fake_deployment, condition):
     instance, root, state, calls = fake_deployment
     directory = instance.backup(root / "snapshot")
@@ -531,6 +545,8 @@ def test_restore_requires_explicit_matching_empty_destination(fake_deployment, c
     confirm = "RESTORE_EMPTY"
     if condition == "missing-confirm": confirm = ""
     if condition == "running-app": state["running"] += "api\n"
+    if condition == "restarting-app": state["restarting"] = "api\n"
+    if condition == "paused-app": state["paused"] = "api\n"
     if condition == "nonempty-db": state["tables"] = "1"
     if condition == "wrong-revision": instance.values["AGENTIC_COMPANY_RELEASE"] = "b" * 40
     before = len(calls)

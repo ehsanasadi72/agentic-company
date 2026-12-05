@@ -17499,8 +17499,8 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: Selected restricted role matrix passed 28 cases on an isolated local database. The required CI matrix remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The complete suite passed locally on thirteen roles with 27 checks and zero skips. The hosted workflow published its receipt from the same Git tree. Seven focused harness and migration guard cases passed. The packaged role-enabled deployment passed smoke and verified all thirteen runtime database identities. See docs/acceptance/m9-integration-evidence.md.\nReviewed protected approvals, configuration and grant ACLs against the running packaged model-worker identity. All five catalog cases passed."
     },
     "QA-03": {
-      "status": "not_started",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "fix/qa03-private-rehearsal",
       "pr": null,
       "commit": null,
       "local_reason": null,
@@ -17657,7 +17657,7 @@
           }
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex isolated rehearsal: a prebuilt fallback on the preceding integration candidate passed restricted-role recovery and bounded capacity. The original Node builder digest was unavailable on the test host. The refreshed pin and dedicated CI receipt require exact-candidate validation."
     },
     "QA-04": {
       "status": "not_started",

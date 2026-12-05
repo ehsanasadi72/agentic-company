@@ -250,6 +250,10 @@ class Deployment:
     def writers(self) -> list[str]:
         return [name for name in self.runtime_services() if name != "db"]
 
+    def services_with_status(self, *statuses: str) -> list[str]:
+        filters = [item for status in statuses for item in ("--status", status)]
+        return self.compose("ps", "--all", *filters, "--services", capture=True).stdout.split()
+
     def basic_checks(self, *, source_check=True) -> None:
         if not shutil.which("docker"):
             raise ValueError("Install Docker Engine and the Compose v2 plugin first")
@@ -288,8 +292,7 @@ class Deployment:
 
     def standalone_migrate(self):
         self.doctor()
-        running = self.compose("ps", "--status", "running", "--services", capture=True).stdout.split()
-        if any(name != "db" for name in running):
+        if any(name != "db" for name in self.services_with_status("running", "restarting", "paused")):
             raise ValueError("Stop application services before standalone migration; use server-upgrade for version changes")
         self.migrate()
 
@@ -359,8 +362,7 @@ class Deployment:
             self.compose("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + local_build_revision(self.root))
             if self.local_role_source is not None:
                 self.compose("up", "-d", "--wait", "db")
-                active = self.compose("ps", "--all", "--status", "running", "--status", "restarting", "--status", "paused",
-                                      "--services", capture=True).stdout.split()
+                active = self.services_with_status("running", "restarting", "paused")
                 if any(name != "db" for name in active):
                     current = self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops",
                                            "python", "-m", "agentic_company.deploy_check", "schema", check=False)
@@ -657,8 +659,10 @@ class Deployment:
         if self.mode != "server":
             raise ValueError("Managed backups are for server mode; local volumes remain intact on down")
         revision, image = self.api_revision()
-        running = self.compose("ps", "--status", "running", "--services", capture=True).stdout.split()
-        resume = [name for name in running if name in self.writers()]
+        writers = set(self.writers())
+        if writers.intersection(self.services_with_status("paused")):
+            raise ValueError("Unpause or stop paused application services before taking a backup")
+        resume = [name for name in self.services_with_status("running", "restarting") if name in writers]
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         directory = destination or self.root / ".local/backups" / (stamp + "-" + secrets.token_hex(3))
         directory = directory.resolve()
@@ -699,8 +703,7 @@ class Deployment:
         manifest = validate_backup(directory)
         if manifest["runtime_revision"] != self.values.get("AGENTIC_COMPANY_RELEASE"):
             raise ValueError("Restore using the source/images from the backup runtime revision")
-        running = self.compose("ps", "--status", "running", "--services", capture=True).stdout.split()
-        if any(name != "db" for name in running):
+        if any(name != "db" for name in self.services_with_status("running", "restarting", "paused")):
             raise ValueError("Stop every application service before restoring")
         self.compose("up", "-d", "--wait", "db")
         tables = self.compose("exec", "-T", "db", "psql", "-U", "agentic_company", "-d", "agentic_company", "-Atc",

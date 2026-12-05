@@ -8130,6 +8130,8 @@
         ".github/workflows/ci.yml",
         "docs/OPERATIONS.md",
         "compose.db-roles-local.yml",
+        "compose.server.yml",
+        "apps/web/Dockerfile",
         "scripts/deploy.py",
         "scripts/tests/test_deployment.py"
       ],
@@ -8143,11 +8145,14 @@
         "file:scripts/tests/test_smoke_private_server.py",
         "private-server-rehearsal",
         "file:compose.db-roles-local.yml",
+        "file:compose.server.yml",
+        "file:apps/web/Dockerfile",
         "file:scripts/deploy.py",
         "file:scripts/tests/test_deployment.py"
       ],
       "steps": [
         "Wire the existing DISPOSABLE_CI rehearsal with isolated roles and bounded capacity mode.",
+        "Verify the pinned server Web builder resolves and keep schema, backup and restore operations fenced against restarting or paused writers.",
         "Extend fixture references only for native run/artifact contracts introduced by approved core work.",
         "Record backup/restore/startup timings and exact restored data/artifact identities.",
         "Preserve stopped failed local projects for inspection and clear evidence of NOT_RUN live IdP/model gates."
