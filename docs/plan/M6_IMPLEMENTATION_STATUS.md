@@ -11,7 +11,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | E-REG-01 | Partial: immutable namespaced exact-version/digest references and bounded workspace-scoped catalog records | Wire native authorized Agent/Skill/Blueprint discovery and immutable publication to existing owners. No public catalog or execution authority. |
 | E-REG-02 | Partial: bounded deterministic native archive, metadata and digest validation, inert quarantine value | Persistent quarantine, authorized import/export, reviewed manifest mapping and approved native Skill revision. No general upstream Agent Skills compatibility claim. |
 | E-REG-03 | Partial: exact dependency lock and deterministic upgrade/impact preview | Native authorized reviewed installation transaction, stale-preview rejection, releases and optional upstream MCP metadata import. |
-| E-MCP-01 | Not started in M6 | Finish pinned read client, negotiation, transports and scoped sessions using native receipts. |
+| E-MCP-01 | Partial: stateless and explicitly approved one-use JSON sessions | SSE, broader transport/credential matrix and conformance. |
 | E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint | OAuth metadata, broader capability and real client/IdP evidence. |
 | E-MCP-03 | Not started | Private virtual gateway, aggregation, namespace, rate and egress policy. |
 | E-MCP-04 | Not started | Reviewed staged native action and effect-specific remote write experiment. |
@@ -27,7 +27,7 @@ The development owner transfers the offline registry/Skill interchange primitive
 | A-13 | Not started | Sandboxed MCP Apps and checked action boundary. |
 | A-14 | Not started | Native Protocol Studio and conformance playground. |
 
-Canonical M6 development coverage after source integration: 4/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
+Canonical M6 development coverage after source integration: 5/18 started or accepted; acceptance: 0/18. These counts do not claim a complete feature or satisfied prerequisite. Do not mark the remaining cards in progress merely from this inventory.
 
 ## Native integration requirements
 
