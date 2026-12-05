@@ -40,6 +40,23 @@ def resolve_slot(day: date, schedule: RoutineSchedule):
     return min(candidates) if candidates else None
 
 
+def due_slot(schedule: RoutineSchedule, now: datetime):
+    """The one live five-minute slot, including a local-midnight boundary."""
+    if now.tzinfo is None:
+        raise ValueError("Timezone-aware scheduler time required")
+    current = now.astimezone(ZoneInfo(schedule.zone)).date()
+    # Check yesterday as well: 23:59 remains due at 00:01, not an old backlog.
+    for day in (current, current - timedelta(days=1)):
+        if not schedule.start_on <= day <= date(2100, 12, 31):
+            continue
+        if schedule.cadence == "weekly" and day.weekday() != schedule.weekday:
+            continue
+        slot = resolve_slot(day, schedule)
+        if slot is not None and slot <= now <= slot + timedelta(minutes=5):
+            return slot
+    return None
+
+
 def preview_slots(schedule: RoutineSchedule, now: datetime, limit: int = 5):
     if now.tzinfo is None or not 1 <= limit <= 10:
         raise ValueError("Invalid preview bounds")

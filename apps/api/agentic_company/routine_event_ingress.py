@@ -8,7 +8,7 @@ import hmac
 import json
 import os
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid4
 
@@ -20,12 +20,11 @@ from agentic_company.config_repository import Identifier, Digest, digest, write_
 from agentic_company.m6_cloudevents import checked_source, parse_event, strict_json
 from agentic_company.db import WorkspaceRow
 from agentic_company.routine_models import RoutineOccurrenceRow, RoutineEventRow
-from agentic_company.routine_scheduler import resolve_slot
+from agentic_company.routine_scheduler import due_slot
 from agentic_company.routines import _routine, _version, _owner_live, _snapshot
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.security import principal_id
 from agentic_company.workspace_invitations import lock_membership_workspace
-from zoneinfo import ZoneInfo
 
 MAX_BODY = 8192
 MAX_AGE = 300
@@ -211,12 +210,8 @@ def register_occurrence_routes(app, factory):
                 raise HTTPException(403, "Routine owner required")
             version, _, definition = _version(session, row, row.latest_version)
             now = datetime.now(timezone.utc)
-            day = now.astimezone(ZoneInfo(definition.schedule.zone)).date()
-            schedule = definition.schedule
-            if day < schedule.start_on or schedule.cadence == "weekly" and day.weekday() != schedule.weekday:
-                raise HTTPException(409, "No current schedule slot")
-            slot = resolve_slot(day, schedule)
-            if slot is None or not slot <= now <= slot + timedelta(minutes=5):
+            slot = due_slot(definition.schedule, now)
+            if slot is None:
                 raise HTTPException(409, "No current schedule slot (missed slots are skipped)")
             source = "schedule:" + rid
             event_id = slot.isoformat()

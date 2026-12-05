@@ -13310,7 +13310,7 @@
       "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: Workspace-only, text-only/tool-free immutable native Routine versions; owner edits, current manual-role check, exact model/price/capacity/finite budget envelope, actor-bound idempotency, exact independent OIDC review (Local confirmation distinct), pause/archive and append-only lifecycle. Reviewed is not activated; project and grant bundles, occurrence authority and admission remain open. PR #91: Explicit reviewed owner-admission profile with exact full native context/price/capacity and active Skill pins. No new acceptance evidence."
+      "notes": "Partial: Workspace-only, text-only/tool-free immutable native Routine versions; owner edits, current manual-role check, exact model/price/capacity/finite budget envelope, actor-bound idempotency, exact independent OIDC review (Local confirmation distinct), pause/archive and append-only lifecycle. Reviewed is not activated; project and grant bundles, occurrence authority and admission remain open. PR #91: Explicit reviewed owner-admission profile with exact full native context/price/capacity and active Skill pins. No new acceptance evidence. PR #92: Explicit independently reviewed automatic schedule profile and separate automatic provider-spend consent. No new acceptance evidence."
     },
     "AUTO-02": {
       "status": "in_progress",
@@ -13319,7 +13319,7 @@
       "commit": "ad5bf9241733c5330126a004a5c4fab520eef809",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented. Subsequent source: migration 0124 and explicit due-slot occurrence materialization with durable deduplication; worker/cursor/dispatch and settlement remain open. PR #91: Immutable one-occurrence native Run admission (0135), finite aggregate reservations, overlap/unknown fence, live claim and pre-send routine checks; no automatic scheduler yet. No new acceptance evidence."
+      "notes": "Partial: bounded daily/weekly IANA schedule preview; UTC conversion, skip nonexistent wall time, choose earliest UTC once on fold, skip missed times, one-overlap policy. No actual occurrence rows, worker, cursor, enqueue or allowance accounting implemented. Subsequent source: migration 0124 and explicit due-slot occurrence materialization with durable deduplication; worker/cursor/dispatch and settlement remain open. PR #91: Immutable one-occurrence native Run admission (0135), finite aggregate reservations, overlap/unknown fence, live claim and pre-send routine checks; no automatic scheduler yet. No new acceptance evidence. PR #92: Opt-in bounded PostgreSQL API scheduler scans due slots, atomically materializes and admits one exact native Run, with durable deduplication, current budget/authority and native recovery. No catch-up or event-driven auto admission. No new acceptance evidence."
     },
     "AUTO-03": {
       "status": "in_progress",
@@ -13337,7 +13337,7 @@
       "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending. PR #91: Existing Routine UI exposes materialized occurrences, exact paid-send confirmation and owner-only native Run link. No new acceptance evidence."
+      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending. PR #91: Existing Routine UI exposes materialized occurrences, exact paid-send confirmation and owner-only native Run link. No new acceptance evidence. PR #92: UI exposes explicit automatic schedule consent and recorded native Run settlement/owner response digest. No new acceptance evidence."
     },
     "AUTO-05": {
       "status": "in_progress",

@@ -3,11 +3,12 @@
 Version 1 is Workspace-only, text-only and tool-free. The reviewed state is a
 recorded exact human/local decision, not a running schedule or authorization
 to reserve spend. Occurrence admission remains a separate explicit native Run boundary.
-Automatic scheduling and project/grant bundles are not enabled.
+Automatic schedule admission is opt-in. Project/grant bundles remain separate.
 """
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 import re
 from typing import Literal
 
@@ -48,13 +49,16 @@ class RoutineDefinition(BaseModel):
     aggregate_limit: int = Field(ge=1, le=MAX_ALLOWANCE, strict=True)
     max_occurrences: int = Field(ge=1, le=366, strict=True)
     confirm_workspace_visibility: Literal[True]
-    execution_profile: Literal["review_only", "owner_admitted_native_v1"] = "review_only"
+    execution_profile: Literal["review_only", "owner_admitted_native_v1", "automatic_schedule_native_v1"] = "review_only"
+    confirm_automatic_provider_send: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def validate_bounds(self):
         for value, minimum in ((self.title, 3), (self.objective, 10), (self.output_contract, 10)):
             if len(value.strip()) < minimum or "\x00" in value:
                 raise ValueError("Meaningful text without NUL is required")
+        if (self.execution_profile == "automatic_schedule_native_v1") != self.confirm_automatic_provider_send:
+            raise ValueError("Automatic scheduling requires explicit provider-spend consent")
         if self.per_occurrence_limit * self.max_occurrences > self.aggregate_limit:
             raise ValueError("Aggregate limit must cover every bounded occurrence")
         return self
@@ -106,7 +110,7 @@ def _snapshot(session, wid, definition):
     capacity = confirmed_capacity(session, wid, model.profile_id)
     if not price or not capacity:
         raise HTTPException(409, "MODEL_PRICE_OR_CAPACITY_UNCONFIRMED")
-    if definition.execution_profile == "owner_admitted_native_v1":
+    if definition.execution_profile in {"owner_admitted_native_v1", "automatic_schedule_native_v1"}:
         from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
         # The existing native chat contract reserves the entire attested
         # context ceiling. Do not silently widen an earlier reviewed limit.
@@ -133,7 +137,7 @@ def _snapshot(session, wid, definition):
             "estimated_upper_bound": amount, "allowed_capabilities": [],
             "scope": "workspace_only", "output_kind": "text",
             "effect": "none", "max_concurrent_occurrences": 1}
-    if definition.execution_profile == "owner_admitted_native_v1":
+    if definition.execution_profile in {"owner_admitted_native_v1", "automatic_schedule_native_v1"}:
         from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
         from agentic_company.model_runs import ModelRunError
         try:
@@ -223,6 +227,11 @@ def _summary(session, row):
             "execution_ready": False,
             "execution_blocker": ("ROUTINE_OWNER_ADMISSION_REQUIRED"
                 if definition.execution_profile == "owner_admitted_native_v1" and row.state == "reviewed"
+                else "ROUTINE_AUTO_SCHEDULER_ENABLED_CHECK_LIVE_SCOPE"
+                if definition.execution_profile == "automatic_schedule_native_v1" and row.state == "reviewed"
+                and os.getenv("AGENTIC_COMPANY_ROUTINE_SCHEDULER_ENABLED", "false") == "true"
+                else "ROUTINE_AUTO_SCHEDULER_DISABLED"
+                if definition.execution_profile == "automatic_schedule_native_v1" and row.state == "reviewed"
                 else "ROUTINE_REVIEW_OR_NATIVE_PROFILE_REQUIRED"),
             "schedule_preview": preview_slots(definition.schedule, datetime.now(timezone.utc))}
 
