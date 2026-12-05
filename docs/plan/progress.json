@@ -18342,13 +18342,435 @@
       "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md."
     },
     "QA-07": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "test/qa07-native-recovery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/99",
+      "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "status": "PASS",
+          "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "source_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "tested_commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "tested_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/d8e25a2ab4079a04990b817d4f195c7cb76cd466"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-process-recovery",
+            "roles": [
+              "synthetic_operator"
+            ]
+          },
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-recovery.md",
+          "id": "codex-recovery-process-sqlite-20261206",
+          "gate": "api-unit",
+          "evidence_class": "unit_fixture",
+          "selected_checks": [
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+            "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[False]",
+            "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[True]",
+            "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_crash_after_first_receipt_settles_known_usage_without_resend",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+            "apps/api/tests/test_model_run_results.py::test_priced_response_pins_rate_and_settles_once_with_private_reply",
+            "apps/api/tests/test_delivery.py::test_crash_fencing_and_recovery_preserve_file_changes"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_crash_after_first_receipt_settles_known_usage_without_resend",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_run_results.py::test_priced_response_pins_rate_and_settles_once_with_private_reply",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_run_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_delivery.py::test_crash_fencing_and_recovery_preserve_file_changes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_delivery.py"
+              ]
+            }
+          ],
+          "executed": 11,
+          "command": "python -m pytest -q (selected sqlite cases in docs/acceptance/m8-native-recovery.md)"
+        },
+        {
+          "schema_version": 1,
+          "status": "PASS",
+          "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "source_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "tested_commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "tested_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/d8e25a2ab4079a04990b817d4f195c7cb76cd466"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-process-recovery",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker",
+              "agentic_company_executor"
+            ]
+          },
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-recovery.md",
+          "id": "codex-recovery-process-postgres-20261206",
+          "gate": "postgres",
+          "evidence_class": "real_service",
+          "selected_checks": [
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[success]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[crash]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[disconnect]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[conflict]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[stale]",
+            "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[unconfigured]",
+            "apps/api/tests/test_db_roles_postgres.py::test_executor_recovery_skips_file_effect_while_claim_fence_is_held"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[success]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[crash]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[disconnect]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[conflict]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[stale]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_external_operations.py::test_durable_operation_at_most_once_with_readback[unconfigured]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_external_operations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_db_roles_postgres.py::test_executor_recovery_skips_file_effect_while_claim_fence_is_held",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_db_roles_postgres.py"
+              ]
+            }
+          ],
+          "executed": 10,
+          "command": "python -m pytest -q (selected postgres cases in docs/acceptance/m8-native-recovery.md)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-recovery-disposable-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "status": "PASS",
+          "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "source_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "tested_commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "tested_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/d8e25a2ab4079a04990b817d4f195c7cb76cd466"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-native-process-recovery",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-recovery.md",
+          "id": "codex-recovery-packaged-20261206",
+          "gate": "docker",
+          "evidence_class": "real_service",
+          "selected_checks": [
+            "synthetic_acl",
+            "interrupted_effect_readback",
+            "database_restore",
+            "artifact_bytes",
+            "reject_nonempty_database",
+            "restored_sessions_invalid",
+            "restored_scope",
+            "restored_http_smoke",
+            "watch_recovery",
+            "expired_planner_claim",
+            "bounded_http_concurrency"
+          ],
+          "checks": [
+            {
+              "id": "synthetic_acl",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "interrupted_effect_readback",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "database_restore",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "artifact_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "reject_nonempty_database",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_sessions_invalid",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_http_smoke",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "watch_recovery",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "expired_planner_claim",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "bounded_http_concurrency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            }
+          ],
+          "executed": 11,
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-native-recovery-disposable-server",
+            "configuration_sha256": "2b4f49b5db1edd722417d7bed20de030b6f2101c64f8114e96659a5b0b015e31",
+            "role_context": "secured_roles",
+            "image_digests": [
+              "sha256:58e647842fe64e7bffe34316ae41b8e9b825b980f458f45f2a1fe36f9eee7763",
+              "sha256:ca2edc67e3453195b28493a0375853ed8a7011d57039351b2eb4906166f49338",
+              "sha256:fa7e2700e906190f900a3c9d47e87f9032cfa38b60d9ac25129a357f85c2da8c"
+            ]
+          }
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex exercised actual child-process exit across three model Run boundaries on SQLite and restricted PostgreSQL. Exact test counts and Docker recovery, image, reply, call and budget evidence are in docs/acceptance/m8-native-recovery.md. Tool cancellation, resume revocation and packaged model-worker ownership remain open."
     },
     "REL-01": {
       "status": "not_started",

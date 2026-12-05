@@ -9,6 +9,7 @@
 - Bind Assistant readiness to the saved turn and exercise the real Local journey through an API restart.
 - Pin historical migration fixtures to their schema boundary. Record the [isolated integration results](docs/acceptance/m9-integration-evidence.md).
 - Add an isolated CI job for the complete PostgreSQL process-role suite with sanitized source, schema and case evidence.
+- Exercise native Run recovery across abrupt worker exits and verify persisted replies, reservations and settlement without resending.
 - Preserve exact queued Run replays and cancellation before provider dispatch. Scope displayed stop controls to the current editor.
 - Preserve the original Assistant follow-up consent across concurrent starts and honor the latest persisted pause or cancel at settlement.
 - Block Local schema upgrades while application writers are active and require a clean checkout for exact PostgreSQL CI receipts.
