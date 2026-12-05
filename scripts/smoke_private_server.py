@@ -22,7 +22,7 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 from uuid import UUID, uuid4
 
-from deploy import DB_ROLE_FILES, Deployment, IMAGE_ID, ROOT, source_revision, write_private
+from deploy import DB_ROLE_FILES, Deployment, IMAGE_ID, ROOT, source_revision, validate_backup, write_private
 
 
 def free_port():
@@ -496,8 +496,62 @@ def acceptance(source, target, directory, *, prebuilt=False, capacity=False):
                "empty_restore_seconds": round(restore_seconds, 2),
                "restored_startup_and_smoke_seconds": round(startup_seconds, 2)}
     write_private(directory / "recovery-timings.json", json.dumps(timings, indent=2) + "\n")
+    fingerprints = {
+        "workspace_rows_sha256": hashlib.sha256(expected.encode()).hexdigest(),
+        "workspace_artifact_sha256": hashlib.sha256(bytes(range(256)) * 4096).hexdigest(),
+        "recovered_edit_sha256": hashlib.sha256(execution_after.encode()).hexdigest(),
+        "applied_edit_sha256": hashlib.sha256(applied_after.encode()).hexdigest(),
+    }
+    write_private(directory / "restored-fingerprints.json", json.dumps(fingerprints, indent=2) + "\n")
     print("Standalone server, synthetic ACL, bounded executor edit, interrupted readback and PostgreSQL/workspace DR: PASS")
     print("Real IdP/TLS/model UAT and destination server acceptance: NOT RUN")
+
+
+def clean_source_tree():
+    if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, text=True).strip():
+        raise ValueError("An exact rehearsal receipt requires a clean source checkout")
+    return subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip()
+
+
+def recovery_receipt(directory, revision, *, capacity):
+    """Keep generated secrets, session records and backup bytes out of CI artifacts."""
+    snapshot = validate_backup(directory / "snapshot")
+    if snapshot["runtime_revision"] != revision or snapshot["tooling_revision"] != revision:
+        raise ValueError("Backup revision differs from the rehearsed source")
+    images = {}
+    for role in ("source", "restored"):
+        runtime = json.loads((directory / f"runtime-{role}.json").read_text())
+        if runtime["source_revision"] != revision or runtime["status"] != "RUNTIME_CHECKS_PASS":
+            raise ValueError("Runtime snapshot did not pass for the rehearsed source")
+        images[role] = {key: runtime["images"][key]["image_id"] for key in ("api", "web", "db")}
+        if any(not IMAGE_ID.fullmatch(image_id) for image_id in images[role].values()):
+            raise ValueError("Runtime snapshot image identity is invalid")
+    if images["source"] != images["restored"] or snapshot["api_image_id"] != images["source"]["api"]:
+        raise ValueError("Source, backup and restored image identities differ")
+    timings = json.loads((directory / "recovery-timings.json").read_text())
+    fingerprints = json.loads((directory / "restored-fingerprints.json").read_text())
+    report = {
+        "status": "PASS",
+        "schema_revision": snapshot["database_revision"],
+        "backup_sha256": snapshot["files"],
+        "restored_fingerprints": {key: fingerprints[key] for key in
+                                  ("workspace_rows_sha256", "workspace_artifact_sha256",
+                                   "recovered_edit_sha256", "applied_edit_sha256")},
+        "images": images,
+        "timings_seconds": {key: timings[key] for key in
+                            ("quiesced_backup_seconds", "empty_restore_seconds", "restored_startup_and_smoke_seconds")},
+        "checks": ["synthetic_acl", "interrupted_effect_readback", "database_restore", "artifact_bytes",
+                   "reject_nonempty_database", "restored_sessions_invalid", "restored_scope",
+                   "restored_http_smoke"],
+    }
+    if capacity:
+        report["checks"].extend(("watch_recovery", "expired_planner_claim", "bounded_http_concurrency"))
+        metrics = json.loads((directory / "capacity.json").read_text())
+        report["capacity"] = {key: metrics[key] for key in ("parallel_clients", "durable_tasks", "creation_events")}
+        for key in ("same_key_posts", "distinct_posts", "authenticated_reads"):
+            report["capacity"][key] = {field: metrics[key][field] for field in
+                                       ("count", "p50_ms", "p95_ms", "max_ms", "requests_per_second")}
+    return report
 
 
 def main():
@@ -508,7 +562,10 @@ def main():
     parser.add_argument("--postgres-image-id", help="Optional local PostgreSQL image ID for both disposable stacks")
     parser.add_argument("--isolated-roles", action="store_true")
     parser.add_argument("--capacity", action="store_true", help="Include monitor recovery and bounded HTTP concurrency")
+    parser.add_argument("--report", type=Path, help="Write a sanitized result without backup bytes or secrets")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Rehearsal assertions must be enabled")
     if args.confirm == "DISPOSABLE_CI" and os.getenv("GITHUB_ACTIONS") != "true":
         raise SystemExit("DISPOSABLE_CI requires GitHub CI; use DISPOSABLE_LOCAL for an isolated local rehearsal")
     if args.confirm == "DISPOSABLE_LOCAL" and os.getenv("GITHUB_ACTIONS") == "true":
@@ -526,6 +583,13 @@ def main():
     if directory.exists():
         raise SystemExit("Disposable directory already exists; refusing to reuse it")
     revision = source_revision()
+    report = None
+    if args.report:
+        if args.report.exists() or args.report.is_symlink():
+            parser.error("The rehearsal report must use a new path")
+        report = {"source_commit": revision, "source_tree": clean_source_tree(), "status": "BLOCKED",
+                  "isolated_roles": args.isolated_roles,
+                  "real_idp": "NOT_RUN", "tls": "NOT_RUN", "live_model": "NOT_RUN"}
     db_tag = prefix + "-postgres:" + revision if args.postgres_image_id else None
     source = configure(prefix + "-source", directory, revision, prefix, prebuilt=prebuilt,
                        isolated_roles=args.isolated_roles, postgres_image=db_tag)
@@ -547,8 +611,12 @@ def main():
         acceptance(source, target, directory, prebuilt=bool(prebuilt), capacity=args.capacity)
         if db_tag:
             for name in ("runtime-source.json", "runtime-restored.json"):
-                report = json.loads((directory / name).read_text())
-                assert report["images"]["db"]["image_id"] == args.postgres_image_id
+                runtime = json.loads((directory / name).read_text())
+                assert runtime["images"]["db"]["image_id"] == args.postgres_image_id
+        if args.report:
+            if source_revision() != revision or clean_source_tree() != report["source_tree"]:
+                raise ValueError("The rehearsal checkout changed during execution")
+            report.update(recovery_receipt(directory, revision, capacity=args.capacity))
         completed = True
     except BaseException:
         if local:
@@ -565,6 +633,8 @@ def main():
                 subprocess.run(["docker", "image", "rm", image], check=False)
             if db_tag:
                 subprocess.run(["docker", "image", "rm", db_tag], check=False)
+        if args.report:
+            write_private(args.report, json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

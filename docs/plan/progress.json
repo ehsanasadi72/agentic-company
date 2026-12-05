@@ -17499,10 +17499,10 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: Selected restricted role matrix passed 28 cases on an isolated local database. The required CI matrix remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The complete suite passed locally on thirteen roles with 27 checks and zero skips. The hosted workflow published its receipt from the same Git tree. Seven focused harness and migration guard cases passed. The packaged role-enabled deployment passed smoke and verified all thirteen runtime database identities. See docs/acceptance/m9-integration-evidence.md.\nReviewed protected approvals, configuration and grant ACLs against the running packaged model-worker identity. All five catalog cases passed."
     },
     "QA-03": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "done",
+      "branch": "fix/qa03-private-rehearsal",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/97",
+      "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
       "local_reason": null,
       "evidence": [
         {
@@ -17655,9 +17655,427 @@
               "sha256:a8be0a4586e10dce67eedebfbbfd9ee98da0cc79d1e3222d5db8a85a436c7db2"
             ]
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-recovery-backup-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "source_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "tested_commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "tested_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/01a2495011ba59442535325e7076019cf40f2a3c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-recovery-roles",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "selected_checks": [
+            "database_restore",
+            "reject_nonempty_database",
+            "restored_sessions_invalid"
+          ],
+          "checks": [
+            {
+              "id": "database_restore",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.db-roles.yml"
+              ]
+            },
+            {
+              "id": "reject_nonempty_database",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.db-roles.yml"
+              ]
+            },
+            {
+              "id": "restored_sessions_invalid",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.db-roles.yml"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "artifact": "docs/acceptance/m8-private-recovery.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-two-stack-disposable-postgres",
+            "configuration_sha256": "aa8d734e24fd47f9f8e654e6fc06c9aa4c9a40df95c676df6b0565a7e8d5e68d",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-recovery-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "source_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "tested_commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "tested_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/01a2495011ba59442535325e7076019cf40f2a3c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-recovery-roles",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "selected_checks": [
+            "synthetic_acl",
+            "restored_scope",
+            "interrupted_effect_readback",
+            "expired_planner_claim"
+          ],
+          "checks": [
+            {
+              "id": "synthetic_acl",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py"
+              ]
+            },
+            {
+              "id": "restored_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py"
+              ]
+            },
+            {
+              "id": "interrupted_effect_readback",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py"
+              ]
+            },
+            {
+              "id": "expired_planner_claim",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "artifact": "docs/acceptance/m8-private-recovery.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-two-stack-disposable-postgres",
+            "configuration_sha256": "aa8d734e24fd47f9f8e654e6fc06c9aa4c9a40df95c676df6b0565a7e8d5e68d",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-recovery-host-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "source_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "tested_commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "tested_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/01a2495011ba59442535325e7076019cf40f2a3c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-recovery-roles",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "test_restore_requires_explicit_matching_empty_destination[wrong-revision]",
+            "test_restore_requires_explicit_matching_empty_destination[restarting-app]",
+            "test_restore_requires_explicit_matching_empty_destination[paused-app]",
+            "test_tampered_backup_is_rejected_before_restore_commands"
+          ],
+          "checks": [
+            {
+              "id": "test_restore_requires_explicit_matching_empty_destination[wrong-revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_deployment.py"
+              ]
+            },
+            {
+              "id": "test_restore_requires_explicit_matching_empty_destination[restarting-app]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_deployment.py"
+              ]
+            },
+            {
+              "id": "test_restore_requires_explicit_matching_empty_destination[paused-app]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_deployment.py"
+              ]
+            },
+            {
+              "id": "test_tampered_backup_is_rejected_before_restore_commands",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_deployment.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q scripts/tests/test_deployment.py scripts/tests/test_smoke_private_server.py",
+          "artifact": "docs/acceptance/m8-private-recovery.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-recovery-docker-20261206",
+          "gate": "docker",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "source_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "tested_commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "tested_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/01a2495011ba59442535325e7076019cf40f2a3c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-recovery-roles",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "selected_checks": [
+            "synthetic_acl",
+            "interrupted_effect_readback",
+            "database_restore",
+            "artifact_bytes",
+            "reject_nonempty_database",
+            "restored_sessions_invalid",
+            "restored_scope",
+            "restored_http_smoke",
+            "watch_recovery",
+            "expired_planner_claim",
+            "bounded_http_concurrency"
+          ],
+          "checks": [
+            {
+              "id": "synthetic_acl",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "interrupted_effect_readback",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "database_restore",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "artifact_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "reject_nonempty_database",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_sessions_invalid",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "restored_http_smoke",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "watch_recovery",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "expired_planner_claim",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "bounded_http_concurrency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            }
+          ],
+          "executed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "artifact": "docs/acceptance/m8-private-recovery.md",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-two-stack-disposable-server",
+            "configuration_sha256": "aa8d734e24fd47f9f8e654e6fc06c9aa4c9a40df95c676df6b0565a7e8d5e68d",
+            "role_context": "secured_roles",
+            "image_digests": [
+              "sha256:079a96fa0c7531b7a176395711f4451ce40a6f017f25d06cbeb65eba15e858d6",
+              "sha256:3de27c2761eb78c508d9d65d84ca979fecd042f48eeffab158e5a168201c426c",
+              "sha256:fa7e2700e906190f900a3c9d47e87f9032cfa38b60d9ac25129a357f85c2da8c"
+            ]
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-recovery-docs-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "source_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "tested_commit": "01a2495011ba59442535325e7076019cf40f2a3c",
+          "tested_tree": "7f7fdf420a87e2f6f6a6e5a5e640f0f73d6fccd5",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/01a2495011ba59442535325e7076019cf40f2a3c"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-recovery-roles",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "Strict operator documentation build"
+          ],
+          "checks": [
+            {
+              "id": "Strict operator documentation build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml",
+                "docs/OPERATIONS.md"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m mkdocs build --strict",
+          "artifact": "docs/acceptance/m8-private-recovery.md"
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex isolated rehearsal: a prebuilt fallback on the preceding integration candidate passed restricted-role recovery and bounded capacity. The original Node builder digest was unavailable on the test host. The refreshed pin and dedicated CI receipt require exact-candidate validation.\nCodex exact-source validation passed local and hosted two-stack isolated recovery with restored Workspace and artifact fingerprints. The hosted rerun passed after a registry rate limit. See docs/acceptance/m8-private-recovery.md."
     },
     "QA-04": {
       "status": "in_progress",

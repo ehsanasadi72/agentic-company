@@ -89,13 +89,13 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M5 — Workspace GitOps | 18 | 0 | 16 | 0 | 2 | 88.9% | 0.0% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% |
-| M8 — Production Readiness | 23 | 1 | 14 | 8 | 0 | 65.2% | 4.3% |
+| M8 — Production Readiness | 23 | 2 | 14 | 7 | 0 | 69.6% | 8.7% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 9 | 140 | 18 | 4 | 87.1% | 5.3% |
+| **Total** | 171 | 10 | 140 | 17 | 4 | 87.7% | 5.8% |
 
-- Accepted completion on the candidate: **9/171 (5.3%)**. Development coverage: **149/171 (87.1%)**.
+- Accepted completion on the candidate: **10/171 (5.8%)**. Development coverage: **150/171 (87.7%)**.
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
-- M8: **15/23** cards started or accepted (65.2% canonical coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrated production operations foundations and additive migration 0137. QA-02 is accepted on the candidate and eight verification-only cards remain open. See [status](M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](CODEX_M8_HANDOFF.md).
+- M8: **16/23** cards started or accepted (69.6% canonical coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrated production operations foundations and additive migration 0137. QA-02 and QA-03 are accepted on the candidate. See the [recovery evidence](../acceptance/m8-private-recovery.md) and [M8 status](M8_IMPLEMENTATION_STATUS.md).
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.
 - M2: **35/36** cards started or accepted (97.2% canonical; 35/35 implementation-bearing cards, excluding GATE-02). [PR #63](https://github.com/ehsanasadi72/agentic-company/pull/63) adds Work/Assistant/Mission and review continuity. [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) adds a durable human-associated native Run Workbench job/receipt bridge, exact artifact/image/grant pins and a separate operator runner. Automatic model invocation and wider native integration remain open. No new acceptance is claimed.
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.

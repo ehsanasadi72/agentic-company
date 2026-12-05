@@ -23,7 +23,7 @@ make server-backup BACKUP=/path/to/new/private-backup
 make server-validate-backup BACKUP=/path/to/new/private-backup
 ```
 
-The backup quiesces application writers while it captures PostgreSQL and workspace files. Preserve its manifest with both archives. Store server configuration, credentials, and encryption keys separately with appropriate access. Test recovery on an isolated installation using the backed-up source and images, a fresh Compose project and empty volumes.
+The backup quiesces running and restarting application writers while it captures PostgreSQL and workspace files. Unpause or stop paused application services before taking a backup. Preserve its manifest with both archives. Store server configuration, credentials, and encryption keys separately with appropriate access. Test recovery on an isolated installation using the backed-up source and images, a fresh Compose project and empty volumes.
 
 ```sh
 make server-restore ENV_FILE=.local/recovery.env BACKUP=/path/to/new/private-backup CONFIRM=RESTORE_EMPTY
@@ -78,3 +78,12 @@ See [retention and audit policy](retention-policy.md), [signed Skill packages](S
 ## Integrated candidate operations
 
 The [upgrade and recovery packet](UPGRADE_RELEASE_PACKET.md) identifies the required exact-source, image, schema, role, credential, backup and recovery evidence. Keep real deployment and promotion under separate owner authorization. The [final Codex handoff](plan/CODEX_FINAL_HANDOFF.md) assigns remaining implementation and isolated validation work.
+
+The CI rehearsal starts two generated loopback server stacks with restricted PostgreSQL roles. For the same rehearsal on a local Docker host, use a clean checkout and a private report path.
+
+```sh
+python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity \
+  --report .local/private-server-recovery.json
+```
+
+The receipt records exact source and image identities, backup and restored artifact hashes, recovery timing and bounded capacity measurements. Test secrets and backups remain in the private rehearsal directory. Live identity, TLS and model checks require their configured targets.
