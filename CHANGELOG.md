@@ -1,5 +1,7 @@
 # Changelog
 
+- M4: add opt-in independently reviewed automatic schedule profile and bounded PostgreSQL API control-plane scheduler; one due slot commits one exact native occurrence and reservation atomically. No missed-slot catch-up, tool expansion or event-driven automatic dispatch. Show actual native settlement and owner-only recorded response digest; no verified delivery claim.
+
 - M4: add explicit reviewed owner-confirmed native routine Run admission with exact full-capacity and active Skill pins, immutable occurrence link, overlap/aggregate limits, current routine-state claim and pre-send fences, and occurrence UI (0135). Legacy review-only definitions do not activate automatically.
 - M2/M5/M7: flush native configuration provenance before linking a reserved Run in the same transaction, and revalidate the exact reviewed compacted context in the native link owner rather than rejecting long compacted history as raw context.
 

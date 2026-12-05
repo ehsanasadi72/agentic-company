@@ -76,7 +76,7 @@ def _current(session, security, occurrence):
             or row.state != "reviewed" or row.generation != occurrence.routine_generation
             or row.latest_version != occurrence.routine_version
             or version.content_sha256 != occurrence.version_sha256
-            or definition.execution_profile != "owner_admitted_native_v1"
+            or definition.execution_profile not in {"owner_admitted_native_v1", "automatic_schedule_native_v1"}
             or not _owner_live(session, security, row)):
         raise HTTPException(409, "Current reviewed native admission profile required")
     _authorize_review(session, security, row, version)
@@ -121,11 +121,19 @@ def admission_view(session, occurrence, actor=None):
             or not run or not turn or run.workspace_id != row.workspace_id
             or turn.workspace_id != row.workspace_id or turn.run_id != run.id):
         return {"state": "unavailable", "blocker": "ROUTINE_ADMISSION_IDENTITY_UNAVAILABLE"}
+    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+        ModelBudgetReservationRow.workspace_id == row.workspace_id,
+        ModelBudgetReservationRow.run_id == run.id))
     result = {"state": run.state, "turn_state": turn.state, "reservation_amount": row.reserved_amount,
               "budget_unit": row.currency, "blocker": turn.blocked_reason or None,
-              "native_run_recorded": True, "delivery_verified": False}
+              "native_run_recorded": True, "delivery_verified": False,
+              "settlement_state": reservation.state if reservation else "unavailable"}
     if row.owner == actor:
         result.update(run_id=run.id, turn_id=turn.id, conversation_id=turn.conversation_id)
+        if (run.state == "completed" and turn.state == "completed"
+                and reservation is not None and reservation.state == "settled"
+                and isinstance(turn.response_text, str) and turn.response_text):
+            result["recorded_response_sha256"] = hashlib.sha256(turn.response_text.encode("utf-8")).hexdigest()
     return result
 
 
@@ -186,6 +194,70 @@ def _check_overlap(session, wid, rid):
         raise HTTPException(409, "A prior routine Run still occupies the overlap slot")
 
 
+def admit_locked_occurrence(session, security, actor, wid, rid, oid, payload: Admit, *, automatic=False):
+    """The trusted API control plane holds budget and Workspace write fences."""
+    occurrence = _occurrence(session, wid, rid, oid)
+    routine = _routine(session, wid, rid)
+    if routine.owner != actor:
+        raise HTTPException(403, "Current routine owner required")
+    # The scheduler acts only on its explicit immutable reviewed profile.
+    # This is not a request-created principal or a general service grant.
+    row, definition, pins = _current(session, security, occurrence)
+    if automatic:
+        if (definition.execution_profile != "automatic_schedule_native_v1"
+                or definition.confirm_automatic_provider_send is not True
+                or occurrence.trigger_kind != "schedule"):
+            raise HTTPException(403, "Reviewed automatic schedule consent required")
+    elif definition.execution_profile != "owner_admitted_native_v1":
+        raise HTTPException(409, "This profile does not permit manual admission")
+    sha = digest({"format": "routine-native-admission/v1", "workspace_id": wid,
+                  "routine_id": rid, "occurrence_id": oid, "owner": actor,
+                  "request": payload.model_dump(mode="json")})
+    prior = session.get(RoutineRunAdmissionRow, oid)
+    if prior:
+        if prior.owner != actor or prior.request_sha256 != sha:
+            raise HTTPException(409, "Routine admission request identity changed")
+        return admission_view(session, occurrence, actor)
+    if (payload.expected_generation != occurrence.routine_generation
+            or payload.expected_version_sha256 != occurrence.version_sha256
+            or payload.expected_payload_sha256 != occurrence.payload_sha256
+            or payload.budget_unit != definition.budget_unit
+            or _snapshot(session, wid, definition) != pins):
+        raise HTTPException(409, "Review the exact current occurrence and model quote")
+    _check_overlap(session, wid, rid)
+    quote = admission_for_agent(session, wid, definition.agent_id,
+        output_tokens=definition.output_tokens, model_preset=definition.model_preset)
+    if (quote.input_token_bound != definition.input_tokens or quote.output_token_bound != definition.output_tokens
+            or quote.reservation_amount != pins["estimated_upper_bound"]
+            or quote.reservation_amount != payload.confirm_reservation_amount
+            or quote.reservation_amount > definition.per_occurrence_limit
+            or quote.currency != definition.budget_unit):
+        raise HTTPException(409, "Exact full-capacity native reservation changed")
+    reserved = session.scalar(select(func.sum(RoutineRunAdmissionRow.reserved_amount))
+        .join(RoutineOccurrenceRow, RoutineOccurrenceRow.id == RoutineRunAdmissionRow.occurrence_id)
+        .where(RoutineRunAdmissionRow.workspace_id == wid, RoutineRunAdmissionRow.routine_id == rid,
+               RoutineOccurrenceRow.routine_version == occurrence.routine_version)) or 0
+    if reserved + quote.reservation_amount > definition.aggregate_limit:
+        raise HTTPException(409, "Routine aggregate allowance exhausted")
+    key = str(uuid5(NAMESPACE_URL, "agentic-company:routine-admission:" + oid))
+    conversation = ConversationRow(workspace_id=wid, owner_principal_id=actor,
+        request_key=key, title=("Routine: " + definition.title)[:120], agent_id=definition.agent_id)
+    session.add(conversation)
+    session.flush()
+    _, turn = prepared_message(session, conversation, actor, key, _prompt(occurrence, definition))
+    session.flush()
+    run, _ = prepare_linked_chat_run(session, security.settings, actor, wid, conversation.id,
+        turn.id, quote.input_token_bound, quote.output_token_bound, quote.capacity_revision_id,
+        selection_preset=definition.model_preset)
+    if not _run_matches(run, definition, pins):
+        raise HTTPException(409, "Prepared native Run differs from reviewed allowance")
+    session.add(RoutineRunAdmissionRow(occurrence_id=oid, workspace_id=wid,
+        routine_id=rid, owner=actor, run_id=run.id, turn_id=turn.id,
+        request_sha256=sha, reserved_amount=quote.reservation_amount, currency=quote.currency))
+    session.flush()
+    return admission_view(session, occurrence, actor)
+
+
 def register_routine_admission_routes(app, factory):
     @app.post(BASE, status_code=202)
     def admit(wid: UUID, rid: UUID, oid: UUID, payload: Admit, request: Request):
@@ -199,57 +271,7 @@ def register_routine_admission_routes(app, factory):
                 if budget is None:
                     raise HTTPException(409, "Workspace model budget unavailable")
                 actor = write_actor(session, request, wid, "edit")
-                occurrence = _occurrence(session, wid, rid, oid)
-                routine = _routine(session, wid, rid)
-                if routine.owner != actor:
-                    raise HTTPException(403, "Current routine owner required")
-                sha = digest({"format": "routine-native-admission/v1", "workspace_id": wid,
-                              "routine_id": rid, "occurrence_id": oid, "owner": actor,
-                              "request": payload.model_dump(mode="json")})
-                prior = session.get(RoutineRunAdmissionRow, oid)
-                if prior:
-                    if prior.owner != actor or prior.request_sha256 != sha:
-                        raise HTTPException(409, "Routine admission request identity changed")
-                    return admission_view(session, occurrence, actor)
-                row, definition, pins = _current(session, security, occurrence)
-                if (payload.expected_generation != occurrence.routine_generation
-                        or payload.expected_version_sha256 != occurrence.version_sha256
-                        or payload.expected_payload_sha256 != occurrence.payload_sha256
-                        or payload.budget_unit != definition.budget_unit
-                        or _snapshot(session, wid, definition) != pins):
-                    raise HTTPException(409, "Review the exact current occurrence and model quote")
-                _check_overlap(session, wid, rid)
-                quote = admission_for_agent(session, wid, definition.agent_id,
-                    output_tokens=definition.output_tokens, model_preset=definition.model_preset)
-                if (quote.input_token_bound != definition.input_tokens or quote.output_token_bound != definition.output_tokens
-                        or quote.reservation_amount != pins["estimated_upper_bound"]
-                        or quote.reservation_amount != payload.confirm_reservation_amount
-                        or quote.reservation_amount > definition.per_occurrence_limit
-                        or quote.currency != definition.budget_unit):
-                    raise HTTPException(409, "Exact full-capacity native reservation changed")
-                reserved = session.scalar(select(func.sum(RoutineRunAdmissionRow.reserved_amount))
-                    .join(RoutineOccurrenceRow, RoutineOccurrenceRow.id == RoutineRunAdmissionRow.occurrence_id)
-                    .where(RoutineRunAdmissionRow.workspace_id == wid, RoutineRunAdmissionRow.routine_id == rid,
-                           RoutineOccurrenceRow.routine_version == occurrence.routine_version)) or 0
-                if reserved + quote.reservation_amount > definition.aggregate_limit:
-                    raise HTTPException(409, "Routine aggregate allowance exhausted")
-                key = str(uuid5(NAMESPACE_URL, "agentic-company:routine-admission:" + oid))
-                conversation = ConversationRow(workspace_id=wid, owner_principal_id=actor,
-                    request_key=key, title=("Routine: " + definition.title)[:120], agent_id=definition.agent_id)
-                session.add(conversation)
-                session.flush()
-                _, turn = prepared_message(session, conversation, actor, key, _prompt(occurrence, definition))
-                session.flush()
-                run, _ = prepare_linked_chat_run(session, security.settings, actor, wid, conversation.id,
-                    turn.id, quote.input_token_bound, quote.output_token_bound, quote.capacity_revision_id,
-                    selection_preset=definition.model_preset)
-                if not _run_matches(run, definition, pins):
-                    raise HTTPException(409, "Prepared native Run differs from reviewed allowance")
-                session.add(RoutineRunAdmissionRow(occurrence_id=oid, workspace_id=wid,
-                    routine_id=rid, owner=actor, run_id=run.id, turn_id=turn.id,
-                    request_sha256=sha, reserved_amount=quote.reservation_amount, currency=quote.currency))
-                session.flush()
-                return admission_view(session, occurrence, actor)
+                return admit_locked_occurrence(session, security, actor, wid, rid, oid, payload)
         except IntegrityError:
             raise HTTPException(409, "Concurrent routine admission; refresh") from None
         except (ModelRunError, ModelBudgetError, ModelResolutionError, ChatTranscriptError,

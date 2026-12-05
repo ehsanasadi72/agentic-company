@@ -100,7 +100,12 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
             raise RuntimeError("AGENTIC_COMPANY_DB_BOOTSTRAP must be true or false")
         if bootstrap_schema == "true":
             Base.metadata.create_all(engine)
+        from agentic_company.routine_auto_scheduler import scheduler_enabled, run_native_routines
+        auto_routines = scheduler_enabled()
+        if auto_routines and engine.dialect.name != "postgresql":
+            raise RuntimeError("Automatic native routines require PostgreSQL")
         stop_background = asyncio.Event()
+        routine_loop = asyncio.create_task(run_native_routines(factory, security, stop_background)) if auto_routines else None
         import_loop = asyncio.create_task(run_knowledge_imports(factory, security_config, stop_background))
         evaluation_loop = asyncio.create_task(run_process_evaluations(factory, security.enabled, stop_background))
         assistant_repair_loop = asyncio.create_task(run_assistant_repairs(factory, security_config, stop_background))
@@ -109,7 +114,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
         finally:
             stop_background.set()
             try:
-                await asyncio.gather(import_loop, evaluation_loop, assistant_repair_loop)
+                await asyncio.gather(import_loop, evaluation_loop, assistant_repair_loop,
+                                     *([routine_loop] if routine_loop else []))
             finally:
                 if security.provider:
                     security.provider.http.close()
