@@ -101,7 +101,7 @@ A suggestion is not a started task. Completion requires recorded evidence for ev
 | [OPS-03](tasks-P5.md#ops-03) | Add a reviewed master-key rotation and recovery procedure | P5 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02), [QA-03](tasks-P5.md#qa-03), [OPS-02](tasks-P5.md#ops-02) |
 | [OPS-04](tasks-P5.md#ops-04) | Document and rehearse scoped DB and OIDC secret rotation | P5 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02), [QA-02](tasks-P5.md#qa-02), [QA-03](tasks-P5.md#qa-03) |
 | [OPS-08](tasks-P5.md#ops-08) | Verify native execution sandbox and independent QA boundaries | P5 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02), [QA-07](tasks-P5.md#qa-07) |
-| [QA-02](tasks-P5.md#qa-02) | Execute existing PostgreSQL process-role tests in isolated CI | P5 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01) |
+| [QA-02](tasks-P5.md#qa-02) | Execute existing PostgreSQL process-role tests in isolated CI | P5 | P0 | done | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01) |
 | [QA-03](tasks-P5.md#qa-03) | Promote the existing private-server recovery rehearsal to a gate | P5 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01), [QA-02](tasks-P5.md#qa-02) |
 | [QA-04](tasks-P5.md#qa-04) | Extend the authorization and revocation matrix to native product surfaces | P5 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-02](tasks-P5.md#qa-02) |
 | [QA-05](tasks-P5.md#qa-05) | Verify real identity and browser session lifecycle | P5 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-04](tasks-P5.md#qa-04) |

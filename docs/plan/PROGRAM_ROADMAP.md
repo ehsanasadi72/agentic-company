@@ -71,11 +71,11 @@ Read [execution assurance](EXECUTION_ASSURANCE.md), [target architecture](ARCHIT
 
 ## Ledger-derived execution snapshot — 2026-12-02
 
-## Codex integration pass — 2026-12-05
+## Codex integration pass — 2026-12-06
 
-[Draft PR #96](https://github.com/ehsanasadi72/agentic-company/pull/96) fixes shared installation, Assistant readiness and validation gaps. The [integration record](../acceptance/m9-integration-evidence.md) identifies tested source revisions, disposable environments and remaining failures. Accepted card totals still match the snapshot below.
+[PR #96](https://github.com/ehsanasadi72/agentic-company/pull/96) fixes shared installation, Assistant admission, Run settlement and browser navigation. The [integration record](../acceptance/m9-integration-evidence.md) identifies tested source revisions and disposable environments. QA-02 passed its scoped acceptance gates on the review branch.
 
-## Execution snapshot — 2026-12-05
+## Execution snapshot — 2026-12-06
 
 Derived from program.json and both progress ledgers. **Done** means accepted evidence. *Development coverage is the share of accepted or in-progress cards; it is not the percentage of finished implementation.*
 
@@ -89,11 +89,11 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M5 — Workspace GitOps | 18 | 0 | 16 | 0 | 2 | 88.9% | 0.0% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% |
-| M8 — Production Readiness | 23 | 0 | 14 | 9 | 0 | 60.9% | 0.0% |
+| M8 — Production Readiness | 23 | 1 | 14 | 8 | 0 | 65.2% | 4.3% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 8 | 140 | 19 | 4 | 86.5% | 4.7% |
+| **Total** | 171 | 9 | 140 | 18 | 4 | 87.1% | 5.3% |
 
-- Accepted completion: **8/171 (4.7%)**. Development coverage: **148/171 (86.5%)**. No new acceptance is claimed.
+- Accepted completion on the candidate: **9/171 (5.3%)**. Development coverage: **149/171 (87.1%)**.
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
 - M8: **14/23** source/runbook-bearing cards started (60.9% canonical coverage; 14/14 source coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrates production operations foundations and additive migration 0137. Implementation gaps and nine verification-only cards remain; no new acceptance. See [status](M8_IMPLEMENTATION_STATUS.md) and [Codex handoff](CODEX_M8_HANDOFF.md).
 - M0/M1 previously reported code completion in their implementation ledger; both remain pending their Codex acceptance gates.

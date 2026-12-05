@@ -27,10 +27,13 @@ The canonical M8 count is 23 cards: **14 in progress, 9 not started, 0 accepted*
 | E-OPS-02 | Offline bounded read-only restored typed ref, release, artifact, Skill, provider envelope and identity inventory checks; live identity reconciliation and automatic prevention of authority resurrection not completed. [Source](https://github.com/ehsanasadi72/agentic-company/commit/c252f0922a144468fd55e46c8196dcb95ca77e67) |
 | E-OPS-03 | Detached Ed25519 Skill package signature, explicit workspace trust allow-set and current-policy quarantine/review/import guards; native packaging remains default; external OCI distribution deferred pending separate review. Live trust rotation and deployment evidence pending. [Source](https://github.com/ehsanasadi72/agentic-company/commit/db8ac7642702b70283884c2de3101e556650b0fd) |
 
+## Codex role verification — 2026-12-06
+
+QA-02 passed on `2deaf4d36d52b7d0078b8a98737c00302773f88f`. The branch records seven focused harness checks, 27 real PostgreSQL process-role cases with zero skips, a same-tree hosted receipt, and all 13 PostgreSQL identities in the packaged role-enabled deployment. See the [actual integration evidence](../acceptance/m9-integration-evidence.md). Current M8 acceptance is 1 of 23 cards.
+
 ## Open verification-only cards
 
 - GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
-- QA-02: isolated PostgreSQL process-role matrix.
 - QA-03: private server recovery gate.
 - QA-04: authorization/revocation matrix.
 - QA-05: real IdP/browser session lifecycle.

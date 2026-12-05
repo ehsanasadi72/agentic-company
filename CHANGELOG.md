@@ -10,6 +10,9 @@
 - Pin historical migration fixtures to their schema boundary. Record the [isolated integration results](docs/acceptance/m9-integration-evidence.md).
 - Add an isolated CI job for the complete PostgreSQL process-role suite with sanitized source, schema and case evidence.
 - Preserve exact queued Run replays and cancellation before provider dispatch. Scope displayed stop controls to the current editor.
+- Preserve the original Assistant follow-up consent across concurrent starts and honor the latest persisted pause or cancel at settlement.
+- Block Local schema upgrades while application writers are active and require a clean checkout for exact PostgreSQL CI receipts.
+- Make Escape close the command palette and return focus to its visible opener. Update the recovery fixture to exercise current navigation, draft, work and Mission states.
 
 ## M9 — Release preparation and final Codex handoff (PR #95)
 

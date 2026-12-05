@@ -644,7 +644,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Scoped Docker, browser and PostgreSQL evidence is recorded. Complete integrated validation and approvals remain open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Scoped Docker, browser and PostgreSQL evidence is recorded. Complete integrated validation and approvals remain open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The full API run recovered all previously failing cases, and the isolated role workflow produced a source-bound receipt. Host, identity, live model and final integrated packet evidence remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "A-17": {
       "status": "not_started",
@@ -653,7 +653,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Recorded the keyless browser fixture and its zero live-provider calls. End-to-end live mission delivery and human acceptance remain open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Recorded the keyless browser fixture and its zero live-provider calls. End-to-end live mission delivery and human acceptance remain open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The scoped Local deployment retained its synthetic Workspace across restart. The actual mission delivery and human acceptance requirements remain open. See docs/acceptance/m9-integration-evidence.md."
     }
   }
 }
