@@ -9,6 +9,7 @@ const WorkbenchJobsPanel = lazy(() => import('./WorkbenchJobsPanel'));
 import { addAttachmentFiles, ConversationAttachments, emptyAttachmentDraft, pastedFiles, SavedConversationAttachments, uploadDraftAttachments, type AttachmentDraft } from './ConversationAttachments';
 import {RequestComposerInput, RequestComposerLabel} from './ui/RequestComposer';
 import { ConversationSummary } from './ConversationSummary';
+import { MemoryProposalFromReply } from './MemoryStudio';
 import { responseRequestStatus } from './conversationTurnStatus';
 import { manualTaskPath, newManualTaskPath, projectPath, workspacePath } from './routes';
 import RunReferencePicker from './RunReferencePicker';
@@ -1437,6 +1438,7 @@ function RememberResponse({ workspaceId, turnId, responseText }: {
         }
     }
     return <details className="conversation-task-draft"><summary>Remember a point from this response</summary>
+    <MemoryProposalFromReply workspaceId={workspaceId} turnId={turnId} responseText={responseText}/>
     {saved ? <p>Private memory saved as a model suggestion. <a href={workspacePath(workspaceId, 'knowledge')}>Open Knowledge → Memory</a></p> : <>
       <p>Review and correct the text. This stays private and unverified; it is not added to Agent context automatically.</p>
       <ActionForm permission="edit" onSubmit={event => { event.preventDefault(); void remember(); }}>

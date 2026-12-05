@@ -84,25 +84,8 @@ def _expired(value: datetime | None) -> bool:
 def _source_hash(session: Session, workspace_id: str, actor: str, turn_id: UUID | None) -> str | None:
     if turn_id is None:
         return None
-    turn = session.get(ConversationTurnRow, str(turn_id))
-    conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
-    if (not turn or turn.workspace_id != workspace_id or not conversation or
-            conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
-        raise HTTPException(404, "Source reply not found")
-    if conversation.test_agent_version is not None:
-        raise HTTPException(409, "Synthetic Agent test replies cannot become Workspace memory")
-    if visible_project_scope(session, workspace_id, conversation.id):
-        raise HTTPException(409, "This Project reply cannot be saved as Workspace memory")
-    run = session.get(ModelRunRow, turn.run_id) if turn.run_id else None
-    reservation = session.scalar(select(ModelBudgetReservationRow).where(
-        ModelBudgetReservationRow.workspace_id == workspace_id,
-        ModelBudgetReservationRow.run_id == turn.run_id)) if turn.run_id else None
-    if (turn.state != "completed" or not turn.response_text or
-            turn.grounding_state not in {None, "cited"} or not run or
-            run.workspace_id != workspace_id or run.state != "completed" or
-            not reservation or reservation.state != "settled"):
-        raise HTTPException(409, "A settled source reply is required")
-    return _sha(turn.response_text)
+    from agentic_company.memory_provenance import current_source_reply
+    return current_source_reply(session, workspace_id, actor, str(turn_id))[1]
 
 
 def _revision(session: Session, record: MemoryRecordRow, number: int) -> MemoryRevisionRow:
@@ -127,7 +110,9 @@ def _view(session: Session, record: MemoryRecordRow, revision: MemoryRevisionRow
         "expires_at": _utc(revision.expires_at), "expired": _expired(revision.expires_at),
         "owner_is_current_user": record.owner_principal_id == actor,
         "created_at": record.created_at}
-    if revision.source_turn_id and record.owner_principal_id == actor:
+    if revision.source_turn_id:
+        result["source_unavailable"] = content is None
+    if revision.source_turn_id and record.owner_principal_id == actor and content is not None:
         result["source_turn_id"] = revision.source_turn_id
         result["source_response_sha256"] = revision.source_response_sha256
     if record.kind == SUMMARY_KIND:
@@ -142,6 +127,42 @@ def _view(session: Session, record: MemoryRecordRow, revision: MemoryRevisionRow
                 for item in pinned.excerpts
             ]
     return result
+
+
+def create_memory_note(session, workspace_id, actor, payload: MemoryCreate, *, existing_only=False):
+    """Shared native memory writer. The caller owns transaction commit/rollback."""
+    key = str(payload.request_id)
+    if not session.get(WorkspaceRow, workspace_id):
+        raise HTTPException(404, "Workspace not found")
+    source_hash = _source_hash(session, workspace_id, actor, payload.source_turn_id)
+    source_id = str(payload.source_turn_id) if payload.source_turn_id else None
+    confidence = "model_suggested" if source_id else "self_reported"
+    record = session.scalar(select(MemoryRecordRow).where(
+        MemoryRecordRow.workspace_id == workspace_id, MemoryRecordRow.owner_principal_id == actor,
+        MemoryRecordRow.request_key == key))
+    if record:
+        if record.status != "active":
+            raise HTTPException(409, "Memory was forgotten")
+        first = _revision(session, record, 1)
+        if (record.kind != payload.kind or record.visibility != payload.visibility
+                or first.content != payload.content or first.source_turn_id != source_id
+                or first.source_response_sha256 != source_hash or _utc(first.expires_at) != _utc(payload.expires_at)):
+            raise HTTPException(409, "Request ID already used for another memory")
+        return record, first
+    if existing_only:
+        raise HTTPException(409, "Concurrent memory creation")
+    record = MemoryRecordRow(workspace_id=workspace_id, owner_principal_id=actor,
+        request_key=key, kind=payload.kind, visibility=payload.visibility,
+        status="active", current_revision=1, version=1)
+    session.add(record)
+    session.flush()
+    revision = MemoryRevisionRow(workspace_id=workspace_id, record_id=record.id,
+        request_key=key, revision=1, supersedes_revision=None, content=payload.content,
+        content_sha256=_sha(payload.content), confidence_basis=confidence, source_turn_id=source_id,
+        source_response_sha256=source_hash, expires_at=payload.expires_at)
+    session.add(revision)
+    session.flush()
+    return record, revision
 
 
 def register_memory_routes(app: FastAPI, factory: sessionmaker):
@@ -222,53 +243,17 @@ def register_memory_routes(app: FastAPI, factory: sessionmaker):
 
     @app.post(base, status_code=201)
     def create_memory(workspace_id: str, payload: MemoryCreate, request: Request):
-        actor, key = principal(request), str(payload.request_id)
+        from agentic_company.config_repository import write_actor
         with factory() as session:
-            if not session.get(WorkspaceRow, workspace_id):
-                raise HTTPException(404, "Workspace not found")
-            source_hash = _source_hash(session, workspace_id, actor, payload.source_turn_id)
-            source_id = str(payload.source_turn_id) if payload.source_turn_id else None
-            confidence = "model_suggested" if source_id else "self_reported"
-
-            def existing():
-                record = session.scalar(select(MemoryRecordRow).where(
-                    MemoryRecordRow.workspace_id == workspace_id,
-                    MemoryRecordRow.owner_principal_id == actor,
-                    MemoryRecordRow.request_key == key))
-                if not record:
-                    return None
-                if record.status != "active":
-                    raise HTTPException(409, "Memory was forgotten")
-                first = _revision(session, record, 1)
-                if (record.kind != payload.kind or record.visibility != payload.visibility or
-                        first.content != payload.content or first.source_turn_id != source_id or
-                        first.source_response_sha256 != source_hash or
-                        _utc(first.expires_at) != _utc(payload.expires_at)):
-                    raise HTTPException(409, "Request ID already used for another memory")
-                return _view(session, record, first, actor)
-
-            previous = existing()
-            if previous:
-                return previous
-            record = MemoryRecordRow(workspace_id=workspace_id, owner_principal_id=actor,
-                request_key=key, kind=payload.kind, visibility=payload.visibility,
-                status="active", current_revision=1, version=1)
+            actor = write_actor(session, request, workspace_id, "edit")
             try:
-                session.add(record)
-                session.flush()
-                session.add(MemoryRevisionRow(workspace_id=workspace_id, record_id=record.id,
-                    request_key=key, revision=1, supersedes_revision=None,
-                    content=payload.content, content_sha256=_sha(payload.content),
-                    confidence_basis=confidence, source_turn_id=source_id,
-                    source_response_sha256=source_hash, expires_at=payload.expires_at))
+                record, revision = create_memory_note(session, workspace_id, actor, payload)
                 session.commit()
             except IntegrityError:
                 session.rollback()
-                previous = existing()
-                if previous:
-                    return previous
-                raise HTTPException(409, "Concurrent memory creation") from None
-            return _view(session, record, _revision(session, record, 1), actor)
+                actor = write_actor(session, request, workspace_id, "edit")
+                record, revision = create_memory_note(session, workspace_id, actor, payload, existing_only=True)
+            return _view(session, record, revision, actor)
 
     @app.get(base + "/{record_id}")
     def read_memory(workspace_id: str, record_id: UUID, request: Request):
@@ -287,8 +272,10 @@ def register_memory_routes(app: FastAPI, factory: sessionmaker):
     @app.post(base + "/{record_id}/revisions", status_code=201)
     def revise_memory(workspace_id: str, record_id: UUID,
                       payload: MemoryRevisionCreate, request: Request):
-        actor, rid, key = principal(request), str(record_id), str(payload.request_id)
+        from agentic_company.config_repository import write_actor
+        rid, key = str(record_id), str(payload.request_id)
         with factory() as session:
+            actor = write_actor(session, request, workspace_id, "edit")
             record = session.scalar(select(MemoryRecordRow).where(
                 MemoryRecordRow.id == rid, MemoryRecordRow.workspace_id == workspace_id).with_for_update())
             if not record or record.status != "active" or record.owner_principal_id != actor:
@@ -327,8 +314,23 @@ def register_memory_routes(app: FastAPI, factory: sessionmaker):
     @app.delete(base + "/{record_id}", status_code=204)
     def forget_memory(workspace_id: str, record_id: UUID, request: Request,
                       expected_version: int = Query(ge=1)):
-        actor, rid = principal(request), str(record_id)
+        from agentic_company.security import ROLES
+        from agentic_company.security_models import WorkspaceMemberRow
+        rid = str(record_id)
         with factory() as session:
+            # Forget is allowed for archived workspaces by the existing policy.
+            from agentic_company.workspace_invitations import lock_membership_workspace
+            lock_membership_workspace(session, workspace_id, active=False)
+            actor = principal(request)
+            security = request.app.state.security
+            if security.enabled:
+                who = security.resolve(request)
+                if who is None or who.id != actor:
+                    raise HTTPException(401, "Session expired")
+                member = session.get(WorkspaceMemberRow, (workspace_id, actor), populate_existing=True)
+                role = "admin" if security.is_platform_admin(who) else member.role if member else None
+                if role not in ROLES["edit"]:
+                    raise HTTPException(403, "Current Workspace permission required")
             record = session.scalar(select(MemoryRecordRow).where(
                 MemoryRecordRow.id == rid, MemoryRecordRow.workspace_id == workspace_id).with_for_update())
             if not record or record.owner_principal_id != actor:

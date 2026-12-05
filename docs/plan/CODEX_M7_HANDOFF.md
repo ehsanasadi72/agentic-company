@@ -1,0 +1,12 @@
+# Codex M7 handoff
+
+Source integration: PR #83 (migration 0129) and PR #84 (migration 0130). Verify on the exact merged develop SHA; record actual commands, result, artifact and source binding in the canonical ledgers. Development owner ran no tests, builds, deployments, or acceptance.
+
+## Required verification
+
+- Validate both plan ledgers and exact migration upgrade/downgrade guards against supported SQLite and PostgreSQL. Verify immutable table permissions and API-only writes for suites, evaluation receipts, proposals and decisions.
+- Exercise independent suite and candidate review, revision pin/replay, mandatory selection, deterministic synthetic cohort, scope and dependency drift, stopped/revoked suite, missing or failed required checks, exact native merge/release enforcement and default legacy compatibility. Confirm no provider calls, external effects or runtime activation from comparison.
+- Verify native memory create/revision/forget compatibility, including archived forget. Check exact settled response provenance, current reference and tool grants, Project and synthetic rejection, wrong owner, offsets and Unicode, duplicate proposal, source drift, explicit sharing, expiry, decision replay/conflict, atomic rollback, and forgotten-record replay. Confirm cyclic or stale source provenance fails closed.
+- Verify Memory Studio visibility, expired/unavailable exclusion, exact relationship basis, graph limits, revision pagination/diff, and denial across workspace boundaries.
+- Browser: verify reply staging, owner review, rejection/correction, sharing consent, memory refresh/forget and timeline, loading/error/session invalidation, and no fabricated acceptance.
+- Source coverage is 8/12 (66.7%), not completion. CTX-02, CTX-04, E-CI-05 and E-GATE-04 remain open; current eight cards also have broader gaps. Real model/functional/runtime evaluation, general skill evaluation, live canary/rollback, model-authored memory extraction, configuration improvement and accepted evidence remain open. No acceptance gate may be marked done without applicable evidence.

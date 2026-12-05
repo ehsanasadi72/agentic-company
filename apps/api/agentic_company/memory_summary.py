@@ -236,6 +236,16 @@ def visible_summary_source(session: Session, record: MemoryRecordRow, revision: 
 
 def memory_revision_text(session: Session, record: MemoryRecordRow, revision: MemoryRevisionRow, actor: str) -> str | None:
     if record.kind != SUMMARY_KIND:
+        if revision.source_turn_id is not None:
+            from agentic_company.memory_provenance import current_source_reply
+            try:
+                _, source_sha = current_source_reply(
+                    session, record.workspace_id, record.owner_principal_id, revision.source_turn_id,
+                    require_owner_live=record.owner_principal_id != actor)
+                if source_sha != revision.source_response_sha256:
+                    return None
+            except (HTTPException, ValueError, UnicodeError):
+                return None
         return revision.content
     expiry = revision.expires_at
     if expiry and (expiry.replace(tzinfo=timezone.utc) if expiry.tzinfo is None else expiry) <= datetime.now(timezone.utc):

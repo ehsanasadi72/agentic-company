@@ -347,6 +347,24 @@ export type MemoryRecord = {id:string;workspace_id:string;kind:MemoryNoteKind|'c
   source_unavailable?:boolean;
   source_turn_id?:string;source_response_sha256?:string;expires_at:string|null;expired:boolean;
   owner_is_current_user:boolean;created_at:string};
+export type MemoryProposal = {id:string;kind:MemoryNoteKind;
+  state:'pending'|'accepted'|'edited'|'rejected'|'forgotten'|'source_unavailable';
+  content:string|null;proposal_sha256:string;source_turn_id:string|null;memory_record_id:string|null;
+  created_at:string;confidence_basis:'model_suggested';automatically_retrieved:false};
+export type MemoryProposalDecision = {request_id:string;proposal_sha256:string;decision:'accepted'|'edited'|'rejected';
+  edited_content:string|null;visibility:'private'|'workspace';confirm_workspace_visibility:boolean;
+  expires_at:string|null;confirm:true};
+export type MemoryStudioNode = {id:string;kind:'memory'|'knowledge';object_id:string;revision:number;
+  content_sha256:string;snippet:string;title?:string;memory_kind?:MemoryRecord['kind'];
+  confidence_basis?:MemoryRecord['confidence_basis'];visibility?:MemoryRecord['visibility'];expires_at?:string|null};
+export type MemoryStudioGraph = {nodes:MemoryStudioNode[];edges:{source:string;target:string;basis:string}[];
+  truncated:boolean;basis:string;semantic_contradiction_inferred:false;execution_authority:false};
+export type MemoryStudioTimeline = {record_id:string;current_revision:number;
+  items:{revision:number;supersedes_revision:number|null;content_sha256:string;
+    confidence_basis:MemoryRecord['confidence_basis'];available:boolean;expires_at:string|null;created_at:string}[];
+  next_before:number|null};
+export type MemoryStudioDiff = {record_id:string;from_revision:number;to_revision:number;
+  from_sha256:string;to_sha256:string;diff:string};
 export type MemoryHit = {record_id:string;kind:MemoryRecord['kind'];revision:number;
   content_sha256:string;confidence_basis:MemoryRecord['confidence_basis'];visibility:MemoryRecord['visibility'];
   start:number;end:number;quote:string;snippet:string};
@@ -1123,6 +1141,14 @@ export const api = {
   startConversationTurn: (wid: string, cid: string, tid: string, body: {expected_capacity_revision:number;expected_price_revision:number;model_preset?:string;expected_model_preset_version?:number;confirm_max_reservation_microusd?:number;confirm_max_reservation_microcredits?:number;output_tokens?:number;expected_context_sha256?:string;confirm_image_manifest_sha256?:string;selected_references?:SelectedReferences;confirm_reference_send?:boolean;tool_grant_id?:string;tool_grant_ids?:string[];harness_profile?:HarnessName;expected_capability_sha256?:string;expected_native_quote_sha256?:string;confirm_workspace_read?:boolean;prepare_repair_plan?:boolean;save_proposed_task?:boolean;start_repair_after_scope?:boolean}) => request<ConversationTurn>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/start`, {method:'POST', body:JSON.stringify({...body,
     selected_references:body.selected_references?referenceClaims(body.selected_references.knowledge,body.selected_references.memory):undefined})}),
   createTaskFromReply: (wid:string,cid:string,tid:string,body:{request_id:string;title:string;expected_result:string;owner_agent_id:null;assign_to_self:true;priority:'normal';due_on:null;confirm_workspace_visibility:true}) => request<ManualTask>(`/workspaces/${encodeURIComponent(wid)}/conversations/${encodeURIComponent(cid)}/turns/${encodeURIComponent(tid)}/task`,{method:'POST',body:JSON.stringify(body)}),
+  memoryProposals: (wid:string,after?:string) => request<{items:MemoryProposal[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/memory-proposals${after?'?after='+encodeURIComponent(after):''}`),
+  proposeMemory: (wid:string,body:{request_id:string;source_turn_id:string;source_response_sha256:string;kind:MemoryNoteKind;start:number;end:number}) =>
+    request<MemoryProposal>(`/workspaces/${encodeURIComponent(wid)}/memory-proposals`,{method:'POST',body:JSON.stringify(body)}),
+  decideMemoryProposal: (wid:string,id:string,body:MemoryProposalDecision) =>
+    request<MemoryProposal>(`/workspaces/${encodeURIComponent(wid)}/memory-proposals/${encodeURIComponent(id)}/decision`,{method:'POST',body:JSON.stringify(body)}),
+  memoryStudioGraph: (wid:string,query?:string) => request<MemoryStudioGraph>(`/workspaces/${encodeURIComponent(wid)}/memory-studio/graph${query?'?q='+encodeURIComponent(query):''}`),
+  memoryStudioTimeline: (wid:string,id:string,before?:number) => request<MemoryStudioTimeline>(`/workspaces/${encodeURIComponent(wid)}/memory-studio/${encodeURIComponent(id)}/timeline${before?'?before='+before:''}`),
+  memoryStudioDiff: (wid:string,id:string,from:number,to:number) => request<MemoryStudioDiff>(`/workspaces/${encodeURIComponent(wid)}/memory-studio/${encodeURIComponent(id)}/diff?from_revision=${from}&to_revision=${to}`),
   memoryRecords: (wid:string,after?:string) => request<{items:MemoryRecord[];next_cursor:string|null}>(`/workspaces/${encodeURIComponent(wid)}/memory${after?'?after='+encodeURIComponent(after):''}`),
   searchMemory: (wid:string,query:string) => request<{items:MemoryHit[]}>(
     `/workspaces/${encodeURIComponent(wid)}/memory/search?q=${encodeURIComponent(query)}`),

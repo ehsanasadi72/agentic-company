@@ -46,3 +46,7 @@ Migration 0128 adds immutable admin-reviewed static OpenAPI GET imports, exact n
 ### Native candidate evaluation (M7)
 
 Migration 0129 adds API-only immutable suite/version/decision/stop and exact candidate evaluation receipt/review records. The engine reuses native configuration trees and dependency edges, runs bounded structural and synthetic policy checks, and records missing required external evidence as not_run. Native configuration merge and release paths recheck evaluated candidates and live reviewers; optional operator policy requires evaluation for all changes. The isolated Arena does not call models or external tools. See [M7 implementation status](plan/M7_IMPLEMENTATION_STATUS.md).
+
+### Native evaluation and reviewed memory (M7)
+
+Native configuration comparison receipts pin the exact candidate and reviewed suite, and block evaluated merge/release on missing required evidence, regression, stop or stale scope. Isolated structural and synthetic policy results are not live-model quality or runtime acceptance. Migration 0130 records private reply-excerpt proposal identity and an immutable owner decision; acceptance uses the native memory writer in the same transaction. Derived memory revalidates settled reply and current recorded references. Memory Studio reads bounded visible relationships and exact revision history/diff without creating execution authority. See [M7 implementation status](plan/M7_IMPLEMENTATION_STATUS.md).
