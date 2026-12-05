@@ -63,18 +63,22 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
   const listTicket=useRef(0);
   const detailTicket=useRef(0);
 
+  function clearRelatedMemory(){
+    detailTicket.current++;searchTicket.current++;previewTicket.current++;
+    setSelected(null);setHits(null);setPreview(null);setSearching(false);setSearchError('');
+  }
+
   async function load(after?:string){
     const ticket=++listTicket.current;
     setLoading(true);
     try {const page=await api.memoryRecords(workspaceId,after);
       if(ticket!==listTicket.current)return;
+      if(!after&&!page.items.length&&!page.next_cursor)clearRelatedMemory();
       setItems(rows=>after?[...rows,...page.items.filter(item=>!rows.some(row=>row.id===item.id))]:page.items);
       setCursor(page.next_cursor);setListState('ready');setError('');}
     catch {
       if(ticket!==listTicket.current)return;
-      detailTicket.current++;searchTicket.current++;previewTicket.current++;
-      setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);
-      setSearching(false);setListState('failed');
+      clearRelatedMemory();setItems([]);setCursor(null);setListState('failed');
     }
     finally{if(ticket===listTicket.current)setLoading(false);}
   }
@@ -89,7 +93,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       setAttemptedRevision(false);revisionKey.current=crypto.randomUUID();setError('');}
     catch(cause){if(ticket===detailTicket.current){setSelected(null);setError(cause instanceof Error?cause.message:'Could not open memory');}}
   }
-  useEffect(()=>{const clear=()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;setItems([]);setCursor(null);setSelected(null);setHits(null);setPreview(null);setQuery('');setContent('');setRevisionText('');setConfirmed(false);setCreating(false);setLoading(false);setSearching(false);setListState('unconfirmed');};
+  useEffect(()=>{const clear=()=>{listTicket.current++;clearRelatedMemory();setItems([]);setCursor(null);setQuery('');setContent('');setRevisionText('');setConfirmed(false);setCreating(false);setLoading(false);setListState('unconfirmed');setError('');};
     clear();void load();
     window.addEventListener('agentic_company:permissions-refresh',clear);window.addEventListener('agentic_company:session-expired',clear);
     return()=>{listTicket.current++;detailTicket.current++;searchTicket.current++;previewTicket.current++;window.removeEventListener('agentic_company:permissions-refresh',clear);window.removeEventListener('agentic_company:session-expired',clear);};},[workspaceId]);
@@ -137,10 +141,12 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     finally{setBusy(false);}
   }
 
-  function summarySaved(row:MemoryRecord){
-    setRevisingSummary(false);setSelected(row);searchTicket.current++;previewTicket.current++;
-    setHits(null);setPreview(null);setStudioEpoch(value=>value+1);void load();
+  function summarySaved(row:MemoryRecord, ticket:number){
+    if(ticket!==detailTicket.current)return;
+    setRevisingSummary(false);searchTicket.current++;previewTicket.current++;
+    setHits(null);setPreview(null);setStudioEpoch(value=>value+1);void load();void open(row.id);
   }
+  const summaryTicket=detailTicket.current;
 
   return <section className="memory-panel" aria-label="Workspace memory">
     <p>Store a note you reviewed. Private is the default. Model-suggested notes stay marked as suggestions; none are added to Agent context automatically.</p>
@@ -168,7 +174,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
       {loading?<p role="status">Loading memories…</p>:listState==='failed'?<p role="alert">Memories could not be loaded. Refresh to try again.</p>:listState==='unconfirmed'?null:items.length===0?<div className="memory-empty"><h4>No memories saved yet</h4><p>Save a note you want to keep available and correct later.</p></div>:<ul>{items.map(row=><li key={row.id}>
         <button type="button" aria-pressed={selected?.id===row.id} onClick={()=>void open(row.id)}>{memoryKind(row.kind)} · v{row.current_revision} · {row.expired?'expired':row.visibility}</button>
       </li>)}</ul>}
-      {cursor&&<button type="button" onClick={()=>void load(cursor)}>Load more</button>}
+      {cursor&&<button type="button" disabled={loading} onClick={()=>void load(cursor)}>Load more</button>}
     </aside>{selected&&<div>
       <h3>{memoryKind(selected.kind)} · revision {selected.revision} of {selected.current_revision}</h3>
       <p>{selected.visibility==='private'?'Only you':'Workspace members'} · {selected.expired?'Expired':'Active'} · {memoryBasis(selected.confidence_basis)}</p>
@@ -186,7 +192,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
           <ActionButton permission="edit" type="button" disabled={busy} aria-expanded={revisingSummary}
             onClick={()=>setRevisingSummary(value=>!value)}>{revisingSummary?'Close summary editor':'Revise excerpts'}</ActionButton>
           {revisingSummary&&<SummaryRevision key={selected.id+':'+selected.version} workspaceId={workspaceId}
-            conversationId={selected.source_conversation_id} revision={selected} onSaved={summarySaved}/>}
+            conversationId={selected.source_conversation_id} revision={selected} onSaved={row=>summarySaved(row,summaryTicket)}/>}
         </>:<>
         <ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void revise();}}>
           <label>Correct memory<textarea required maxLength={2000} value={revisionText} disabled={attemptedRevision} onChange={event=>setRevisionText(event.target.value)}/></label>
