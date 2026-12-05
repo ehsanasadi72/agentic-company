@@ -10,8 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
+from datetime import datetime, timezone
 
 from fastapi import HTTPException
 from sqlalchemy import and_, or_, select
@@ -23,7 +22,7 @@ from agentic_company.routine_admission import Admit, admit_locked_occurrence
 from agentic_company.routine_event_ingress import _intent
 from agentic_company.routine_models import RoutineRow, RoutineOccurrenceRow
 from agentic_company.routine_admission_models import RoutineRunAdmissionRow
-from agentic_company.routine_scheduler import resolve_slot
+from agentic_company.routine_scheduler import due_slot
 from agentic_company.routines import _routine, _version, lock_routine_state
 from agentic_company.workspace_invitations import lock_membership_workspace
 
@@ -37,20 +36,6 @@ def scheduler_enabled():
     if value not in {"true", "false"}:
         raise RuntimeError("AGENTIC_COMPANY_ROUTINE_SCHEDULER_ENABLED must be true or false")
     return value == "true"
-
-
-def due_slot(schedule, now):
-    if now.tzinfo is None:
-        raise ValueError("Timezone-aware scheduler time required")
-    local = now.astimezone(ZoneInfo(schedule.zone))
-    day = local.date()
-    if day < schedule.start_on or schedule.cadence == "weekly" and day.weekday() != schedule.weekday:
-        return None
-    slot = resolve_slot(day, schedule)
-    # No backlog catch-up or DST duplicate. A missed window is skipped.
-    if slot is None or not slot <= now <= slot + timedelta(minutes=5):
-        return None
-    return slot
 
 
 def process_due_routine(factory, security, wid, rid, *, now=None):

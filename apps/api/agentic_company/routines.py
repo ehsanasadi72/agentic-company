@@ -50,7 +50,7 @@ class RoutineDefinition(BaseModel):
     max_occurrences: int = Field(ge=1, le=366, strict=True)
     confirm_workspace_visibility: Literal[True]
     execution_profile: Literal["review_only", "owner_admitted_native_v1", "automatic_schedule_native_v1"] = "review_only"
-    confirm_automatic_provider_send: bool = False
+    confirm_automatic_provider_send: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def validate_bounds(self):
