@@ -1,5 +1,9 @@
 # Changelog
 
+## M6 — Explicit outbound MCP session lifecycle
+
+- Add an opt-in one-use JSON session for exact approved endpoints, bounded memory-only session IDs, same-session catalog verification/read and best-effort teardown; preserve stateless behavior, no retry/fallback/credential forwarding. Recheck target on late result. No new acceptance.
+
 ## M6 — Exact service-grant MCP read endpoint
 
 - Add a bounded stateless native MCP endpoint for existing OIDC service grants, with exact workspace or Task tool/resource/prompt projections, pinned version and live scope revalidation. No arbitrary execution, human token forwarding, automatic OAuth discovery or new acceptance.

@@ -1,8 +1,9 @@
 """Explicitly operator-classified, argument-free MCP read subset.
 
-The existing 2025-11-25 JSON-only, sessionless discovery contract is preserved.
-Annotations do not establish read safety. Remote behavior is a trust assumption.
-No automatic transport upgrade, SSE, credentials, or remote mutation is enabled.
+The 2025-11-25 stateless JSON contract is preserved. An explicit operator
+allowlist enables isolated one-use sessions for selected approved endpoints.
+Annotations do not establish read safety; no SSE, credential forwarding or
+remote business mutation is enabled.
 """
 import hashlib
 import json
@@ -13,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from agentic_company.db import McpServerRow
 from agentic_company.mcp_registry import approved_endpoints, discover_catalog, mcp_request
 from agentic_company.provider_egress import ProviderEgressError
+from agentic_company.m6_mcp_session import stateful_endpoint, stateful_catalog
 
 
 class McpReadError(ValueError):
@@ -77,12 +79,27 @@ def call_mcp_read(session, wid, target):
         raise McpReadError("MCP_READ_APPROVAL_CHANGED")
     endpoint = row.endpoint
     try:
-        fresh = discover_catalog(endpoint)
-        if hashlib.sha256(fresh.encode()).hexdigest() != target.catalog_sha256:
-            raise McpReadError("MCP_CATALOG_CHANGED")
-        if not current_mcp_target(session, wid, target):
+        def check_catalog(fresh):
+            if hashlib.sha256(fresh.encode()).hexdigest() != target.catalog_sha256:
+                raise McpReadError("MCP_CATALOG_CHANGED")
+            current = current_mcp_target(session, wid, target)
+            if not current or current.endpoint != endpoint:
+                raise McpReadError("MCP_READ_APPROVAL_CHANGED")
+
+        if stateful_endpoint(endpoint):
+            with stateful_catalog(endpoint) as (fresh, client):
+                check_catalog(fresh)
+                result = client.call_empty_read(target.tool_name)
+        else:
+            fresh = discover_catalog(endpoint)
+            check_catalog(fresh)
+            # Do not silently switch transport after catalog verification.
+            if stateful_endpoint(endpoint):
+                raise McpReadError("MCP_READ_APPROVAL_CHANGED")
+            result = mcp_request(endpoint, "tools/call", {"name": target.tool_name, "arguments": {}}, 3, initialized=True)
+        current = current_mcp_target(session, wid, target)
+        if not current or current.endpoint != endpoint:
             raise McpReadError("MCP_READ_APPROVAL_CHANGED")
-        result = mcp_request(endpoint, "tools/call", {"name": target.tool_name, "arguments": {}}, 3, initialized=True)
         if result.get("isError", False) is not False or set(result) - {"content", "isError", "_meta"}:
             raise McpReadError("MCP_READ_RESULT_UNSUPPORTED")
         content = result.get("content")
