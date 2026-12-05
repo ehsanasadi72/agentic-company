@@ -126,6 +126,26 @@ def requires_improvement_evaluation(session, change):
     return required
 
 
+def require_staged_skill_activation(session, wid, revision, security):
+    """Staged revisions require an independently evaluated protected merge."""
+    link = session.scalar(select(SkillImprovementChangeRow).where(
+        SkillImprovementChangeRow.workspace_id == wid,
+        SkillImprovementChangeRow.revision_id == revision.id))
+    if link is None:
+        return
+    if security is None or link.content_sha256 != revision.content_sha256:
+        raise HTTPException(409, "Current evaluated native configuration review required")
+    change = get_change(session, wid, link.change_id)
+    if change.state != "merged":
+        raise HTTPException(409, "Merge the independently reviewed evaluated configuration first")
+    main = branch_or_404(session, wid, "main")
+    tree = read_tree(session, wid, main.head_commit_id)
+    if not main.protected or not any(item["revision"] == skill_ref(revision) for item in tree["entries"]):
+        raise HTTPException(409, "The protected configuration no longer contains this exact Skill revision")
+    from agentic_company.m7_evaluation_pipeline import require_evaluation_ready
+    require_evaluation_ready(session, security, change, force_required=True)
+
+
 def register_improvement_change_routes(app, factory):
     from agentic_company.skill_improvements import load_improvement, detail, pinned_suite
 

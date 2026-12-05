@@ -11,7 +11,7 @@ import re
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -147,11 +147,13 @@ def evaluate_skill_schema(row: SkillRevisionRow) -> None:
     }, sort_keys=True)
 
 
-def activate_skill_revision(session, wid: str, slug: str, payload: ActivateSkill) -> None:
+def activate_skill_revision(session, wid: str, slug: str, payload: ActivateSkill, *, security=None) -> None:
     row = get_revision(session, wid, slug, payload.revision_id)
     if (row.evaluation_state != "schema_valid" or row.content_sha256 != payload.content_sha256
             or not revision_integrity(row)):
         raise HTTPException(409, "Exact untampered schema-checked revision and SHA required")
+    from agentic_company.m7_improvement_changes import require_staged_skill_activation
+    require_staged_skill_activation(session, wid, row, security)
     # No runtime tool/grant/code privileges are granted by this pointer.
     pointer = session.get(ActiveSkillRow, (wid, slug))
     generation = pointer.generation if pointer else 0
@@ -282,10 +284,11 @@ def register_skill_routes(app: FastAPI, factory: sessionmaker):
             } for event in rows]
 
     @app.post(base + "/{slug}/activate")
-    def activate(wid: str, slug: str, payload: ActivateSkill):
+    def activate(wid: str, slug: str, payload: ActivateSkill, request: Request):
+        from agentic_company.config_repository import write_actor
         with factory() as session:
-            require_workspace(session, wid)
-            activate_skill_revision(session, wid, slug, payload)
+            write_actor(session, request, wid, "admin")
+            activate_skill_revision(session, wid, slug, payload, security=request.app.state.security)
             try:
                 session.commit()
             except IntegrityError:

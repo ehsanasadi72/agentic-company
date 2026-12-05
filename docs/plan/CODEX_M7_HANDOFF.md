@@ -18,3 +18,7 @@ Verify CTX-04 versioned suite pins and 0132 upgrade/guarded downgrade; preserve 
 ### Follow-up #88
 
 Verify CTX-02 migration 0133 and SELECT-only worker grants; exact owner/cutoff/source and bounded extraction, retained canonical/recent messages, stale/unknown/unauthorized prefix denial, immutable request replay, exact quote and actual worker send using the rebuilt compacted transcript; check ordinary unselected history remains unchanged, and browser preview/confirm and invalidation. Model-produced summarization and broader scope remain open. Latest coverage 10/12.
+
+## PR #89 — native evaluated improvement change
+
+Codex: verify migration 0134 and runtime role grants, exact source/candidate/suite comparison and review digest, clean branch and protected-head generation races, replay and transaction rollback, immutable provenance, alternate-branch bypass rejection, independent native evaluation/review and current protected-tree activation fencing, legacy comparisons, UI permissions and staging confirmation. Run applicable unit, integration, browser, migration and build checks; retain exact receipts. No acceptance or deployment is claimed.

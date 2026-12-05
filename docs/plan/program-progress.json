@@ -549,6 +549,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: owner-reviewed memory proposals, live source/citation checks, bounded visible relationship graph, timeline and exact revision diff in Memory Studio UI. Wider graph operations, semantic contradiction review, full acceptance remain open."
+    },
+    "E-CI-05": {
+      "status": "in_progress",
+      "branch": "feat/m7-reviewed-improvement-changes",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/89",
+      "commit": "5c0c7bb4235905a22196f7712ade62e196a76547",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: exact owner-approved evaluated Skill candidate stages into a clean unprotected native branch; pending immutable revision/change provenance and independent native evaluation/review/activation fences. Broader Agent-authored changes, automatic proposal generation, runtime and acceptance evidence remain open."
     }
   }
 }

@@ -482,7 +482,7 @@ def register_skill_improvement_routes(app: FastAPI, factory: sessionmaker):
                 row = load_improvement(session, workspace_id, improvement_id, actor, lock=True)
                 current_source(session, row, lock=True)
                 from agentic_company.m7_improvement_changes import link_view
-                if link_view(session, row):
+                if link_view(session, row) or row.evaluation_suite_id is not None:
                     raise HTTPException(409, "Use the staged native configuration review and merge")
                 if row.applied_revision_id and row.activation_sha256 == payload.review_sha256:
                     return {"revision_id": row.applied_revision_id}

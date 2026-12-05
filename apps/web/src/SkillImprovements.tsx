@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ActionButton, useAccess } from './Access';
-import { api, type ConversationTurn, type OrgAgent, type SkillImprovement, type SkillImprovementSummary, type SkillSummary } from './api';
+import { api, type ConversationTurn, type OrgAgent, type SkillImprovement, type SkillImprovementSummary, type SkillSummary, type ConfigBranch, type SkillImprovementStage } from './api';
 import { AssistantQuote } from './AssistantFlow';
 import CodeDiff from './CodeDiff';
 import { conversationPath, skillImprovementPath, taskPath, workspacePath } from './routes';
+import {readContextVersion} from './pendingReads';
 import './SkillImprovements.css';
 
 type Navigate = (path: string) => void;
@@ -111,6 +112,54 @@ function ImprovementRun({workspaceId, label, turn, outputTokens, refresh}: {
     return <p className="quiet">{label} · {turn.state === 'unknown' ? 'Outcome unknown' : turn.state}
         {' · '}<a href={conversationPath(workspaceId, turn.conversation_id)}>Open run</a>
     </p>;
+}
+
+function StageConfigurationChange({workspaceId,item,refresh}:{workspaceId:string;item:SkillImprovement;refresh:()=>void}) {
+    const [branches,setBranches]=useState<ConfigBranch[]>([]);
+    const [selected,setSelected]=useState('');
+    const [reason,setReason]=useState('');
+    const [confirmed,setConfirmed]=useState(false);
+    const [busy,setBusy]=useState(false);
+    const [error,setError]=useState('');
+    const [loaded,setLoaded]=useState(false);
+    const request=useRef<{intent:string;id:string}|null>(null);
+    const active=useRef(true);
+    useEffect(()=>{active.current=true;return()=>{active.current=false}},[]);
+    const main=branches.find(b=>b.name==='main'&&b.protected);
+    const clean=branches.filter(b=>!b.protected&&!!main?.head_commit_id&&b.head_commit_id===main.head_commit_id);
+    const branch=clean.find(b=>b.name===selected);
+    async function load() {
+        const version=readContextVersion();setBusy(true);setError('');setConfirmed(false);
+        try {
+            const result=await api.configBranches(workspaceId);
+            if(!active.current||version!==readContextVersion())return;
+            setBranches(result.items);setSelected('');setLoaded(true);
+        } catch(e){if(active.current&&version===readContextVersion())setError(message(e))}
+        finally{if(active.current)setBusy(false)}
+    }
+    async function stage() {
+        if(busy||!confirmed||reason.trim().length<10||!main?.head_commit_id||!branch?.head_commit_id||!item.latest_skill_version||!item.review_sha256||!item.candidate_sha256)return;
+        const body:Omit<SkillImprovementStage,'request_id'>={source_branch:branch.name,expected_source_generation:branch.generation,expected_source_head:branch.head_commit_id,expected_main_generation:main.generation,expected_main_head:main.head_commit_id,expected_latest_skill_version:item.latest_skill_version,review_sha256:item.review_sha256,candidate_sha256:item.candidate_sha256,reason:reason.trim(),confirm_workspace_candidate:true};
+        const intent=JSON.stringify(body);
+        if(request.current?.intent!==intent)request.current={intent,id:crypto.randomUUID()};
+        const version=readContextVersion();setBusy(true);setError('');
+        try {
+            await api.stageSkillImprovement(workspaceId,item.id,{...body,request_id:request.current.id});
+            if(active.current&&version===readContextVersion())refresh();
+        } catch(e){if(active.current&&version===readContextVersion())setError(message(e))}
+        finally{if(active.current)setBusy(false)}
+    }
+    return <div className="skill-improvement-actions">
+        <p>Stage the reviewed instructions in a clean native configuration branch. Independent evaluation and merge are required; staging never activates the Skill.</p>
+        <ActionButton permission="manage" disabled={busy} onClick={()=>void load()}>Load configuration branches</ActionButton>
+        {loaded&&!clean.length&&<p>No clean unprotected branch at the protected head. Create one in <a href={workspacePath(workspaceId,'settings')}>Configuration repository settings</a>.</p>}
+        {clean.length>0&&<label>Native branch<select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setConfirmed(false)}}><option value="">Select a branch</option>{clean.map(b=><option key={b.name} value={b.name}>{b.name} · generation {b.generation}</option>)}</select></label>}
+        {branch&&<p>Exact base: <code>{branch.head_commit_id}</code></p>}
+        <label>Shareable change reason<textarea value={reason} maxLength={1000} disabled={busy} onChange={e=>{setReason(e.target.value);setConfirmed(false)}}/></label>
+        <label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> Publish the exact reviewed candidate instructions to the workspace configuration repository.</label>
+        <ActionButton permission="manage" disabled={busy||!branch||!confirmed||reason.trim().length<10} onClick={()=>void stage()}>Stage evaluated configuration change</ActionButton>
+        {error&&<p role="alert">{error}</p>}
+    </div>;
 }
 
 function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; improvementId: string}) {
@@ -231,7 +280,9 @@ function ImprovementDetail({workspaceId, improvementId}: {workspaceId: string; i
                 </section>;
             })}
         </div>}
-        {item.state === 'ready' && reviewHash && <div className="skill-improvement-actions">
+        {item.configuration_change&&<p>Native change <code>{item.configuration_change.change_id}</code> · {item.configuration_change.state}. <a href={workspacePath(workspaceId,'settings')}>Review in configuration repository</a>. Staging did not activate this Skill.</p>}
+        {item.state==='ready'&&reviewHash&&item.suite_pinned&&!item.configuration_change&&<StageConfigurationChange workspaceId={workspaceId} item={item} refresh={refresh}/>}
+        {item.state === 'ready' && reviewHash && !item.suite_pinned && !item.configuration_change && <div className="skill-improvement-actions">
             <label><input type="checkbox" checked={approvedHash === reviewHash} disabled={busy}
                 onChange={event => setApprovedHash(event.target.checked ? reviewHash : '')}/>
                 {' '}Share these instructions with the Workspace and activate this version
