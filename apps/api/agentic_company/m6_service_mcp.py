@@ -240,7 +240,7 @@ def dispatch_catalog(security, request, wid, loader, server_name, request_id, me
         return _error(request_id, exc.code, exc.message, 400 if request_id is None else 200)
 
 
-async def receive_catalog(request, security, wid, loader, server_name):
+async def receive_rpc(request, dispatcher):
     if request.headers.getlist("mcp-session-id"):
         raise HTTPException(400, "Stateful sessions are not supported on this endpoint")
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
@@ -265,8 +265,13 @@ async def receive_catalog(request, security, wid, loader, server_name):
         raise HTTPException(400, "Unsupported or missing MCP protocol version")
     if request_id is None and method != "notifications/initialized":
         return _error(None, -32600, "Unsupported notification", 400)
-    return await run_in_threadpool(dispatch_catalog, security, request, wid, loader,
-                                   server_name, request_id, method, params)
+    return await run_in_threadpool(dispatcher, request_id, method, params)
+
+
+async def receive_catalog(request, security, wid, loader, server_name):
+    def dispatch(request_id, method, params):
+        return dispatch_catalog(security, request, wid, loader, server_name, request_id, method, params)
+    return await receive_rpc(request, dispatch)
 
 
 def register_service_mcp_routes(app: FastAPI, security):

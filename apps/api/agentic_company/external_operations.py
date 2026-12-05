@@ -126,6 +126,51 @@ def view(row):
         "reconcile_attempts", "next_check_at", "applied_revision", "observed_revision", "receipt_sha256", "observed_at")}
 
 
+def propose_operation(factory, workspace_id, project_id, body: Propose, request: Request):
+    """Shared native proposal admission; no approval or dispatch occurs here."""
+    with factory() as session:
+        pid, actor = str(project_id), principal(request)
+        try:
+            version = actor_version(session, workspace_id, pid, actor, "edit",
+                                    secured=request.app.state.security.enabled)
+        except OperationError as error:
+            raise HTTPException(403, str(error)) from None
+        oid = str(uuid5(NAMESPACE_URL, f"agentic_company:external-operation:{workspace_id}:{body.request_id}"))
+
+        def replay(row):
+            if (row.project_id != pid or row.proposer != actor or
+                    any(getattr(row, key) != value for key, value in body.model_dump(mode="json").items()
+                        if key != "expected_environment_version") or
+                    row.environment_version != body.expected_environment_version):
+                raise HTTPException(409, "External operation key already used for different work")
+            return view(row)
+
+        existing = session.get(ExternalOperationRow, oid)
+        if existing:
+            return replay(existing)
+        try:
+            site, env = current_target(session, workspace_id, pid, str(body.site_id), str(body.environment_id))
+        except OperationError as error:
+            raise HTTPException(409, str(error)) from None
+        if env.version != body.expected_environment_version:
+            raise HTTPException(409, "Staging environment changed")
+        row = ExternalOperationRow(id=oid, workspace_id=workspace_id, project_id=pid,
+            site_version=site.version, environment_version=env.version, origin=env.origin,
+            tool_key=body.tool_key, tool_version=SUPPORTED_EFFECTS[body.tool_key].version, proposer=actor,
+            proposer_version=version, **body.model_dump(mode="json", exclude={"expected_environment_version", "tool_key"}))
+        row.proposal_sha256 = proposal_digest(row)
+        session.add(row)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            existing = session.get(ExternalOperationRow, oid)
+            if existing:
+                return replay(existing)
+            raise HTTPException(409, "External operation target changed") from None
+        return view(row)
+
+
 def register_external_operation_routes(app: FastAPI, factory) -> None:
     path = OPERATIONS + "/{operation_id}"
 
@@ -175,43 +220,7 @@ def register_external_operation_routes(app: FastAPI, factory) -> None:
 
     @app.post(OPERATIONS, status_code=201)
     def propose(workspace_id: str, project_id: UUID, body: Propose, request: Request):
-        with factory() as session:
-            pid, actor = str(project_id), principal(request)
-            version = member(session, workspace_id, pid, request, "edit")
-            oid = str(uuid5(NAMESPACE_URL, f"agentic_company:external-operation:{workspace_id}:{body.request_id}"))
-
-            def replay(row):
-                if (row.project_id != pid or row.proposer != actor or
-                        any(getattr(row, key) != value for key, value in body.model_dump(mode="json").items()
-                            if key != "expected_environment_version") or
-                        row.environment_version != body.expected_environment_version):
-                    raise HTTPException(409, "External operation key already used for different work")
-                return view(row)
-
-            existing = session.get(ExternalOperationRow, oid)
-            if existing:
-                return replay(existing)
-            try:
-                site, env = current_target(session, workspace_id, pid, str(body.site_id), str(body.environment_id))
-            except OperationError as error:
-                raise HTTPException(409, str(error)) from None
-            if env.version != body.expected_environment_version:
-                raise HTTPException(409, "Staging environment changed")
-            row = ExternalOperationRow(id=oid, workspace_id=workspace_id, project_id=pid,
-                site_version=site.version, environment_version=env.version, origin=env.origin,
-                tool_key=body.tool_key, tool_version=SUPPORTED_EFFECTS[body.tool_key].version, proposer=actor,
-                proposer_version=version, **body.model_dump(mode="json", exclude={"expected_environment_version", "tool_key"}))
-            row.proposal_sha256 = proposal_digest(row)
-            session.add(row)
-            try:
-                session.commit()
-            except IntegrityError:
-                session.rollback()
-                existing = session.get(ExternalOperationRow, oid)
-                if existing:
-                    return replay(existing)
-                raise HTTPException(409, "External operation target changed") from None
-            return view(row)
+        return propose_operation(factory, workspace_id, project_id, body, request)
 
     @app.post(path + "/approve", status_code=202)
     def approve(workspace_id: str, project_id: UUID, operation_id: UUID, body: Decide, request: Request):
