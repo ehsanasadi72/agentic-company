@@ -6,6 +6,7 @@ There is no arbitrary executor, human-token passthrough or remote write.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 from uuid import UUID
 
@@ -139,11 +140,38 @@ def _read(session, request, security, grant, intent):
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
 
 
-def _dispatch(security, request, wid, gid, request_id, method, params):
-    # The native service grant is authoritative even for initialize/list/ping.
+@dataclass(frozen=True)
+class ReadExposure:
+    grant: object
+    intent: object
+    name: str
+    uri: str
+    prompt: str
+    title: str
+
+
+def _single_catalog(session, security, request, wid, gid):
+    grant, intent, uri, title = _grant(session, security, request, wid, gid)
+    return [ReadExposure(grant, intent, grant.operation, uri, "summarize_snapshot", title)]
+
+
+def _exact(exposures, field, value):
+    for item in exposures:
+        if getattr(item, field) == value:
+            return item
+    raise RpcError(-32602, "Capability unavailable")
+
+
+def dispatch_catalog(security, request, wid, loader, server_name, request_id, method, params):
+    """One bounded catalog; every entry originates from a current native grant."""
     try:
         with security.factory.begin() as session:
-            grant, intent, uri, title = _grant(session, security, request, wid, gid)
+            exposures = loader(session, security, request, wid)
+            if not exposures or len(exposures) > 16:
+                raise HTTPException(404, "Service catalog unavailable")
+            for key in ("name", "uri", "prompt"):
+                if len({getattr(item, key) for item in exposures}) != len(exposures):
+                    raise HTTPException(409, "Service catalog conflict")
             if method == "initialize":
                 _params(params, fields=("protocolVersion", "capabilities", "clientInfo"),
                         required=("protocolVersion", "capabilities", "clientInfo"))
@@ -156,7 +184,7 @@ def _dispatch(security, request, wid, gid, request_id, method, params):
                           "capabilities": {"tools": {"listChanged": False},
                                            "resources": {"subscribe": False, "listChanged": False},
                                            "prompts": {"listChanged": False}},
-                          "serverInfo": {"name": "agentic-company-scoped-read", "version": API_VERSION}}
+                          "serverInfo": {"name": server_name, "version": API_VERSION}}
             elif method == "notifications/initialized":
                 _params(params)
                 if request_id is not None:
@@ -167,83 +195,90 @@ def _dispatch(security, request, wid, gid, request_id, method, params):
                 result = {}
             elif method == "tools/list":
                 _params(params)
-                result = {"tools": [{"name": grant.operation, "description": title,
+                result = {"tools": [{"name": item.name, "description": item.title,
                            "inputSchema": EMPTY_SCHEMA, "annotations": {
                                "readOnlyHint": True, "destructiveHint": False,
-                               "idempotentHint": True, "openWorldHint": False}}]}
+                               "idempotentHint": True, "openWorldHint": False}}
+                           for item in exposures]}
             elif method == "resources/list":
                 _params(params)
-                result = {"resources": [{"uri": uri, "name": grant.operation,
-                                          "description": title, "mimeType": "application/json"}]}
+                result = {"resources": [{"uri": item.uri, "name": item.name,
+                                          "description": item.title, "mimeType": "application/json"}
+                                         for item in exposures]}
             elif method == "resources/templates/list":
                 _params(params)
                 result = {"resourceTemplates": []}
             elif method == "prompts/list":
                 _params(params)
-                result = {"prompts": [{"name": "summarize_snapshot",
-                                       "description": "Summarize only the granted native status."}]}
+                result = {"prompts": [{"name": item.prompt,
+                                       "description": "Summarize only the granted native status."}
+                                      for item in exposures]}
             elif method == "tools/call":
                 _params(params, fields=("name", "arguments"), required=("name",))
                 _empty_args(params)
-                if params["name"] != grant.operation:
-                    raise RpcError(-32602, "Tool unavailable")
+                item = _exact(exposures, "name", params["name"])
                 result = {"content": [{"type": "text",
-                           "text": _read(session, request, security, grant, intent)}], "isError": False}
+                           "text": _read(session, request, security, item.grant, item.intent)}], "isError": False}
             elif method == "resources/read":
                 _params(params, fields=("uri",), required=("uri",))
-                if params["uri"] != uri:
-                    raise RpcError(-32602, "Resource unavailable")
-                result = {"contents": [{"uri": uri, "mimeType": "application/json",
-                            "text": _read(session, request, security, grant, intent)}]}
+                item = _exact(exposures, "uri", params["uri"])
+                result = {"contents": [{"uri": item.uri, "mimeType": "application/json",
+                            "text": _read(session, request, security, item.grant, item.intent)}]}
             elif method == "prompts/get":
                 _params(params, fields=("name", "arguments"), required=("name",))
                 _empty_args(params)
-                if params["name"] != "summarize_snapshot":
-                    raise RpcError(-32602, "Prompt unavailable")
-                snapshot = _read(session, request, security, grant, intent)
+                item = _exact(exposures, "prompt", params["name"])
+                snapshot = _read(session, request, security, item.grant, item.intent)
                 result = {"messages": [{"role": "user", "content": {"type": "text",
                     "text": "Summarize the following native status without inferring completion or new authority.\n" + snapshot}}]}
             else:
                 raise RpcError(-32601, "Method not found")
-            revalidate_credential_intent(session, intent, security.settings)
+            for item in exposures:
+                revalidate_credential_intent(session, item.intent, security.settings)
         return _result(request_id, result)
     except RpcError as exc:
         return _error(request_id, exc.code, exc.message, 400 if request_id is None else 200)
 
 
+async def receive_catalog(request, security, wid, loader, server_name):
+    if request.headers.getlist("mcp-session-id"):
+        raise HTTPException(400, "Stateful sessions are not supported on this endpoint")
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json" or request.headers.get("content-encoding", "identity").lower() != "identity":
+        raise HTTPException(415, "Send one uncompressed JSON-RPC message")
+    accepted = {part.split(";", 1)[0].strip().lower()
+                for value in request.headers.getlist("accept") for part in value.split(",")}
+    if not {"application/json", "text/event-stream"}.issubset(accepted):
+        raise HTTPException(406, "MCP requires JSON and SSE Accept types")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(chunk) > MAX_REQUEST_BYTES - len(raw):
+            raise HTTPException(413, "MCP request exceeds limit")
+        raw.extend(chunk)
+    try:
+        request_id, method, params = _parse(bytes(raw))
+    except RpcError as exc:
+        return _error(None, exc.code, exc.message, 400)
+    versions = request.headers.getlist("mcp-protocol-version")
+    if (len(versions) > 1 or versions and versions[0] != PROTOCOL
+            or method != "initialize" and versions != [PROTOCOL]):
+        raise HTTPException(400, "Unsupported or missing MCP protocol version")
+    if request_id is None and method != "notifications/initialized":
+        return _error(None, -32600, "Unsupported notification", 400)
+    return await run_in_threadpool(dispatch_catalog, security, request, wid, loader,
+                                   server_name, request_id, method, params)
+
+
 def register_service_mcp_routes(app: FastAPI, security):
     @app.get(SERVICE_MCP)
     def no_server_stream(workspace_id: UUID, grant_id: UUID, request: Request):
-        # The stateless JSON subset does not advertise an SSE receive stream.
         with security.factory() as session:
             _grant(session, security, request, str(workspace_id), str(grant_id))
         return Response(status_code=405, headers={"Allow": "POST", "Cache-Control": "no-store"})
 
     @app.post(SERVICE_MCP)
     async def receive(workspace_id: UUID, grant_id: UUID, request: Request):
-        if request.headers.getlist("mcp-session-id"):
-            raise HTTPException(400, "Stateful sessions are not supported on this endpoint")
-        content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        if content_type != "application/json" or request.headers.get("content-encoding", "identity").lower() != "identity":
-            raise HTTPException(415, "Send one uncompressed JSON-RPC message")
-        accepted = {part.split(";", 1)[0].strip().lower()
-                    for value in request.headers.getlist("accept") for part in value.split(",")}
-        if not {"application/json", "text/event-stream"}.issubset(accepted):
-            raise HTTPException(406, "MCP requires JSON and SSE Accept types")
-        raw = bytearray()
-        async for chunk in request.stream():
-            if len(chunk) > MAX_REQUEST_BYTES - len(raw):
-                raise HTTPException(413, "MCP request exceeds limit")
-            raw.extend(chunk)
-        try:
-            request_id, method, params = _parse(bytes(raw))
-        except RpcError as exc:
-            return _error(None, exc.code, exc.message, 400)
-        versions = request.headers.getlist("mcp-protocol-version")
-        if (len(versions) > 1 or versions and versions[0] != PROTOCOL
-                or method != "initialize" and versions != [PROTOCOL]):
-            raise HTTPException(400, "Unsupported or missing MCP protocol version")
-        if request_id is None and method != "notifications/initialized":
-            return _error(None, -32600, "Unsupported notification", 400)
-        return await run_in_threadpool(_dispatch, security, request, str(workspace_id),
-                                       str(grant_id), request_id, method, params)
+        def loader(session, sec, req, wid):
+            return _single_catalog(session, sec, req, wid, str(grant_id))
+        return await receive_catalog(request, security, str(workspace_id), loader,
+                                     "agentic-company-scoped-read")
