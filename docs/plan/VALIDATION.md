@@ -112,6 +112,16 @@ Choose the relevant files; this list is not an instruction to run every suite fo
 
 ## Real PostgreSQL role gate
 
+The independent CI job starts a new loopback Docker database, applies the packaged migrations and all thirteen role grants, and runs the complete role suite. To repeat it locally, use a local Docker context and the project's Python environment.
+
+```bash
+.venv/bin/python scripts/ci_postgres_roles.py --report .local/postgres-roles.json
+```
+
+The runner removes its own container and anonymous volume on exit. Its sanitized report records the exact source, installed schema, role names and case outcomes. A skip or different case count fails the job.
+
+To use a separately provisioned disposable database, run the underlying suite directly.
+
 ```bash
 PYTHONPATH=apps/api .venv/bin/python -m pytest -q apps/api/tests/test_db_roles_postgres.py
 ```

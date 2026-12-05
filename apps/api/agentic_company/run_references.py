@@ -86,6 +86,7 @@ def pin_selected_references(session: Session, run: ModelRunRow, workspace_id: st
     if not is_new_run:
         if run.reference_claims_json != claims_json or run.reference_preview_sha256 != digest:
             raise ModelRunError("REQUEST_CONFLICT")
-    run.reference_claims_json = claims_json
-    run.reference_preview_sha256 = digest
+    if is_new_run:
+        run.reference_claims_json = claims_json
+        run.reference_preview_sha256 = digest
     return messages

@@ -46,6 +46,7 @@ class FixtureRequestTests(unittest.TestCase):
     def test_known_reads_and_built_assets_keep_their_classification(self):
         self.assertEqual(self.kind(BASE + '/api/auth/session'), 'api')
         self.assertEqual(self.kind(PREFIX + 'missions'), 'api')
+        self.assertEqual(self.kind(PREFIX + f'missions/{browser_fixture.MISSION}/documents'), 'api')
         self.assertEqual(self.kind(PREFIX + 'projects?include_archived=false'), 'api')
         self.assertEqual(self.kind(PREFIX + 'reviews?offset=0'), 'api')
         self.assertEqual(self.kind(PREFIX + 'conversations?assistant=true'), 'api')
@@ -74,6 +75,17 @@ class FixtureRequestTests(unittest.TestCase):
         route.abort.assert_not_called()
         responder(route)
         route.fulfill.assert_called_once_with(content_type='application/json', body='null')
+        self.assertEqual(unexpected, [])
+
+    def test_api_responder_sees_scenario_state_replaced_after_install(self):
+        page = Mock()
+        unexpected = browser_fixture.install(page, browser_fixture.WORKSPACE, records=self.records)
+        responder = page.route.call_args.args[1]
+        self.assertTrue(self.records['missions'])
+        self.records['missions'] = []
+        route = Mock(request=SimpleNamespace(method='GET', url=PREFIX + 'missions'))
+        responder(route)
+        route.fulfill.assert_called_once_with(content_type='application/json', body='[]')
         self.assertEqual(unexpected, [])
 
     def test_patch_read_does_not_allow_other_ids_methods_or_query_scope(self):

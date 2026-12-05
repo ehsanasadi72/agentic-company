@@ -107,19 +107,23 @@ class JourneyGuard:
                      'organization/agents': ({},), 'organization/teams': ({},), 'organization/relations': ({},),
                      'work-inbox': ({}, {'include_summary': ['true']}), 'work-tags': ({},), 'assistant/settings': ({},),
                      'projects': ({'include_archived': ['false']},), 'reviews': ({'offset': ['0']},),
-                     'conversations': ({'assistant': ['true']},)}
+                     'conversations': ({'assistant': ['true']},),
+                     'action-readiness': ({'action': ['save_task']},)}
             if self.task_id:
                 reads.update({f'manual-tasks/{self.task_id}': ({},),
                               f'manual-tasks/{self.task_id}/relationships': ({},),
-                              f'work-inbox/{self.task_id}/tags': ({},)})
+                              f'work-inbox/{self.task_id}/tags': ({},),
+                              f'tasks/{self.task_id}/discussion': ({},)})
             if self.conversation_id and self.turn_id:
                 conversation = f'conversations/{self.conversation_id}'
                 reads.update({conversation: ({},), conversation + '/messages': ({},),
                               conversation + '/turns': ({},),
                               conversation + '/readiness': ({'turn_id': [self.turn_id]},),
                               f'assistant/conversations/{self.conversation_id}/activity': ({},),
-                              f'assistant/turns/{self.turn_id}/actions': ({},),
-                              'action-readiness': ({'action': ['assistant_reply'], 'conversation_id': [self.conversation_id]},)})
+                              f'assistant/turns/{self.turn_id}/actions': ({},)})
+                reads['action-readiness'] += ({'action': ['assistant_reply'],
+                                                'conversation_id': [self.conversation_id],
+                                                'turn_id': [self.turn_id]},)
             if key in reads and query in reads[key]:
                 return 'api'
         if path.startswith('/api'):
@@ -259,7 +263,8 @@ class LocalAPI:
         self.thread = threading.Thread(target=self.server.run, kwargs={'sockets': [listener]}, daemon=True)
         self.thread.start()
         self.client = httpx.Client(base_url=self.origin, timeout=10, trust_env=False)
-        for _ in range(200):
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
             if self.server.started:
                 assert self.read('/api/health') == {'status': 'ok', 'scope': 'api-only'}
                 self.starts += 1
@@ -544,7 +549,8 @@ def browser_scenario(browser, expect, report, api, origin, width, height, theme)
         assert_task(api, guard)
         page.goto(task_url, wait_until='networkidle')
         expect(page.get_by_role('heading', name=TASK_TITLE, exact=True)).to_be_visible()
-        expect(page.get_by_text(TASK_RESULT, exact=True)).to_be_visible()
+        expect(page.get_by_label('Standalone tasks', exact=True)
+               .get_by_text(TASK_RESULT, exact=True)).to_be_visible()
         capture('task-after-api-restart')
         report.passed()
 
@@ -552,7 +558,7 @@ def browser_scenario(browser, expect, report, api, origin, width, height, theme)
         agent_id = configure_native_agent(api, guard.workspace_id)
         page.goto(home, wait_until='networkidle')
         page.get_by_role('textbox', name='Ask the Assistant', exact=True).fill(PROMPT)
-        page.get_by_role('button', name='Open Assistant', exact=True).click()
+        page.get_by_role('button', name='Continue in Assistant', exact=True).click()
         expect(page.get_by_role('textbox', name='Message the Assistant', exact=True)).to_have_value(PROMPT)
         page.get_by_role('button', name='Save request', exact=True).click()
         expect(page.get_by_role('button', name='Confirm model request', exact=True)).to_be_visible()

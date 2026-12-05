@@ -135,9 +135,9 @@ export function AssistantQuote({workspaceId, turn, onStarted, onNewConversation,
         }
     }
     if (!access) return <p role="status">Model request setup is unavailable while workspace access is being checked.</p>;
-    if (!access.edit) return <section className="assistant-quote" aria-label="Model request"><ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{conversation_id: turn.conversation_id}} title="Assistant action readiness"/><p className="quiet">An editor can approve this model request.</p></section>;
+    if (!access.edit) return <section className="assistant-quote" aria-label="Model request"><ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{conversation_id: turn.conversation_id, turn_id: turn.id}} title="Assistant action readiness"/><p className="quiet">An editor can approve this model request.</p></section>;
     return <section className="assistant-quote" aria-label="Model request">
-      <ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{conversation_id: turn.conversation_id}} title="Assistant action readiness"/>
+      <ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{conversation_id: turn.conversation_id, turn_id: turn.id}} title="Assistant action readiness"/>
       {canConfirm && amount != null ? <>
         <div><strong>{label ?? (specialist ? 'Specialist response' : 'Assistant response')}</strong>
           <p>Maximum reservation for this reply is {formatModelAmount(amount,quote.reservation_currency)}.</p>

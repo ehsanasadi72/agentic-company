@@ -1,6 +1,7 @@
 """Assert legacy retention guards and the current chain without permitting DDL."""
 from copy import copy
 import json
+from pathlib import Path
 import re
 
 from alembic import command
@@ -8,58 +9,31 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
 import pytest
-from sqlalchemy import Column, MetaData, Table, create_engine, inspect, text
+from sqlalchemy import Column, MetaData, String, Table, create_engine, inspect, text
 from sqlalchemy.orm import registry
 
 from agentic_company.db import (
-    AgentProfileRow, Base, ConversationRow, MissionExecutionRow, MissionPatchDraftRow, MissionTaskEventRow, WorkspaceRow,
+    AgentProfileRow, ConversationRow, MissionExecutionRow, MissionPatchDraftRow, MissionTaskEventRow,
+    MissionTaskRow, TaskDispatchRow, WorkspaceRow,
 )
 from agentic_company.secrets import database_url
 
 
-POST_TEAM_TEMPLATE_COLUMNS = {
-    "projects": {"aliases"},
-    "workspaces": {"version", "archived_at"},
-    "conversations": {"assistant_mode"},
-    "conversation_messages": {"attachments_json"},
-    "memory_revisions": {"message_excerpts_json"},
-    "mission_executions": {"control_version"},
-    "security_sessions": {"public_id", "created_at"},
-    "security_workspace_members": {"worker_lock"},
-    "mission_task_consultations": {"review_version"},
-    "mission_task_events": {"review_feedback"},
-    "mission_patch_drafts": {"requested_by_principal_id", "accepted_by_principal_id"},
-    "task_qa_recipe_pins": {"artifact_size_bytes", "artifact_archive"},
-    "model_runs": {"dispatch_protocol", "model_call_limit", "budget_microcredits", "attachment_manifest_sha256",
-                   "prompt_skill_pins_json"},
-    "model_profiles": {"minimum_price_revision", "minimum_capacity_revision", "image_input_enabled", "response_model_id"},
-    "model_budgets": {"limit_microcredits", "reserved_microcredits", "spent_microcredits"},
-    "model_budget_reservations": {"reserved_microcredits", "actual_microcredits"},
-    "model_price_revisions": {"input_microcredits_per_million", "output_microcredits_per_million"},
-    "model_unknown_closures": {"charged_microcredits", "receipt_json"},
-    "organization_agents": {"knowledge_policy_json", "knowledge_policy_revision"},
-}
-POST_TEAM_TEMPLATE_TABLES = {"knowledge_import_jobs", "manual_task_goals", "manual_task_dependencies",
-                             "goal_observation_review_events", "advisory_model_handoffs",
-                             "workspace_sites", "site_environments", "project_site_links",
-                             "project_executors", "project_checkouts", "project_conversations",
-                             "project_model_runs", "project_model_budgets", "model_run_calls",
-                             "external_operations", "goal_schedules", "goal_check_ins", "mission_plan_model_runs",
-                             "goal_mission_links", "advisory_project_scopes", "task_tags",
-                             "workspace_assistant_settings", "assistant_action_receipts", "skill_improvements",
-                             "knowledge_improvements", "process_improvements", "process_evaluation_schedules",
-                             "process_evaluations", "assistant_repair_intents", "mission_task_work_reports",
-                             "mcp_servers", "task_attention_reads"}
+# Captured from the immutable team_template_origin revision. New application
+# models must not change what an older migration fixture expects or inserts.
+TEAM_TEMPLATE_SCHEMA = json.loads(
+    (Path(__file__).parent / "fixtures" / "team_template_schema.json").read_text()
+)
 historical_mapper = registry()
 
 
 def _map_legacy_row(model, current_model):
     current = current_model.__table__
-    excluded = POST_TEAM_TEMPLATE_COLUMNS[current.name]
+    included = TEAM_TEMPLATE_SCHEMA[current.name]
     table = Table(current.name, historical_mapper.metadata, *(
         Column(col.name, col.type, primary_key=col.primary_key, nullable=col.nullable,
                default=copy(col.default), server_default=copy(col.server_default))
-        for col in current.columns if col.name not in excluded
+        for col in current.columns if col.name in included
     ))
     historical_mapper.map_imperatively(model, table)
 
@@ -100,26 +74,39 @@ class LegacyMissionTaskEventRow:
     __tablename__ = "mission_task_events"
 
 
+class LegacyMissionTaskRow:
+    """Task fixture before exact Mission contract binding."""
+
+    __tablename__ = "mission_tasks"
+
+
+class LegacyTaskDispatchRow:
+    """Dispatch fixture before exact Mission contract binding."""
+
+    __tablename__ = "mission_task_dispatches"
+
+
+_map_legacy_row(LegacyTaskDispatchRow, TaskDispatchRow)
 _map_legacy_row(LegacyWorkspaceRow, WorkspaceRow)
 _map_legacy_row(LegacyAgentProfileRow, AgentProfileRow)
 _map_legacy_row(LegacyConversationRow, ConversationRow)
 _map_legacy_row(LegacyMissionExecutionRow, MissionExecutionRow)
 _map_legacy_row(LegacyMissionPatchDraftRow, MissionPatchDraftRow)
 _map_legacy_row(LegacyMissionTaskEventRow, MissionTaskEventRow)
+_map_legacy_row(LegacyMissionTaskRow, MissionTaskRow)
 
 
 def verify_team_template_boundary_schema(engine, *, has_origin_column=False):
     from agentic_company.migration_check import verify_schema
 
     previous = MetaData()
-    for table in Base.metadata.tables.values():
-        if table.name in POST_TEAM_TEMPLATE_TABLES:
-            continue
-        excluded = POST_TEAM_TEMPLATE_COLUMNS.get(table.name, set())
-        if table.name == "organization_teams" and not has_origin_column:
-            excluded = {"template_application_json"}
-        columns = [Column(col.name, col.type) for col in table.columns if col.name not in excluded]
-        Table(table.name, previous, *columns)
+    for name, definition in TEAM_TEMPLATE_SCHEMA.items():
+        columns = [
+            Column(column, String(length))
+            for column, length in definition.items()
+            if has_origin_column or (name, column) != ("organization_teams", "template_application_json")
+        ]
+        Table(name, previous, *columns)
     return verify_schema(engine, metadata=previous)
 
 

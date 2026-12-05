@@ -10,16 +10,9 @@ from datetime import datetime, timezone
 from sqlalchemy import UniqueConstraint, and_, create_engine, func, inspect, or_, select
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/api"))
-from agentic_company.db import Base  # noqa: E402
-from agentic_company import security_models  # noqa: E402,F401
-from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow  # noqa: E402,F401
-from agentic_company.task_qa_registry import TaskQARecipeRow, TaskQAReceiptRow  # noqa: E402,F401
+from agentic_company.schema_metadata import metadata  # noqa: E402
+from agentic_company.task_qa_registry import TaskQAReceiptRow  # noqa: E402
 from agentic_company.task_qa_gate import _canonical  # noqa: E402
-from agentic_company.tool_models import ToolGrantRow, ToolInvocationRow  # noqa: E402,F401
-from agentic_company.run_events import ModelRunStateEventRow  # noqa: E402,F401
-from agentic_company.model_unknown_close import ModelUnknownCloseRow  # noqa: E402,F401
-from agentic_company.plan_revisions import PlanRevisionRow  # noqa: E402,F401
-from agentic_company import process_improvement_models  # noqa: E402,F401
 from agentic_company.secrets import database_url  # noqa: E402
 
 
@@ -197,6 +190,53 @@ def _audit_receipt_storage(connection, installed_columns) -> dict:
     return {**result, "status": "FAIL" if corrupt else "PASS", "payload_mismatch_count": corrupt}
 
 
+def audit_links():
+    """Cover scoped references to unique row IDs and explicit business links."""
+    links = {(child, column, parent, target[0] if target else "id")
+             for child, column, parent, *target in LINKS}
+    for table in metadata.tables.values():
+        if "workspace_id" not in table.c or table.name in {"workspaces", "security_audit_events"}:
+            continue
+        links.add((table.name, "workspace_id", "workspaces", "id"))
+        for constraint in table.foreign_key_constraints:
+            for element in constraint.elements:
+                target = element.column
+                # A composite primary key component is not a globally unique
+                # row ID. Those business links require an explicit full-scope rule.
+                if (element.parent.name != "workspace_id" and target.primary_key
+                        and len(target.table.primary_key.columns) == 1):
+                    links.add((table.name, element.parent.name, target.table.name, target.name))
+    return sorted(links)
+
+
+def _audit_scoped_composite_links(connection, installed_columns):
+    """Check declared composite scope without treating one key part as unique."""
+    for child in metadata.sorted_tables:
+        if "workspace_id" not in child.c:
+            continue
+        for constraint in sorted(child.foreign_key_constraints, key=lambda fk: fk.name or ""):
+            if len(constraint.elements) < 2:
+                continue
+            parent = constraint.referred_table
+            local_names = [element.parent.name for element in constraint.elements]
+            remote_names = [element.column.name for element in constraint.elements]
+            label = f"{child.name}.({','.join(local_names)})->{parent.name}.({','.join(remote_names)})"
+            if (not set(local_names) <= installed_columns.get(child.name, set())
+                    or not set(remote_names) <= installed_columns.get(parent.name, set())):
+                yield {"link": label, "status": "NOT_RUN", "reason": "COLUMN_NOT_INSTALLED"}
+                continue
+            target = parent.alias("composite_target")
+            full_match = and_(*(child.c[left] == target.c[right]
+                                for left, right in zip(local_names, remote_names, strict=True)))
+            count = connection.scalar(
+                select(func.count()).select_from(child)
+                .where(*(child.c[name].is_not(None) for name in local_names),
+                       ~select(1).select_from(target).where(full_match).correlate(child).exists())
+            )
+            yield {"link": label, "status": "FAIL" if count else "PASS",
+                   "orphan_count": 0, "cross_workspace_count": 0, "scope_mismatch_count": count}
+
+
 def audit(engine) -> dict:
     inspector = inspect(engine)
     present = set(inspector.get_table_names())
@@ -204,14 +244,11 @@ def audit(engine) -> dict:
     checks = []
     duplicate_checks = []
     target_claims = []
-    all_links = [(name, "workspace_id", "workspaces") for name, table in Base.metadata.tables.items()
-                 if name not in {"workspaces", "security_audit_events"} and "workspace_id" in table.c]
-    all_links.extend(LINKS)
     with engine.connect() as connection:
         # Audit events record the requested target, even when the request is denied
         # or an authorized attempt never reaches a Workspace handler.
-        audit_table = Base.metadata.tables["security_audit_events"]
-        workspace_table = Base.metadata.tables["workspaces"]
+        audit_table = metadata.tables["security_audit_events"]
+        workspace_table = metadata.tables["workspaces"]
         target_claim = {"link": "security_audit_events.workspace_id->workspaces.id"}
         if ("workspace_id" in installed_columns.get(audit_table.name, set()) and
                 "id" in installed_columns.get(workspace_table.name, set())):
@@ -223,8 +260,7 @@ def audit(engine) -> dict:
         else:
             target_claim.update(status="NOT_RUN", reason="COLUMN_NOT_INSTALLED")
         target_claims.append(target_claim)
-        for child_name, column_name, parent_name, *target_name in all_links:
-            parent_key = target_name[0] if target_name else "id"
+        for child_name, column_name, parent_name, parent_key in audit_links():
             label = f"{child_name}.{column_name}->{parent_name}.{parent_key}"
             static_qa_binding = child_name == "qa_static_audits" and column_name == "execution_id"
             collaboration_parent = child_name == "collaboration_requests" and column_name == "parent_id"
@@ -249,7 +285,7 @@ def audit(engine) -> dict:
             if child_name not in present or parent_name not in present:
                 checks.append({"link": label, "status": "NOT_RUN", "reason": "TABLE_NOT_INSTALLED"})
                 continue
-            workspace_scoped = all("workspace_id" in Base.metadata.tables[table].c
+            workspace_scoped = all("workspace_id" in metadata.tables[table].c
                                    for table in (child_name, parent_name))
             if (column_name not in installed_columns[child_name] or parent_key not in installed_columns[parent_name] or
                     (workspace_scoped and any("workspace_id" not in installed_columns[table]
@@ -266,8 +302,8 @@ def audit(engine) -> dict:
                      (not {"parent_task_id", "child_task_id"} <= installed_columns[child_name] or
                       not {"task_id", "child_task_id"} <= installed_columns[parent_name])) or
                     (child_name.startswith("mission_task_") and column_name != "mission_id" and
-                     "mission_id" in Base.metadata.tables[child_name].c and
-                     "mission_id" in Base.metadata.tables[parent_name].c and
+                     "mission_id" in metadata.tables[child_name].c and
+                     "mission_id" in metadata.tables[parent_name].c and
                      ("mission_id" not in installed_columns[child_name] or
                       "mission_id" not in installed_columns[parent_name])) or
                     (child_name == "mission_task_consultations" and column_name == "delegation_return_id" and
@@ -275,7 +311,7 @@ def audit(engine) -> dict:
                       "parent_task_id" not in installed_columns[parent_name]))):
                 checks.append({"link": label, "status": "NOT_RUN", "reason": "COLUMN_NOT_INSTALLED"})
                 continue
-            child, parent = Base.metadata.tables[child_name], Base.metadata.tables[parent_name].alias("parent")
+            child, parent = metadata.tables[child_name], metadata.tables[parent_name].alias("parent")
             if child_name == "project_conversations" and parent_name == "project_checkouts":
                 fields = ("workspace_id", "project_id", "checkout_id")
                 count = connection.scalar(select(func.count()).select_from(child.outerjoin(parent,
@@ -319,7 +355,8 @@ def audit(engine) -> dict:
             checks.append({"link": label, "status": "FAIL" if orphan or mismatched or scope_mismatch else "PASS",
                            "orphan_count": orphan, "cross_workspace_count": mismatched,
                            "scope_mismatch_count": scope_mismatch})
-        for table_name, table in Base.metadata.tables.items():
+        checks.extend(_audit_scoped_composite_links(connection, installed_columns))
+        for table_name, table in metadata.tables.items():
             for constraint in table.constraints:
                 if not isinstance(constraint, UniqueConstraint):
                     continue

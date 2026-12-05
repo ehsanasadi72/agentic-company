@@ -221,35 +221,37 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
 
 
 def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
-                       reason: str, continuation_proved_unsent: bool = False) -> bool:
-    """Stop at a safe boundary and settle all recorded calls."""
+                       reason: str, continuation_proved_unsent: bool = False) -> str | None:
+    """Stop at a safe boundary, settle recorded calls and return the committed reason."""
     budget = session.scalar(select(ModelBudgetRow).where(
         ModelBudgetRow.workspace_id == workspace_id).with_for_update())
     run = session.scalar(select(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
     ).with_for_update().execution_options(populate_existing=True))
     if not budget or not run or run.state != "dispatching" or run.dispatch_protocol != CALL_PROTOCOL:
-        return False
+        return None
     turn = session.scalar(select(ConversationTurnRow).where(
         ConversationTurnRow.workspace_id == workspace_id, ConversationTurnRow.run_id == run_id,
         ConversationTurnRow.state == "queued").with_for_update())
     if turn is None:
-        return False
+        return None
+    if run.stop_requested and run.stop_reason in {"RUN_PAUSED", "RUN_CANCELLED"}:
+        reason = run.stop_reason
     calls = call_rows(session, run)
     if not calls:
         if continuation_proved_unsent:
-            return False
+            return None
         stop_reason = reason if reason in {"RUN_CANCELLED", "RUN_PAUSED"} else "PROVIDER_NOT_SENT"
         terminal_state = "paused" if stop_reason == "RUN_PAUSED" else "cancelled"
         return mark_model_pre_send_failure(
             session, workspace_id, run_id, blocked_reason=stop_reason, terminal_state=terminal_state)
     if not run.tool_grant_id or calls[0].state != "recorded":
-        return False
+        return None
     if continuation_proved_unsent and calls[-1].state == "started" and all(call.state == "recorded" for call in calls[:-1]):
         finish_model_call(session, run, calls[-1].sequence)
         calls.pop()
     elif continuation_proved_unsent or any(call.state != "recorded" for call in calls):
-        return False
+        return None
     steps = tuple((call.input_tokens, call.output_tokens) for call in calls)
     terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled" if reason == "RUN_CANCELLED" else "completed"
     settle_dispatched_model_usage(session, run, sum(step[0] for step in steps), sum(step[1] for step in steps),
@@ -259,4 +261,4 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
         "RESUME_REVIEW_REQUIRED" if terminal_state == "paused" and run.resume_from_run_id is not None
         else reason
     )
-    return True
+    return turn.blocked_reason

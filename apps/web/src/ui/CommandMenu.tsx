@@ -19,6 +19,7 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
     const access = useAccess();
     const dialog = useRef<HTMLDialogElement>(null);
     const input = useRef<HTMLInputElement>(null);
+    const opener = useRef<HTMLElement | null>(null);
     const [query, setQuery] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
     const pages = access ? workspaceSections.filter(section => {
@@ -70,6 +71,8 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
         const element = dialog.current;
         if (!element) return;
         if (open && !element.open) {
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
             setQuery('');
             setActiveIndex(0);
             element.showModal();
@@ -84,7 +87,14 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
     return <dialog ref={dialog} className="workspace-command-dialog" id="workspace-command-dialog"
         aria-labelledby="workspace-command-title"
         onCancel={event => {event.preventDefault(); onOpenChange(false);}}
-        onClose={() => {onOpenChange(false); window.requestAnimationFrame(() => triggerRef.current?.focus());}}>
+        onClose={() => {
+            const previous = opener.current;
+            window.requestAnimationFrame(() => {
+                if (dialog.current?.open) return;
+                if (previous?.isConnected && previous.getClientRects().length) previous.focus();
+                else triggerRef.current?.focus();
+            });
+        }}>
         <div className="workspace-command-content">
             <header>
                 <p className="eyebrow">WORKSPACE COMMAND</p>
@@ -97,7 +107,8 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
                 aria-activedescendant={filtered[activeIndex] ? `workspace-command-${filtered[activeIndex].id}` : undefined}
                 value={query} onChange={event => {setQuery(event.target.value); setActiveIndex(0);}}
                 onKeyDown={event => {
-                    if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
+                    if (event.key === 'Escape') {event.preventDefault(); onOpenChange(false);}
+                    else if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
                     else if (event.key === 'ArrowUp') {event.preventDefault(); setActiveIndex(index => Math.max(0, index - 1));}
                     else if (event.key === 'Enter' && filtered[activeIndex]) {event.preventDefault(); choose(filtered[activeIndex].path);}
                 }}

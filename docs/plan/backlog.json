@@ -638,10 +638,10 @@
         "docs/plan/RELEASE.md",
         "docs/plan/HANDOFF.md"
       ],
-      "write_paths": [],
-      "new_paths": [
+      "write_paths": [
         "docs/acceptance/gate-00.md"
       ],
+      "new_paths": [],
       "lock_keys": [
         "file:docs/acceptance/gate-00.md",
         "milestone-evidence",
@@ -2159,14 +2159,22 @@
         "docs/plan/RELEASE.md",
         "docs/plan/HANDOFF.md"
       ],
-      "write_paths": [],
-      "new_paths": [
-        "docs/acceptance/gate-02.md"
+      "write_paths": [
+        "docs/acceptance/gate-02.md",
+        "apps/api/agentic_company/main.py",
+        "apps/api/agentic_company/mission_plan_model.py",
+        "apps/web/src/assistantThreadDrafts.ts",
+        "scripts/smoke_workspace_journeys_browser.py"
       ],
+      "new_paths": [],
       "lock_keys": [
         "file:docs/acceptance/gate-02.md",
         "milestone-evidence",
-        "plan-catalog"
+        "plan-catalog",
+        "file:apps/api/agentic_company/main.py",
+        "file:apps/api/agentic_company/mission_plan_model.py",
+        "file:apps/web/src/assistantThreadDrafts.ts",
+        "file:scripts/smoke_workspace_journeys_browser.py"
       ],
       "steps": [
         "Run the release-brief journey with native Researcher/Writer, two synthetic source revisions, finite work policy and real document artifact.",
@@ -8024,19 +8032,22 @@
       ],
       "write_paths": [
         ".github/workflows/ci.yml",
-        "apps/api/tests/test_db_roles_postgres.py"
-      ],
-      "new_paths": [
+        "apps/api/tests/test_db_roles_postgres.py",
         "scripts/ci_postgres_roles.py",
-        "scripts/tests/test_ci_postgres_roles.py"
+        "scripts/tests/test_ci_postgres_roles.py",
+        "docs/plan/VALIDATION.md",
+        "CHANGELOG.md"
       ],
+      "new_paths": [],
       "lock_keys": [
         "ci",
         "file:.github/workflows/ci.yml",
         "file:apps/api/tests/test_db_roles_postgres.py",
         "file:scripts/ci_postgres_roles.py",
         "file:scripts/tests/test_ci_postgres_roles.py",
-        "postgres-role-fixture"
+        "postgres-role-fixture",
+        "file:docs/plan/VALIDATION.md",
+        "file:CHANGELOG.md"
       ],
       "steps": [
         "Provision a disposable database through the existing migration/checkpoint/grant path.",
@@ -8117,7 +8128,10 @@
         "scripts/smoke_private_server.py",
         "scripts/tests/test_smoke_private_server.py",
         ".github/workflows/ci.yml",
-        "docs/OPERATIONS.md"
+        "docs/OPERATIONS.md",
+        "compose.db-roles-local.yml",
+        "scripts/deploy.py",
+        "scripts/tests/test_deployment.py"
       ],
       "new_paths": [],
       "lock_keys": [
@@ -8127,7 +8141,10 @@
         "file:docs/OPERATIONS.md",
         "file:scripts/smoke_private_server.py",
         "file:scripts/tests/test_smoke_private_server.py",
-        "private-server-rehearsal"
+        "private-server-rehearsal",
+        "file:compose.db-roles-local.yml",
+        "file:scripts/deploy.py",
+        "file:scripts/tests/test_deployment.py"
       ],
       "steps": [
         "Wire the existing DISPOSABLE_CI rehearsal with isolated roles and bounded capacity mode.",
@@ -8207,7 +8224,8 @@
         "apps/api/agentic_company/authorized_routes.py",
         "apps/api/tests/test_security.py",
         "scripts/data_integrity_audit.py",
-        "scripts/smoke_ux1_scoped_lists_browser.py"
+        "scripts/smoke_ux1_scoped_lists_browser.py",
+        "apps/api/tests/test_action_readiness.py"
       ],
       "new_paths": [
         "apps/api/tests/test_native_scope_matrix.py"
@@ -8219,7 +8237,8 @@
         "file:apps/api/tests/test_security.py",
         "file:scripts/data_integrity_audit.py",
         "file:scripts/smoke_ux1_scoped_lists_browser.py",
-        "native-scope-matrix"
+        "native-scope-matrix",
+        "file:apps/api/tests/test_action_readiness.py"
       ],
       "steps": [
         "Inventory every added route and resource operation against viewer/editor/reviewer/admin/revoked membership.",
@@ -8387,10 +8406,13 @@
         "apps/api/tests/test_migrations.py",
         "apps/api/tests/migration_test_helpers.py",
         "scripts/data_integrity_audit.py",
-        "docs/OPERATIONS.md"
+        "docs/OPERATIONS.md",
+        "apps/api/migrations/env.py",
+        "scripts/tests/test_data_integrity_audit.py"
       ],
       "new_paths": [
-        "apps/api/tests/test_postgres_upgrade_invariants.py"
+        "apps/api/tests/test_postgres_upgrade_invariants.py",
+        "apps/api/agentic_company/schema_metadata.py"
       ],
       "lock_keys": [
         "file:apps/api/agentic_company/migration_check.py",
@@ -8400,7 +8422,10 @@
         "file:docs/OPERATIONS.md",
         "file:scripts/data_integrity_audit.py",
         "migration-fixtures",
-        "schema-invariant-checks"
+        "schema-invariant-checks",
+        "file:apps/api/migrations/env.py",
+        "file:scripts/tests/test_data_integrity_audit.py",
+        "file:apps/api/agentic_company/schema_metadata.py"
       ],
       "steps": [
         "Define a limited explicit set of required composite FKs, uniqueness, nullability and index invariants.",
@@ -9386,7 +9411,8 @@
         "docs/DEPLOYMENT.md",
         "docs/OPERATIONS.md",
         "CHANGELOG.md",
-        "docs/plan/RELEASE.md"
+        "docs/plan/RELEASE.md",
+        "docs/plan/INTEGRATION.md"
       ],
       "new_paths": [
         "docs/USER_JOURNEYS.md",
@@ -9402,7 +9428,8 @@
         "file:docs/USER_JOURNEYS.md",
         "file:docs/plan/RELEASE.md",
         "plan-catalog",
-        "release-docs"
+        "release-docs",
+        "file:docs/plan/INTEGRATION.md"
       ],
       "steps": [
         "Write actual setup, first useful task, native Agent preparation, context/output/review, routine and recovery journeys against integrated routes.",
@@ -9487,11 +9514,12 @@
         "docs/plan/HANDOFF.md"
       ],
       "write_paths": [
-        "docs/plan/RELEASE.md"
-      ],
-      "new_paths": [
+        "docs/plan/RELEASE.md",
         "docs/acceptance/release-candidate.md",
         "scripts/release_candidate.py"
+      ],
+      "new_paths": [
+        "scripts/tests/test_release_candidate.py"
       ],
       "lock_keys": [
         "file:docs/acceptance/release-candidate.md",
@@ -9499,7 +9527,8 @@
         "file:scripts/release_candidate.py",
         "plan-catalog",
         "release-candidate",
-        "release-evidence"
+        "release-evidence",
+        "file:scripts/tests/test_release_candidate.py"
       ],
       "steps": [
         "Verify all selected implementation dependencies and milestone records on the integrated commit; resolve composition defects through new bounded cards, not a silent gate patch.",

@@ -146,11 +146,14 @@ def queue_model_turn(session: Session, mission: MissionRow, actor: str,
 
 
 def plan_model_outcomes(session: Session):
-    # The restricted PostgreSQL process reads only the view. SQLite fixture
-    # databases created from ORM metadata can derive the same projection.
+    # Separate PostgreSQL roles may read the view without reading model tables.
     if session.get_bind().dialect.name == "postgresql":
         return table("mission_plan_model_outcomes", column("workspace_id", String), column("mission_id", String),
                      column("attempt", Integer), column("outcome", String), column("draft_text", Text))
+    return plan_model_outcome_projection().subquery()
+
+
+def plan_model_outcome_projection():
     link, turn, run, receipt = (MissionPlanModelRunRow, ConversationTurnRow, ModelRunRow, ModelBudgetReservationRow)
     ready = and_(turn.state == "completed", turn.blocked_reason == "", run.state == "completed",
                  receipt.state == "settled", turn.response_text.is_not(None))
@@ -158,12 +161,12 @@ def plan_model_outcomes(session: Session):
                   case((run.id.is_(None), "invalid"), (run.state.in_(("queued", "dispatching")), "pending"),
                        (and_(run.state == "unknown", func.coalesce(receipt.state, "") != "settled"), "unknown"),
                        (ready, "ready"), else_="unavailable").label("outcome"),
-                  case((ready, turn.response_text)).label("draft_text")
+                  case((ready, turn.response_text), else_=None).cast(Text).label("draft_text")
                   ).select_from(link).outerjoin(turn, and_(turn.workspace_id == link.workspace_id,
                       turn.id == link.turn_id, turn.run_id == link.run_id)
                   ).outerjoin(run, and_(run.workspace_id == turn.workspace_id, run.id == turn.run_id)
                   ).outerjoin(receipt, and_(receipt.workspace_id == run.workspace_id, receipt.run_id == run.id)
-                  ).subquery()
+                  )
 
 
 def latest_plan_outcome(session: Session, mission: MissionRow) -> str | None:

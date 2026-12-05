@@ -70,7 +70,8 @@ def test_migrations_and_readiness_from_database_file(tmp_path, monkeypatch):
     command.upgrade(Config(str(API_ROOT / "alembic.ini")), "head")
     # The production verifier starts without API routes or Alembic's import side effects.
     subprocess.run([sys.executable, "-m", "agentic_company.migration_check"], cwd=API_ROOT, check=True)
-    check_database()
+    with pytest.raises(RuntimeError, match="requires PostgreSQL"):
+        check_database()
     engine = create_engine(url)
     with engine.begin() as connection:
         connection.execute(text("CREATE TABLE checkpoints (id INTEGER)"))

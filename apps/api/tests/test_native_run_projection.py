@@ -71,7 +71,7 @@ def test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs(
         1, 'model', f['run'], 1)
     assert native['scope'] == {'conversation_id': f['conversation'], 'turn_id': f['turn']}
     assert native['state'] == 'queued' and native['reason'] is None
-    assert native['supported_controls'] == ['cancel']
+    assert native['supported_controls'] == ['pause', 'cancel']
     assert native['input_refs'] == {'context_sha256': 'a' * 64}
     assert native['output_refs'] == [] and native['call_refs'] == []
     assert native['cost_ref']['actual_microusd'] is None
@@ -166,10 +166,10 @@ def test_native_events_follow_actual_admission_claim_and_unknown_transitions(tmp
 
 
 @pytest.mark.parametrize('state,protocol,started,controls', [
-    ('queued', None, False, ['cancel']),
-    ('dispatching', None, False, []),
-    ('dispatching', 1, False, ['cancel']),
-    ('dispatching', 1, True, []),
+    ('queued', None, False, ['pause', 'cancel']),
+    ('dispatching', None, False, ['pause', 'cancel']),
+    ('dispatching', 1, False, ['pause', 'cancel']),
+    ('dispatching', 1, True, ['pause', 'cancel']),
     ('completed', 1, False, []),
     ('unknown', 1, False, []),
     ('cancelled', None, False, []),
@@ -183,8 +183,9 @@ def test_controls_follow_existing_send_fence_and_current_role(private_run, state
             session.add(ModelRunCallRow(workspace_id=f['wid'], run_id=f['run'], sequence=1, state='started'))
     assert f['client'].get(f['path'], headers=f['owner']).json()['native']['supported_controls'] == controls
     grant(f['client'], f['token'], f['wid'], 'member', 'viewer')
-    native = f['client'].get(f['path'], headers=f['owner']).json()['native']
-    assert native['supported_controls'] == []
+    view = f['client'].get(f['path'], headers=f['owner']).json()
+    assert view['native']['supported_controls'] == []
+    assert not view['can_cancel'] and not view['can_pause']
     assert f['client'].post(f['path'] + '/cancel', headers=f['owner']).status_code == 403
 
 

@@ -11,20 +11,28 @@ from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import ModelBudgetRow, ModelRunRow, make_session_factory
 from agentic_company.main import create_app
 from agentic_company.provider_egress import ProviderEgressError
-from test_chat_dispatch import result
+from test_chat_dispatch import CONTRACT_MESSAGE, CONTEXT_TOKENS, OUTPUT_TOKENS, RESERVATION, result
 from test_model_connections import master_key  # noqa: F401
 from test_model_run_results import prepared_turn, price
 from test_model_runs import setup
 
 
-def configure(client, wid, provider, model):
+def configure(client, wid, provider, model, *, context_tokens=20):
     price(client, wid, provider, model, 0, 1_000_000)
     route = f"/api/workspaces/{wid}/model-connections/{provider['id']}/models/{model['id']}/capacity"
     saved = client.put(route, json={"expected_revision": 0, "expected_connection_version": 1,
-        "expected_model_version": 1, "context_tokens": 20, "output_tokens": 10,
+        "expected_model_version": 1, "context_tokens": context_tokens, "output_tokens": 10,
         "source_kind": "operator_contract"})
     assert saved.status_code == 200, saved.text
     return route
+
+
+def configure_dispatch(client, wid, provider, model):
+    """Admit the current native prompt and reserve the declared test capacity."""
+    configure(client, wid, provider, model, context_tokens=CONTEXT_TOKENS * 2)
+    assert client.put(f"/api/workspaces/{wid}/model-connections/budget-policy/current", json={
+        "expected_version": 1, "limit_microusd": 100000,
+    }).is_success
 
 
 def start_body(readiness):
@@ -38,7 +46,8 @@ def test_credit_run_keeps_usd_separate_through_settlement(tmp_path, master_key, 
     url = f"sqlite:///{tmp_path / 'credit-chat.db'}"
     with TestClient(create_app(url)) as client:
         wid, agent, connections, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure(client, wid, provider, model, context_tokens=CONTEXT_TOKENS)
+        reservation = CONTEXT_TOKENS * 5 + OUTPUT_TOKENS * 30
         policy = connections + "/budget-policy/current"
         pricing = f"{connections}/{provider['id']}/models/{model['id']}/pricing"
         rates = {"expected_revision": 1, "expected_connection_version": 1, "expected_model_version": 1,
@@ -48,14 +57,14 @@ def test_credit_run_keeps_usd_separate_through_settlement(tmp_path, master_key, 
         conv, turns, turn, _ = prepared_turn(client, wid, agent)
         readiness = f"/api/workspaces/{wid}/conversations/{conv['id']}/readiness"
         assert client.get(readiness).json()["ready"] is False
-        assert client.put(policy, json={"expected_version": 1, "limit_microcredits": 400}).json()["limit_microcredits"] == 400
+        assert client.put(policy, json={"expected_version": 1, "limit_microcredits": reservation}).json()["limit_microcredits"] == reservation
         quote = client.get(readiness).json()
-        assert quote["ready"] and quote["max_reservation_microcredits"] == 400
+        assert quote["ready"] and quote["max_reservation_microcredits"] == reservation
         assert "max_reservation_microusd" not in quote
         request = {"expected_capacity_revision": 1, "expected_price_revision": 2}
         prefix = f"{turns}/{turn['id']}"
-        assert client.post(prefix + "/start", json={**request, "confirm_max_reservation_microusd": 400}).status_code == 409
-        started = client.post(prefix + "/start", json={**request, "confirm_max_reservation_microcredits": 400})
+        assert client.post(prefix + "/start", json={**request, "confirm_max_reservation_microusd": reservation}).status_code == 409
+        started = client.post(prefix + "/start", json={**request, "confirm_max_reservation_microcredits": reservation})
         assert started.status_code == 202, started.text
 
         def send(*args, **kwargs):
@@ -75,21 +84,21 @@ def test_credit_run_keeps_usd_separate_through_settlement(tmp_path, master_key, 
             inspection = client.get(prefix + "/run").json()
             assert inspection["state"] == outcome
             assert inspection["reservation"]["currency"] == "codex_credit"
-            assert inspection["reservation"]["reserved_microcredits"] == 400
+            assert inspection["reservation"]["reserved_microcredits"] == reservation
             if outcome == "unknown":
                 assert "state unknown reason PROVIDER_REJECTED HTTP 503" in caplog.text
                 unknown = client.get(f"/api/workspaces/{wid}/model-runs/unknown").json()["items"][0]
-                assert unknown["reserved_microcredits"] == 400
+                assert unknown["reserved_microcredits"] == reservation
                 closed = client.post(f"/api/workspaces/{wid}/model-runs/{unknown['run_id']}/close-unknown", json={
                     "request_id": str(uuid4()), "expected_run_version": unknown["run_version"],
                     "confirm_charge_full_reservation": True})
                 assert closed.status_code == 200, closed.text
-                assert closed.json()["charged_microcredits"] == 400
+                assert closed.json()["charged_microcredits"] == reservation
             dollar = client.get(policy).json()
             credits = client.get(policy, params={"currency": "codex_credit"}).json()
             assert dollar["limit_microusd"] == 100 and dollar["reserved_microusd"] == dollar["spent_microusd"] == 0
             assert credits["reserved_microcredits"] == 0
-            assert credits["spent_microcredits"] == {"completed": 110, "unknown": 400, "cancelled": 0}[outcome]
+            assert credits["spent_microcredits"] == {"completed": 110, "unknown": reservation, "cancelled": 0}[outcome]
             assert worker.run_once() is False
         finally:
             worker.engine.dispose()
@@ -99,12 +108,15 @@ def test_two_turn_api_to_worker_flow_is_durable_and_never_resends(tmp_path, mast
     url = f"sqlite:///{tmp_path / 'chat-path.db'}"
     with TestClient(create_app(url)) as client:
         wid, agent, _, provider, model = setup(client)
-        configure(client, wid, provider, model)
+        configure(client, wid, provider, model, context_tokens=CONTEXT_TOKENS)
+        assert client.put(f"/api/workspaces/{wid}/model-connections/budget-policy/current", json={
+            "expected_version": 1, "limit_microusd": 10000,
+        }).is_success
         conv, turns, turn, _ = prepared_turn(client, wid, agent)
         base = f"/api/workspaces/{wid}/conversations/{conv['id']}"
         readiness = client.get(base + "/readiness").json()
         assert readiness["ready"] is True and readiness["token_bound_verified"] is False
-        assert readiness["max_reservation_microusd"] == 30
+        assert readiness["max_reservation_microusd"] == RESERVATION
         first = client.post(f"{turns}/{turn['id']}/start", json=start_body(readiness))
         assert first.status_code == 202 and first.json()["state"] == "queued"
         sends = []
@@ -126,6 +138,7 @@ def test_two_turn_api_to_worker_flow_is_durable_and_never_resends(tmp_path, mast
             assert second.status_code == 202 and second.json()["state"] == "queued"
             assert worker.run_once() is True
             assert len(sends) == 2 and sends[1] == [
+                CONTRACT_MESSAGE,
                 {"role": "user", "content": "Explain this briefly"},
                 {"role": "assistant", "content": "A recorded answer"},
                 {"role": "user", "content": "And why?"}]

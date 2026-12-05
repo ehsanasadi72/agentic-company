@@ -334,6 +334,7 @@ def recovery_records():
     # An approved advisory Mission still checks code options. The API returns
     # JSON null when this exact scoped Mission has no patch proposal.
     records[f'missions/{MISSION}/patch-draft'] = None
+    records[f'missions/{MISSION}/documents'] = {'items': [], 'next_cursor': None, 'partial': False}
     records[f'missions/{SECOND_MISSION}/execution'] = None
     records[f'missions/{SECOND_MISSION}/plan/revisions'] = {'items': []}
     return records
@@ -401,7 +402,11 @@ def run(args):
                         try:
                             page.goto(args.base_url + '/__design/components', wait_until='networkidle')
                             expect(page.get_by_role('heading', name='Visual language and states')).to_be_visible()
-                            expect(page.locator('.ux-sheet-swatches > div')).to_have_count(13)
+                            swatches = page.locator('.ux-sheet-swatches')
+                            for token in ('--ux-page', '--ux-text', '--ux-focus', '--ux-lead-action',
+                                          '--ux-nav-selection', '--ux-success', '--ux-warning',
+                                          '--ux-danger', '--ux-info'):
+                                expect(swatches.get_by_text(token, exact=True)).to_be_visible()
                             expect(page.get_by_text('\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0646\u062a\u064a\u062c\u0629', exact=True)).to_be_visible()
                             if width >= 1366:
                                 page.evaluate("document.documentElement.style.zoom = '2'")
@@ -440,6 +445,7 @@ def run(args):
                                 expect(page).to_have_url(args.base_url + f'/workspaces/{WORKSPACE}/team')
                                 expect(page.get_by_role('heading', name='Team')).to_be_visible()
                             page.goto(overview_url, wait_until='networkidle')
+                            report.passed()
 
                             report.begin(width, height, appearance, 'home')
                             base = args.base_url.rstrip('/') + f'/workspaces/{WORKSPACE}/'
@@ -491,35 +497,40 @@ def run(args):
                             page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
 
                             report.begin(width, height, appearance, 'command-menu')
+                            command_trigger = page.get_by_role('button', name=(
+                                'Find a page or action' if width >= 960 else 'Open workspace navigation'))
+                            command_trigger.focus()
                             page.keyboard.press('Control+k')
                             command_dialog = page.get_by_role('dialog', name='Find a page or action')
                             expect(command_dialog).to_be_visible()
-                            command_search = page.get_by_role('combobox', name='Find a page or action')
+                            command_search = command_dialog.get_by_role('combobox', name='Find a page or action')
+                            command_results = command_dialog.get_by_role('option')
                             command_search.fill('Create a task')
-                            expect(page.get_by_role('option')).to_contain_text('Create a task')
+                            expect(command_results).to_contain_text('Create a task')
                             command_search.fill('Secret project from another workspace')
-                            expect(page.get_by_role('option')).to_have_count(0)
+                            expect(command_results).to_have_count(0)
                             command_search.fill('Projects')
-                            expect(page.get_by_role('option')).to_contain_text('Projects')
+                            expect(command_results).to_contain_text('Projects')
                             capture('command-menu')
                             page.keyboard.press('ArrowDown')
                             page.keyboard.press('Enter')
                             expect(page.get_by_role('heading', name='Projects')).to_be_visible()
+                            expect(command_dialog).to_be_hidden()
+                            expect(command_trigger).to_be_focused()
                             page.keyboard.press('Control+k')
                             expect(command_dialog).to_be_visible()
-                            command_search = page.get_by_role('combobox', name='Find a page or action')
                             records['capabilities'] = {'mode': 'local', 'role': 'viewer', 'edit': False,
                                 'review': False, 'manage': False, 'operations': []}
                             page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
                             command_search.fill('Create a task')
-                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            expect(command_dialog.get_by_role('status')).to_contain_text('No matching pages or actions.')
                             command_search.fill('Settings')
-                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            expect(command_dialog.get_by_role('status')).to_contain_text('No matching pages or actions.')
                             command_search.fill('Review decisions')
-                            expect(page.get_by_role('status')).to_contain_text('No matching pages or actions.')
+                            expect(command_dialog.get_by_role('status')).to_contain_text('No matching pages or actions.')
                             page.keyboard.press('Escape')
                             expect(command_dialog).to_be_hidden()
-                            expect(page.get_by_role('button', name='Find a page or action')).to_be_focused()
+                            expect(command_trigger).to_be_focused()
                             records['capabilities'] = {'mode': 'local', 'role': 'operator', 'edit': True,
                                 'review': True, 'manage': False, 'operations': []}
                             page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
@@ -532,7 +543,7 @@ def run(args):
                             page.get_by_label('Project context', exact=True).select_option(PROJECT)
                             page.locator('input[type=file]').set_input_files({'name': 'preview-notes.txt',
                                 'mimeType': 'text/plain', 'buffer': b'Synthetic preview checks.'})
-                            page.get_by_role('button', name='Open Assistant', exact=True).click()
+                            page.get_by_role('button', name='Continue in Assistant', exact=True).click()
                             expect(page.get_by_role('textbox', name='Message the Assistant')).to_have_value('Prepare the release brief from the saved checks.')
                             expect(page.get_by_label('Project context', exact=True)).to_have_value(PROJECT)
                             expect(page.get_by_role('list', name='Draft attachments')).to_contain_text('preview-notes.txt')
@@ -546,21 +557,23 @@ def run(args):
                             report.begin(width, height, appearance, 'work-filter')
                             page.goto(base + 'tasks', wait_until='networkidle')
                             expect(page.get_by_role('button', name='Filters', exact=False)).to_be_visible()
+                            work_summary = page.locator('.work-inbox-overview').filter(
+                                has=page.get_by_text('Summary for this view', exact=True))
                             mine_url = args.base_url.rstrip('/') + f'/api/workspaces/{WORKSPACE}/work-inbox?owner=mine&include_summary=true'
                             with page.expect_request(lambda request: request.method == 'GET' and request.url == mine_url):
                                 page.get_by_role('button', name='My tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(1)
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 matching task in this view')
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('No agent profiles are assigned in this view.')
+                            expect(work_summary).to_contain_text('1 matching task in this view')
+                            expect(work_summary).to_contain_text('No agent profiles are assigned in this view.')
                             expect(page.locator('.work-inbox')).to_contain_text('Write the preview release notes')
                             page.get_by_role('button', name='All tasks', exact=True).click()
                             expect(page.locator('.work-inbox-row')).to_have_count(3)
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('3 matching tasks in this view')
-                            expect(page.locator('.work-inbox-overview')).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
+                            expect(work_summary).to_contain_text('3 matching tasks in this view')
+                            expect(work_summary).to_contain_text('1 assigned agent profile · 0 queued · 0 dispatching · 0 unknown outcomes')
                             assert not unexpected and not failures, (unexpected, failures)
                             report.passed()
                             report.begin(width, height, appearance, 'work')
-                            expect(page.locator('.work-inbox-overview')).to_be_visible()
+                            expect(work_summary).to_be_visible()
                             capture('work')
                             report.passed()
 

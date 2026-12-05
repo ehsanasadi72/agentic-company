@@ -1,5 +1,6 @@
 """Synthetic data for UX1-29 viewport and zoom checks; never used by the application."""
 
+from collections import ChainMap
 import json
 from urllib.parse import urlparse
 
@@ -101,7 +102,7 @@ def records_for(workspace_id, *, include_supplemental=True):
 def install(page, workspace_id, *, records=None, http_errors=None, workspace_name=LONG, operating_model='company'):
     """Intercept every API read; unexpected reads and all writes fail explicitly."""
     unexpected = []
-    records = records_for(workspace_id) if records is None else {**supplemental_reads(), **records}
+    records = records_for(workspace_id) if records is None else ChainMap(records, supplemental_reads())
     http_errors = {} if http_errors is None else http_errors
 
     def respond(route):

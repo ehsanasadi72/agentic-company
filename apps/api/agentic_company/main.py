@@ -99,7 +99,16 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
         if bootstrap_schema not in {"true", "false"}:
             raise RuntimeError("AGENTIC_COMPANY_DB_BOOTSTRAP must be true or false")
         if bootstrap_schema == "true":
-            Base.metadata.create_all(engine)
+            with engine.begin() as connection:
+                Base.metadata.create_all(connection)
+                if connection.dialect.name == "postgresql":
+                    # Local metadata bootstrap does not run the view migration.
+                    from agentic_company.mission_plan_model import plan_model_outcome_projection
+
+                    projection = plan_model_outcome_projection().compile(
+                        dialect=connection.dialect, compile_kwargs={"literal_binds": True}
+                    )
+                    connection.exec_driver_sql(f"CREATE OR REPLACE VIEW mission_plan_model_outcomes AS {projection}")
         from agentic_company.routine_auto_scheduler import scheduler_enabled, run_native_routines
         auto_routines = scheduler_enabled()
         if auto_routines and engine.dialect.name != "postgresql":

@@ -18,3 +18,7 @@ M9 source-bearing card coverage: 2/2; canonical started coverage: 2/5 (40.0%); a
 - [Final Codex development and validation handoff](CODEX_FINAL_HANDOFF.md)
 
 No new migration, build, test, deployment, provider request, tag, release publication or acceptance was performed by the development owner.
+
+## Codex integration pass — 2026-12-06
+
+[PR #96](https://github.com/ehsanasadi72/agentic-company/pull/96) adds inspector regression tests, fixes integration defects and runs isolated validation. The [actual integration evidence](../acceptance/m9-integration-evidence.md) identifies the full API run, reviewed regression checks, browser journeys and built images by source revision. The release inspector still blocks on unaccepted program cards and an incomplete integrated packet. REL-03 and REL-04 remain in progress.

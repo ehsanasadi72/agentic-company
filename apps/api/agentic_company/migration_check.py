@@ -2,24 +2,16 @@
 
 from __future__ import annotations
 
-import os
 from agentic_company.secrets import database_url as resolve_database_url
 
 from sqlalchemy import MetaData, String, create_engine, inspect
 
-from agentic_company.db import Base
-from agentic_company import security_models  # noqa: F401
-from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow  # noqa: F401
-from agentic_company.task_qa_registry import TaskQARecipeRow, TaskQAReceiptRow  # noqa: F401
-from agentic_company.tool_models import ToolGrantRow, ToolInvocationRow  # noqa: F401
-from agentic_company.run_events import ModelRunStateEventRow  # noqa: F401
-from agentic_company.model_unknown_close import ModelUnknownCloseRow  # noqa: F401
-from agentic_company.plan_revisions import PlanRevisionRow  # noqa: F401
-from agentic_company.process_improvement_models import ProcessImprovementRow  # noqa: F401
+from agentic_company.schema_metadata import metadata as packaged_metadata
+
 
 def verify_schema(engine, *, metadata: MetaData | None = None) -> int:
     inspector = inspect(engine)
-    tables = (Base.metadata if metadata is None else metadata).tables
+    tables = (packaged_metadata if metadata is None else metadata).tables
     actual = set(inspector.get_table_names()) - {"alembic_version", "checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations"}
     expected = set(tables)
     if actual != expected:

@@ -116,7 +116,15 @@ def test_every_registered_business_route_requires_identity(secured):
             path = path.replace("{" + name + "}", "11111111-1111-1111-1111-111111111111")
         for method in route.methods:
             response = client.request(method, path, json={})
-            assert response.status_code == 401, (method, route.path, response.text)
+            # Service routes use separate grants and reject unconfigured callers
+            # without exposing a human sign-in challenge.
+            if route.path.startswith("/.well-known/oauth-protected-resource/"):
+                expected = 404
+            elif route.path.startswith("/api/service/"):
+                expected = 403
+            else:
+                expected = 401
+            assert response.status_code == expected, (method, route.path, response.text)
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
     assert client.get("/api/health").status_code == 200

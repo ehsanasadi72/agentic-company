@@ -49,7 +49,8 @@ def test_consultation_readiness_keeps_existing_binding_and_budget(tmp_path, mast
         assert client.put(budget, json={"limit_microusd": 5000, "expected_version": 1}).is_success
         before = client.get(budget).json()
         assert client.get(quote).json()["consultation_readiness"] == {"ready": True, "blocker": None,
-            "reservation_currency": "USD", "max_reservation_microusd": 4296, "output_tokens": 200}
+            "reservation_currency": "USD", "max_reservation_microusd": 4296, "output_tokens": 200,
+            "model_preset": "default", "model_preset_version": 0}
         assert client.get(budget).json() == before
 
 
@@ -164,7 +165,8 @@ def test_run_downgrade_refuses_to_discard_intent(tmp_path, monkeypatch, master_k
         with sqlite3.connect(database) as source, sqlite3.connect(copy) as target:
             source.backup(target)
         assert_legacy_and_current_downgrade_guards(
-            config, 'model_run_state_events', 'model_budgets', 'Run events')
+            config, 'model_run_state_events', 'model_budgets', 'Run events',
+            current_reason='Cannot discard recorded immutable Agent profile history')
         engine.dispose()
         copy_url = f"sqlite:///{copy}"
         monkeypatch.setenv('DATABASE_URL', copy_url)
@@ -172,6 +174,7 @@ def test_run_downgrade_refuses_to_discard_intent(tmp_path, monkeypatch, master_k
         with copy_factory.begin() as session:
             session.query(ModelRunStateEventRow).delete()
         assert_legacy_and_current_downgrade_guards(
-            config, 'model_runs', 'model_budgets', 'model runs')
+            config, 'model_runs', 'model_budgets', 'model runs',
+            current_reason='Cannot discard recorded immutable Agent profile history')
         with copy_factory.begin() as session: assert session.get(ModelRunRow,run_id).state=='queued'
         copy_engine.dispose()

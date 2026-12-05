@@ -479,6 +479,10 @@ def test_active_prompt_skill_failures_are_detected_before_chat_and_plan(local, m
     assert client.post(f"{turns}/{turn['id']}/start", json=start_body(quote)).status_code in {409, 413}
     plan_path = f"{root}/missions/{mid}/plan"
     quote = client.get(plan_path + "/readiness", params={"agent_id": aid})
+    if blocker == "capacity":
+        assert quote.status_code == 413, quote.text
+        assert quote.json()["detail"] == "Plan inputs exceed model context capacity"
+        return
     assert quote.status_code == 200, quote.text
     assert client.post(plan_path, json={**quote.json(), "request_key": str(uuid4())}).status_code in {409, 413}
 

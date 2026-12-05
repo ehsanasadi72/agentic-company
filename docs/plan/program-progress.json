@@ -574,8 +574,59 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
       "commit": "c252f0922a144468fd55e46c8196dcb95ca77e67",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Offline bounded read-only restored typed ref, release, artifact, Skill, provider envelope and identity inventory checks; live identity reconciliation and automatic prevention of authority resurrection not completed. Development checkpoint only. No acceptance claimed."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-restored-authority-inventory-20261205",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "9180b63402ad7b383813e4e0a2f3463a0f574207",
+          "source_tree": "c52e7992e1a5158530c962248da9ec37cbe9faf7",
+          "tested_commit": "9180b63402ad7b383813e4e0a2f3463a0f574207",
+          "tested_tree": "c52e7992e1a5158530c962248da9ec37cbe9faf7",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/9180b63402ad7b383813e4e0a2f3463a0f574207"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261205",
+            "roles": [
+              "database_owner"
+            ]
+          },
+          "selected_checks": [
+            "restore_integrity 16 inventory checks"
+          ],
+          "checks": [
+            {
+              "id": "restore_integrity 16 inventory checks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/restore_integrity.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m agentic_company.restore_integrity --expected-db-revision 0137_signed_skill_packages",
+          "artifact": "docs/acceptance/m9-integration-evidence.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "isolated-restored-synthetic-postgres",
+            "configuration_sha256": "c45c4cdeaa49e77e80578ec786ea14aab064d4ac5df86ec441ecf21b267af78e",
+            "role_context": "platform_admin",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        }
+      ],
+      "notes": "Offline bounded read-only restored typed ref, release, artifact, Skill, provider envelope and identity inventory checks; live identity reconciliation and automatic prevention of authority resurrection not completed. Development checkpoint only. No acceptance claimed.\nCodex integration pass: The restored synthetic inventory passed 16 checks. Live identity reconciliation remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "E-OPS-03": {
       "status": "in_progress",
@@ -593,7 +644,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance."
+      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Scoped Docker, browser and PostgreSQL evidence is recorded. Complete integrated validation and approvals remain open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The full API run recovered all previously failing cases, and the isolated role workflow produced a source-bound receipt. Host, identity, live model and final integrated packet evidence remains open. See docs/acceptance/m9-integration-evidence.md."
     },
     "A-17": {
       "status": "not_started",
@@ -602,7 +653,7 @@
       "commit": null,
       "local_reason": null,
       "evidence": [],
-      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance."
+      "notes": "Verification-only final gate. Codex owns actual exact-candidate evidence and implementation gap closure before acceptance.\nCodex integration pass: Recorded the keyless browser fixture and its zero live-provider calls. End-to-end live mission delivery and human acceptance remain open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The scoped Local deployment retained its synthetic Workspace across restart. The actual mission delivery and human acceptance requirements remain open. See docs/acceptance/m9-integration-evidence.md."
     }
   }
 }

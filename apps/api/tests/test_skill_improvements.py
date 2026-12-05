@@ -12,7 +12,7 @@ from agentic_company.mission_task_worker import process_one as reconcile_task
 from sqlalchemy import select
 
 from test_chat_dispatch import result
-from test_chat_execution_path import configure, start_body
+from test_chat_execution_path import configure_dispatch, start_body
 from test_mission_tasks import agent, approve, close, new, setup as setup_mission, start
 from test_model_connections import master_key  # noqa: F401
 from test_model_runs import setup as setup_model
@@ -37,7 +37,7 @@ def improvement(tmp_path, master_key):
         owner = agent(client, org, "Improvement reviewer")
         evaluator = agent(client, org, "Independent evaluator")
         _, _, connections, provider, model = setup_model(client, wid=wid, agent=owner)
-        configure(client, wid, provider, model)
+        configure_dispatch(client, wid, provider, model)
         assert client.put(f"{connections}/agent-bindings/{evaluator}", json={
             "expected_version": 0, "model_id": model["id"], "expected_model_version": 1,
             "expected_connection_version": 1,
@@ -91,7 +91,7 @@ def run_turn(client, root, turn, db_url, model_id, answer, *, output_tokens=None
     calls = []
 
     def send(_url, _key, payload, **kwargs):
-        calls.extend(payload["messages"])
+        calls.append(payload)
         assert PRIVATE_NOTE not in json.dumps(payload)
         if contains:
             assert contains in json.dumps(payload)
@@ -172,24 +172,60 @@ def test_improvement_compares_exact_versions_before_promotion(improvement, case)
         assert client.post(endpoint + "/apply", json=request).status_code == 409
         return
 
-    assert client.post(endpoint + "/apply", json={**request, "review_sha256": "f" * 64}).status_code == 409
-    applied = client.post(endpoint + "/apply", json=request)
-    assert applied.status_code == 201, applied.text
-    assert client.post(endpoint + "/apply", json=request).json() == applied.json()
-    active = client.get(current).json()
-    assert active["revision_id"] == applied.json()["revision_id"] and active["generation"] == 2
-    assert active["revision"]["manifest"]["instructions"] == CANDIDATE
-    saved = client.get(endpoint).json()
-    assert saved["state"] == "applied"
-    assert saved["evaluation"]["candidate"]["score"] == 2
-    assert saved["rollback_revision_id"] == revision["id"]
+    denied = client.post(endpoint + "/apply", json=request)
+    assert denied.status_code == 409
+    assert "staged native configuration review" in denied.json()["detail"]
+
+    repo = root + "/version-control"
+    assert client.post(repo + "/initialize", json={"request_id": str(uuid4())}).status_code == 201
+    baseline = client.post(repo + "/branches", json={"request_id": str(uuid4()), "name": "baseline",
+        "source": "main", "expected_source_generation": 1, "expected_source_head": None})
+    assert baseline.status_code == 201, baseline.text
+    ref = {"schema_version": 1, "workspace_id": root.rsplit("/", 1)[1], "resource_kind": "skill",
+           "resource_id": MANIFEST["slug"], "revision_id": revision["id"], "revision_number": 1,
+           "content_sha256": revision["content_sha256"]}
+    initial = client.post(repo + "/branches/baseline/commits", json={"request_id": str(uuid4()),
+        "expected_generation": 1, "expected_head": None, "message": "Record evaluated baseline Skill", "entries": [ref]})
+    assert initial.status_code == 201, initial.text
+    preview = client.get(repo + "/merge-preview", params={"source": "baseline", "target": "main"}).json()
+    opened = client.post(repo + "/changes", json={"request_id": str(uuid4()), "source": "baseline",
+        "target": "main", "expected_preview_sha256": preview["preview_sha256"], "reason": "Record the evaluated baseline"})
+    assert opened.status_code == 201, opened.text
+    change = opened.json()
+    change_path = repo + "/changes/" + change["id"]
+    binding = {"expected_preview_sha256": change["preview_sha256"],
+               "expected_candidate_tree_sha256": change["candidate_tree_sha256"]}
+    reviewed = client.post(change_path + "/review", json={**binding, "request_id": str(uuid4()),
+        "expected_version": 1, "decision": "accepted", "note": "The baseline reference matches the current evaluated Skill"})
+    assert reviewed.status_code == 200, reviewed.text
+    merged = client.post(change_path + "/merge", json={**binding, "request_id": str(uuid4()),
+        "expected_version": 2, "confirm": True})
+    assert merged.status_code == 200, merged.text
+    main = next(branch for branch in client.get(repo + "/branches").json()["items"] if branch["name"] == "main")
+    branch = client.post(repo + "/branches", json={"request_id": str(uuid4()), "name": "improvement",
+        "source": "main", "expected_source_generation": main["generation"], "expected_source_head": main["head_commit_id"]})
+    assert branch.status_code == 201, branch.text
+
+    stage = {"request_id": str(uuid4()), "source_branch": "improvement",
+        "expected_source_generation": 1, "expected_source_head": main["head_commit_id"],
+        "expected_main_generation": main["generation"], "expected_main_head": main["head_commit_id"],
+        "expected_latest_skill_version": 1, "review_sha256": checked["review_sha256"],
+        "candidate_sha256": checked["candidate_sha256"], "reason": "Stage the evaluated Skill for independent review",
+        "confirm_workspace_candidate": True}
+    stage_path = endpoint + "/configuration-change"
+    assert client.post(stage_path, json={**stage, "review_sha256": "f" * 64}).status_code == 409
+    staged = client.post(stage_path, json=stage)
+    assert staged.status_code == 201, staged.text
+    assert client.post(stage_path, json=stage).json() == staged.json()
+    link = staged.json()
+    assert link["content_sha256"] == checked["candidate_sha256"]
+    assert link["requires_native_evaluation"] and not link["runtime_activated_by_staging"]
+    assert client.get(current).json()["revision_id"] == revision["id"]
+    assert client.get(repo + "/changes/" + link["change_id"]).json()["state"] == "open"
+    assert client.post(endpoint + "/apply", json=request).status_code == 409
     with factory() as session:
         budget = session.get(ModelBudgetRow, root.rsplit("/", 1)[1])
         assert budget.reserved_microusd == 0 and budget.spent_microusd == 21
-    assert activate(client, root + "/skills", revision, generation=2).is_success
-    assert client.get(current).json()["revision_id"] == revision["id"]
-    assert client.post(endpoint + "/apply", json=request).json() == applied.json()
-    assert client.get(current).json()["revision_id"] == revision["id"]
 
 
 def test_skill_improvement_endpoints_keep_the_admin_boundary(secured):
@@ -205,7 +241,7 @@ def test_skill_improvement_endpoints_keep_the_admin_boundary(secured):
 
 def test_project_revocation_hides_review_and_prevents_model_admission(improvement):
     client, factory, _, root, _, payload, *_ = improvement
-    project, execution = enroll(client, root, "Synthetic store")
+    project, execution = enroll(client, root, "Synthetic store", limit=10000)
     assert client.put(f"{root}/projects/{project}/missions/{payload['mission_id']}").is_success
     collection = root + "/skill-improvements"
     created = client.post(collection, json=payload)

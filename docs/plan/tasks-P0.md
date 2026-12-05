@@ -561,11 +561,11 @@ None.
 
 #### Existing write paths
 
-None.
+- `docs/acceptance/gate-00.md`
 
 #### Proposed new paths
 
-- `docs/acceptance/gate-00.md` (proposed)
+None.
 
 #### Exclusive lock keys
 

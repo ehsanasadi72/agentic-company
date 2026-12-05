@@ -45,6 +45,20 @@ class PrivilegeCursor:
             return (self.schema_create,)
         if "has_table_privilege" in self.query:
             table, permission = self.params
+            if self.role != "agentic_company_api" and table in {
+                "security_workspace_invitations", "work_discussion_revisions",
+                "identity_policy_revisions", "identity_observations", "identity_managed_memberships",
+                "identity_managed_blocks", "identity_service_grants", "identity_provider_logout_fences",
+                "registry_skill_packages", "registry_skill_imports", "a2a_observations",
+                "interop_read_operations", "interop_read_grants", "interop_event_outbox", "interop_event_acks",
+                "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops",
+                "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions",
+                "mcp_review_app_sessions", "skill_improvement_changes",
+            }:
+                return ((table, permission) in self.extra,)
+            if self.role != "agentic_company_api" and table in {"conversation_compactions", "routine_run_admissions"}:
+                return ((table, permission) in self.extra or
+                        (permission == "SELECT" and self.role == "agentic_company_model_worker"),)
             if self.role == "agentic_company_patch_model_worker" and (table, permission) == ("mission_patch_drafts", "UPDATE"):
                 return ((table, permission) in self.extra,)
             if self.role == "agentic_company_advisory_worker" and table in {"model_runs", "model_budgets", "model_budget_reservations"}:
@@ -54,6 +68,20 @@ class PrivilegeCursor:
                  "conversation_turns", "model_runs", "model_budget_reservations"}) or
                 (table, permission) == ("mission_plan_model_outcomes", "UPDATE")
             ):
+                return ((table, permission) in self.extra,)
+            if self.role == "agentic_company_model_worker" and (
+                (table == "agent_model_presets" and permission != "SELECT") or
+                (table == "native_decisions" and permission in {"UPDATE", "DELETE"})
+            ):
+                return ((table, permission) in self.extra,)
+            if self.role in {"agentic_company_advisory_worker", "agentic_company_interactions"} and table in {
+                "project_mission_links", "project_task_links",
+            }:
+                return ((table, permission) in self.extra,)
+            if (self.role in {"agentic_company_dispatcher", "agentic_company_interactions",
+                             "agentic_company_advisory_worker"} and table == "mission_contract_revisions"
+                    or self.role == "agentic_company_advisory_worker" and table == "mission_task_dependencies"
+                    or self.role == "agentic_company_interactions" and table == "mission_task_consultations"):
                 return ((table, permission) in self.extra,)
             project_tables = {"projects", "project_executors", "project_checkouts",
                 "project_conversations", "project_model_runs", "project_model_budgets",
@@ -105,6 +133,18 @@ class PrivilegeCursor:
             if self.params and len(self.params) == 3:
                 table, column, permission = self.params
                 columns = {
+                    ("project_mission_links", "SELECT"): {"workspace_id", "mission_id", "project_id"},
+                    ("project_task_links", "SELECT"): {"workspace_id", "task_id", "project_id"},
+                    ("mission_task_consultations", "SELECT"): {"id", "workspace_id", "mission_id", "task_id",
+                                                              "collaboration_id", "state"},
+                    ("mcp_review_app_sessions", "UPDATE"): {"initialized"},
+                    ("routines", "UPDATE"): {"generation", "latest_version", "state"},
+                    ("workspace_config_changes", "UPDATE"): {"state", "version", "merge_commit_id"},
+                    ("workspace_config_branches", "UPDATE"): {"head_commit_id", "generation"},
+                    ("identity_service_grants", "UPDATE"): {"enabled", "version"},
+                    ("mission_task_dependencies", "SELECT"): {"workspace_id", "mission_id", "task_id", "prerequisite_id"},
+                    ("mission_contract_revisions", "SELECT"): {"workspace_id", "mission_id", "revision", "state",
+                                                                  "source_plan_sha256", "contract_sha256"},
                     ("managed_artifacts", "SELECT"): set(),
                     ("workspace_sites", "SELECT"): {"id", "workspace_id", "status", "version"},
                     ("site_environments", "SELECT"): {"id", "workspace_id", "site_id", "kind", "status", "version", "origin"},
@@ -113,9 +153,10 @@ class PrivilegeCursor:
                                                             "reserved_microcredits", "spent_microcredits", "version"},
                     ("repository_checkouts", "SELECT"): {"id", "workspace_id", "state", "revision_sha"},
                     ("security_workspace_members", "UPDATE"): {"worker_lock"},
-                    ("model_run_calls", "UPDATE"): {"state", "input_tokens", "output_tokens", "finished_at"},
+                    ("model_run_calls", "UPDATE"): {"state", "input_tokens", "output_tokens", "finished_at",
+                                                      "tool_call_id", "tool_key", "tool_proposal_sha256", "tool_invocation_id"},
                     ("model_runs", "UPDATE"): {"state", "version", "dispatch_protocol", "input_tokens_used",
-                                                  "output_tokens_used", "usage_steps_json"},
+                                                  "output_tokens_used", "usage_steps_json", "stop_requested", "stop_reason"},
                     ("conversation_turns", "UPDATE"): {"state", "blocked_reason", "response_text",
                                                        "grounding_state", "response_evidence_json"},
                     ("goal_schedules", "UPDATE"): {"next_due_at"},
@@ -133,10 +174,14 @@ class PrivilegeCursor:
                 if (table, permission) in columns:
                     return ((table, column) in self.extra or
                             (column in columns[table, permission] and (table, column) not in self.denied),)
-            if self.params and self.params[0] in {"state", "model_run_id", "answer_json", "messages_json", "payload_sha256"} and len(self.params) == 2:
+            if self.params and self.params[0] in {"state", "model_run_id", "answer_json", "messages_json", "payload_sha256",
+                    "task_context_json", "task_context_sha256"} and len(self.params) == 2:
                 column, permission = self.params
                 allowed = ((column, permission, self.role) in {
-                    ("state", "UPDATE", "agentic_company_model_worker"), ("messages_json", "INSERT", "agentic_company_advisory_worker"),
+                    ("state", "UPDATE", "agentic_company_model_worker"),
+                    ("messages_json", "INSERT", "agentic_company_advisory_worker"),
+                    ("task_context_json", "INSERT", "agentic_company_advisory_worker"),
+                    ("task_context_sha256", "INSERT", "agentic_company_advisory_worker"),
                 })
                 item = ("advisory_model_handoffs", column)
                 return (item in self.extra or (allowed and item not in self.denied),)

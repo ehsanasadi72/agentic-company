@@ -59,7 +59,8 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
         ModelBudgetReservationRow.workspace_id == workspace_id,
         ModelBudgetReservationRow.run_id == run_id))
     resume_parent = None
-    if turn.run_id is not None:
+    already_linked = turn.run_id == run_id and turn.state == "queued"
+    if turn.run_id is not None and not already_linked:
         resume_parent = session.get(ModelRunRow, turn.run_id)
         if (turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED" or
                 not resume_parent or resume_parent.workspace_id != workspace_id or
@@ -69,9 +70,9 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
                 turn.request_key != resume_parent.request_key or
                 run.request_key == resume_parent.request_key):
             raise ConversationRunLinkError("TURN_NOT_RESUMABLE")
-    elif turn.state != "blocked" or turn.blocked_reason not in {
+    elif not already_linked and (turn.state != "blocked" or turn.blocked_reason not in {
         "MODEL_EXECUTION_UNAVAILABLE", "AGENT_UNAVAILABLE", "AGENT_NOT_SELECTED",
-    }:
+    }):
         raise ConversationRunLinkError("TURN_NOT_ELIGIBLE")
     if (not conversation or conversation.agent_id is None or not run or run.workspace_id != workspace_id or
             run.agent_id != conversation.agent_id or run.state != "queued" or
@@ -92,7 +93,7 @@ def link_queued_run(session: Session, settings: SecuritySettings, actor_principa
     if (not isinstance(snapshot, dict) or snapshot.get("workspace_id") != workspace_id or
             snapshot.get("agent_id") != conversation.agent_id or context.through_message_id != turn.message_id):
         raise ConversationRunLinkError("RUN_NOT_ELIGIBLE")
-    if turn.run_id == run_id and turn.state == "queued":
+    if already_linked:
         return turn
     if resume_parent is None and turn.run_id is not None:
         raise ConversationRunLinkError("TURN_NOT_ELIGIBLE")

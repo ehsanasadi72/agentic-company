@@ -20,21 +20,24 @@ from agentic_company.db import (Base, ConversationMessageRow, ConversationRow, G
                          ProjectTaskLinkRow, WorkspaceRow)
 
 
-def test_scoped_foreign_keys_to_primary_keys_have_audit_coverage():
-    covered = {(name, column, parent, target[0] if target else "id")
-               for name, column, parent, *target in audit_module.LINKS}
-    missing = []
-    for table in Base.metadata.tables.values():
-        if "workspace_id" not in table.c:
-            continue
-        for constraint in table.foreign_key_constraints:
-            for element in constraint.elements:
-                if (element.parent.name != "workspace_id" and element.column.primary_key and
-                        (table.name, element.parent.name, element.column.table.name,
-                         element.column.name) not in covered):
-                    missing.append((table.name, element.parent.name, element.column.table.name,
-                                    element.column.name))
-    assert missing == []
+def test_single_column_primary_key_references_have_executed_audit_coverage():
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    try:
+        Base.metadata.create_all(engine)
+        report = audit_module.audit(engine)
+    finally:
+        engine.dispose()
+    executed = {row["link"] for row in report["checks"] if row["status"] == "PASS"}
+    expected = {
+        f"{table.name}.{element.parent.name}->{element.column.table.name}.{element.column.name}"
+        for table in Base.metadata.tables.values()
+        if "workspace_id" in table.c and table.name != "security_audit_events"
+        for constraint in table.foreign_key_constraints
+        for element in constraint.elements
+        if element.parent.name != "workspace_id" and element.column.primary_key
+        and len(element.column.table.primary_key.columns) == 1
+    }
+    assert expected <= executed
 
 
 def test_empty_current_schema_passes_and_mismatches_are_counted(tmp_path):
@@ -425,4 +428,25 @@ def test_qa_receipt_audit_detects_wrong_scope_and_review_binding(tmp_path):
         assert row["orphan_count"] == row["cross_workspace_count"] == 0
         assert row["scope_mismatch_count"] == count
         assert row["status"] == "FAIL"
+    engine.dispose()
+
+
+def test_composite_scope_checks_match_the_entire_key():
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TABLE identity_policy_revisions (workspace_id TEXT, version INTEGER)"
+        )
+        connection.exec_driver_sql(
+            "CREATE TABLE identity_managed_memberships (workspace_id TEXT, policy_version INTEGER)"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO identity_policy_revisions VALUES ('first', 1), ('second', 1), ('second', 2)"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO identity_managed_memberships VALUES ('first', 1), ('first', 2), ('first', NULL)"
+        )
+    checks = audit_module.audit(engine)["checks"]
+    label = "identity_managed_memberships.(workspace_id,policy_version)->identity_policy_revisions.(workspace_id,version)"
+    assert next(row for row in checks if row["link"] == label)["scope_mismatch_count"] == 1
     engine.dispose()
