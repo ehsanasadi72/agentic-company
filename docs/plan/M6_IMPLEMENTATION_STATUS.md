@@ -45,3 +45,7 @@ No tests, builds, deployments, CI reruns or acceptance commands have been execut
 ## Git integration
 
 The online develop checkpoint was read through the GitHub connector. PRs #66, #67 and #68 report merged into develop. The previous 104/104 M0–M5 development-only coverage is preserved, not reinterpreted as completion. Main is not modified. The source branch is based on the verified current online head, not the older offline snapshot. Existing remote branches must be checked for ancestry and squash-equivalent source before deletion; connector ref deletion is not available.
+
+## Offline reconciliation — 2026-12-05
+
+PR #69 integrated both exact Python blobs. The two exact offline documents ([candidate](M6_OFFLINE_CANDIDATE.md), [review](M6_OFFLINE_REVIEW.md)) are preserved as historical records, not current progress. See [offline reconciliation and branch audit](OFFLINE_RECONCILIATION_20261205.md) for all four blob identities, original bundle tree equality, preserved WIP and the verified deletion candidates. The current M6 development and acceptance counts are unchanged.

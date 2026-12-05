@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 — Offline reconciliation and branch audit
+
+- Preserve the exact two historical M6 review documents alongside the two previously merged source blobs; record original bundle tree equivalence and exact remote branch ancestry.
+- Keep unrelated WIP, main and acceptance ledgers unchanged. All 47 audited extra refs are already integrated; physical branch deletion is unavailable through the connector. No runtime, test, build or deployment changes.
+
 ## 2026-12-04 — M6 registry foundations (PR #69)
 
 - Transfer exact reviewed offline typed registry metadata, deterministic dependency locks and upgrade/impact previews, plus bounded native Skill archive interchange returning inert quarantine data.
