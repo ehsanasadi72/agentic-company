@@ -46,6 +46,7 @@ class FixtureRequestTests(unittest.TestCase):
     def test_known_reads_and_built_assets_keep_their_classification(self):
         self.assertEqual(self.kind(BASE + '/api/auth/session'), 'api')
         self.assertEqual(self.kind(PREFIX + 'missions'), 'api')
+        self.assertEqual(self.kind(PREFIX + f'missions/{browser_fixture.MISSION}/documents'), 'api')
         self.assertEqual(self.kind(PREFIX + 'projects?include_archived=false'), 'api')
         self.assertEqual(self.kind(PREFIX + 'reviews?offset=0'), 'api')
         self.assertEqual(self.kind(PREFIX + 'conversations?assistant=true'), 'api')

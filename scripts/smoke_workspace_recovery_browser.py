@@ -334,6 +334,7 @@ def recovery_records():
     # An approved advisory Mission still checks code options. The API returns
     # JSON null when this exact scoped Mission has no patch proposal.
     records[f'missions/{MISSION}/patch-draft'] = None
+    records[f'missions/{MISSION}/documents'] = {'items': [], 'next_cursor': None, 'partial': False}
     records[f'missions/{SECOND_MISSION}/execution'] = None
     records[f'missions/{SECOND_MISSION}/plan/revisions'] = {'items': []}
     return records
