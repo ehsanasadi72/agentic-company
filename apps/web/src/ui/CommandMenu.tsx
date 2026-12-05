@@ -97,7 +97,8 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
                 aria-activedescendant={filtered[activeIndex] ? `workspace-command-${filtered[activeIndex].id}` : undefined}
                 value={query} onChange={event => {setQuery(event.target.value); setActiveIndex(0);}}
                 onKeyDown={event => {
-                    if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
+                    if (event.key === 'Escape') {event.preventDefault(); onOpenChange(false);}
+                    else if (event.key === 'ArrowDown') {event.preventDefault(); setActiveIndex(index => Math.min(filtered.length - 1, index + 1));}
                     else if (event.key === 'ArrowUp') {event.preventDefault(); setActiveIndex(index => Math.max(0, index - 1));}
                     else if (event.key === 'Enter' && filtered[activeIndex]) {event.preventDefault(); choose(filtered[activeIndex].path);}
                 }}
