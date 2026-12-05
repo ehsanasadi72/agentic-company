@@ -380,6 +380,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_skill_routes(app, factory)
     from agentic_company.skill_improvements import register_skill_improvement_routes
     register_skill_improvement_routes(app, factory)
+    from agentic_company.m7_improvement_changes import register_improvement_change_routes
+    register_improvement_change_routes(app, factory)
     from agentic_company.process_improvements import register_process_improvement_routes
     register_process_improvement_routes(app, factory)
     register_process_evaluation_routes(app, factory)

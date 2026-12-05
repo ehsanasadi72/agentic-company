@@ -1273,6 +1273,7 @@ export const api = {
     request<{baseline_turn_id: string; candidate_turn_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/evaluate`, {
       method: 'POST', body: JSON.stringify({evaluator_id, candidate_sha256,...(suite?{suite_id:suite.suite_id,suite_sha256:suite.sha256}:{})}),
     }),
+  stageSkillImprovement: (wid:string,id:string,body:SkillImprovementStage) => request<SkillImprovementChange>(`/workspaces/${encodeURIComponent(wid)}/skill-improvements/${encodeURIComponent(id)}/configuration-change`,{method:'POST',body:JSON.stringify(body)}),
   applySkillImprovement: (wid: string, id: string, review_sha256: string) =>
     request<{revision_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/apply`, {
       method: 'POST', body: JSON.stringify({review_sha256, confirm: true}),
@@ -1707,7 +1708,10 @@ export type SkillEvaluationSuite = {suite_id:'visual-intake-v1'|'writing-researc
 export type SkillComparisonResult = {
   turn: ConversationTurn; outcomes: Record<string,string> | null; score: number | null; checks?:Record<string,boolean>|null;
 };
+export type SkillImprovementChange = {change_id:string;source_branch:string;state:string;revision_id:string;content_sha256:string;candidate_tree_sha256:string;requires_native_evaluation:true;runtime_activated_by_staging:false};
+export type SkillImprovementStage = {request_id:string;source_branch:string;expected_source_generation:number;expected_source_head:string;expected_main_generation:number;expected_main_head:string;expected_latest_skill_version:number;review_sha256:string;candidate_sha256:string;reason:string;confirm_workspace_candidate:true};
 export type SkillImprovement = {
+  suite_pinned?:boolean;latest_skill_version?:number;configuration_change?:SkillImprovementChange|null;
   id: string; slug: string; state: 'source_changed' | 'skill_changed' | 'no_proposal' | 'awaiting_proposal'
     | 'proposed' | 'evaluating' | 'proposal_changed' | 'evaluation_inconclusive' | 'ready' | 'applied';
   applied_revision_id: string | null; applied_at: string | null;

@@ -157,9 +157,11 @@ def _required():
 
 def require_evaluation_ready(session, security, change, *, force_required=False):
     """Native protected merge/release fence. No evaluator can authorize activation."""
+    from agentic_company.m7_improvement_changes import requires_improvement_evaluation
+    improvement_required = requires_improvement_evaluation(session, change)
     row = _bound_run(session, change.workspace_id, change.id)
     if row is None:
-        if force_required or _required():
+        if force_required or improvement_required or _required():
             raise HTTPException(409, "An exact reviewed evaluation is required")
         return
     receipt = _receipt(row)

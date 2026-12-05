@@ -58,3 +58,7 @@ The private native MCP service endpoints expose path-bound OAuth resource metada
 The Skill improvement comparison now pins a versioned immutable suite and exact native Run/evidence identities. The legacy visual profile remains interpretable; the writing/research profile uses fixed synthetic required cases and independent human review. Live provider evaluation remains an explicit native admitted Run.
 
 Conversation compaction is opt-in per unstarted ordinary private turn. Migration 0133 stores exact reviewed extraction and cutoff identities; native transcript construction and worker dispatch reconstruct the bounded derived context while retaining canonical history and current constraints. The initial profile is extractive, not automatic model summarization.
+
+### Evaluated Skill improvement boundary (M7)
+
+An exact reviewed pinned-suite comparison may be explicitly staged into a clean unprotected native configuration branch. The pending Skill revision and change are bound by immutable provenance (0134). Independent native evaluation and review precede protected merge; activation remains explicit and checks current protected-tree membership. Private feedback remains private; no automatic activation is implied.
