@@ -8,6 +8,7 @@ Installing creates only an unprotected native configuration candidate.
 from __future__ import annotations
 
 from dataclasses import asdict
+import hashlib
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -21,7 +22,7 @@ from agentic_company.config_repository import (
 )
 from agentic_company.config_releases import _release
 from agentic_company.db import OrganizationTemplateRow, SkillRevisionRow, WorkspaceRow
-from agentic_company.m6_registry_contracts import RegistryRef, RegistryContractError
+from agentic_company.m6_registry_contracts import NAME, RegistryRef, RegistryContractError
 from agentic_company.skills_api import SkillManifest
 from agentic_company.version_control_models import WorkspaceConfigReleaseRow
 
@@ -48,8 +49,13 @@ def _registry_ref(ref):
     kind = ref.resource_kind
     # Native resource identity, never a mutable display name.
     name = ref.resource_id if kind == "skill" else kind + "-" + ref.resource_id
+    namespace = "w-" + ref.workspace_id
+    if not NAME.fullmatch(name):
+        # Keep legacy native slugs separate from ordinary valid registry names.
+        namespace += "-legacy"
+        name = "r-" + hashlib.sha256(ref.resource_id.encode("utf-8")).hexdigest()[:60]
     try:
-        return RegistryRef(kind, "w-" + ref.workspace_id, name,
+        return RegistryRef(kind, namespace, name,
                            str(ref.revision_number), ref.content_sha256)
     except RegistryContractError:
         raise HTTPException(409, "Registry revision identity unavailable") from None
@@ -110,7 +116,7 @@ def _metadata(session, wid, tree, kind):
     items = []
     for entry in tree["entries"]:
         ref = RevisionRef.model_validate(entry["revision"])
-        if ref.resource_kind not in {"agent", "skill", "blueprint"}:
+        if ref.resource_kind not in {"agent", "skill", "blueprint", "routine"}:
             continue
         if kind != "all" and ref.resource_kind != kind:
             continue
@@ -125,6 +131,8 @@ def _metadata(session, wid, tree, kind):
                 raise HTTPException(404, "Registry Skill unavailable")
             manifest = SkillManifest.model_validate_json(row.manifest_json)
             title, description = manifest.title, manifest.description
+        elif ref.resource_kind == "routine":
+            title, description = "Routine " + ref.resource_id, "Exact reviewed routine revision"
         else:
             row = session.get(OrganizationTemplateRow, ref.revision_id, populate_existing=True)
             if not row or row.workspace_id != wid:
@@ -179,7 +187,7 @@ def register_native_registry_routes(app: FastAPI, factory):
 
     @app.get(BASE + "/releases/{rid}")
     def catalog(wid: Identifier, rid: Identifier, request: Request, response: Response,
-                kind: Literal["all", "agent", "skill", "blueprint"] = "all"):
+                kind: Literal["all", "agent", "skill", "blueprint", "routine"] = "all"):
         response.headers["Cache-Control"] = "no-store"
         with factory() as session:
             _active_workspace(session, wid)

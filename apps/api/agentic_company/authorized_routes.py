@@ -19,6 +19,10 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("POST", "/api/workspaces/{}/interop/openapi/operations"): "admin",
+    ("GET", "/api/workspaces/{}/interop/openapi/operations"): "admin",
+    ("GET", "/api/workspaces/{}/interop/cloudevents/outbox"): "admin",
+    ("POST", "/api/workspaces/{}/interop/cloudevents/outbox/{}/ack"): "admin",
     ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}/a2ui"): "review",
     ("POST", "/api/workspaces/{}/projects/{}/external-operations/{}/a2ui/action"): "review",
     ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}/review-app-resource"): "review",

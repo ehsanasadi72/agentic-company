@@ -341,7 +341,7 @@
       "commit": "50906a6d57ad5b43ff857c3d355f86349c44906f",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: bounded typed namespaced catalog records and exact immutable pins; scoped Agent/Skill/Blueprint metadata browse over live-reviewed native releases, with current native tree/revision verification. Other registry kinds and UI/publication lifecycle remain open. No Codex acceptance evidence."
+      "notes": "Partial source: bounded typed namespaced catalog records and exact immutable pins; scoped Agent/Skill/Blueprint metadata browse over live-reviewed native releases, with current native tree/revision verification. Other registry kinds and UI/publication lifecycle remain open. No Codex acceptance evidence. PR #82 extends exact reviewed release catalog to native Routine revisions and safely names legacy native slug forms. Other registry kinds and publication/runtime integration remain open. No new acceptance evidence."
     },
     "E-REG-02": {
       "status": "in_progress",
@@ -404,7 +404,7 @@
       "commit": "257268fee27846ebfef0bfa13ab453f2e64c0895",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: signed CloudEvents 1.0 structured ingress mapping to deduplicated native occurrence intent and restricted exact approved public GET OpenAPI import preview. Durable imported-operation provenance, outbound outbox and conformance remain open. No Codex acceptance evidence."
+      "notes": "Partial source: signed CloudEvents 1.0 structured ingress mapping to deduplicated native occurrence intent and restricted exact approved public GET OpenAPI import preview. Durable imported-operation provenance, outbound outbox and conformance remain open. No Codex acceptance evidence. PR #82 adds immutable reviewed static GET import provenance linked to the existing native HTTP read grant, and transactional CloudEvents operator-pull outbox with exact digest acknowledgment. Automatic remote delivery/receiver conformance remains open. No new acceptance evidence."
     },
     "A-14": {
       "status": "in_progress",

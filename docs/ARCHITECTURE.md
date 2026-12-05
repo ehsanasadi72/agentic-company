@@ -38,3 +38,7 @@ The target extends the current implementation with [mission contracts and verifi
 ### Native offline Workbench job bridge
 
 [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) introduces immutable human-associated Run jobs and signed terminal receipts (0125). A finite administrator-approved source/capability/image grant controls queue admission; the owner explicitly transfers the exact bundle to a separate operator runner. The API holds only the configured runner public key, verifies signature, scope, source and output bytes, and reauthorizes result visibility. The runner alone receives the Docker socket and signing key (neither is mounted inside the sandbox). This initial integration is not a model-callable tool, online worker or functional QA. See [Workbench job guide](plan/WORKBENCH_JOB_BRIDGE.md).
+
+### Interop provenance follow-up (M6)
+
+Migration 0128 adds immutable admin-reviewed static OpenAPI GET imports, exact native HTTP read grant provenance, and CloudEvents operator-pull outbox/ack records. The native grant remains execution authority and the URL allowlist remains current. Event capture is transactional with the authenticated native occurrence; acknowledgment is operator-reported, not external execution or delivery evidence. No external runtime or automatic outbound event dispatch is required.

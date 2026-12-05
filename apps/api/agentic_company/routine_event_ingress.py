@@ -136,6 +136,9 @@ def _intent(session, security, wid, rid, generation, version_sha, source, event_
         source=source, event_id=event_id, payload_sha256=payload_sha, trigger_kind=kind, scheduled_at=slot)
     session.add(occurrence)
     session.flush()
+    if source.startswith("cloudevent:"):
+        from agentic_company.interop_provenance import persist_occurrence_event
+        persist_occurrence_event(session, occurrence)
     return _view(occurrence)
 
 

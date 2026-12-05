@@ -21,3 +21,7 @@ Development owner: source changes, review, Git/PR integration and documentation.
 | E-GATE-03 | Not started/accepted | Original prerequisite graph, exact protocol/version/transport matrix, real IdP and real client/peer evidence, exact scope/receipt checks. Gate must remain open until all required development and evidence are actually complete. |
 
 Run the repository's existing exact-candidate plan/docs checks, API unit and scope suites, PostgreSQL migration/role checks, browser and protocol fixtures, then the explicitly authorized live peer/client/IdP scenarios. Preserve M0–M5 regression and acceptance requirements. Never provision credentials in Git, execute an unreviewed remote write or payment, or substitute source/fixture existence for real verification. Record failures, blocked prerequisites, exact command outcomes and source-bound evidence in the native ledgers. 
+
+### Follow-up #82
+
+Check migration 0128 and all API-only immutable table restrictions. Exercise reviewed exact OpenAPI import with native grant provenance and legacy grant compatibility, real approved read through existing Run/receipt path, current URL denial, exact request collision, signed CloudEvents ingress with atomic outbox insertion, configured consumer isolation and digest-bound operator acknowledgment. Verify rollback and no external effect or automatic delivery. Check reviewed routine/legacy registry reference projection. Real external event delivery and M6 acceptance remain open.
