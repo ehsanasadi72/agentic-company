@@ -11,7 +11,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agentic_company.agent_revision_codec import canonical_json
 from agentic_company.conversations import principal
@@ -41,6 +41,13 @@ class Action(BaseModel):
     sourceComponentId: Literal["prepare"]
     timestamp: datetime
     context: ReviewContext
+
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def timestamp_text(cls, value):
+        if not isinstance(value, str) or not 1 <= len(value) <= 64:
+            raise ValueError("Bounded ISO timestamp required")
+        return value
 
 
 class ActionMessage(BaseModel):

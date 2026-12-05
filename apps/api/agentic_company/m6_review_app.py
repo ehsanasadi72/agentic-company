@@ -85,7 +85,7 @@ VIEW_SCRIPT = r"""
     if (message.method === 'ui/notifications/tool-cancelled') {
       snapshot = null; pending = null; button.disabled = true; state.textContent = 'Review observation canceled.'; return;
     }
-    if (message.method === 'ui/resource-teardown' && Object.hasOwn(message,'id')) {
+    if (message.method === 'ui/resource-teardown' && Object.prototype.hasOwnProperty.call(message,'id')) {
       snapshot = null; button.disabled = true; details.textContent = '';
       send({jsonrpc:'2.0',id:message.id,result:{}}); return;
     }
@@ -143,9 +143,9 @@ _lock = Lock()
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{43}$")
 
 
-def _scope(row, actor, reviewer_version, session_hash):
+def _scope(row, actor, reviewer_version, session_hash, request):
     return (row.workspace_id, row.project_id, row.id, actor, reviewer_version,
-            session_hash, row.version, row.proposal_sha256, APP_SHA256)
+            session_hash, row.version, row.proposal_sha256, APP_SHA256, id(request.app))
 
 
 def _prune(now):
@@ -224,7 +224,7 @@ def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
     try:
         with factory() as session:
             row, actor, version, session_hash = _app_access(session, request, wid, pid, oid)
-            scope = _scope(row, actor, version, session_hash)
+            scope = _scope(row, actor, version, session_hash, request)
             if method == "initialize":
                 _params(params, fields=("protocolVersion", "capabilities", "clientInfo"),
                         required=("protocolVersion", "capabilities", "clientInfo"))
@@ -298,7 +298,7 @@ def _dispatch(factory, request, wid, pid, oid, key, request_id, method, params):
                 raise RpcError(-32601, "Method not found")
             # Recheck both the native review and exact session before delivery.
             current, actor, version, session_hash = _app_access(session, request, wid, pid, oid)
-            _check(key, _scope(current, actor, version, session_hash))
+            _check(key, _scope(current, actor, version, session_hash, request))
         return _result(request_id, result)
     except RpcError as exc:
         return _error(request_id, exc.code, exc.message, 400 if request_id is None else 200)
@@ -320,7 +320,7 @@ def register_review_app_routes(app, factory):
         with factory() as session:
             row, actor, version, browser = _app_access(session, request, workspace_id,
                                                        str(project_id), str(operation_id))
-            _check(_session_header(request, required=True), _scope(row, actor, version, browser))
+            _check(_session_header(request, required=True), _scope(row, actor, version, browser, request))
         return Response(status_code=405, headers={"Allow": "POST, DELETE", "Cache-Control": "no-store"})
 
     @app.delete(ROUTE)
@@ -328,7 +328,7 @@ def register_review_app_routes(app, factory):
         with factory() as session:
             row, actor, version, browser = _app_access(session, request, workspace_id,
                                                        str(project_id), str(operation_id))
-            _end(_session_header(request, required=True), _scope(row, actor, version, browser))
+            _end(_session_header(request, required=True), _scope(row, actor, version, browser, request))
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     @app.post(ROUTE)

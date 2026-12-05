@@ -62,8 +62,10 @@ function parseSurface(result:ReviewSurface,op:ExternalOperation):SurfaceModel{
 function AppFrame({resource,operation,onPrepare}:{resource:ReviewAppResource;operation:ExternalOperation;
   onPrepare:(id:string)=>Promise<PreparedReview>}){
   const iframe=useRef<HTMLIFrameElement|null>(null);
+  const latestPrepare=useRef(onPrepare);
+  useLayoutEffect(()=>{latestPrepare.current=onPrepare;},[onPrepare]);
   useLayoutEffect(()=>{
-    let live=true,ready=false,busy=false;
+    let live=true,ready=false,negotiated=false,busy=false;
     const expected=context(operation);
     function send(message:unknown){if(live)iframe.current?.contentWindow?.postMessage(message,'*');}
     const receive=(event:MessageEvent)=>{
@@ -72,11 +74,12 @@ function AppFrame({resource,operation,onPrepare}:{resource:ReviewAppResource;ope
       const msg=event.data,params=msg.params;
       if(!ready&&msg.method==='ui/initialize'&&typeof msg.id==='string'&&msg.id.length<=128
         &&object(params)&&params.protocolVersion==='2026-01-26'){
+        negotiated=true;
         send({jsonrpc:'2.0',id:msg.id,result:{protocolVersion:'2026-01-26',hostCapabilities:{},
           hostInfo:{name:'agentic-company-native-review',version:'1.0.0'},hostContext:{}}});
         return;
       }
-      if(!ready&&msg.method==='ui/notifications/initialized'&&!('id' in msg)){
+      if(!ready&&negotiated&&msg.method==='ui/notifications/initialized'&&!('id' in msg)){
         ready=true;
         send({jsonrpc:'2.0',method:'ui/notifications/tool-input',params:{arguments:{}}});
         send({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{
@@ -91,7 +94,7 @@ function AppFrame({resource,operation,onPrepare}:{resource:ReviewAppResource;ope
         send({jsonrpc:'2.0',id,error:{code:-32601,message:'Capability unavailable'}});return;
       }
       busy=true;
-      void onPrepare(resource.surface_id).then(value=>{
+      void latestPrepare.current(resource.surface_id).then(value=>{
         if(live)send({jsonrpc:'2.0',id,result:{content:[{type:'text',text:'Native review prepared; separate confirmation required.'}],
           structuredContent:value,isError:false}});
       }).catch(()=>{if(live)send({jsonrpc:'2.0',id,error:{code:-32000,message:'Current review unavailable'}});})
@@ -99,7 +102,7 @@ function AppFrame({resource,operation,onPrepare}:{resource:ReviewAppResource;ope
     };
     window.addEventListener('message',receive);
     return()=>{live=false;window.removeEventListener('message',receive);};
-  },[resource,operation,onPrepare]);
+  },[resource,operation]);
   return <iframe ref={iframe} title="Sandboxed native staging review" sandbox="allow-scripts" referrerPolicy="no-referrer"
     srcDoc={resource.html} style={{width:'100%',minHeight:280,border:'1px solid currentColor',borderRadius:8}}/>;
 }

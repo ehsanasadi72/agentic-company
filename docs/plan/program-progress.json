@@ -468,6 +468,24 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: exact approved Task/Agent/contract/Project checkout/worktree/file binding, in-transaction guard on native proposal admission and bounded verified native patch diff/QA observation. ACP v1 stdio adapter for one ephemeral text session and explicit source consent, no IDE filesystem/terminal or review authority. Remote cancellation, full ACP prompt/progress lifecycle and real IDE interoperability remain open. No Codex acceptance evidence."
+    },
+    "E-INT-05": {
+      "status": "in_progress",
+      "branch": "feat/m6-safe-review-surfaces",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/81",
+      "commit": "16f44d50946901f9f80393d19dff1e2427f4b534",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: fixed A2UI v0.9.1 native staging review surface, exact proposal/reviewer/version-bound action context, strict first-party literal Text/Column/Button renderer, current native independent review checks and separate confirmation. General catalog, external client interoperability and acceptance remain open. No Codex acceptance evidence."
+    },
+    "A-13": {
+      "status": "in_progress",
+      "branch": "feat/m6-safe-review-surfaces",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/81",
+      "commit": "16f44d50946901f9f80393d19dff1e2427f4b534",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: optional MCP Apps 2026-01-26 reviewed static HTML UI resource with CSP and short-lived exact authenticated proposal/reviewer-bound negotiated sessions; first-party opaque sandbox iframe and allowlisted exact prepare-only bridge. Separate native confirmation, no approval/dispatch via App. Multi-replica session lifecycle, additional hosts and real interoperability/browser evidence remain open. No Codex acceptance evidence."
     }
   }
 }

@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add exact allowlisted A2UI native review and optional MCP Apps reviewer-bound session/resource with sandboxed first-party host; separate native approval and no new execution authority. All M6 implementation-bearing cards now have partial source; acceptance remains open.
+
 - M6: add exact human/Task/contract/checkout-scoped native ACP v1 stdio coding proposal bridge, bounded native diff and QA status; preserve native patch approval and no IDE filesystem/terminal or claimed remote cancellation.
 
 - M6: add release-pinned private A2A status server and explicit peer observation with dedicated distinct-audience service token verification and immutable API-only response quarantine (0127). No work admission, cancellation or claimed conformance.
