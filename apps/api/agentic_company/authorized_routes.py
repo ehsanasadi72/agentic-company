@@ -19,6 +19,12 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/memory-proposals"): "read",
+    ("POST", "/api/workspaces/{}/memory-proposals"): "edit",
+    ("POST", "/api/workspaces/{}/memory-proposals/{}/decision"): "edit",
+    ("GET", "/api/workspaces/{}/memory-studio/graph"): "read",
+    ("GET", "/api/workspaces/{}/memory-studio/{}/timeline"): "read",
+    ("GET", "/api/workspaces/{}/memory-studio/{}/diff"): "read",
     ("GET", "/api/workspaces/{}/evaluation/suites"): "read",
     ("POST", "/api/workspaces/{}/evaluation/suites"): "admin",
     ("POST", "/api/workspaces/{}/evaluation/suites/{}/review"): "review",

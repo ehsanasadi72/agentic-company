@@ -21,6 +21,7 @@ REVOKE UPDATE, DELETE ON TABLE registry_skill_packages, registry_skill_imports F
 REVOKE UPDATE, DELETE ON TABLE a2a_observations FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE interop_read_operations, interop_read_grants, interop_event_outbox, interop_event_acks FROM agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE native_eval_suites, native_eval_suite_reviews, native_eval_suite_stops, native_eval_runs, native_eval_run_reviews FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE memory_proposals, memory_proposal_decisions FROM agentic_company_api;
 GRANT UPDATE (generation, latest_version, state) ON TABLE routines TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;
 GRANT UPDATE (enabled, version) ON TABLE identity_service_grants TO agentic_company_api;

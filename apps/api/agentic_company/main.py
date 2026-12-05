@@ -291,6 +291,10 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_conversation_task_origin_routes(app, factory)
     from agentic_company.memory_records import register_memory_routes
     register_memory_routes(app, factory)
+    from agentic_company.memory_proposals import register_memory_proposal_routes
+    from agentic_company.memory_studio import register_memory_studio_routes
+    register_memory_proposal_routes(app, factory)
+    register_memory_studio_routes(app, factory)
     from agentic_company.managed_artifacts import register_managed_artifact_routes
     register_managed_artifact_routes(app, factory)
     from agentic_company.knowledge_sources import register_knowledge_source_routes
