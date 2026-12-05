@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add explicitly selected Agent Skills named-directory ZIP quarantine, bounded strict frontmatter parsing, raw archive and local manifest pins, reviewed advisory-body mapping, and deterministic standard export (0136). No scripts or metadata grants, automatic activation, or new acceptance.
+
 - M4: add opt-in independently reviewed automatic schedule profile and bounded PostgreSQL API control-plane scheduler; one due slot commits one exact native occurrence and reservation atomically. No missed-slot catch-up, tool expansion or event-driven automatic dispatch. Show actual native settlement and owner-only recorded response digest; no verified delivery claim.
 
 - M4: add explicit reviewed owner-confirmed native routine Run admission with exact full-capacity and active Skill pins, immutable occurrence link, overlap/aggregate limits, current routine-state claim and pre-send fences, and occurrence UI (0135). Legacy review-only definitions do not activate automatically.

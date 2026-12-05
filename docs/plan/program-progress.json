@@ -350,7 +350,7 @@
       "commit": "4067d3c68a30b3e61f459eaeff1baa9f1a881c2d",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: bounded native package archive, durable API-only immutable quarantine and import receipts (0126), exact archive/manifest/native pins, independent OIDC reviewer, pending native advisory Skill import and explicit exact revision export. Native archive format only; upstream Agent Skills frontmatter compatibility, operator retention, broader assets and UI remain open. No Codex acceptance evidence."
+      "notes": "Partial source: bounded native package archive, durable API-only immutable quarantine and import receipts (0126), exact archive/manifest/native pins, independent OIDC reviewer, pending native advisory Skill import and explicit exact revision export. Also adds an explicit conservative Agent Skills ZIP/frontmatter profile (0136), original byte provenance, exact pending advisory body mapping and deterministic standard export. Broader upstream compatibility, operator retention, asset integration and UI remain open. No Codex acceptance evidence."
     },
     "E-REG-03": {
       "status": "in_progress",
