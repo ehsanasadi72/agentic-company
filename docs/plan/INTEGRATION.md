@@ -281,3 +281,7 @@ At develop `a3900d8e2527c44f30f1865506d428cdb9b8ba95`, the GitHub connector retu
 - [PR #67](https://github.com/ehsanasadi72/agentic-company/pull/67) — E-GIT-02 offline Git object bridge and explicit native import. Base `075d086`, source `2842e227b59bfa790311062354f37af4c0c29840`; Codex acceptance pending.
 
 - [PR #68](https://github.com/ehsanasadi72/agentic-company/pull/68) — TOOL-02 scoped offline Workbench job, separately signed receipt, bounded artifacts and Run inspection UI. Base `76c3e71`, source `8b8f71c6ca364443871545049fa6cfad7e601e44`; Codex acceptance pending. All 104 implementation-bearing M0–M5 cards have a source checkpoint; this does not certify their completion.
+
+## Offline reconciliation and branch audit — 2026-12-05
+
+See [the exact reconciliation](OFFLINE_RECONCILIATION_20261205.md). At PR #69 head, all 47 extra remote branches had zero ahead commits; no further source merge was needed. Physical deletion is pending supported ref deletion. The historical offline M2 integration tree matches the recovered develop tree; the four M6 offline paths are preserved without overwriting newer code or ledgers. The main WIP stash is not applied. Main is unchanged; no test, build, deployment or new acceptance is claimed.
