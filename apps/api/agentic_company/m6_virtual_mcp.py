@@ -10,6 +10,7 @@ import os
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agentic_company.m6_service_mcp import ReadExposure, _grant, _pairs, receive_catalog
@@ -89,7 +90,7 @@ def register_virtual_mcp_routes(app: FastAPI, security):
 
     @app.post(SERVICE_VIRTUAL_MCP)
     async def receive(workspace_id: UUID, server_name: str, request: Request):
-        security.rate_limit(request.state.service_principal.id, "virtual-mcp", 60)
+        await run_in_threadpool(security.rate_limit, request.state.service_principal.id, "virtual-mcp", 60)
         def loader(session, sec, req, wid):
             return _catalog(session, sec, req, wid, server_name)
         return await receive_catalog(request, security, str(workspace_id), loader,

@@ -378,6 +378,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: preserve stateless pinned JSON discovery/read and add explicit one-use session lifecycle, isolated memory-only session ID, same-session catalog verification, no automatic retry/fallback, native target revalidation before/after. SSE, pagination, downstream credential issuance and real conformance remain open. No Codex acceptance evidence."
+    },
+    "E-MCP-03": {
+      "status": "in_progress",
+      "branch": "feat/m6-virtual-mcp-grant-gateway",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/75",
+      "commit": "66302f16e5b59e6e00994900302213582b01e01e",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: opt-in native-read virtual gateway aggregates exact current service grants, bounds/namespaces catalogs, rate-limits and revalidates scope. Remote aggregation, downstream credential policy and conformance remain open. No Codex acceptance evidence."
     }
   }
 }
