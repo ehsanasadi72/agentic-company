@@ -17398,9 +17398,105 @@
               "sha256:bdf7f875c4c85f4e8b67cdc8dde75c5a82ad4dc5137f363167248babaa6d61ec"
             ]
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-packaged-model-worker-effective-acl-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "2deaf4d36d52b7d0078b8a98737c00302773f88f",
+          "source_tree": "bf0d944bc4411b8cfb54f54ea8cd14a87751fc62",
+          "tested_commit": "2deaf4d36d52b7d0078b8a98737c00302773f88f",
+          "tested_tree": "bf0d944bc4411b8cfb54f54ea8cd14a87751fc62",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/2deaf4d36d52b7d0078b8a98737c00302773f88f"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-isolated-integration-20261206",
+            "roles": [
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "Effective packaged model-worker write ACL: public.mission_approvals",
+            "Effective packaged model-worker write ACL: public.model_connections",
+            "Effective packaged model-worker write ACL: public.model_profiles",
+            "Effective packaged model-worker write ACL: public.agent_model_bindings",
+            "Effective packaged model-worker write ACL: public.tool_grants"
+          ],
+          "checks": [
+            {
+              "id": "Effective packaged model-worker write ACL: public.mission_approvals",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/db_role_policy.py",
+                "scripts/db_role_grants.sql",
+                "compose.db-roles-local.yml"
+              ]
+            },
+            {
+              "id": "Effective packaged model-worker write ACL: public.model_connections",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/db_role_policy.py",
+                "scripts/db_role_grants.sql",
+                "compose.db-roles-local.yml"
+              ]
+            },
+            {
+              "id": "Effective packaged model-worker write ACL: public.model_profiles",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/db_role_policy.py",
+                "scripts/db_role_grants.sql",
+                "compose.db-roles-local.yml"
+              ]
+            },
+            {
+              "id": "Effective packaged model-worker write ACL: public.agent_model_bindings",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/db_role_policy.py",
+                "scripts/db_role_grants.sql",
+                "compose.db-roles-local.yml"
+              ]
+            },
+            {
+              "id": "Effective packaged model-worker write ACL: public.tool_grants",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/db_role_policy.py",
+                "scripts/db_role_grants.sql",
+                "compose.db-roles-local.yml"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Execute PostgreSQL effective table and column privilege queries from the packaged chat-model-worker connection for INSERT, UPDATE, DELETE and TRUNCATE and verify exact allowed UPDATE columns.",
+          "artifact": "docs/acceptance/m9-integration-evidence.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-m9-disposable-role-stack",
+            "configuration_sha256": "7bf8045b124c92330806da96d69b4e2e1864a562e3653dee9f033eca36ab107c",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: Selected restricted role matrix passed 28 cases on an isolated local database. The required CI matrix remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The complete suite passed locally on thirteen roles with 27 checks and zero skips. The hosted workflow published its receipt from the same Git tree. Seven focused harness and migration guard cases passed. The packaged role-enabled deployment passed smoke and verified all thirteen runtime database identities. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: Selected restricted role matrix passed 28 cases on an isolated local database. The required CI matrix remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The complete suite passed locally on thirteen roles with 27 checks and zero skips. The hosted workflow published its receipt from the same Git tree. Seven focused harness and migration guard cases passed. The packaged role-enabled deployment passed smoke and verified all thirteen runtime database identities. See docs/acceptance/m9-integration-evidence.md.\nReviewed protected approvals, configuration and grant ACLs against the running packaged model-worker identity. All five catalog cases passed."
     },
     "QA-03": {
       "status": "not_started",

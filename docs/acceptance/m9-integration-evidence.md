@@ -24,6 +24,7 @@
 | Reviewed execution and deployment regressions | `0a65e6ab712a35eaa63466e6a119715d8df280e7` | 148 tests and 59 subtests passed across private admission, model dispatch, Assistant follow-up, Run projection, Local migration handling and browser harness guards. |
 | Packaged Local and restricted roles | `2deaf4d36d52b7d0078b8a98737c00302773f88f` | Both isolated stacks passed HTTP smoke. The Local synthetic Workspace survived API and planner restart, and all 12 worker kinds reported fresh observations. All 13 role-separated process containers reported their expected PostgreSQL identity. |
 | Restricted role CI | `2deaf4d36d52b7d0078b8a98737c00302773f88f` | 27 real PostgreSQL cases passed with zero skips locally, and seven focused harness and migration cases passed. The hosted role job used merge checkout `927acf690f348503b1ce8a14cdc21e0a3f4159d1` with the identical tree `bf0d944bc4411b8cfb54f54ea8cd14a87751fc62`. [Hosted role receipt](https://github.com/ehsanasadi72/agentic-company/actions/runs/47576332228/artifacts/15956710493) |
+| Effective protected-write privileges | `2deaf4d36d52b7d0078b8a98737c00302773f88f` | Five catalog cases passed under the packaged model-worker login. Table-level INSERT, UPDATE, DELETE and TRUNCATE and column-level INSERT were denied on approvals, model configuration and tool grants. The only permitted column-level updates were the declared worker locks and tool-call counter. |
 | Current Web and browser | `2deaf4d36d52b7d0078b8a98737c00302773f88f` | 139 Web tests and production build passed. Recovery fixture passed 130 browser checks in five widths and both themes with Playwright 1.62 and Chromium 151. The separate real disposable Local API and deterministic-worker journey passed 14 checks with Playwright 1.55 and Chromium 140. |
 | Complete hosted integration checks | `927acf690f348503b1ce8a14cdc21e0a3f4159d1` | Same tree as `2deaf4d`. API: 1,059 passed and 177 skipped. Scripts: 293 passed, 1 skipped and 98 subtests passed. The Docker-dependent script also passed in the clean-install job. Web tests/build, role job, clean Local installation and both browser fixtures passed. [GitHub CI](https://github.com/ehsanasadi72/agentic-company/actions/runs/47576332228) |
 
@@ -63,7 +64,10 @@ Full logs, JUnit XML, screenshots and synthetic database dumps stay in the local
 | Persisted Local journey report, `2deaf4d` | `ddf3d8b16351fa617d7834b75bb810bbe1713f5405e271f78a4f6802f3f8961e` |
 | Local role suite report, `2deaf4d` | `67b61b9bf7fb8e95960481d621fe9bb8d84003ce08003efc1cfaf8af302efbee` |
 | Local role identity and service smoke, `2deaf4d` | `9f9c2559dd71aa71aee90447f1c2fca5a2ce4d044a41588b3c28c95ae14125eb` |
+| Packaged model-worker effective ACL, `2deaf4d` | `e20c4ea373a9bc175d5be16e782bed91c5a071711e340db5ea4b066e9931a8c6` |
 | Local packaged restart, `2deaf4d` | `98c14b56c3871e9849e17860f688bc52ac924385b2150e1bad11b36fc1ea8ed8` |
+
+The ACL probe used PostgreSQL's `has_table_privilege`, `has_any_column_privilege` and `has_column_privilege` from the process connection. It covered `mission_approvals`, `model_connections`, `model_profiles`, `agent_model_bindings` and `tool_grants` without modifying records or grants.
 
 The local captures remain in the acceptance directory. GitHub also retained the [recovery fixture](https://github.com/ehsanasadi72/agentic-company/actions/runs/47576332228/artifacts/15956302115) and [persisted Local journey](https://github.com/ehsanasadi72/agentic-company/actions/runs/47576332228/artifacts/15956685542) from the same-tree checkout. Same-fixture human assessment remains open.
 
