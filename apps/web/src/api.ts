@@ -1255,9 +1255,10 @@ export const api = {
   proposeSkillImprovement: (wid: string, body: {
     request_id: string; mission_id: string; task_id: string; feedback_version: number; slug: string; shared_summary: string;
   }) => request<{id: string}>(`/workspaces/${wid}/skill-improvements`, {method: 'POST', body: JSON.stringify(body)}),
-  evaluateSkillImprovement: (wid: string, id: string, evaluator_id: string, candidate_sha256: string) =>
+  skillEvaluationSuites: (wid:string) => request<{items:SkillEvaluationSuite[]}>(`/workspaces/${encodeURIComponent(wid)}/skill-evaluation-suites`),
+  evaluateSkillImprovement: (wid: string, id: string, evaluator_id: string, candidate_sha256: string, suite?:SkillEvaluationSuite) =>
     request<{baseline_turn_id: string; candidate_turn_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/evaluate`, {
-      method: 'POST', body: JSON.stringify({evaluator_id, candidate_sha256}),
+      method: 'POST', body: JSON.stringify({evaluator_id, candidate_sha256,...(suite?{suite_id:suite.suite_id,suite_sha256:suite.sha256}:{})}),
     }),
   applySkillImprovement: (wid: string, id: string, review_sha256: string) =>
     request<{revision_id: string}>(`/workspaces/${wid}/skill-improvements/${id}/apply`, {
@@ -1688,8 +1689,10 @@ export type ProcessEvaluation = {
   checks:{due_at:string;recorded_at:string;passed_tasks:number;failed_tasks:number;
     outcome:'review_needed'|'insufficient_evidence'|'no_recurrence_observed'|'sample_limit_reached'|'scope_changed'}[];
 };
+export type SkillEvaluationSuite = {suite_id:'visual-intake-v1'|'writing-research-v1';sha256:string;
+  cases:{id:string;scenario:string;expected:string;required:boolean}[];choices:string[]};
 export type SkillComparisonResult = {
-  turn: ConversationTurn; outcomes: {clear_image: string; unclear_target: string} | null; score: number | null;
+  turn: ConversationTurn; outcomes: Record<string,string> | null; score: number | null; checks?:Record<string,boolean>|null;
 };
 export type SkillImprovement = {
   id: string; slug: string; state: 'source_changed' | 'skill_changed' | 'no_proposal' | 'awaiting_proposal'
@@ -1699,7 +1702,7 @@ export type SkillImprovement = {
   proposal_turn?: ConversationTurn; proposer_id?: string; review_sha256?: string | null;
   before?: string; after?: string; reason?: string; candidate_sha256?: string;
   evaluation?: {baseline: SkillComparisonResult; candidate: SkillComparisonResult; comparable: boolean; improved: boolean;
-    scenarios: {clear_image: string; unclear_target: string}};
+    scenarios: Record<string,string>; policy?:string;suite_sha256?:string;case_count?:number;expected?:Record<string,string>};
 };
 export type PlanQuestions = {plan_sha256: string|null; questions: {index: number; question: string; revisions: {answer: string; version: number}[]}[]};
 export type PlanRevision = {number:number;state:string;source_plan_sha256:string;result_plan_sha256:string|null;source:NonNullable<Mission['proposal']>;answers:{index:number;question:string;answer:string;answer_version:number}[];result:Mission['proposal']};

@@ -279,6 +279,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/organization/teams"): "read",
     ("GET", "/api/workspaces/{}/organization/templates"): "read",
     ("GET", "/api/workspaces/{}/reviews"): "read",
+    ("GET", "/api/workspaces/{}/skill-evaluation-suites"): "admin",
     ("GET", "/api/workspaces/{}/skill-improvements"): "admin",
     ("GET", "/api/workspaces/{}/skill-improvements/{}"): "admin",
     ("POST", "/api/workspaces/{}/skill-improvements"): "admin",
