@@ -327,7 +327,7 @@ def test_local_role_up_provisions_before_starting_applications(tmp_path, monkeyp
     steps = [
         ("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + "a" * 40),
         ("up", "-d", "--wait", "db"),
-        ("ps", "--status", "running", "--services"),
+        ("ps", "--all", "--status", "running", "--status", "restarting", "--status", "paused", "--services"),
     ]
     alembic = ("run", "--rm", "--no-deps", "-T", "db-role-ops", "alembic")
     if running == "db":

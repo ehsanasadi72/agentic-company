@@ -84,7 +84,9 @@ export default function WorkspaceCommandMenu({workspaceId, projects, archived, o
     return <dialog ref={dialog} className="workspace-command-dialog" id="workspace-command-dialog"
         aria-labelledby="workspace-command-title"
         onCancel={event => {event.preventDefault(); onOpenChange(false);}}
-        onClose={() => {onOpenChange(false); window.requestAnimationFrame(() => triggerRef.current?.focus());}}>
+        onClose={() => window.requestAnimationFrame(() => {
+            if (!dialog.current?.open) triggerRef.current?.focus();
+        })}>
         <div className="workspace-command-content">
             <header>
                 <p className="eyebrow">WORKSPACE COMMAND</p>

@@ -225,8 +225,9 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
             finish_model_call(session, run, 1)
         elif calls or proved_unsent_call:
             return None
-    if run.stop_requested and run.stop_reason == "RUN_CANCELLED":
-        blocked_reason, terminal_state = "RUN_CANCELLED", "cancelled"
+    if run.stop_requested and run.stop_reason in {"RUN_PAUSED", "RUN_CANCELLED"}:
+        blocked_reason = run.stop_reason
+        terminal_state = "paused" if blocked_reason == "RUN_PAUSED" else "cancelled"
     changed = session.execute(update(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id,
         ModelRunRow.state == "dispatching", ModelRunRow.version == run.version)

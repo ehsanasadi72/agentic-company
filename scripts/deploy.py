@@ -359,8 +359,9 @@ class Deployment:
             self.compose("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + local_build_revision(self.root))
             if self.local_role_source is not None:
                 self.compose("up", "-d", "--wait", "db")
-                running = self.compose("ps", "--status", "running", "--services", capture=True).stdout.split()
-                if any(name != "db" for name in running):
+                active = self.compose("ps", "--all", "--status", "running", "--status", "restarting", "--status", "paused",
+                                      "--services", capture=True).stdout.split()
+                if any(name != "db" for name in active):
                     current = self.compose("run", "--rm", "--no-deps", "-T", "db-role-ops",
                                            "python", "-m", "agentic_company.deploy_check", "schema", check=False)
                     if current.returncode != 0:

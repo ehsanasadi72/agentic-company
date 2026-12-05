@@ -235,8 +235,8 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
         ConversationTurnRow.state == "queued").with_for_update())
     if turn is None:
         return None
-    if run.stop_requested and run.stop_reason == "RUN_CANCELLED":
-        reason = "RUN_CANCELLED"
+    if run.stop_requested and run.stop_reason in {"RUN_PAUSED", "RUN_CANCELLED"}:
+        reason = run.stop_reason
     calls = call_rows(session, run)
     if not calls:
         if continuation_proved_unsent:

@@ -11,6 +11,7 @@ from agentic_company.chat_run_preparation import prepare_linked_chat_run
 from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow, ModelRunRow, make_session_factory
 from agentic_company.main import create_app
 from agentic_company.model_capacity import latest_capacity
+from agentic_company.model_runs import ModelRunError
 from agentic_company.oidc import SecuritySettings
 from agentic_company.native_decisions import NATIVE_DECISION_SYSTEM_PROMPT
 from agentic_company.provider_egress import ProviderEgressError
@@ -138,6 +139,34 @@ def test_owner_can_cancel_after_claim_before_send(tmp_path, master_key, monkeypa
             assert budget.spent_microusd == budget.reserved_microusd == 0
     finally:
         event.remove(factory, "after_commit", cancel)
+        engine.dispose()
+        client.__exit__(None, None, None)
+
+
+def test_pause_committed_before_presend_settlement_is_preserved(tmp_path, master_key, monkeypatch):
+    client, engine, factory, wid, _, turns, turn, run_id = configured_run(tmp_path, master_key)
+    settle = chat_dispatch.mark_model_pre_send_failure
+
+    def reject_context(*args, **kwargs):
+        raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
+
+    def settle_after_pause(session, *args, **kwargs):
+        assert kwargs["blocked_reason"] == "NATIVE_DECISION_CONTEXT_TOO_LARGE"
+        assert client.post(f'{turns}/{turn["id"]}/run/pause').status_code == 200
+        return settle(session, *args, **kwargs)
+
+    monkeypatch.setattr(chat_dispatch, "start_model_call", reject_context)
+    monkeypatch.setattr(chat_dispatch, "mark_model_pre_send_failure", settle_after_pause)
+    try:
+        outcome = dispatch_reserved_chat_run(factory, SecuritySettings(), wid, run_id,
+            send=lambda *_args, **_kwargs: pytest.fail("A failed pre-send check must not call transport"))
+        assert (outcome.state, outcome.reason) == ("blocked", "RUN_PAUSED")
+        with factory() as session:
+            assert session.get(ModelRunRow, run_id).state == "paused"
+            assert session.get(ConversationTurnRow, turn["id"]).blocked_reason == "RUN_PAUSED"
+            assert session.get(ModelRunCallRow, (run_id, 1)) is None
+            assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
+    finally:
         engine.dispose()
         client.__exit__(None, None, None)
 
