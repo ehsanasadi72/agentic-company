@@ -44,6 +44,7 @@ def register_protocol_studio_routes(app, factory):
             ("MCP client", PROTOCOL, "bounded_json_read", "explicit_endpoint_and_read_grant"),
             ("MCP server", PROTOCOL, "exact_native_service_read", "service_audience_required"),
             ("Virtual MCP", PROTOCOL, "filtered_native_read", "operator_binding_and_service_grant"),
+            ("MCP staged proposal", PROTOCOL, "proposal_only", "current_human_project_authority"),
             ("AG-UI", "STATE_SNAPSHOT", "read_only_sse_observer", "current_private_run_access"),
             ("CloudEvents", "1.0", "signed_structured_ingress", "operator_source_binding"),
             ("OpenAPI", "3.1.0 / 3.1.1", "static_get_preview", "exact_public_read_url"),

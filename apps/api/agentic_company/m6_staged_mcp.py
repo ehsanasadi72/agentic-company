@@ -5,6 +5,7 @@ outcome reconciliation stay with the native ExternalOperation owner.
 """
 from __future__ import annotations
 
+import json
 from typing import Literal
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from fastapi import HTTPException, Request, Response
 from pydantic import ValidationError
 
 from agentic_company.conversations import principal
+from agentic_company.db import ProjectRow, WorkspaceRow
 from agentic_company.external_operations import Propose, OperationError, actor_version, propose_operation
 from agentic_company.m6_service_mcp import RpcError, _params, _bounded_info, _error, _result, receive_rpc
 from agentic_company.mcp_registry import PROTOCOL
@@ -39,6 +41,11 @@ def _authorized(request, factory, wid, pid):
     if who is None or who.id != principal(request) or not allowed(security.role(wid, who), request.method, ROUTE):
         raise HTTPException(403, "Current proposal authority required")
     with factory() as session:
+        workspace = session.get(WorkspaceRow, wid, populate_existing=True)
+        project = session.get(ProjectRow, pid, populate_existing=True)
+        if (not workspace or workspace.archived_at is not None or not project
+                or project.workspace_id != wid or project.status != 'active'):
+            raise HTTPException(404, 'Project unavailable')
         try:
             actor_version(session, wid, pid, who.id, "edit", secured=True)
         except OperationError:
@@ -86,7 +93,6 @@ def _dispatch(factory, request, wid, pid, request_id, method, params):
             output = {"operation_id": receipt["id"], "version": receipt["version"],
                       "proposal_sha256": receipt["proposal_sha256"], "state": receipt["state"],
                       "approved_or_dispatched_by_this_call": False}
-            import json
             result = {"content": [{"type": "text", "text": json.dumps(output, separators=(",", ":"))}],
                       "isError": False}
         else:

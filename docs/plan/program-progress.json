@@ -432,6 +432,15 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Written assessment and conditional deferral recorded: no authorized commerce/payment use case; merchant/credential/payment roles, transaction authority, legal/security scope and non-monetary sandbox proof requirements documented. No payment or proof performed. No Codex acceptance evidence."
+    },
+    "E-MCP-04": {
+      "status": "in_progress",
+      "branch": "feat/m6-reviewed-mcp-proposal",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/78",
+      "commit": "115f80e28390f31668c5e5404eb8009f240731bb",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: human-OIDC and current Project-authorized proposal-only MCP bridge to exact native staged draft-label effect; shared native proposal admission and idempotency, independent approval/dispatch/reconciliation unchanged. Actual effect-specific external MCP write experiment and conformance remain open. No Codex acceptance evidence."
     }
   }
 }
