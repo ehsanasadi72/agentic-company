@@ -1,5 +1,7 @@
 # Changelog
 
+- M7: introduce immutable reviewed native evaluation suites and candidate receipts (0129), exact dependency impact, isolated structural/synthetic policy comparison, deterministic shadow cohort and stop, independent native merge/release gate and candidate evaluation UI. No external evidence or activation claimed.
+
 - M6: persist reviewed OpenAPI static GET imports and native read-grant provenance; append exact native CloudEvents outbox in occurrence transaction with configured pull consumer and digest-bound operator acknowledgment (0128); extend reviewed release registry to Routine revisions.
 
 - M6: add exact allowlisted A2UI native review and optional MCP Apps reviewer-bound session/resource with sandboxed first-party host; separate native approval and no new execution authority. All M6 implementation-bearing cards now have partial source; acceptance remains open.

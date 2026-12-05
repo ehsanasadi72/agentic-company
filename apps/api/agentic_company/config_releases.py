@@ -110,7 +110,10 @@ def _release(session, wid, rid, security=None):
         or value["change_id"] != row.change_id or value["tree"] != read_tree(session, wid, commit.id)):
         raise HTTPException(409, "Release integrity failed")
     if security is not None:
-        review = _review(session, security, get_change(session, wid, row.change_id), commit)
+        change = get_change(session, wid, row.change_id)
+        review = _review(session, security, change, commit)
+        from agentic_company.m7_evaluation_pipeline import require_evaluation_ready
+        require_evaluation_ready(session, security, change)
         if value["reviewer"] != review.reviewer or value["review_authority"] != review.authority:
             raise HTTPException(409, "Release review changed")
     return row, value
@@ -255,7 +258,10 @@ def register_release_routes(app: FastAPI, factory):
             commit = get_commit(session, wid, payload.commit_id)
             if not main.protected or main.head_commit_id != commit.id or commit.commit_sha256 != payload.expected_commit_sha256:
                 raise HTTPException(409, "Release requires exact current protected head")
-            review = _review(session, request.app.state.security, get_change(session, wid, payload.change_id), commit)
+            change = get_change(session, wid, payload.change_id)
+            review = _review(session, request.app.state.security, change, commit)
+            from agentic_company.m7_evaluation_pipeline import require_evaluation_ready
+            require_evaluation_ready(session, request.app.state.security, change)
             if session.scalar(select(WorkspaceConfigReleaseRow.id).where(
                 WorkspaceConfigReleaseRow.workspace_id == wid, WorkspaceConfigReleaseRow.tag == payload.tag)):
                 raise HTTPException(409, "Release tag already exists")

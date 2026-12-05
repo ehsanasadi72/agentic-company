@@ -19,6 +19,14 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/evaluation/suites"): "read",
+    ("POST", "/api/workspaces/{}/evaluation/suites"): "admin",
+    ("POST", "/api/workspaces/{}/evaluation/suites/{}/review"): "review",
+    ("POST", "/api/workspaces/{}/evaluation/suites/{}/stop"): "review",
+    ("POST", "/api/workspaces/{}/evaluation/runs"): "edit",
+    ("GET", "/api/workspaces/{}/evaluation/runs"): "read",
+    ("GET", "/api/workspaces/{}/evaluation/changes/{}"): "read",
+    ("POST", "/api/workspaces/{}/evaluation/runs/{}/review"): "review",
     ("POST", "/api/workspaces/{}/interop/openapi/operations"): "admin",
     ("GET", "/api/workspaces/{}/interop/openapi/operations"): "admin",
     ("GET", "/api/workspaces/{}/interop/cloudevents/outbox"): "admin",
