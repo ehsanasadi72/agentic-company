@@ -1,5 +1,7 @@
 # Changelog
 
+- M6: add admin Protocol Studio source/configuration inventory, catalog change counts and non-executing exact MCP read preview; record conditional optional discovery/workload identity and commerce decisions without enabling new authority.
+
 - M6: add bounded owner-scoped AG-UI state snapshot SSE with live authorization and Run-bound reconnect; add signed structured CloudEvents ingress mapping and restricted OpenAPI exact GET import preview; no execution authority or claimed conformance.
 
 - M6: add a private opt-in virtual MCP native-read gateway with bounded namespaced catalogs, live exact grant filtering, shared strict JSON framing and persistent rate limits; remote aggregation remains open.
