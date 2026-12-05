@@ -79,6 +79,10 @@ def test_recovery_receipt_keeps_only_the_synthetic_result_and_checks_source(monk
         "quiesced_backup_seconds": 1, "empty_restore_seconds": 2, "restored_startup_and_smoke_seconds": 3,
         "private_path": "private-fixture",
     }))
+    (tmp_path / "restored-fingerprints.json").write_text(json.dumps(dict.fromkeys(
+        ("workspace_rows_sha256", "workspace_artifact_sha256", "recovered_edit_sha256", "applied_edit_sha256"),
+        "d" * 64,
+    )))
     monkeypatch.setattr(rehearsal, "validate_backup", lambda _: {
         "runtime_revision": revision, "tooling_revision": revision,
         "database_revision": "fixture-schema", "api_image_id": image["image_id"],

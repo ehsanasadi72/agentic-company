@@ -86,4 +86,4 @@ python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated
   --report .local/private-server-recovery.json
 ```
 
-The receipt records exact source and image identities, backup hashes, recovery timing and bounded capacity measurements. Test secrets and backups remain in the private rehearsal directory. Live identity, TLS and model checks require their configured targets.
+The receipt records exact source and image identities, backup and restored artifact hashes, recovery timing and bounded capacity measurements. Test secrets and backups remain in the private rehearsal directory. Live identity, TLS and model checks require their configured targets.

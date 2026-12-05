@@ -496,6 +496,13 @@ def acceptance(source, target, directory, *, prebuilt=False, capacity=False):
                "empty_restore_seconds": round(restore_seconds, 2),
                "restored_startup_and_smoke_seconds": round(startup_seconds, 2)}
     write_private(directory / "recovery-timings.json", json.dumps(timings, indent=2) + "\n")
+    fingerprints = {
+        "workspace_rows_sha256": hashlib.sha256(expected.encode()).hexdigest(),
+        "workspace_artifact_sha256": hashlib.sha256(bytes(range(256)) * 4096).hexdigest(),
+        "recovered_edit_sha256": hashlib.sha256(execution_after.encode()).hexdigest(),
+        "applied_edit_sha256": hashlib.sha256(applied_after.encode()).hexdigest(),
+    }
+    write_private(directory / "restored-fingerprints.json", json.dumps(fingerprints, indent=2) + "\n")
     print("Standalone server, synthetic ACL, bounded executor edit, interrupted readback and PostgreSQL/workspace DR: PASS")
     print("Real IdP/TLS/model UAT and destination server acceptance: NOT RUN")
 
@@ -522,10 +529,14 @@ def recovery_receipt(directory, revision, *, capacity):
     if images["source"] != images["restored"] or snapshot["api_image_id"] != images["source"]["api"]:
         raise ValueError("Source, backup and restored image identities differ")
     timings = json.loads((directory / "recovery-timings.json").read_text())
+    fingerprints = json.loads((directory / "restored-fingerprints.json").read_text())
     report = {
         "status": "PASS",
         "schema_revision": snapshot["database_revision"],
         "backup_sha256": snapshot["files"],
+        "restored_fingerprints": {key: fingerprints[key] for key in
+                                  ("workspace_rows_sha256", "workspace_artifact_sha256",
+                                   "recovered_edit_sha256", "applied_edit_sha256")},
         "images": images,
         "timings_seconds": {key: timings[key] for key in
                             ("quiesced_backup_seconds", "empty_restore_seconds", "restored_startup_and_smoke_seconds")},

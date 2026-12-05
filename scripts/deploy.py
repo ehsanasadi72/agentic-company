@@ -341,6 +341,12 @@ class Deployment:
 
     def migrate(self):
         self.compose("up", "-d", "--wait", "db")
+        if any(name != "db" for name in self.services_with_status("running", "restarting", "paused")):
+            current = self.compose("run", "--rm", "--no-deps", "-T", "migrate",
+                                   "python", "-m", "agentic_company.deploy_check", "schema", check=False)
+            if current.returncode != 0:
+                raise ValueError("Stop application services before applying a pending server migration")
+            return
         self.compose("run", "--rm", "--no-deps", "-T", "migrate")
 
     def api_revision(self) -> tuple[str, str | None]:

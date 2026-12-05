@@ -468,7 +468,7 @@ def fake_deployment(configured, monkeypatch):
     workspace = root / "fixture-workspace"
     workspace.mkdir()
     (workspace / "evidence.txt").write_text("exact fixture bytes\n")
-    state = {"running": "db\napi\nworker\nweb\n", "tables": "0", "fail_dump": False}
+    state = {"running": "db\napi\nworker\nweb\n", "tables": "0", "fail_dump": False, "schema_ready": True}
     monkeypatch.setattr(instance, "api_revision", lambda: ("a" * 40, "sha256:fixture"))
     monkeypatch.setattr(instance, "writers", lambda: ["api", "worker", "web"])
     def compose(*args, **kwargs):
@@ -484,7 +484,7 @@ def fake_deployment(configured, monkeypatch):
             create_archive(workspace, kwargs["stdout"])
         elif "psql" in args:
             output = state["tables"] if "count(*)" in args[-1] else "phase5_identity"
-        return SimpleNamespace(stdout=output)
+        return SimpleNamespace(stdout=output, returncode=int(args[-1] == "schema" and not state["schema_ready"]))
     monkeypatch.setattr(instance, "compose", compose)
     return instance, root, state, calls
 
@@ -867,6 +867,20 @@ def test_standalone_migration_refuses_running_writers(fake_deployment, monkeypat
     state['running'] = 'db\n'
     instance.standalone_migrate()
     assert calls[-1][-1] == 'migrate'
+
+
+def test_server_up_blocks_pending_migration_when_api_is_absent_and_worker_is_restarting(fake_deployment, monkeypatch):
+    instance, _, state, calls = fake_deployment
+    monkeypatch.setattr(instance, "doctor", lambda: None)
+    monkeypatch.setattr(instance, "api_revision", lambda: (instance.values["AGENTIC_COMPANY_RELEASE"], None))
+    monkeypatch.setattr(instance, "runtime_services", lambda: ["db", "api", "worker", "web"])
+    state.update(running="db\n", restarting="worker\n", schema_ready=False)
+    with pytest.raises(ValueError, match="pending server migration"):
+        instance.up()
+    assert not any(call[-1] == "migrate" for call in calls)
+    state["schema_ready"] = True
+    instance.up()
+    assert calls[-1] == ("up", "-d", "--no-build", "--wait", "db", "api", "worker", "web")
 
 
 @pytest.mark.parametrize('status,returncode', [('PRECHECKS_PASS',0),('BLOCKED',2)])
