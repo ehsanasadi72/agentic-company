@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ActionButton, ActionForm } from './Access';
 import { api, type ExternalOperation, type StoreSite } from './api';
+import OperationReviewSurface from './OperationReviewSurface';
 
 const labels = {
     proposed: 'Awaiting review', queued: 'Approved and queued', dispatching: 'Executing',
@@ -109,6 +110,8 @@ export default function ProjectExternalOperations({ workspaceId, projectId, arch
                 <p>Applied revision {operation.applied_revision} · Observed revision {operation.observed_revision}</p>
                 <code>{operation.receipt_sha256}</code>
             </details>}
+            {!archived && operation.state === 'proposed' && <OperationReviewSurface workspaceId={workspaceId}
+                projectId={projectId} operation={operation} busy={busy} onApprove={()=>decide(operation,'approve')}/>}
             {!archived && operation.state === 'proposed' && <ActionButton permission="review" type="button"
                 disabled={busy} onClick={() => decide(operation, 'approve')}>Approve this Staging change</ActionButton>}
             {!archived && operation.state === 'unknown' && !operation.next_check_at && operation.reconcile_attempts < 4 &&

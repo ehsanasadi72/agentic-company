@@ -19,6 +19,12 @@ ROLES = {
 }
 
 WORKSPACE_ROUTE_POLICY = {
+    ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}/a2ui"): "review",
+    ("POST", "/api/workspaces/{}/projects/{}/external-operations/{}/a2ui/action"): "review",
+    ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}/review-app-resource"): "review",
+    ("GET", "/api/workspaces/{}/projects/{}/external-operations/{}/mcp-apps"): "review",
+    ("POST", "/api/workspaces/{}/projects/{}/external-operations/{}/mcp-apps"): "review",
+    ("DELETE", "/api/workspaces/{}/projects/{}/external-operations/{}/mcp-apps"): "review",
     ("GET", "/api/workspaces/{}/interop/acp/bindings/{}"): "edit",
     ("POST", "/api/workspaces/{}/interop/acp/bindings/{}/proposal"): "edit",
     ("GET", "/api/workspaces/{}/interop/a2a/peers"): "admin",
