@@ -329,6 +329,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_resource_history_routes(app, factory)
     register_config_repository_routes(app, factory)
     register_config_change_routes(app, factory)
+    from agentic_company.m7_evaluation_pipeline import register_native_evaluation_routes
+    register_native_evaluation_routes(app, factory)
     register_release_routes(app, factory)
     from agentic_company.m6_native_registry import register_native_registry_routes
     register_native_registry_routes(app, factory)

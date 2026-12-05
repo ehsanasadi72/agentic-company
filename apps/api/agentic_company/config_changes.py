@@ -253,6 +253,10 @@ def register_config_change_routes(app: FastAPI, factory: sessionmaker):
                     or security.enabled and review.reviewer in (row.created_by, get_commit(session, wid, row.source_head).author)):
                 raise HTTPException(409, "Current independent review is unavailable")
             target = branch_or_404(session, wid, row.target_name)
+            from agentic_company.m7_evaluation_pipeline import require_evaluation_ready
+            # An evaluated candidate stays bound even if the global policy is
+            # optional. Protected targets may require evaluation for all changes.
+            require_evaluation_ready(session, security, row)
             parents = [row.target_head, row.source_head] if row.target_head else [row.source_head]
             commit = create_commit(session, wid, actor, "Merge reviewed configuration " + row.id, candidate, parents)
             move_head(session, target, commit.id, row.target_generation, row.target_head)
