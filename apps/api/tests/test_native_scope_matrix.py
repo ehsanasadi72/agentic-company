@@ -36,7 +36,11 @@ def test_workspace_routes_enforce_registered_denials_for_every_member_role(secur
     client, app, token, _ = secured
     own = workspace(client, token, "Route policy fixture")
     other = workspace(client, token, "Separate route policy fixture")
-    operator = {"Authorization": "Bearer " + token()}
+    fixture_tag = uuid4().hex
+    operator_subject = f"route-policy-{fixture_tag}-provisioner"
+    grant(client, token, own, operator_subject, "admin")
+    operator = {"Authorization": "Bearer " + token(operator_subject)}
+    member_route = f"/api/workspaces/{own}/members"
     roles = ("viewer", "editor", "reviewer", "admin")
     registered = {workspace_route_key(method, route.path)
                   for route in app.routes if isinstance(route, APIRoute) and route.path.startswith("/api/workspaces/")
@@ -50,11 +54,14 @@ def test_workspace_routes_enforce_registered_denials_for_every_member_role(secur
         # Each synthetic identity stays below the normal limit of 60 writes per minute.
         identities = {}
         for role in (*roles, "revoked"):
-            subject = f"route-policy-{offset}-{role}"
-            member_id = grant(client, token, own, subject, "editor" if role == "revoked" else role)
+            subject = f"route-policy-{fixture_tag}-{offset}-{role}"
+            granted = client.put(member_route, headers=operator, json={
+                "subject": subject, "role": "editor" if role == "revoked" else role})
+            assert granted.status_code == 200
             identities[role] = {"Authorization": "Bearer " + token(subject)}
             if role == "revoked":
-                assert client.delete(f"/api/workspaces/{own}/members/{member_id}", headers=operator).status_code == 204
+                member_id = granted.json()["principal_id"]
+                assert client.delete(f"{member_route}/{member_id}", headers=operator).status_code == 204
             else:
                 assert client.get(f"/api/workspaces/{own}", headers=identities[role]).status_code == 200
         for method, template in routes[offset:offset + batch_size]:
@@ -66,9 +73,11 @@ def test_workspace_routes_enforce_registered_denials_for_every_member_role(secur
                     continue
                 response = client.request(method, own_path, headers=headers, json={})
                 assert response.status_code == 403, (method, template, role, response.status_code)
+                assert response.json() == {"detail": "Workspace permission denied"}
                 counts[role] += 1
             response = client.request(method, other_path, headers=identities["admin"], json={})
             assert response.status_code == 403, (method, template, "separate_workspace", response.status_code)
+            assert response.json() == {"detail": "Workspace permission denied"}
             counts["separate_workspace"] += 1
     assert counts["revoked"] == counts["separate_workspace"] == len(registered)
     assert counts["viewer"] > counts["editor"] > 0
