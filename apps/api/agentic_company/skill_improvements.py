@@ -170,6 +170,8 @@ def check_improvement_admission(session, wid, turn_id, *, extra_context):
         raise HTTPException(409, "The active Skill changed")
     if extra_context:
         raise HTTPException(422, "Skill improvement requests use only their prepared input")
+    if turn_id in (row.baseline_turn_id, row.candidate_turn_id):
+        pinned_suite(row)
 
 
 def new_turn(session, wid, actor, agent_id, project_id, title, prompt):
@@ -249,7 +251,20 @@ def comparison(session, row, base, candidate):
                 or run.input_tokens_used is None or run.output_tokens_used is None):
             continue
         runs.append(run)
-        answer = parse_reply(answer_model(suite), turn.response_text)
+        if row.evaluation_suite_id is None:
+            answer = parse_reply(answer_model(suite), turn.response_text)
+        else:
+            from agentic_company.m6_cloudevents import strict_json
+            raw = (turn.response_text or "").strip()
+            if raw.startswith("```json\n") and raw.endswith("\n```"):
+                raw = raw[8:-4]
+            try:
+                answer = answer_model(suite).model_validate(strict_json(raw)) if len(raw) <= 8000 else None
+            except (ValueError, TypeError, UnicodeError, RecursionError):
+                answer = None
+            result[label]["run_pin_sha256"] = hash_data(_comparison_pin(run))
+            result[label]["response_sha256"] = hash_data(turn.response_text)
+            result[label]["token_usage"] = {"input": run.input_tokens_used, "output": run.output_tokens_used}
         if answer:
             outcomes = answer.model_dump()
             checks = {case.id: outcomes[case.id] == case.expected for case in suite.cases}
@@ -322,8 +337,11 @@ def review_digest(row, revision, candidate_sha, evidence):
         return hash_data([row.id, row.source_sha256, row.base_generation, revision.content_sha256,
                           candidate_sha, POLICY, SCENARIOS, EXPECTED, results])
     suite = pinned_suite(row)
+    exact = [[evidence[label].get("run_pin_sha256"), evidence[label].get("response_sha256"),
+              evidence[label].get("token_usage"), evidence[label].get("checks")]
+             for label in ("baseline", "candidate")]
     return hash_data([row.id, row.source_sha256, row.base_generation, revision.content_sha256,
-                      candidate_sha, suite.id, suite.sha256, results])
+                      candidate_sha, suite.id, suite.sha256, results, exact])
 
 
 def require_admin_in_transaction(session, request, wid, actor):

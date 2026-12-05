@@ -13295,13 +13295,13 @@
       "notes": "Partial source: bounded extractive private reply proposal, owner decision with exact source and explicit sharing, atomic native note, replay/forgotten fence, source revalidation, and review UI. Model-authored proposal extraction and acceptance evidence remain open."
     },
     "CTX-04": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "feat/m7-skill-evaluation-suites",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/87",
+      "commit": "b9dc044e0fab10d3b1b3d4a48c7109c4176ac09e",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "notes": "Partial source: immutable visual-intake-v1 and writing-research-v1 suites with exact native suite pins (0132), preserved legacy prompt/review digest, matched run configuration/Skill/price/capacity/budget bounds, independent required case rubric, exact response and review identity and existing human review UI. Real model/held-out regression evidence remains open."
     },
     "AUTO-01": {
       "status": "in_progress",

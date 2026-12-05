@@ -10,3 +10,7 @@ Source integration: PR #83 (migration 0129) and PR #84 (migration 0130). Verify 
 - Verify Memory Studio visibility, expired/unavailable exclusion, exact relationship basis, graph limits, revision pagination/diff, and denial across workspace boundaries.
 - Browser: verify reply staging, owner review, rejection/correction, sharing consent, memory refresh/forget and timeline, loading/error/session invalidation, and no fabricated acceptance.
 - Source coverage is 8/12 (66.7%), not completion. CTX-02, CTX-04, E-CI-05 and E-GATE-04 remain open; current eight cards also have broader gaps. Real model/functional/runtime evaluation, general skill evaluation, live canary/rollback, model-authored memory extraction, configuration improvement and accepted evidence remain open. No acceptance gate may be marked done without applicable evidence.
+
+### Follow-up #87
+
+Verify CTX-04 versioned suite pins and 0132 upgrade/guarded downgrade; preserve legacy visual results, run actual matched tool-free baseline/candidate evaluations using an independently configured Agent, confirm all required writing/research cases, reject stale source/suite, incomparable settings/bounds, duplicate JSON and non-improvement. Record held-out cases and actual evidence; no quality/activation proof from source alone. Latest source coverage 9/12.
