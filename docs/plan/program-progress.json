@@ -405,6 +405,33 @@
       "local_reason": null,
       "evidence": [],
       "notes": "Partial source: signed CloudEvents 1.0 structured ingress mapping to deduplicated native occurrence intent and restricted exact approved public GET OpenAPI import preview. Durable imported-operation provenance, outbound outbox and conformance remain open. No Codex acceptance evidence."
+    },
+    "A-14": {
+      "status": "in_progress",
+      "branch": "feat/m6-protocol-studio-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/77",
+      "commit": "7289eb2d645c7932a0403c9d9f4cc9f9aa6b7600",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Partial source: native admin Protocol Studio inventory, explicit unsupported/unverified profiles, catalog change counts and exact non-executing read preview with live native catalog validation. Full conformance playground and live trace/client evidence remain open. No Codex acceptance evidence."
+    },
+    "E-OPT-01": {
+      "status": "in_progress",
+      "branch": "feat/m6-protocol-studio-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/77",
+      "commit": "7289eb2d645c7932a0403c9d9f4cc9f9aa6b7600",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Written assessment and conditional deferral recorded: no approved concrete external directory/workload identity need; pinned bounded proof prerequisites and tradeoffs documented. No deployment or proof performed. No Codex acceptance evidence."
+    },
+    "E-OPT-02": {
+      "status": "in_progress",
+      "branch": "feat/m6-protocol-studio-decisions",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/77",
+      "commit": "7289eb2d645c7932a0403c9d9f4cc9f9aa6b7600",
+      "local_reason": null,
+      "evidence": [],
+      "notes": "Written assessment and conditional deferral recorded: no authorized commerce/payment use case; merchant/credential/payment roles, transaction authority, legal/security scope and non-monetary sandbox proof requirements documented. No payment or proof performed. No Codex acceptance evidence."
     }
   }
 }

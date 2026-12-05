@@ -8,9 +8,9 @@ The development owner transfers the offline registry/Skill interchange primitive
 
 | Card | Development source status | Remaining work |
 | --- | --- | --- |
-| E-REG-01 | Partial: immutable namespaced exact-version/digest references and bounded workspace-scoped catalog records | Wire native authorized Agent/Skill/Blueprint discovery and immutable publication to existing owners. No public catalog or execution authority. |
-| E-REG-02 | Partial: bounded deterministic native archive, metadata and digest validation, inert quarantine value | Persistent quarantine, authorized import/export, reviewed manifest mapping and approved native Skill revision. No general upstream Agent Skills compatibility claim. |
-| E-REG-03 | Partial: exact dependency lock and deterministic upgrade/impact preview | Native authorized reviewed installation transaction, stale-preview rejection, releases and optional upstream MCP metadata import. |
+| E-REG-01 | Partial: native reviewed release registry and immutable scoped references | Broader registry kinds, upstream metadata and publication/runtime integration. |
+| E-REG-02 | Partial: persistent bounded native quarantine, exact reviewed import and native export | General upstream Agent Skills frontmatter compatibility, operator retention, broader assets/UI. |
+| E-REG-03 | Partial: exact dependency lock, impact preview and native reviewed candidate installation CAS | Runtime activation, broader registry kinds and optional upstream MCP metadata. |
 | E-MCP-01 | Partial: stateless and explicitly approved one-use JSON sessions | SSE, broader transport/credential matrix and conformance. |
 | E-MCP-02 | Partial: exact service-grant JSON-only MCP endpoint | OAuth metadata, broader capability and real client/IdP evidence. |
 | E-MCP-03 | Partial: explicit virtual native-read gateway, filtered live grants and namespaced bounded catalog | Remote tool aggregation, downstream credential policy and conformance. |

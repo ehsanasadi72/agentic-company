@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {api,type ProtocolStudioSnapshot,type McpReadPreview,type McpServer} from './api';
 
-function label(value:string){return value.replaceAll('_',' ');}
+function label(value:string){return value.replace(/_/g,' ');}
 
 export default function ProtocolStudio({workspaceId,servers}:{workspaceId:string;servers:McpServer[]|null}){
   const [snapshot,setSnapshot]=useState<ProtocolStudioSnapshot|null>(null);
@@ -11,16 +11,18 @@ export default function ProtocolStudio({workspaceId,servers}:{workspaceId:string
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const sequence=useRef(0);
+  const inventorySequence=useRef(0);
+  const [inventoryError,setInventoryError]=useState('');
   const active=useRef(false);
   const server=servers?.find(item=>item.id===selected);
   const pin=server?.catalog_sha256??'';
   const version=server?.version??0;
   useEffect(()=>{
-    const id=++sequence.current;
-    active.current=false;setBusy(false);setSelected('');setTool('');setProbe(null);setSnapshot(null);setError('');
-    void api.protocolStudio(workspaceId).then(value=>{if(sequence.current===id)setSnapshot(value);})
-      .catch(cause=>{if(sequence.current===id)setError(cause instanceof Error?cause.message:'Protocol inventory unavailable.');});
-    return()=>{sequence.current+=1;active.current=false;};
+    const id=++inventorySequence.current;
+    sequence.current+=1;active.current=false;setBusy(false);setSelected('');setTool('');setProbe(null);setSnapshot(null);setError('');setInventoryError('');
+    void api.protocolStudio(workspaceId).then(value=>{if(inventorySequence.current===id)setSnapshot(value);})
+      .catch(cause=>{if(inventorySequence.current===id)setInventoryError(cause instanceof Error?cause.message:'Protocol inventory unavailable.');});
+    return()=>{inventorySequence.current+=1;sequence.current+=1;active.current=false;};
   },[workspaceId]);
   useEffect(()=>{setProbe(null);setError('');sequence.current+=1;active.current=false;setBusy(false);},[selected,tool,pin,version]);
   async function preview(){
@@ -36,7 +38,8 @@ export default function ProtocolStudio({workspaceId,servers}:{workspaceId:string
   return <section aria-label="Protocol Studio" className="workspace-administration">
     <h3>Protocol Studio</h3>
     <p className="quiet">Source capability inventory, not live conformance. The preview does not call an endpoint or authorize execution.</p>
-    {!snapshot&&<p role="status">Protocol inventory not loaded.</p>}
+    {inventoryError&&<p role="alert">{inventoryError}</p>}
+    {!snapshot&&!inventoryError&&<p role="status">Protocol inventory not loaded.</p>}
     {snapshot&&<>
       <p>Separate service audience: {snapshot.service_audience_configured?'configured':'not configured'}</p>
       <ul className="workspace-audit-list">{snapshot.profiles.map(item=><li key={item.protocol}>

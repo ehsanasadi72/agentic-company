@@ -47,8 +47,8 @@ function Registry({workspaceId}:{workspaceId:string}) {
       if(action==='register'){setName('');setEndpoint('');}
       setServers(current=>[...(current??[]).filter(row=>row.id!==server.id),server].sort((a,b)=>a.name.localeCompare(b.name)));
       const before=servers?.find(row=>row.id===server.id);
-      const oldTools=new Map(before?.tools.map(tool=>[tool.name,JSON.stringify(tool)])??[]);
-      const newTools=new Map(server.tools.map(tool=>[tool.name,JSON.stringify(tool)]));
+      const oldTools=new Map(before?.tools.map(tool=>[tool.name,JSON.stringify(tool)] as const)??[]);
+      const newTools=new Map(server.tools.map(tool=>[tool.name,JSON.stringify(tool)] as const));
       const added=[...newTools.keys()].filter(name=>!oldTools.has(name)).length;
       const removed=[...oldTools.keys()].filter(name=>!newTools.has(name)).length;
       const changed=[...newTools.keys()].filter(name=>oldTools.has(name)&&oldTools.get(name)!==newTools.get(name)).length;
