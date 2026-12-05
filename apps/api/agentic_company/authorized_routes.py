@@ -79,6 +79,8 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/conversations/{}/turns"): "read",
     ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/run"): "read",
     ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/run/events"): "read",
+    ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/run/ag-ui/events"): "read",
+    ("POST", "/api/workspaces/{}/interop/openapi/preview"): "admin",
     ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/run/history"): "read",
     ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/run/history/{}/events"): "read",
     ("GET", "/api/workspaces/{}/conversations/{}/turns/{}/research-brief"): "read",

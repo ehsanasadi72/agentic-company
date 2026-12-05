@@ -1,0 +1,120 @@
+"""Read-only, reconnectable AG-UI STATE_SNAPSHOT observation stream.
+
+Existing private native Runs and their committed event rows are authoritative.
+This is not a full AG-UI agent execution endpoint or a provider stream.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import time
+
+from fastapi import HTTPException, Request
+from fastapi.responses import StreamingResponse
+from sqlalchemy import select
+from starlette.concurrency import run_in_threadpool
+
+from agentic_company.conversations import principal
+from agentic_company.db import WorkspaceRow
+from agentic_company.native_run_projection import safe_reason
+from agentic_company.project_scope import ProjectScopeError, require_project_member, visible_project_scope
+from agentic_company.run_events import ModelRunStateEventRow
+from agentic_company.run_inspection import _private_run
+from agentic_company.security import allowed
+
+ROUTE = "/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/ag-ui/events"
+CURSOR = re.compile(r"^([0-9a-f-]{36}):([1-9][0-9]{0,18})$")
+MAX_SECONDS = 30
+MAX_EVENTS = 100
+
+
+def _access(session, request, wid, cid, tid, owner, expected_run):
+    security = request.app.state.security
+    if security.enabled:
+        current = security.resolve(request)
+        if current is None or current.id != owner or not allowed(security.role(wid, current), "GET", ROUTE):
+            raise HTTPException(403, "Run stream permission changed")
+    workspace = session.get(WorkspaceRow, wid, populate_existing=True)
+    if workspace is None or workspace.archived_at is not None:
+        raise HTTPException(404, "Workspace unavailable")
+    try:
+        scope = visible_project_scope(session, wid, cid)
+        if scope:
+            require_project_member(session, wid, scope.project_id, owner)
+    except ProjectScopeError:
+        raise HTTPException(404, "Conversation not found") from None
+    _, run = _private_run(session, wid, cid, tid, owner)
+    if expected_run is not None and run.id != expected_run:
+        raise HTTPException(409, "Run changed")
+    return run
+
+
+def _frame(row):
+    # Only public, native operational state; no prompts, reasoning, tokens,
+    # tool payloads, private content or fabricated lifecycle completions.
+    event = {"type": "STATE_SNAPSHOT", "snapshot": {
+        "runId": row.run_id, "runVersion": row.run_version, "state": row.state,
+        "reason": safe_reason(row.reason), "occurredAt": row.created_at.isoformat(),
+        "cursor": row.id}}
+    return ("id: " + row.run_id + ":" + str(row.id) + "\ndata: " +
+            json.dumps(event, ensure_ascii=True, separators=(",", ":")) + "\n\n").encode()
+
+
+def register_ag_ui_routes(app, factory):
+    @app.get(ROUTE)
+    async def events(workspace_id: str, conversation_id: str, turn_id: str, request: Request):
+        owner = principal(request)
+        headers = request.headers.getlist("last-event-id")
+        if len(headers) > 1 or headers and not CURSOR.fullmatch(headers[0]):
+            raise HTTPException(400, "Invalid event cursor")
+        match = CURSOR.fullmatch(headers[0]) if headers else None
+        cursor = int(match.group(2)) if match else 0
+        if cursor > 2**63 - 1:
+            raise HTTPException(400, "Invalid event cursor")
+        def initialize():
+            with factory() as session:
+                run = _access(session, request, workspace_id, conversation_id, turn_id,
+                              owner, match.group(1) if match else None)
+                if cursor:
+                    row = session.get(ModelRunStateEventRow, cursor)
+                    if not row or row.workspace_id != workspace_id or row.run_id != run.id:
+                        raise HTTPException(409, "Cursor unavailable for this Run")
+                return run.id
+        run_id = await run_in_threadpool(initialize)
+
+        def next_event(after):
+            with factory() as session:
+                run = _access(session, request, workspace_id, conversation_id, turn_id, owner, run_id)
+                row = session.scalar(select(ModelRunStateEventRow).where(
+                    ModelRunStateEventRow.workspace_id == workspace_id,
+                    ModelRunStateEventRow.run_id == run_id,
+                    ModelRunStateEventRow.id > after).order_by(ModelRunStateEventRow.id).limit(1))
+                if row is not None:
+                    return row.id, _frame(row), False
+                return after, None, run.state in {"completed", "unknown", "cancelled", "paused"}
+
+        async def stream():
+            after = cursor
+            deadline = time.monotonic() + MAX_SECONDS
+            count = 0
+            while time.monotonic() < deadline and count < MAX_EVENTS:
+                if await request.is_disconnected():
+                    return
+                try:
+                    after, frame, terminal = await run_in_threadpool(next_event, after)
+                except HTTPException:
+                    # Do not emit private state or expose authorization details
+                    # after a live revocation. A reconnect reauthorizes normally.
+                    return
+                if frame is not None:
+                    count += 1
+                    yield frame
+                    continue
+                if terminal:
+                    return
+                yield b": keepalive\n\n"
+                await asyncio.sleep(2)
+
+        return StreamingResponse(stream(), media_type="text/event-stream", headers={
+            "Cache-Control": "no-store", "X-Accel-Buffering": "no"})
