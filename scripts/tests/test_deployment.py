@@ -483,6 +483,8 @@ def fake_deployment(configured, monkeypatch):
         elif args[-2:] == ("archive", "backup"):
             create_archive(workspace, kwargs["stdout"])
         elif "psql" in args:
+            if "input_text" in kwargs:
+                state["restore_authority_sql"] = kwargs["input_text"]
             output = state["tables"] if "count(*)" in args[-1] else "phase5_identity"
         return SimpleNamespace(stdout=output, returncode=int(args[-1] == "schema" and not state["schema_ready"]))
     monkeypatch.setattr(instance, "compose", compose)
@@ -563,7 +565,15 @@ def test_restore_leaves_services_stopped_and_revokes_sessions(fake_deployment):
     instance.restore(directory, "RESTORE_EMPTY")
     operations = calls[before:]
     assert any("pg_restore" in call for call in operations)
-    assert any("DELETE FROM security_sessions" in str(call) for call in operations)
+    authority = next(call for call in operations if "psql" in call and call[-2:] == ("-f", "-"))
+    assert "ON_ERROR_STOP=1" in authority
+    assert "DELETE FROM public.security_sessions;" in state["restore_authority_sql"]
+    assert "DELETE FROM public.security_login_flows;" in state["restore_authority_sql"]
+    assert state["restore_authority_sql"].startswith("BEGIN;")
+    assert state["restore_authority_sql"].endswith("COMMIT;\n")
+    marker = deploy.read_marker(root, instance.project)
+    assert marker["state"] == "awaiting_review"
+    assert marker["database_revision"] == "phase5_identity"
     assert not any(call[0] == "start" or call[:2] == ("up", "api") for call in operations)
     assert any(call[-2:] == ("archive", "restore-stdin") for call in operations)
     assert not any("--volume" in call for call in operations)

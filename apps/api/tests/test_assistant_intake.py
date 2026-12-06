@@ -1,6 +1,7 @@
 """Assistant requests persist their turns and only approved effects."""
 import base64
 import json
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -16,6 +17,7 @@ from agentic_company.mission_delivery import record_plan_approval
 from agentic_company.oidc import SecuritySettings
 from test_chat_dispatch import result
 from test_chat_execution_path import configure, configure_dispatch, start_body
+from test_context_manifest import canonical_bytes
 from test_managed_artifacts import CLIPBOARD_PNG, upload
 from test_model_connections import master_key  # noqa: F401
 from test_model_runs import setup
@@ -291,7 +293,10 @@ def test_repair_mission_with_project_and_image_consent(tmp_path, master_key):
         proposal = dict(kind="create_repair_mission", title="Fix misplaced button", project_id=project["id"],
                         expected_result="Button stays visible on mobile and desktop after the layout fix.")
 
+        sent = []
+
         def send(*args, **kwargs):
+            sent.append(args[2])
             assert kwargs["image_input"] is True
             assert args[2]["max_completion_tokens"] == 1024
             reply = result(model["model_id"])
@@ -301,6 +306,15 @@ def test_repair_mission_with_project_and_image_consent(tmp_path, master_key):
         worker = ChatModelWorker(url, ConversationAuthoritySettings("local"), send=send)
         try:
             settle(client, worker, base, intake)
+            run = client.get(conversation + f"/turns/{tid}/run").json()
+            [call] = run["context_manifest"]["calls"]
+            [payload] = sent
+            assert call["availability"] == "current", call
+            assert call["attachment_manifest_sha256"] == quote["image_input"]["manifest_sha256"]
+            assert call["payload_sha256"] == sha256(canonical_bytes(payload)).hexdigest()
+            assert call["messages_sha256"] == sha256(canonical_bytes(payload["messages"])).hexdigest()
+            assert "data:image/png" in json.dumps(payload)
+            assert "data:image/png" not in json.dumps(run)
             actions = base + f"/assistant/turns/{tid}/actions"
             item = client.get(actions).json()["items"][0]
             assert item["kind"] == "create_repair_mission" and item["project_name"] == project["name"]
