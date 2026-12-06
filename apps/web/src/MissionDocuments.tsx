@@ -223,6 +223,8 @@ function CreateDocument({workspaceId,missionId,taskId,onCreated}:Scope&{onCreate
   const sequence=useRef(0),running=useRef(false);
   const key=useRef<{payload:string;id:string}|null>(null);
   const source=sources?.items.find(row=>row.turn_id===sourceId);
+  const [deliveryConfirmed,setDeliveryConfirmed]=useState(false);
+  useEffect(()=>{setDeliveryConfirmed(false);},[sourceId,sourceContent,sources]);
   const inspected=!!source&&sourceContent?.id===source.turn_id&&sourceContent.sha===source.response_sha256;
   useEffect(()=>{
     const clear=()=>{sequence.current++;running.current=false;setSources(null);setSourceId('');setSourceContent(null);setTitle('');setFilename('document.md');setFormat('markdown');setVisibility('private');setConfirm(false);setBusy(false);setUnknown(false);setError('');key.current=null;};
@@ -243,7 +245,7 @@ function CreateDocument({workspaceId,missionId,taskId,onCreated}:Scope&{onCreate
     const seq=++sequence.current,context=readContextVersion(),current=()=>seq===sequence.current&&context===readContextVersion();
     running.current=true;setBusy(true);setError('');setSourceContent(null);setConfirm(false);
     try {
-      const result=await api.missionDocumentSourcePreview(workspaceId,missionId,source.turn_id,source.response_sha256,taskId);
+      const result=await api.missionDocumentSourcePreview(workspaceId,missionId,source.turn_id,source.response_sha256,taskId,source.task_version);
       if(!current())return;
       if(result.turn_id!==source.turn_id||result.response_sha256!==source.response_sha256||
         result.size_bytes!==source.size_bytes||new TextEncoder().encode(result.content).length!==source.size_bytes||
@@ -254,9 +256,11 @@ function CreateDocument({workspaceId,missionId,taskId,onCreated}:Scope&{onCreate
   }
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(!source||!inspected||!access?.edit||!title.trim()||!filename.trim()||running.current||(visibility==='workspace'&&!confirm))return;
+    if(!source||!inspected||!access?.edit||!title.trim()||!filename.trim()||running.current||
+      (visibility==='workspace'&&!confirm)||(source.task_delivery&&(!deliveryConfirmed||source.task_version===undefined)))return;
     const body:Omit<DocumentCreate,'request_id'>={turn_id:source.turn_id,expected_response_sha256:source.response_sha256,
-      ...(taskId?{task_id:taskId}:{}),title:title.trim(),filename:filename.trim(),format,visibility,confirm_workspace_visibility:confirm};
+      ...(taskId?{task_id:taskId}:{}),...(source.task_delivery?{expected_task_version:source.task_version,confirm_task_delivery:deliveryConfirmed}:{}),
+      title:title.trim(),filename:filename.trim(),format,visibility,confirm_workspace_visibility:confirm};
     const payload=JSON.stringify(body);
     if(unknown&&key.current?.payload!==payload){setError('The previous save may have succeeded. Refresh the document list before preparing a different request.');return;}
     if(key.current?.payload!==payload)key.current={payload,id:crypto.randomUUID()};
@@ -269,11 +273,11 @@ function CreateDocument({workspaceId,missionId,taskId,onCreated}:Scope&{onCreate
     finally{if(seq===sequence.current){running.current=false;setBusy(false);}}
   }
   return <details className="document-create"><summary>Create a document from a settled native response</summary>
-    <p>Only your own currently authorized responses linked to this Mission or Task can be used. This copies exact recorded bytes, not a new model response.</p>
+    <p>Use your own authorized linked responses, or explicitly attach a settled response from the assigned Agent during the current active Task attempt. This copies exact recorded bytes; it does not dispatch, complete or approve work.</p>
     <UiButton disabled={busy} onClick={()=>void loadSources()}>Find eligible responses</UiButton>
-    {sources&&(!sources.items.length?<p role="status">{sources.blocker==='approved_plan_required'?'Approve the current plan first.':'No eligible linked response is available.'}</p>:<ActionForm className="document-form" onSubmit={submit}>
+    {sources&&(!sources.items.length?<p role="status">{sources.blocker==='approved_plan_required'?'Approve the current plan first.':sources.blocker==='start_task_required'?'Start the assigned Task and obtain a final native response first.':'No eligible response is available.'}</p>:<ActionForm className="document-form" onSubmit={submit}>
       <label>Source response<select required value={sourceId} disabled={busy} onChange={event=>{setSourceId(event.target.value);setSourceContent(null);setConfirm(false);}}>
-        <option value="">Choose exact response</option>{sources.items.map(row=><option key={row.turn_id} value={row.turn_id}>{new Date(row.created_at).toLocaleString()} · {row.response_sha256.slice(0,12)} · {row.size_bytes} bytes</option>)}</select></label>
+        <option value="">Choose exact response</option>{sources.items.map(row=><option key={row.turn_id} value={row.turn_id}>{new Date(row.created_at).toLocaleString()} · {row.response_sha256.slice(0,12)} · {row.size_bytes} bytes{row.task_delivery?' · Current Task attempt '+row.task_attempt:''}</option>)}</select></label>
       {source&&<><p dir="auto">{source.preview}</p><p>Response digest: <code dir="ltr">{source.response_sha256}</code></p>
         <UiButton disabled={busy} onClick={()=>void inspectSource()}>{inspected?'Recheck exact response':'Inspect full response'}</UiButton>
         {inspected&&<div className="document-content" dir="auto" tabIndex={0}>{sourceContent?.content}</div>}</>}
@@ -281,8 +285,9 @@ function CreateDocument({workspaceId,missionId,taskId,onCreated}:Scope&{onCreate
       <label>Format<select disabled={busy} value={format} onChange={event=>{const value=event.target.value as 'markdown'|'text';setFormat(value);setFilename(value==='markdown'?'document.md':'document.txt');}}><option value="markdown">Markdown</option><option value="text">Plain text</option></select></label>
       <label>Filename<input required maxLength={120} dir="auto" value={filename} disabled={busy} onChange={event=>setFilename(event.target.value)}/></label>
       <label>Visibility<select disabled={busy} value={visibility} onChange={event=>{setVisibility(event.target.value as 'private'|'workspace');setConfirm(false);}}><option value="private">Private</option><option value="workspace">Workspace (within current Project scope)</option></select></label>
+      {source?.task_delivery&&<label className="document-confirm"><input type="checkbox" checked={deliveryConfirmed} disabled={busy||!inspected} onChange={event=>setDeliveryConfirmed(event.target.checked)}/>Attach this exact response to Task attempt {source.task_attempt}, version {source.task_version}. This is a draft requiring separate review.</label>}
       {visibility==='workspace'&&<label className="document-confirm"><input type="checkbox" checked={confirm} disabled={busy||!inspected} onChange={event=>setConfirm(event.target.checked)}/>I reviewed the exact response and approve sharing its content with authorized Workspace members.</label>}
-      <ActionButton disabled={busy||!source||!inspected||!title.trim()||(visibility==='workspace'&&!confirm)}>{busy?'Recording…':'Save exact document revision'}</ActionButton>
+      <ActionButton disabled={busy||!source||!inspected||!title.trim()||(visibility==='workspace'&&!confirm)||(source.task_delivery&&!deliveryConfirmed)}>{busy?'Recording…':'Save exact document revision'}</ActionButton>
     </ActionForm>)}
     {sources?.partial&&<p>Showing bounded eligible responses; older responses may not be listed.</p>}
     {unknown&&<p role="status">Save outcome unknown. Refresh the document list first. An identical request retains its request ID.</p>}

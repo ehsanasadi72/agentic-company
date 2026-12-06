@@ -115,15 +115,21 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
     from agentic_company.mission_delivery_models import MissionDocumentOutputRow, MissionDocumentReviewRow
     from agentic_company.project_scope import ProjectScopeError, require_project_executor, visible_project_scope
 
-    if not task.origin_turn_id or not task.origin_response_sha256:
-        return None
     output = session.scalar(select(MissionDocumentOutputRow).where(
         MissionDocumentOutputRow.workspace_id == task.workspace_id,
         MissionDocumentOutputRow.mission_id == task.mission_id,
         MissionDocumentOutputRow.task_id == task.id,
     ).order_by(MissionDocumentOutputRow.revision.desc(), MissionDocumentOutputRow.id).limit(1))
-    if (not output or output.task_plan_sha256 != task.plan_sha256 or
-            output.turn_id != task.origin_turn_id or output.content_sha256 != task.origin_response_sha256):
+    if not output or output.task_plan_sha256 != task.plan_sha256:
+        return None
+    try:
+        recorded = json.loads(output.source_refs_json)
+        if not isinstance(recorded, dict):
+            return None
+        if "task_delivery" not in recorded and (
+                output.turn_id != task.origin_turn_id or output.content_sha256 != task.origin_response_sha256):
+            return None
+    except (ValueError, TypeError):
         return None
     review = session.scalar(select(MissionDocumentReviewRow).where(
         MissionDocumentReviewRow.workspace_id == task.workspace_id,
@@ -161,7 +167,7 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
 
 def dependency_blockers(session, task: MissionTaskRow, dependencies: list[str], *,
                         actor: str | None = None) -> list[dict]:
-    from agentic_company.mission_tasks import advisory_proof
+    from agentic_company.mission_tasks import advisory_proof, task_consultation_delivered
 
     kinds = declared_kinds(session, task)
     blockers = []
@@ -195,7 +201,9 @@ def dependency_blockers(session, task: MissionTaskRow, dependencies: list[str], 
                 request = session.get(CollaborationRequestRow, prerequisite.evidence_ref_id)
                 if (not request or request.workspace_id != task.workspace_id or
                         request.mission_id != task.mission_id or
-                        request.from_agent_id != prerequisite.owner_agent_id):
+                        request.from_agent_id != prerequisite.owner_agent_id or
+                        request.to_agent_id == prerequisite.owner_agent_id or
+                        not task_consultation_delivered(session, prerequisite)):
                     reason = "ADVISORY_EVIDENCE_UNAVAILABLE"
                 else:
                     try:

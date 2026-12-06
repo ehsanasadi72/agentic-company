@@ -840,19 +840,19 @@ export type MissionDocument = {id:string;workspace_id:string;mission_id:string;t
   review_version:number;availability:'available'|'unavailable';unavailable_reason:string|null;source_manifest_sha256:string|null;
   latest_review:{review_version:number;decision:DocumentDecision;feedback:string;created_at:string}|null;created_at:string};
 export type DocumentPage = {items:MissionDocument[];next_cursor:string|null;partial:boolean};
-export type DocumentSource = {turn_id:string;response_sha256:string;size_bytes:number;created_at:string;preview:string};
+export type DocumentSource = {turn_id:string;response_sha256:string;size_bytes:number;created_at:string;preview:string;task_delivery?:boolean;task_version?:number;task_attempt?:number};
 export type DocumentSourcePage = {items:DocumentSource[];partial:boolean;blocker:string|null};
 export type DocumentPreview = {output_id:string;revision:number;sha256:string;media_type:string;size_bytes:number;content:string};
 export type DocumentReview = {id:string;review_version:number;expected_revision:number;artifact_sha256:string;decision:DocumentDecision;feedback:string;created_at:string};
-export type DocumentCreate = {request_id:string;turn_id:string;expected_response_sha256:string;task_id?:string;title:string;filename:string;format:'markdown'|'text';visibility:'private'|'workspace';confirm_workspace_visibility:boolean};
+export type DocumentCreate = {request_id:string;turn_id:string;expected_response_sha256:string;task_id?:string;expected_task_version?:number;confirm_task_delivery?:boolean;title:string;filename:string;format:'markdown'|'text';visibility:'private'|'workspace';confirm_workspace_visibility:boolean};
 export type DocumentReviewCreate = {request_id:string;expected_revision:number;expected_sha256:string;expected_review_version:number;decision:DocumentDecision;feedback:string};
 const documentPath = (wid:string,mid:string,id?:string) => `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/documents${id?'/'+encodeURIComponent(id):''}`;
 export const api = {
   missionDocuments: (wid:string,mid:string,tid?:string,after?:string) => request<DocumentPage>(documentPath(wid,mid)+'?'+new URLSearchParams({...(tid?{task_id:tid}:{}),...(after?{after}:{})})),
   missionDocument: (wid:string,mid:string,id:string) => request<MissionDocument>(documentPath(wid,mid,id)),
   missionDocumentSources: (wid:string,mid:string,tid?:string) => request<DocumentSourcePage>(documentPath(wid,mid)+'/sources'+(tid?'?task_id='+encodeURIComponent(tid):'')),
-  missionDocumentSourcePreview: (wid:string,mid:string,turnId:string,sha:string,tid?:string) =>
-    request<{turn_id:string;response_sha256:string;size_bytes:number;content:string}>(documentPath(wid,mid)+'/sources/'+encodeURIComponent(turnId)+'?'+new URLSearchParams({sha256:sha,...(tid?{task_id:tid}:{})})),
+  missionDocumentSourcePreview: (wid:string,mid:string,turnId:string,sha:string,tid?:string,taskVersion?:number) =>
+    request<{turn_id:string;response_sha256:string;size_bytes:number;content:string}>(documentPath(wid,mid)+'/sources/'+encodeURIComponent(turnId)+'?'+new URLSearchParams({sha256:sha,...(tid?{task_id:tid}:{}),...(taskVersion!==undefined?{expected_task_version:String(taskVersion)}:{})})),
   createMissionDocument: (wid:string,mid:string,body:DocumentCreate) => request<MissionDocument>(documentPath(wid,mid),{method:'POST',body:JSON.stringify(body)}),
   missionDocumentPreview: (wid:string,mid:string,id:string,revision:number,sha:string) => request<DocumentPreview>(documentPath(wid,mid,id)+'/preview?'+new URLSearchParams({revision:String(revision),sha256:sha})),
   missionDocumentReviews: (wid:string,mid:string,id:string) => request<{items:DocumentReview[]}>(documentPath(wid,mid,id)+'/reviews'),
