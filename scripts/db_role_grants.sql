@@ -146,6 +146,12 @@ GRANT SELECT ON TABLE workspaces, missions, mission_approvals,
 -- The dispatcher only needs the approved contract identity, never request or evidence bodies.
 GRANT SELECT (workspace_id, mission_id, revision, state, source_plan_sha256, contract_sha256)
   ON TABLE mission_contract_revisions TO agentic_company_dispatcher;
+-- The actorless dispatcher may only detect the presence of a Project link;
+-- it cannot read Project contents or create/change a Project association.
+GRANT SELECT (workspace_id, mission_id, project_id)
+  ON TABLE project_mission_links TO agentic_company_dispatcher;
+GRANT SELECT (workspace_id, task_id, project_id)
+  ON TABLE project_task_links TO agentic_company_dispatcher;
 GRANT UPDATE ON TABLE mission_task_dispatches, mission_tasks,
   worker_observations TO agentic_company_dispatcher;
 GRANT INSERT ON TABLE collaboration_requests, collaboration_runs,
