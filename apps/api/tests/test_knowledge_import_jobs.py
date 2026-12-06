@@ -1,6 +1,7 @@
 """Durable imports publish only a result from the current authorized claim."""
 
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 import os
 import subprocess
 import sys
@@ -321,3 +322,43 @@ def test_import_applies_text_limit_before_processing_and_bounds_owner_queue(impo
         finally:
             for job_id in admitted:
                 assert client.post(f"{jobs}/{job_id}/cancel").status_code == 200
+
+
+@pytest.mark.parametrize("limit", ["active-jobs", "active-bytes"])
+def test_workspace_queue_limit_is_independent_of_owner_limit(import_workspace, limit):
+    context = import_workspace
+    jobs = context.url + "/knowledge/import-jobs"
+    if limit == "active-bytes":
+        content = pdf_with_text("Ordinary one-page catalog").ljust(256 * 1024, b" ")
+        filename, media, count = "bounded.pdf", "application/pdf", 16
+    else:
+        content = b"Ordinary catalog text"
+        filename, media, count = "bounded.txt", "text/plain", 32
+    with browser_member(context, "admin") as client:
+        artifact = client.post(context.url + "/artifacts", params={
+            "request_id": str(uuid4()), "filename": filename, "visibility": "private",
+        }, headers={"Content-Type": media}, content=content)
+        assert artifact.status_code == 201, artifact.text
+        # Seed the already occupied Workspace queue without starting many workers.
+        with context.factory.begin() as session:
+            waiting = [KnowledgeImportRow(workspace_id=context.wid, request_key=str(uuid4()),
+                owner_principal_id=f"fixture-owner-{i // 8}", artifact_id=artifact.json()["id"],
+                artifact_sha256=sha256(content).hexdigest(), title="Occupied queue slot", state="queued")
+                for i in range(count)]
+            session.add_all(waiting)
+            session.flush()
+            ids = [row.id for row in waiting]
+        try:
+            assert client.get(jobs).json()["items"] == []
+            body = queue_payload(client, context.wid, "Ordinary next catalog")
+            overflow = client.post(jobs, json=body)
+            assert overflow.status_code == 429, overflow.text
+            with context.factory.begin() as session:
+                session.get(KnowledgeImportRow, ids[0]).state = "cancelled"
+            admitted = client.post(jobs, json=body)
+            assert admitted.status_code == 202, admitted.text
+            assert client.post(f"{jobs}/{admitted.json()['id']}/cancel").status_code == 200
+        finally:
+            with context.factory.begin() as session:
+                for job_id in ids:
+                    session.get(KnowledgeImportRow, job_id).state = "cancelled"
