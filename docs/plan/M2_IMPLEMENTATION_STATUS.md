@@ -226,3 +226,7 @@ The source owner hardened original Turn/actor/Project lineage and unified checkp
 ## M2 native lifecycle and contract fixes — 2026-12-06
 
 Integrated PR #112 lineage source and repaired the three Codex-reported blockers #120, #121 and #124: stale attachment rejection, exact covered Mission contract approval, contended first admission, verified no-call pause and specific invalid-checkpoint withholding. Source-only; no new acceptance or coverage count. See [production changelog and validation handoff](CODEX_M2_NATIVE_LIFECYCLE_HANDOFF_20261206.md). The draft regression branch #123 remains Codex-owned. Full native delegation, Task-bound execution, remaining authority and predecessor gates remain open.
+
+## Lifecycle validation follow-up
+
+Exact first admission, proven-unsent resume, invalid-checkpoint withholding, stale attachment and covered contract approval passed the scoped regression suites. Full native Task-linked authority and delivery remain open. Issue #127 covers unresolved input eligibility. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).

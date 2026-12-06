@@ -1,0 +1,85 @@
+{
+  "source_commit": "e654590d7dee8dc7cac249f1f0b2a248335685d2",
+  "tree": "7a7b33960b48020922b6fcad0e5875c3a6d156cb",
+  "image": "public.ecr.aws/docker/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "schema_revision": "0139_task_document_returns",
+  "checks": [
+    {
+      "id": "typed-return-privileges/agentic_company_api",
+      "status": "PASS",
+      "granted": [
+        "SELECT",
+        "INSERT"
+      ]
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_model_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_executor",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_git_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_qa_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_snapshot_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_dispatcher",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_task_coordinator",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_task_delivery",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_interactions",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_planner_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_advisory_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "typed-return-privileges/agentic_company_patch_model_worker",
+      "status": "PASS",
+      "granted": []
+    },
+    {
+      "id": "populated-two-generation-downgrade-refusal",
+      "status": "PASS"
+    }
+  ],
+  "junit_sha256": "13f3133af4f8db9b17c42561a31faeee0ce9f0a9bbd612837bbb6d88018a53cf",
+  "fixture_selected": 1,
+  "fixture_passed": 1,
+  "failed": 0,
+  "skipped": 0
+}

@@ -1,0 +1,19 @@
+--- a/test_m2_checkpoint_acceptance.py
++++ b/test_m2_checkpoint_acceptance.py
+@@ -188,4 +188,12 @@
+-        if fault in {"checkpoint","orphan"}:
+-            reason = "NATIVE_POLICY_CHANGED" if fault == "checkpoint" else "CHAT_RUN_NOT_READY"
+-            with pytest.raises(ModelRunError,match=reason):
+-                dispatch(fixture,child,transport)
++        if fault == "checkpoint":
++            result = dispatch(fixture, child, transport)
++            assert result.state == "blocked" and result.reason == "RESUME_REVIEW_REQUIRED"
++            assert dispatch(fixture, child, transport).state == "not_claimed"
++            with fixture["factory"]() as session:
++                assert session.get(ModelRunRow, child).state == "cancelled"
++                assert session.get(ModelRunRow, parent).state == "paused"
++                assert session.get(ConversationTurnRow, fixture["turn"]).blocked_reason == "RESUME_REVIEW_REQUIRED"
++                assert session.get(ModelBudgetRow, fixture["wid"]).reserved_microusd == 0
++        elif fault == "orphan":
++            with pytest.raises(ModelRunError, match="CHAT_RUN_NOT_READY"):
++                dispatch(fixture, child, transport)

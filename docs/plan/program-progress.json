@@ -2365,8 +2365,59 @@
       "pr": null,
       "commit": "88b9c826cbb1e6d41a989e223db25ea8173f9547",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Implemented immutable Mission contract revision records preserving the exact original request, source approved-plan digest, parent revision chain, change summary and explicit draft/approved/superseded state. Runtime admission pinning to the approved contract remains in progress."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "a03-covered-contract-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "da5ba4d3a8399a9f88ecf89e9ff4ba627e37e2f4",
+          "source_tree": "4ed90a552aa5734590913550c87384ea7e536a3e",
+          "tested_commit": "da5ba4d3a8399a9f88ecf89e9ff4ba627e37e2f4",
+          "tested_tree": "4ed90a552aa5734590913550c87384ea7e536a3e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/da5ba4d3a8399a9f88ecf89e9ff4ba627e37e2f4"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "a03-covered-contract",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_mission_contract_approval.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Covered legacy Mission approval binds the original Task to the approved digest.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-a03-covered-contract",
+            "configuration_sha256": "f50dd8d3651ffe120dcd1044eedfdc432b4ebd15830870e49335c45de668c077",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0139_task_document_returns"
+          }
+        }
+      ],
+      "notes": "Implemented immutable Mission contract revision records preserving the exact original request, source approved-plan digest, parent revision chain, change summary and explicit draft/approved/superseded state. Runtime admission pinning to the approved contract remains in progress.\nPRs #125 and #126 fix covered contract approval and pin the existing Task. Issue #127 reproduces unresolved input eligibility on both database engines. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "A-04": {
       "status": "in_progress",
@@ -3626,8 +3677,51 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/61",
       "commit": "95b4b8e2592a71e3b431034d350f175a486794df",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Agent/Skill-only native repository: explicit initialization, full typed tree and exact Skill dependencies, canonical hashes, immutable commits/ref events, workspace-scoped refs, branch CAS and actor/request-bound replay. More resource adapters remain separate; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "ever05-ref-event-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "c4c490a28e6ca3f9e9ceed0cac747eff7ca4001e",
+          "source_tree": "faf548627f786a6034e8c95039b698a54851f72e",
+          "tested_commit": "c4c490a28e6ca3f9e9ceed0cac747eff7ca4001e",
+          "tested_tree": "faf548627f786a6034e8c95039b698a54851f72e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c4c490a28e6ca3f9e9ceed0cac747eff7ca4001e"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ever05-ref-event",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_config_repository_replay.py::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_config_repository_replay.py::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_config_repository_replay.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Same commit and ref event replay, timestamp, and dependency lock survive fresh transactions."
+        }
+      ],
+      "notes": "Agent/Skill-only native repository: explicit initialization, full typed tree and exact Skill dependencies, canonical hashes, immutable commits/ref events, workspace-scoped refs, branch CAS and actor/request-bound replay. More resource adapters remain separate; Codex acceptance pending.\nPR #126 fixes UTC replay. Exact ref response/history, one head movement and Agent/Skill tree pass on both engines. E-VER-03 remains prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "E-VER-08": {
       "status": "in_progress",

@@ -67,3 +67,7 @@ The [parallel validation record](../acceptance/parallel-20261206.md) binds the e
 ## Native gate and dependency-ready checkpoint
 
 Read the [scoped execution record](../acceptance/native-gates-20261206.md) for accepted evidence and open RUN/Task document defects. Production ownership remains with the implementation owner. Draft PR #123 retains the failing regression assertions and should only be integrated with the coordinated fixes.
+
+## Lifecycle validation follow-up
+
+PR #123 preserves its original regression history and adds verification on the combined PR #125/#126 production code. KNW-02 now has accepted lifecycle evidence. Existing source ownership and acceptance boundaries still apply. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).
