@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "source_commit": "5708a9e73750b59d10943275768174869dc973b0",
+  "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+  "keycloak_image": "quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3",
+  "postgresql_role": "agentic_company_api",
+  "trusted_https": true,
+  "checks": [
+    "pinned_keycloak_https_issuer",
+    "real_authorization_code_s256",
+    "secure_browser_session",
+    "callback_reuse_denied",
+    "real_id_token_rejected_by_api_audience",
+    "browser_csrf_denied",
+    "group_claims_do_not_grant_membership",
+    "viewer_editor_reviewer_role_visibility",
+    "open_tab_membership_revocation",
+    "one_browser_session_revoked",
+    "app_logout_blocks_session_replay",
+    "provider_sso_persists_after_app_logout",
+    "different_realm_bearer_denied",
+    "real_rotated_signing_key_accepted",
+    "persisted_session_expiry_denies_next_request",
+    "cold_discovery_outage_denies_new_login"
+  ],
+  "count": 16,
+  "model_provider_and_production": "NOT_RUN",
+  "screenshots": [
+    {
+      "file": "synthetic-viewer-workspaces.png",
+      "sha256": "c236c7ffaff83f625a3ecd7da1cca548656102105a59b5503e586a063940eeb0"
+    },
+    {
+      "file": "revoked-browser-session.png",
+      "sha256": "24d63aa6506a76ccfb7c4f70236f84ef682d73c1cf36abf44b64b1676166e8ce"
+    }
+  ]
+}

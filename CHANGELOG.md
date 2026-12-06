@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 — Native execution and dependency-ready validation
+
+- Add isolated regression coverage for native Run admission, typed decisions, stop and recovery accounting, document attachment and reviewed delegation return. Record confirmed production defects with exact reproduction cases.
+- Accept the baseline contract gate, trusted constitution, retrieval benchmark, disposable Keycloak fixture and scoped Agent/Skill revision history. Preserve separate development and acceptance counts.
+
 ## 2026-12-06 — Work visual acceptance
 
 - Record the owner's acceptance of the current desktop and mobile Work layout and close FND-05 with the source-bound comparison and integrated browser checks.

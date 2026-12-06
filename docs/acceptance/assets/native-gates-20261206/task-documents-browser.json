@@ -1,0 +1,60 @@
+{
+  "browser": "151.0.7922.34",
+  "cases": [
+    {
+      "width": 1366,
+      "height": 768,
+      "theme": "light",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true,
+      "screenshot_sha256": {
+        "1366-light-attachment.png": "b082d8b1337d7680ef079467f16ff8a31903ea9b1c175e3fa4214f809d84dc9e",
+        "1366-light-return.png": "93b1b5dc862e198ce66a554cff85ee8f90b5399487abd4a08a73211b544311ae"
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true,
+      "screenshot_sha256": {
+        "1366-dark-attachment.png": "dd272ade423ad1b29a65db3927841a1d785e2d1f8b9761b079fd296b5471b71f",
+        "1366-dark-return.png": "01eae87fb3f54ea535e2a89ac098d619221140bfe73fad365063c355952d3ff8"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true,
+      "screenshot_sha256": {
+        "390-light-attachment.png": "d390aae0e26c26ec3d1121facb1b5da003dce683d538947851c8f46c293adb68",
+        "390-light-return.png": "8dbb2ed053657246a4b0dd2ea48708444b915cb9212915525dd82eb647b73dfe"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true,
+      "screenshot_sha256": {
+        "390-dark-attachment.png": "3c8f00faa4113a8efb24756c0b864f99ca3abc40f0890077fdfdc6f7bc36590c",
+        "390-dark-return.png": "e918eaa2c5b70c58bdfbd958df8fcd6337f7ca70f29e35d15fea9dc23dd30915"
+      }
+    }
+  ],
+  "frontend_build_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+  "frontend_source_identical_at": "5708a9e73750b59d10943275768174869dc973b0",
+  "fixture": "intercepted-tasks"
+}

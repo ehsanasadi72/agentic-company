@@ -1,0 +1,116 @@
+[
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  },
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  },
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  },
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  },
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  },
+  {
+    "commit": "be9069b28f536252d65d007b5c05e987255fe439",
+    "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
+    "environment": "File-backed SQLite with deterministic provider transport",
+    "reported": 1,
+    "past_subtest_entries": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_run_capabilities.py"
+        ]
+      }
+    ]
+  }
+]

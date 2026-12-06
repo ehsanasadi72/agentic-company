@@ -1,10 +1,10 @@
 # GATE-00 — Implementation baseline and contract evidence
 
-**Status:** NOT ACCEPTED — implementation record prepared; required evidence remains pending.
+**Current status** — accepted on the 2026-12-06 candidate recorded below. The original implementation record is historical.
 
 **Purpose:** Verify that the baseline, action-path inventory, supplied visual target, C1–C9 contracts and skip-aware evidence model are ready for bounded implementation. This record does not implement missing product behavior and does not infer acceptance from merged code.
 
-## Candidate and scope
+## Historical candidate and scope
 
 | Item | Source |
 | --- | --- |
@@ -46,10 +46,14 @@ Codex must execute the required plan and documentation checks against the exact 
 - The current exact-head CI status is not established by this document.
 - GATE-00 remains unaccepted until all predecessor gates and required evidence are complete.
 
-## Acceptance decision
+## Historical acceptance decision
 
 **NOT ACCEPTED.** No plan validator, documentation build, test suite, browser run, PostgreSQL check, deployment or CI/CD job was executed by the implementation owner. Do not mark this gate complete or promote any predecessor card based on this record alone.
 
 ## Codex integration follow-up — 2026-12-05
 
 The original observations above describe their historical checkpoints. See the [current integration record](m9-integration-evidence.md) for executed catalog, strict documentation and public-language checks. The final gate remains open.
+
+## Acceptance decision — 2026-12-06
+
+The accepted integration candidate `5708a9e73750b59d10943275768174869dc973b0` passed the two canonical validators, core and unified plan-tool tests, strict MkDocs build and public-language check. [FND-05](../plan/VISUAL_TARGET.md#december-6-work-comparison) records the owner's approved Work comparison. The other five prerequisites retain their accepted source-bound evidence. The [native gate record](native-gates-20261206.md#accepted-cards) records the completed baseline gate and remaining runtime acceptance separately.
