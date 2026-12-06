@@ -18,6 +18,7 @@ from agentic_company.db import (
 )
 from agentic_company.main import create_app
 from agentic_company.project_scope_models import ProjectConversationRow, ProjectExecutorRow, ProjectRunRow
+from agentic_company.worker_observation import record
 from agentic_company.workspace_work_summary import work_column
 from test_native_run_projection import private_run  # noqa: F401
 from test_security import grant, secured, signing_key, workspace  # noqa: F401
@@ -239,6 +240,10 @@ def test_summary_rechecks_current_workspace_role_for_project_runs(private_run):
     endpoint = root + "/work-inbox"
     before = client.get(endpoint, headers=owner, params={"include_summary": True}).json()["summary"]
     assert before["model_runs"]["admitted"] == 2 and before["model_runs"]["running"] == 1
+    record(fixture["factory"], "chat_model", "configured", now=1)
+    stale = client.get(endpoint, headers=owner, params={"include_summary": True}).json()["summary"]
+    assert stale["model_runs"] == before["model_runs"]
+    assert stale["board_counts"] == before["board_counts"]
     grant(client, fixture["token"], wid, "member", "viewer")
     response = client.get(endpoint, headers=owner, params={"include_summary": True})
     assert response.status_code == 200, response.text
