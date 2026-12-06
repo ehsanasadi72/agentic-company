@@ -10,10 +10,10 @@ the run state machine must separately enforce single dispatch and unknown outcom
 from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
-from agentic_company.db import ModelBudgetReservationRow, ModelBudgetRow
+from agentic_company.db import ModelBudgetReservationRow, ModelBudgetRow, ModelRunRow
 from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, USD, budget_fields, budget_unit
 from agentic_company.project_scope_models import ProjectBudgetRow, ProjectConversationRow, ProjectRunRow
-from agentic_company.workload_quotas import model_admission_available
+from agentic_company.workload_quotas import model_admission_blocker
 
 MAX_MICROUSD = 1_000_000_000_000
 
@@ -124,7 +124,7 @@ def require_project_reservation(session: Session, workspace_id: str, run_id: str
 
 
 def reserve_model_budget(session: Session, workspace_id: str, run_id: str, amount_microusd: int,
-                         *, unit: BudgetUnit = USD) -> ModelBudgetReservationRow:
+                         *, unit: BudgetUnit = USD, agent_id: str | None = None) -> ModelBudgetReservationRow:
     amount = _amount(amount_microusd, allow_zero=False)
     is_credit = unit == CODEX_CREDIT
     dollar_amount, credit_amount = (0, amount) if is_credit else (amount, None)
@@ -139,9 +139,18 @@ def reserve_model_budget(session: Session, workspace_id: str, run_id: str, amoun
         if existing.state != "reserved":
             raise ModelBudgetError("RESERVATION_FINALIZED")
         return existing
-    # The Workspace budget lock above serializes this count with admission and settlement.
-    if not model_admission_available(session, workspace_id):
-        raise ModelBudgetError("WORKSPACE_MODEL_QUOTA_EXCEEDED")
+    # The Workspace budget fence serializes all scoped counts with
+    # admission and settlement. Prepared Runs supply their actual Agent
+    # even when the reservation precedes the insertion of the Run row.
+    run = session.get(ModelRunRow, run_id, populate_existing=True)
+    if run is not None:
+        if run.workspace_id != workspace_id or (agent_id is not None and run.agent_id != agent_id):
+            raise ModelBudgetError("RESERVATION_SCOPE_INVALID")
+        agent_id = run.agent_id
+    project_id = next((key["project_id"] for model, key, _ in budgets if model == ProjectBudgetRow), None)
+    blocker = model_admission_blocker(session, workspace_id, agent_id=agent_id, project_id=project_id)
+    if blocker is not None:
+        raise ModelBudgetError(blocker)
     limit, reserved, spent = budget_fields(unit)
     for model, _, budget in budgets:
         remaining = budget_remaining(budget, unit)
