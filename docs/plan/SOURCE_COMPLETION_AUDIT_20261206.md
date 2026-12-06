@@ -1,0 +1,54 @@
+# All-milestone source completion checkpoint — 2026-12-06
+
+Baseline: `f8544172716b54d7d3ffda5e6984687579168461`; [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108). The roadmap maps ten milestones, M0–M9. This pass reconciled milestone status documents, all 171 canonical card states and selected production paths; it is not an exhaustive review of every source line or proof of 100% functional implementation.
+
+## Canonical ledger
+
+| Milestone | Cards | Accepted | In progress | Not started | Untracked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M0 | 14 | 7 | 6 | 1 | 0 |
+| M1 | 11 | 3 | 7 | 1 | 0 |
+| M2 | 36 | 2 | 33 | 1 | 0 |
+| M3 | 19 | 0 | 17 | 2 | 0 |
+| M4 | 15 | 0 | 13 | 2 | 0 |
+| M5 | 18 | 0 | 16 | 0 | 2 |
+| M6 | 18 | 0 | 17 | 0 | 1 |
+| M7 | 12 | 0 | 11 | 0 | 1 |
+| M8 | 23 | 4 | 16 | 3 | 0 |
+| M9 | 5 | 0 | 2 | 3 | 0 |
+
+Accepted: 16/171 (9.4%). Accepted or in progress: 154/171 (90.1%). Those totals are unchanged. Coverage is not a completion percentage; no card changed to done based on this source-only pass.
+
+## Concrete production changes
+
+| Scope | Implementation | Remaining boundaries |
+| --- | --- | --- |
+| M4 / AUTO-04 | Migration 0138 adds one immutable owner-consented output candidate and one terminal independent decision per admitted occurrence. Exact settled, tool-free Workspace text response and call manifest, live reviewed routine/owner/reviewer, reservation and price/usage identity required. Owner may permanently withdraw pending consent, even after the underlying source becomes unavailable. Current independent reviewer may accept and publish one exact managed text artifact or reject; Local confirmation is labeled. Four routes and Routine UI use existing role and access-invalidation contracts. | No Project/tool-backed/general output delivery, automatic acceptance, rework within the same occurrence or functional QA certification. Validate current and historical receipt behavior, concurrency, privacy, role grants and browser access. |
+| M5 / E-VER-04 | Read-only admission pin inspection resolves exact immutable Agent and Skill rows, revalidates their scoped references and hashes against admitted model configuration and prompt pins. | No runtime activation, rollback, migration of missing legacy pins or permission expansion. |
+| M6 / E-OPS-03 | Archived Skill downloads carry the exact archive/manifest digests and detached signature metadata. Malformed or incomplete envelopes fail closed. | This is historical export only, not current signer trust or protocol conformance. |
+| M7 / CTX-03 | Memory provenance rejects mismatched settled reservations, agent identity, withheld replies, nonlocal identity under Local mode, and missing/revoked/corrupt private image inputs. | No full memory synthesis, cross-Project sharing or model evaluation acceptance. |
+| M8 / E-OPS-02, OPS-03, QA-06 | Restore revokes restored sessions/login flows/pending invites/managed memberships/App sessions and disables service grants, preserving historical records and budgets. Private marker blocks supported server startup until exact-backup review acknowledgement. Bounded canonical key-file framing and added scope constraints. | Host workflow fence, not protection against direct administrator bypass. Actual current manual grants, provider keys, work/unknown effects, routine authority and restored artifact integrity must be reviewed before startup. No live IdP reconciliation, restore rehearsal or rotation executed in this pass. |
+
+## Outstanding development by phase
+
+| Milestone | Remaining implementation or completion requirement |
+| --- | --- |
+| M0 | Finish Foundation/constitution contracts and exact evidence/design reconciliation; independent Foundation lane already assigned. |
+| M1 | Complete actual UX fidelity, accessibility and remaining interaction/authorization checks; cannot accept by source coverage. |
+| M2 | Typed native delegation and return attachments, ready-wave scheduling, full execution and work delivery, broader recovery and context paths, exact evidence/review. PR #107 is a partial native tool/continuation improvement. |
+| M3 | Privileged managed role reconciliation, active directory refresh, queued/stream revocation, actual workload credential integration and remaining Team/Agent Studio paths. |
+| M4 | Wider Project/tool profiles, generalized output contract and notifications, native Workbench multi-file isolation and automatic recovery; new exact text publication is a bounded slice. |
+| M5 | Actual runtime release binding and activation/rollback, wider typed resource portability and dependency locks. |
+| M6 | Remaining native MCP/A2A/ACP/AG-UI/A2UI/OpenAPI/CloudEvents integration and conformance; registry lifecycle and current authority. |
+| M7 | Native model evaluation, broader memory proposals and semantic contradiction handling, staged shadow/canary/rollback, release center and replay. |
+| M8 | All-resource quotas/fairness, reference-safe retention and export lifecycle, durable cross-process protocol/registry/release traces, live restore/identity reconciliation and operations acceptance. |
+| M9 | Exact supported production target, integrated candidate evidence, release gates, actual live-provider and human acceptance. No promotion or publication. |
+
+## Source commits
+
+- `28b246786fdc39b46c5d185e1c58495487d0da5f`: restore workflow and master-key framing.
+- `8b27dbbfa499c9dafeefa20a2f180455f66e2d50`: routine publication, database migration, API and UI.
+- `2093859d2c158c7a8aa22f9d884059df05d7d4e6`: owner withdrawal and historical resource/memory provenance.
+- `ea8eebebb4d1a3bfa0ab87e0cbec224566210ef6`: signature envelope export, current read scope and private marker hardening.
+
+Use [CODEX_PR108_HANDOFF.md](CODEX_PR108_HANDOFF.md) for precise validation assignments. No runtime tests, test-source edits, builds, validators, migrations, CI trigger, deployment, release or new acceptance were performed by the development owner. Do not equate this checkpoint with 100% development.

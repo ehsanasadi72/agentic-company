@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — M4–M8 source follow-up (PR #108)
+
+- Native exact settled routine output inspection, explicit review consent and withdrawal, independent decision and managed text publication; additive migration 0138 and scoped API-only records.
+- Revalidate historical Run Agent/Skill pins and memory source ownership, settlement and private attachment provenance.
+- Preserve detached signature metadata in quarantined Skill downloads without granting import or trust authority.
+- Fence restored transient authority and supported startup behind exact-backup operator review; strict bounded provider master-key input.
+- Reconcile all ten milestones in the source audit and record focused Codex validation. No test/build/deploy or new acceptance claimed.
+
 ## 2026-12-06 — M2 exact tool context and continuation (PR #107)
 
 - Bind native bundle tool reads and replay to the exact recorded provider proposal, deterministic call identity and linked completed receipt.

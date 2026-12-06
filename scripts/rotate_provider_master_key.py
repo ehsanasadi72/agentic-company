@@ -40,7 +40,12 @@ def key_file(path: Path, expected_uid: int) -> bytes:
         if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
                 info.st_uid != expected_uid or stat.S_IMODE(info.st_mode) not in (0o400, 0o600)):
             raise ValueError("Key file must be private and owned by the expected UID")
-        raw = stream.read(257).rstrip(b"\r\n")
+        encoded = stream.read(47)
+    if len(encoded) > 46 or len(encoded) not in (44, 45, 46):
+        raise ValueError("Invalid canonical Fernet key file length")
+    raw = encoded.removesuffix(b"\r\n") if encoded.endswith(b"\r\n") else encoded.removesuffix(b"\n")
+    if len(raw) != 44:
+        raise ValueError("Invalid canonical Fernet key file framing")
     # Require the canonical encoding, not an accepted prefix or trailing data.
     import base64
     decoded = base64.b64decode(raw, altchars=b"-_", validate=True)

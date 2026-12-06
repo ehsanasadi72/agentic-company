@@ -24,6 +24,8 @@ def _owner_live(session, wid, owner):
     if settings.mode == "oidc" and any(principal_id(settings.issuer, subject) == owner
                                       for subject in settings.admin_subjects):
         return True
+    if settings.mode != "oidc":
+        return False
     member = session.get(WorkspaceMemberRow, (wid, owner), populate_existing=True)
     return bool(member and member.role in ("viewer", "editor", "reviewer", "admin"))
 
@@ -57,11 +59,13 @@ def current_source_reply(session, wid, owner, turn_id, *, require_owner_live=Fal
         reservation = session.scalar(select(ModelBudgetReservationRow).where(
             ModelBudgetReservationRow.workspace_id == wid,
             ModelBudgetReservationRow.run_id == turn.run_id)) if turn.run_id else None
+        from agentic_company.model_budgets import reservation_matches
         text = turn.response_text
         if (turn.state != "completed" or not isinstance(text, str) or not 1 <= len(text) <= 12000
                 or "\x00" in text or turn.grounding_state not in (None, "cited")
-                or not run or run.workspace_id != wid or run.state != "completed"
-                or not reservation or reservation.state != "settled"):
+                or turn.blocked_reason or not run or run.workspace_id != wid or run.state != "completed"
+                or run.agent_id != conversation.agent_id or not reservation_matches(run, reservation)
+                or reservation.state != "settled"):
             raise HTTPException(409, "A settled source reply is required")
         from agentic_company.run_references import checked_preview
         from agentic_company.tool_invocation import completed_read_context_is_current
@@ -75,6 +79,10 @@ def current_source_reply(session, wid, owner, turn_id, *, require_owner_live=Fal
             if run.tool_grant_id and not completed_read_context_is_current(
                     session, wid, run.id, run.tool_grant_id, run.usage_steps_json, project_id=None):
                 raise ValueError()
+            if run.attachment_manifest_sha256:
+                from agentic_company.context_manifest import _image_items
+                if not _image_items(session, run, conversation, turn):
+                    raise ValueError("Attachment provenance missing")
             decision_row = session.get(NativeDecisionRow, (wid, turn.id))
             if decision_row is not None:
                 decision = parse_persisted_decision(decision_row, run, turn)

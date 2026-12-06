@@ -52,3 +52,5 @@ Read each canonical card and explicit dependencies/locks before taking it. E-FND
 - Do not publish a release or operate production without separate authorization. A card is done only when all required implementation and evidence are complete. No new acceptance is claimed by this assignment.
 
 Development owner performed source changes and static review only; Codex performs actual validation. Remaining M2–M9 development is not acceptance-only work.
+
+2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.

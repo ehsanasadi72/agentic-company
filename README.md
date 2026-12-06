@@ -148,3 +148,5 @@ Licensed under [Apache-2.0](LICENSE).
 Development-only card coverage, excluding the two acceptance gates: M6 **17/17**, M7 **11/11**. This measures cards with source or explicit scope/decision records, not finished functionality. Unimplemented functionality remains listed in the phase status and Codex handoffs; no acceptance gate is closed.
 
 Current development assignment: [PR #107](https://github.com/ehsanasadi72/agentic-company/pull/107) and [parallel Codex work](docs/plan/CODEX_PARALLEL_20261206.md). Counts unchanged; new source is not covered by the preceding CI run.
+
+2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](docs/plan/SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](docs/plan/CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.

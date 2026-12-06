@@ -17820,12 +17820,12 @@
     },
     "CTX-03": {
       "status": "in_progress",
-      "branch": "feat/m7-reviewed-memory-studio",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/84",
-      "commit": "ade13883ebabaa43c6a805869313f25ed2f17a54",
+      "branch": "fix/program-restore-and-runtime-guards",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/108",
+      "commit": "2093859d2c158c7a8aa22f9d884059df05d7d4e6",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial source: bounded extractive private reply proposal, owner decision with exact source and explicit sharing, atomic native note, replay/forgotten fence, source revalidation, and review UI. Model-authored proposal extraction and acceptance evidence remain open."
+      "notes": "Partial source: bounded extractive private reply proposal, owner decision with exact source and explicit sharing, atomic native note, replay/forgotten fence, source revalidation, and review UI. Model-authored proposal extraction and acceptance evidence remain open.\nPR #108: Source replies require exact agent and settled matching reservation, no withheld response, and currently authorized image bytes when attachments were supplied. OIDC memberships cannot authorize nonlocal identity in Local mode. Broader memory evaluation remains open. Source changes only; new acceptance remains pending."
     },
     "CTX-04": {
       "status": "in_progress",
@@ -17865,12 +17865,12 @@
     },
     "AUTO-04": {
       "status": "in_progress",
-      "branch": "feat/m4-native-routine-contract",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/62",
-      "commit": "35508d1d21b5e4b94ac88c7f2e2e5e452865f0c4",
+      "branch": "fix/program-restore-and-runtime-guards",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/108",
+      "commit": "2093859d2c158c7a8aa22f9d884059df05d7d4e6",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending. PR #91: Existing Routine UI exposes materialized occurrences, exact paid-send confirmation and owner-only native Run link. No new acceptance evidence. PR #92: UI exposes explicit automatic schedule consent and recorded native Run settlement/owner response digest. No new acceptance evidence."
+      "notes": "Partial: contextual Goals Routines UI with progressive definition fields, immutable revisions, exact review, recorded event history, schedule preview, pause/archive and access invalidation. No actual occurrence/run/output or activation workflow yet; visual/browser acceptance pending. PR #91: Existing Routine UI exposes materialized occurrences, exact paid-send confirmation and owner-only native Run link. No new acceptance evidence. PR #92: UI exposes explicit automatic schedule consent and recorded native Run settlement/owner response digest. No new acceptance evidence.\nPR #108: Existing Routine UI now exposes exact settled output inspection, owner-only review consent and irreversible withdrawal, independent review, and Workspace-visible text artifact publication. Native workspace-only tool-free profile; no wider routine or functional QA claim. Source changes only; new acceptance remains pending."
     },
     "AUTO-05": {
       "status": "in_progress",
@@ -17982,12 +17982,12 @@
     },
     "OPS-03": {
       "status": "in_progress",
-      "branch": "feat/m8-production-readiness-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
-      "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
+      "branch": "fix/program-restore-and-runtime-guards",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/108",
+      "commit": "28b246786fdc39b46c5d185e1c58495487d0da5f",
       "local_reason": null,
       "evidence": [],
-      "notes": "Bounded atomic PostgreSQL envelope rotation and old/new key preflight; operator cutover and recovery runbook. No rotation or recovery rehearsal executed. Development checkpoint only. No acceptance claimed."
+      "notes": "Bounded atomic PostgreSQL envelope rotation and old/new key preflight; operator cutover and recovery runbook. No rotation or recovery rehearsal executed. Development checkpoint only. No acceptance claimed.\nPR #108: Key rotation accepts only bounded canonical Fernet key-file bytes with optional single line ending. Source changes only; new acceptance remains pending."
     },
     "OPS-04": {
       "status": "in_progress",
@@ -21741,12 +21741,12 @@
     },
     "QA-06": {
       "status": "in_progress",
-      "branch": "feat/m8-production-readiness-foundation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
-      "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
+      "branch": "fix/program-restore-and-runtime-guards",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/108",
+      "commit": "8b27dbbfa499c9dafeefa20a2f180455f66e2d50",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending."
     },
     "QA-07": {
       "status": "in_progress",

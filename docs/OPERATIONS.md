@@ -87,3 +87,7 @@ python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated
 ```
 
 The receipt records exact source and image identities, backup and restored artifact hashes, recovery timing and bounded capacity measurements. Test secrets and backups remain in the private rehearsal directory. Live identity, TLS and model checks require their configured targets.
+
+### Restored authority review (source change, validation pending)
+
+The supported server restore path leaves writers stopped, revokes transient restored identities, disables restored service grants and creates a private per-project review marker. A partial restore remains blocked. Before starting any application writer, verify the restored source, schema, artifacts and provider envelope integrity offline; reconcile current IdP/manual membership, service permissions, queued work, unknown effects, routine consent and credentials. Disable automatic routine admission. Only after actual review, run `python3 scripts/deploy.py server restore-review --confirm REVIEW_RESTORED_<printed-marker-sha256>` using the exact restored release and Compose project. The acknowledgement does not certify live authority or release readiness. Do not bypass this fence via direct Compose commands or marker editing. See [Codex validation](plan/CODEX_PR108_HANDOFF.md).

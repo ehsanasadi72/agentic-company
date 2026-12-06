@@ -6,6 +6,7 @@ mapped to a native advisory Skill; scripts and other members stay inert.
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -235,9 +236,18 @@ def register_registry_skill_routes(app: FastAPI, factory):
     def download(wid: Identifier, pid: Identifier):
         with factory() as session:
             row, _ = _package(session, wid, pid)
-            return Response(row.archive, media_type="application/octet-stream",
-                headers={"Content-Disposition": 'attachment; filename="quarantined-skill.zip"',
-                         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+            headers = {"Content-Disposition": 'attachment; filename="quarantined-skill.zip"',
+                       "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                       "X-Skill-Archive-SHA256": row.archive_sha256,
+                       "X-Skill-Manifest-SHA256": row.manifest_sha256}
+            if row.signer_key_id is not None or row.detached_signature is not None:
+                if (not isinstance(row.signer_key_id, str) or not re.fullmatch(r"[a-f0-9]{64}", row.signer_key_id)
+                        or not isinstance(row.detached_signature, str) or not re.fullmatch(r"[A-Za-z0-9+/]{86}==", row.detached_signature)):
+                    raise HTTPException(409, "Quarantine signature metadata integrity failed")
+                # Preserve the detached envelope; retrieval is not current trust or import authority.
+                headers.update({"X-Skill-Signer-Key-Id": row.signer_key_id,
+                                "X-Skill-Detached-Signature": row.detached_signature})
+            return Response(row.archive, media_type="application/octet-stream", headers=headers)
 
     @app.post(BASE + "/{pid}/preview")
     def preview(wid: Identifier, pid: Identifier, payload: MappingRequest):
