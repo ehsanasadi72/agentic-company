@@ -181,6 +181,9 @@ services:
   task-dispatcher:
     <<: *app
     command: [python, -m, agentic_company.task_dispatcher]
+    environment:
+      <<: *db-env
+      AGENTIC_COMPANY_SECURITY_MODE: oidc
     depends_on: *api-dependency
 
   task-delivery-worker:
