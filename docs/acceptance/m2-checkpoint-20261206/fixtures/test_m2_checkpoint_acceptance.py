@@ -133,7 +133,7 @@ def test_inspection_requires_current_checkpoint(bundle, group):
     elif group == "history":
         variants = [[(ModelRunCallRow,(parent,1),{"context_manifest_json":"{}"})],
                     [(ToolInvocationRow,receipt,{"result_json":"{}"})],
-                    [(ModelRunCallRow,(parent,2),{"state":"started"})],
+                    [(ModelRunCallRow,(parent,2),{"state":"started","finished_at":None})],
                     [(ModelRunCallRow,(parent,1),{"input_tokens":999})],
                     [(ModelRunCallRow,(parent,1),{"tool_invocation_id":None})]]
     else:
@@ -185,7 +185,12 @@ def test_invalid_queued_child_never_sends_or_copies_output(bundle, fault):
         return answer(fixture["model"])
     with temporary_fields(fixture,changes):
         require_unavailable(fixture,child)
-        dispatch(fixture,child,transport)
+        if fault in {"checkpoint","orphan"}:
+            reason = "NATIVE_POLICY_CHANGED" if fault == "checkpoint" else "CHAT_RUN_NOT_READY"
+            with pytest.raises(ModelRunError,match=reason):
+                dispatch(fixture,child,transport)
+        else:
+            dispatch(fixture,child,transport)
         after = snapshot(fixture)
         assert sent == [] and after[:4] == before[:4]
         assert after[4] <= before[4] and after[5] == before[5]

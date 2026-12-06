@@ -1,5 +1,35 @@
 [
   {
+    "group": "base-A02-scope",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 276.073,
+    "counts": {
+      "passed": 10
+    }
+  },
+  {
+    "group": "base-A02-unit",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 2.901,
+    "counts": {
+      "passed": 11
+    }
+  },
+  {
+    "group": "base-KNW01",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 107.855,
+    "counts": {
+      "passed": 6
+    }
+  },
+  {
     "group": "postgres-RUN-02",
     "source_sha": "190ba2796c99610b04fa9c418f11891467dda3e6",
     "source_tree": "167f89aba228956de8e03bf5923d0063caaf1012",
@@ -37,6 +67,27 @@
     "seconds": 37.016,
     "counts": {
       "passed": 3
+    }
+  },
+  {
+    "group": "postgres-RUN-06",
+    "source_sha": "190ba2796c99610b04fa9c418f11891467dda3e6",
+    "source_tree": "167f89aba228956de8e03bf5923d0063caaf1012",
+    "exit_code": 1,
+    "seconds": 195.345,
+    "counts": {
+      "passed": 18,
+      "failure": 3
+    }
+  },
+  {
+    "group": "postgres-previous",
+    "source_sha": "190ba2796c99610b04fa9c418f11891467dda3e6",
+    "source_tree": "167f89aba228956de8e03bf5923d0063caaf1012",
+    "exit_code": 0,
+    "seconds": 57.498,
+    "counts": {
+      "passed": 9
     }
   },
   {
