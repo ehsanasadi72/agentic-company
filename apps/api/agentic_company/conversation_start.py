@@ -17,7 +17,7 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.conversation_turns import view
 from agentic_company.conversations import principal
 from agentic_company.context_preview import ContextSelection
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelCapacityRevisionRow, ModelPriceRevisionRow, ModelRunRow
 from agentic_company.mission_coordination import can_approve_repair
 from agentic_company.model_budgets import ModelBudgetError, lock_workspace_budget
 from agentic_company.model_budget_units import BudgetUnit, budget_unit
@@ -161,6 +161,12 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     run_snapshot = json.loads(run.config_snapshot_json)
                 except (TypeError, ValueError):
                     raise HTTPException(409, "Queued model selection is unavailable") from None
+                price = session.get(ModelPriceRevisionRow, run.price_revision_id) if run.price_revision_id else None
+                capacity = session.get(ModelCapacityRevisionRow, run.capacity_revision_id) if run.capacity_revision_id else None
+                if (not price or not capacity or price.workspace_id != workspace_id or
+                        capacity.workspace_id != workspace_id or price.revision != payload.expected_price_revision or
+                        capacity.revision != payload.expected_capacity_revision):
+                    raise HTTPException(409, "Price or capacity differs from the admitted request")
                 if (run_snapshot.get("selection_preset", "default") != payload.model_preset or
                         run_snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version):
                     raise HTTPException(409, "Queued model preset differs from the confirmed selection")

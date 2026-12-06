@@ -217,7 +217,7 @@ def _validate_coverage(session, workspace_id: str, mission_id: str, plan_sha: st
     return sorted(normalized, key=lambda item: (item["target_kind"], item["target_id"]))
 
 
-def _bind_approved_tasks(session, mission, plan_sha, contract_row, coverage):
+def _bind_approved_tasks(session, mission, plan_sha, contract_row, coverage, prior_pin):
     """Bind the existing reviewed Task inventory without replacing manual work.
 
     Typed plans keep their exact materialized graph contract. A historical
@@ -236,6 +236,7 @@ def _bind_approved_tasks(session, mission, plan_sha, contract_row, coverage):
     ).order_by(MissionTaskRow.id).with_for_update().execution_options(populate_existing=True)))
     if (len(tasks) > MAX_TASKS or any(
             task.plan_sha256 != plan_sha or task.state != "pending" or task.attempts > 0 or
+            (task.contract_revision, task.contract_sha256) != prior_pin or
             session.get(TaskDispatchRow, task.id) is not None for task in tasks)):
         raise HTTPException(409, "Contract approval requires current unstarted Tasks")
     try:
@@ -505,6 +506,9 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 MissionContractRevisionRow.mission_id == mission_id,
                 MissionContractRevisionRow.state == "approved",
             ).order_by(MissionContractRevisionRow.revision.desc()).limit(1).with_for_update())
+            if row.parent_revision != (previous.revision if previous else None):
+                raise HTTPException(409, "Contract approval base changed")
+            prior_pin = ((previous.revision, previous.contract_sha256) if previous else (None, None))
             if previous:
                 from agentic_company.db import TaskDispatchRow
                 tasks = session.scalars(select(MissionTaskRow).where(
@@ -519,7 +523,7 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             row.approved_by = actor
             row.approved_at = datetime.now(timezone.utc)
             session.flush()
-            materialized = _bind_approved_tasks(session, mission, plan_sha, row, coverage)
+            materialized = _bind_approved_tasks(session, mission, plan_sha, row, coverage, prior_pin)
             if previous:
                 previous.state = "superseded"
             return {"revision": row.revision, "contract_sha256": row.contract_sha256,

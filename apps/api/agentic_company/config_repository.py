@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from datetime import timezone
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -224,9 +225,16 @@ def verified_tree(session, wid, raw, expected_sha):
     return current
 
 
+def _utc_timestamp(value):
+    """SQLite stores UTC timestamps without an offset; replay must not lose it."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def commit_view(session, wid, row):
     return {**_commit_identity(row), "id": row.id, "commit_sha256": row.commit_sha256,
-            "created_at": row.created_at, "tree": read_tree(session, wid, row.id)}
+            "created_at": _utc_timestamp(row.created_at), "tree": read_tree(session, wid, row.id)}
 
 
 def create_commit(session, wid, actor, message, tree, parents):
@@ -251,7 +259,7 @@ def create_commit(session, wid, actor, message, tree, parents):
 def _event_view(row):
     return {"id": row.id, "branch_name": row.branch_name, "generation": row.generation,
             "previous_commit_id": row.previous_commit_id, "head_commit_id": row.head_commit_id,
-            "kind": row.kind, "created_at": row.created_at}
+            "kind": row.kind, "created_at": _utc_timestamp(row.created_at)}
 
 
 def request_digest(action, payload, **scope):
