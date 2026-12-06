@@ -23,3 +23,5 @@ For this source change add focused positive and negative checks to the existing 
 5. Exercise RUN-02 approved finite quote, changed scope/cap, concurrent change, queued Project revocation; RUN-04 typed input/final output authenticity; RUN-05 stop/claim races, in-flight unknown, restart and late results; RUN-06 the full canonical negative matrix. Do not waive predecessor gates.
 
 Record exact SHA, commands, actual counts, failures, environment and evidence in Git. Send any source defect back to the implementation owner. No production deployment or real provider spend. FND-05 remains an actual human review; no model approval substitutes for it. No tests, builds, validation or deployment executed by the source owner.
+
+The final source follow-up separates staged admission from dispatch/inspection: `allow_pending_link` is enabled only in the transaction that creates the child. Require exactly one persisted child row and an actual linked Turn for all later uses. Codex must additionally exercise an orphan queued child, an admission rollback, a duplicated lineage and replay after successful relinking.

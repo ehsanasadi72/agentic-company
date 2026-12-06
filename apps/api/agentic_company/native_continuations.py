@@ -47,7 +47,8 @@ def _canonical(value: dict) -> bytes:
 
 def _resume_scope(session: Session, parent: ModelRunRow, *,
                   child: ModelRunRow | None = None,
-                  project_id: str | None = None) -> str | None:
+                  project_id: str | None = None,
+                  allow_pending_link: bool = False) -> str | None:
     """Resolve the original Turn even after its one permitted child is linked.
 
     A digest alone does not establish current conversation or Project authority.
@@ -65,12 +66,16 @@ def _resume_scope(session: Session, parent: ModelRunRow, *,
         ModelRunRow.workspace_id == parent.workspace_id,
         ModelRunRow.resume_from_run_id == parent.id,
     ).limit(2)))
-    if len(children) > 1 or (child is not None and children and children[0].id != child.id):
+    if len(children) > 1 or (child is not None and
+            (len(children) != 1 or children[0].id != child.id)):
         raise ResumeBoundaryError("RESUME_LINEAGE_CHANGED")
     if direct is not None:
         turn = direct
-        # A committed child cannot be used until its original Turn is linked.
-        if child is not None and child.state != "queued":
+        # Only the admission transaction can inspect a staged child while
+        # the original Turn is still linked to its paused parent.
+        if child is not None and (
+                not allow_pending_link or child.state != "queued" or
+                turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED"):
             raise ResumeBoundaryError("RESUME_LINEAGE_CHANGED")
     else:
         if len(children) != 1:
@@ -267,7 +272,8 @@ def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow, checkpoint: Re
 
 
 def verify_resume_boundary(session: Session, run: ModelRunRow, *,
-                           project_id: str | None = None) -> ResumeCheckpoint:
+                           project_id: str | None = None,
+                           allow_pending_link: bool = False) -> ResumeCheckpoint:
     """Revalidate the same boundary for admission, sends and inspection."""
     if not run.resume_from_run_id or not run.resume_checkpoint_sha256:
         raise ResumeBoundaryError()
@@ -283,7 +289,8 @@ def verify_resume_boundary(session: Session, run: ModelRunRow, *,
             parent.reference_preview_sha256 != run.reference_preview_sha256 or
             parent.dispatch_protocol != CALL_PROTOCOL or run.dispatch_protocol not in {None, CALL_PROTOCOL}):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
-    effective_project_id = _resume_scope(session, parent, child=run, project_id=project_id)
+    effective_project_id = _resume_scope(session, parent, child=run, project_id=project_id,
+                                         allow_pending_link=allow_pending_link)
     checkpoint = build_resume_checkpoint(session, parent, project_id=effective_project_id)
     if checkpoint.sha256 != run.resume_checkpoint_sha256:
         raise ResumeBoundaryError("RESUME_CHECKPOINT_CHANGED")
@@ -300,9 +307,12 @@ def verify_resume_boundary(session: Session, run: ModelRunRow, *,
     return checkpoint
 
 
-def resume_context_message(session: Session, run: ModelRunRow, *, project_id: str | None = None) -> dict:
+def resume_context_message(session: Session, run: ModelRunRow, *,
+                           project_id: str | None = None,
+                           allow_pending_link: bool = False) -> dict:
     """Build a bounded continuation packet from revalidated read receipts only."""
-    checkpoint = verify_resume_boundary(session, run, project_id=project_id)
+    checkpoint = verify_resume_boundary(session, run, project_id=project_id,
+                                        allow_pending_link=allow_pending_link)
     lines = [
         "Verified native continuation checkpoint.",
         f"Parent Run: {checkpoint.run_id}",
