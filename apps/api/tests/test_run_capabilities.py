@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import os
+from threading import Barrier
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from fastapi.testclient import TestClient
@@ -356,9 +357,12 @@ def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
     other = {**bundle, "turn": turn["id"], "path": f"{turns}/{turn['id']}",
              "readiness": f"/api/workspaces/{bundle['wid']}/conversations/{conversation['id']}/readiness"}
     second = queue(other, ids)
+    transport = Barrier(2)
 
     def send(_url, _key, payload, **_kwargs):
         if not any(item["role"] == "tool" for item in payload["messages"]):
+            # Both claims and send fences have committed before either read starts.
+            transport.wait(timeout=15)
             return proposal(bundle)
         return answer(bundle["model"])
 
