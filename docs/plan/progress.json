@@ -11985,12 +11985,767 @@
     },
     "CTX-01": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-runtime-hardening",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/56",
-      "commit": "fabb09404dc82c64b2af578659fcfd3e22ae641e",
+      "branch": "test/ctx01-manifest-verification",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/106",
+      "commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Existing selected-reference and exact call manifests retained. New bounded advisory Task context packet binds plan, contract, attempt, Project, capability and prerequisite proof identities to the exact handoff. Current-source checks; legacy no-packet history retained. Typed/native context work and acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "ctx01-codex-unit-20261206",
+          "gate": "api-unit",
+          "status": "PARTIAL",
+          "evidence_class": "unit_fixture",
+          "commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "source_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "tested_commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "tested_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/db9853b7dc31fea76101aeb5aa35f54d2920dda2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ctx01-unit-chat-framing",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+            "apps/api/tests/test_context_preview.py::test_preview_pins_exact_selected_sources_and_rechecks_changes",
+            "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection",
+            "apps/api/tests/test_context_preview.py::test_preview_expiry_and_corrupt_memory_fail_closed",
+            "apps/api/tests/test_context_preview.py::test_preview_is_scoped_to_current_reader",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+            "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+            "apps/api/tests/test_chat_dispatch.py::test_dispatch_commits_claim_then_stores_answer_once",
+            "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[False]",
+            "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[True]",
+            "apps/api/tests/test_chat_dispatch.py::test_pause_committed_before_presend_settlement_is_preserved",
+            "apps/api/tests/test_chat_dispatch.py::test_membership_change_after_claim_blocks_plain_chat[revoked]",
+            "apps/api/tests/test_chat_dispatch.py::test_membership_change_after_claim_blocks_plain_chat[viewer]",
+            "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[disabled]",
+            "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[rotated]",
+            "apps/api/tests/test_chat_dispatch.py::test_bad_usage_is_unknown_and_never_replayed",
+            "apps/api/tests/test_chat_dispatch.py::test_transport_exception_is_unknown_without_leaking_secret",
+            "apps/api/tests/test_chat_dispatch.py::test_proven_pre_send_failure_releases_reservation",
+            "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+            "apps/api/tests/test_chat_dispatch.py::test_second_turn_receives_only_settled_first_answer",
+            "apps/api/tests/test_assistant_intake.py::test_assistant_context_rejects_unavailable_projects_and_preserves_recorded_context",
+            "apps/api/tests/test_assistant_intake.py::test_assistant_saves_one_authorized_task_and_reuses_the_open_task",
+            "apps/api/tests/test_assistant_intake.py::test_intake_routes_intent_and_persists_approved_effects",
+            "apps/api/tests/test_assistant_intake.py::test_image_send_requires_profile_opt_in",
+            "apps/api/tests/test_assistant_intake.py::test_repair_mission_with_project_and_image_consent",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[single]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[multiple]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[archived]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[preauthorized]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[named]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[ambiguous]",
+            "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[approved_unscoped]",
+            "apps/api/tests/test_assistant_intake.py::test_intake_is_private_and_requires_edit_access",
+            "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+            "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+            "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+            "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+            "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+            "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+            "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+            "planning-application-payload-match",
+            "consultation-application-payload-match",
+            "multimodal-message-digest",
+            "resumed-message-digest",
+            "subsequent-tool-call-digest"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_manifest.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_pins_exact_selected_sources_and_rechecks_changes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_expiry_and_corrupt_memory_fail_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_is_scoped_to_current_reader",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_runtime_prompt_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_dispatch_commits_claim_then_stores_answer_once",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_owner_can_cancel_after_claim_before_send[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_pause_committed_before_presend_settlement_is_preserved",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_membership_change_after_claim_blocks_plain_chat[revoked]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_membership_change_after_claim_blocks_plain_chat[viewer]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[disabled]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_connection_change_after_claim_blocks_first_send[rotated]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_bad_usage_is_unknown_and_never_replayed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_transport_exception_is_unknown_without_leaking_secret",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_proven_pre_send_failure_releases_reservation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_possible_send_failure_keeps_reservation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_dispatch.py::test_second_turn_receives_only_settled_first_answer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_assistant_context_rejects_unavailable_projects_and_preserves_recorded_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_assistant_saves_one_authorized_task_and_reuses_the_open_task",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_intake_routes_intent_and_persists_approved_effects",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_image_send_requires_profile_opt_in",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_repair_mission_with_project_and_image_consent",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[single]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[multiple]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[archived]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[preauthorized]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[named]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[ambiguous]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_automatic_repair_at_settlement[approved_unscoped]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_assistant_intake.py::test_intake_is_private_and_requires_edit_access",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_assistant_intake.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "planning-application-payload-match",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/mission_plan_model.py"
+              ]
+            },
+            {
+              "id": "consultation-application-payload-match",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/advisory_model_bridge.py"
+              ]
+            },
+            {
+              "id": "multimodal-message-digest",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/assistant_images.py"
+              ]
+            },
+            {
+              "id": "resumed-message-digest",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/native_continuations.py"
+              ]
+            },
+            {
+              "id": "subsequent-tool-call-digest",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/call_context.py"
+              ]
+            }
+          ],
+          "executed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 5,
+          "command": "python -m pytest -q -rA apps/api/tests/test_context_manifest.py apps/api/tests/test_context_preview.py apps/api/tests/test_runtime_prompt_skills.py apps/api/tests/test_chat_dispatch.py apps/api/tests/test_assistant_intake.py apps/api/tests/test_native_run_projection.py",
+          "artifact": "docs/acceptance/m2-context-framing.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "ctx01-codex-scope-20261206",
+          "gate": "api-scope",
+          "status": "PARTIAL",
+          "evidence_class": "unit_fixture",
+          "commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "source_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "tested_commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "tested_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/db9853b7dc31fea76101aeb5aa35f54d2920dda2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ctx01-scope-chat-framing",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+            "apps/api/tests/test_context_preview.py::test_preview_pins_exact_selected_sources_and_rechecks_changes",
+            "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection",
+            "apps/api/tests/test_context_preview.py::test_preview_expiry_and_corrupt_memory_fail_closed",
+            "apps/api/tests/test_context_preview.py::test_preview_is_scoped_to_current_reader",
+            "apps/api/tests/test_agent_knowledge_policy.py::test_only_workspace_admin_can_manage_agent_knowledge_policy",
+            "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[complete]",
+            "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_queued]",
+            "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_during_send]",
+            "apps/api/tests/test_agent_knowledge_policy.py::test_workspace_tool_grant_cannot_override_saved_knowledge_policy",
+            "consultation-manifest-visibility",
+            "later-tool-manifest-authority"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_manifest.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_pins_exact_selected_sources_and_rechecks_changes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_expiry_and_corrupt_memory_fail_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_is_scoped_to_current_reader",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_knowledge_policy.py::test_only_workspace_admin_can_manage_agent_knowledge_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_knowledge_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[complete]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_knowledge_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_queued]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_knowledge_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_during_send]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_knowledge_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_agent_knowledge_policy.py::test_workspace_tool_grant_cannot_override_saved_knowledge_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_agent_knowledge_policy.py"
+              ]
+            },
+            {
+              "id": "consultation-manifest-visibility",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/consultation_context.py"
+              ]
+            },
+            {
+              "id": "later-tool-manifest-authority",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/call_context.py"
+              ]
+            }
+          ],
+          "executed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 2,
+          "command": "python -m pytest -q -rA apps/api/tests/test_context_manifest.py apps/api/tests/test_context_preview.py apps/api/tests/test_agent_knowledge_policy.py",
+          "artifact": "docs/acceptance/m2-context-framing.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "ctx01-codex-pg-20261206",
+          "gate": "postgres",
+          "status": "PARTIAL",
+          "evidence_class": "real_service",
+          "commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "source_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "tested_commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+          "tested_tree": "25526e67fa81a16a81f6edb8027b81da4b90daf1",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/db9853b7dc31fea76101aeb5aa35f54d2920dda2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ctx01-pg-chat-framing",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+            "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+            "planning-and-consultation-persisted-call-manifests"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_context_manifest.py::test_context_matches_transport_and_rechecks_source_authority",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_manifest.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[allow]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_grant_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_in_queue]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context[revoke_source_after_read]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_project_execution.py"
+              ]
+            },
+            {
+              "id": "planning-and-consultation-persisted-call-manifests",
+              "status": "NOT_RUN",
+              "executed": false,
+              "source_paths": [
+                "apps/api/agentic_company/model_run_calls.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 1,
+          "command": "python -m pytest -q -rA apps/api/tests/test_context_manifest.py apps/api/tests/test_project_execution.py::test_project_agent_knowledge_grant_filters_worker_context",
+          "artifact": "docs/acceptance/m2-context-framing.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "ctx01-disposable-postgres17",
+            "configuration_sha256": "ed15004726357a573e4730b9ccce7b581f1d2cf84b81b48bc6457cc1bf9fe2b8",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages",
+            "image_digests": [
+              "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
+            ]
+          }
+        }
+      ],
+      "notes": "Original call context and advisory context packet work from PRs #40 and #56 remains. Native text chat now shares worker framing with inspection and retains authorized first-call historical digests. API, scope and restricted PostgreSQL cases cover this slice. Planning, exact Task consultation, multimodal, resumed and subsequent tool-fed call evidence remain open."
     },
     "DEL-01": {
       "status": "done",
