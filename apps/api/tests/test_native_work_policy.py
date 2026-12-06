@@ -4,7 +4,9 @@ from uuid import uuid4
 
 import pytest
 
-from agentic_company.db import ModelBudgetRow, ModelRunCallRow, ModelRunRow
+from agentic_company.db import (
+    ConversationTurnRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow, ModelRunRow,
+)
 from agentic_company.native_work_policy import checked_native_work_policy
 from test_chat_tool_dispatch import answer
 from test_model_connections import master_key  # noqa: F401
@@ -29,6 +31,9 @@ def test_confirmed_policy_authorizes_continuation_and_exact_replay(bundle):
     assert replay.status_code == 202 and replay.json()["run_id"] == run_id, replay.text
     with bundle["factory"]() as session:
         run = session.get(ModelRunRow, run_id)
+        assert session.get(ConversationTurnRow, bundle["turn"]).run_id == run_id
+        assert session.query(ModelRunRow).filter_by(workspace_id=bundle["wid"], request_key=run.request_key).count() == 1
+        assert session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).count() == 1
         policy = checked_native_work_policy(run)
         assert policy is not None
         assert policy.quote_sha256 == body["expected_native_quote_sha256"]
@@ -54,6 +59,21 @@ def test_confirmed_policy_authorizes_continuation_and_exact_replay(bundle):
         budget = session.get(ModelBudgetRow, bundle["wid"])
         assert budget.spent_microusd > 0 and budget.reserved_microusd == 0
 
+
+@pytest.mark.parametrize("field", ["expected_price_revision", "expected_capacity_revision"])
+def test_first_start_replay_rejects_mismatched_reviewed_revision(bundle, field):
+    client, route = bundle["client"], bundle["path"] + "/start"
+    body = admission(bundle, bundle["grants"])
+    accepted = client.post(route, json=body)
+    assert accepted.status_code == 202, accepted.text
+    run_id = accepted.json()["run_id"]
+    rejected = client.post(route, json={**body, field: body[field] + 1})
+    assert rejected.status_code == 409, rejected.text
+    assert client.post(route, json=body).json()["run_id"] == run_id
+    with bundle["factory"]() as session:
+        assert session.get(ConversationTurnRow, bundle["turn"]).run_id == run_id
+        assert session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).count() == 1
+        assert session.get(ModelRunCallRow, (run_id, 1)) is None
 
 def test_project_revocation_blocks_queued_bundle_before_transport(bundle):
     client, wid = bundle["client"], bundle["wid"]

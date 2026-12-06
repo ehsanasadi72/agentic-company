@@ -306,12 +306,18 @@ def test_import_applies_text_limit_before_processing_and_bounds_owner_queue(impo
         assert client.get(jobs).json()["items"] == []
         artifact = queue_payload(client, context.wid, "Synthetic bounded queue input")
         admitted = []
-        for _ in range(8):
-            response = client.post(jobs, json={**artifact, "request_id": str(uuid4())})
+        try:
+            for _ in range(8):
+                response = client.post(jobs, json={**artifact, "request_id": str(uuid4())})
+                assert response.status_code == 202, response.text
+                admitted.append(response.json()["id"])
+            more = {**artifact, "request_id": str(uuid4())}
+            overflow = client.post(jobs, json=more)
+            assert overflow.status_code == 429, overflow.text
+            assert client.post(f"{jobs}/{admitted[0]}/cancel").json()["state"] == "cancelled"
+            response = client.post(jobs, json=more)
             assert response.status_code == 202, response.text
             admitted.append(response.json()["id"])
-        more = {**artifact, "request_id": str(uuid4())}
-        overflow = client.post(jobs, json=more)
-        assert overflow.status_code == 429, overflow.text
-        assert client.post(f"{jobs}/{admitted[0]}/cancel").json()["state"] == "cancelled"
-        assert client.post(jobs, json=more).status_code == 202
+        finally:
+            for job_id in admitted:
+                assert client.post(f"{jobs}/{job_id}/cancel").status_code == 200
