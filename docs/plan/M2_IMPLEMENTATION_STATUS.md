@@ -218,3 +218,7 @@ Remaining: automatic Task-origin native admission, typed automatic dispatch, act
 ## December 6 parallel validation
 
 CTX-01 passed the current deterministic context gates for native text, image, planning, Task consultation, sequential tools and a resumed child. PR #111 fixed the SQLite allowance race and reduced-allowance resume. The repaired cases passed on SQLite and restricted PostgreSQL, including cursor history, a text-only child, both cost units, concurrent replay and unknown or revoked parent denial. TOOL-01 passed. RUN-03 awaits RUN-02 and RUN-06 awaits RUN-05 and the remaining cross-scope checkpoint cases. See the [case mapping and handoff](../acceptance/parallel-20261206.md).
+
+## Exact continuation scope follow-up — 2026-12-06
+
+The source owner hardened original Turn/actor/Project lineage and unified checkpoint verification for send and inspection boundaries after PR #111 acceptance. See [the Codex execution handoff](CODEX_M2_CHECKPOINT_SCOPE_HANDOFF_20261206.md). RUN-02 through RUN-06 retain their explicit dependency and acceptance gates. No test/build/validation or new acceptance is claimed.
