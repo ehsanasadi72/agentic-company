@@ -8,7 +8,10 @@ from sqlalchemy import event
 
 from agentic_company import chat_dispatch
 from agentic_company.chat_dispatch import dispatch_reserved_chat_run
-from agentic_company.db import MissionRow, MissionTaskRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow
+from agentic_company.db import (
+    ConversationTurnRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow,
+)
+from agentic_company.mission_graph import PlanDependencyEvidence, PlanDraft, PlanTask
 from agentic_company.oidc import SecuritySettings
 from agentic_company.provider_egress import ProviderEgressError
 from agentic_company.task_native_models import TaskNativeAdmissionRow
@@ -17,7 +20,8 @@ from agentic_company.task_interaction_worker import process_one
 from test_mission_tasks import agent, approve, close, new, setup, start
 from test_model_connections import master_key  # noqa: F401
 from test_model_runs import setup as configure_model
-from test_task_document_returns import attachment, worker_sessions
+from test_project_execution import enroll
+from test_task_document_returns import attachment, review, worker_sessions
 from test_task_interactions import create_interaction, relate, reply
 from test_workspace_invitations import parallel
 
@@ -31,11 +35,37 @@ def native_task(tmp_path, master_key, monkeypatch, request):
         monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
     client, engine, factory, wid, mid, tasks, org = setup(tmp_path, database_url=url)
     try:
+        scenario = getattr(request, "param", False)
+        typed = scenario == "typed_evidence"
+        if typed:
+            plan = PlanDraft(summary="Verify explicit dependency evidence boundaries.",
+                steps=["Produce and review one document"], acceptance_criteria=["Only matching evidence qualifies"],
+                tasks=[PlanTask(key="native-execution", title="Produce source results",
+                    deliverable="Produce one exact native source response.")] + [
+                    PlanTask(key=kind.replace("_", "-"), title=f"Consume {kind} evidence",
+                        deliverable="Use the proof required by the approved plan.",
+                        depends_on=["native-execution"],
+                        dependency_evidence=[PlanDependencyEvidence(prerequisite_key="native-execution", kind=kind)])
+                    for kind in ("advisory", "reviewed_document", "functional_qa")
+                ])
+            with factory.begin() as session:
+                session.get(MissionRow, mid).proposal_json = plan.model_dump_json()
         approve(client, tasks)
         specialist = agent(client, org, "Task specialist")
-        delegated = getattr(request, "param", False)
+        delegated = scenario is True
         lead = agent(client, org, "Lead") if delegated else specialist
-        task = new(client, tasks, "native-execution", owner=lead)
+        if typed:
+            materialized = client.post(tasks + "/from-plan", json={"confirm": True})
+            assert materialized.status_code == 201, materialized.text
+            task = next(item for item in materialized.json() if item["task_key"] == "native-execution")
+            assigned = client.post(f"{tasks}/{task['id']}/assign", json={
+                "expected_version": task["version"], "agent_id": specialist})
+            assert assigned.status_code == 200, assigned.text
+            task = assigned.json()
+            covered_ids = [item["id"] for item in materialized.json()]
+        else:
+            task = new(client, tasks, "native-execution", owner=lead)
+            covered_ids = [task["id"]]
         with factory() as session:
             mission = session.get(MissionRow, mid)
             original = mission.objective
@@ -52,7 +82,7 @@ def native_task(tmp_path, master_key, monkeypatch, request):
         })
         assert draft.status_code == 201, draft.text
         pin = {"expected_contract_sha256": draft.json()["contract_sha256"]}
-        items = [{"target_kind": kind, "target_id": target, "task_ids": [task["id"]], "check_ids": ["CHECK-TASK"]}
+        items = [{"target_kind": kind, "target_id": target, "task_ids": covered_ids, "check_ids": ["CHECK-TASK"]}
                  for kind, target in [("requirement", "REQ-TASK"), ("criterion", "CRIT-TASK")]]
         assert client.post(contracts + "/1/coverage", json={**pin, "items": items}).status_code == 200
         approved = client.post(contracts + "/1/approve", json=pin)
@@ -278,3 +308,80 @@ def test_worker_rechecks_task_generation_at_provider_boundaries(native_task, mon
         assert reservation.actual_microusd == (2 if stage == "after-send" else 0)
         recorded = session.query(ModelRunCallRow).filter_by(run_id=run_id, state="recorded").count()
         assert recorded == int(stage == "after-send")
+
+
+@pytest.mark.parametrize("native_task", ["typed_evidence"], indirect=True)
+def test_readiness_distinguishes_reviewed_document_advice_and_qa(native_task):
+    client, factory, models, wid, task_url, task, documents, model = native_task
+    tasks = task_url.rsplit("/", 1)[0]
+    items = client.get(tasks)
+    assert items.status_code == 200, items.text
+    by_key = {item["task_key"]: item for item in items.json()}
+
+    def blockers(key):
+        row = by_key[key]
+        response = client.get(f"{tasks}/{row['id']}")
+        assert response.status_code == 200, response.text
+        return response.json()["dependency_blockers"]
+
+    assert blockers("advisory")[0]["code"] == "ADVISORY_REVIEW_REQUIRED"
+    assert blockers("reviewed-document")[0]["code"] == "CURRENT_DOCUMENT_REVIEW_REQUIRED"
+    qa_blocker = blockers("functional-qa")[0]
+    assert qa_blocker["kind"] == "functional_qa" and qa_blocker["prerequisite_id"] == task["id"]
+    _, admitted = start_task(client, factory, wid, task_url + "/native-run", task)
+    response = answer(model)
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, admitted["run_id"],
+        send=lambda *_args, **_kwargs: response)
+    assert outcome.state == "completed", outcome
+    assert blockers("reviewed-document")[0]["code"] == "CURRENT_DOCUMENT_REVIEW_REQUIRED"
+    assert blockers("functional-qa") == [qa_blocker]
+
+    current = client.get(task_url).json()
+    output = client.post(documents, json=attachment({"child": current, "turn_id": admitted["turn_id"],
+        "content": response["choices"][0]["message"]["content"]}))
+    assert output.status_code == 201, output.text
+    rejected = review(client, documents, output.json(), decision="rejected")
+    assert rejected.status_code == 201, rejected.text
+    assert blockers("reviewed-document")[0]["code"] == "CURRENT_DOCUMENT_REVIEW_REQUIRED"
+    revised = output.json()
+    revised["review_version"] = rejected.json()["review_version"]
+    accepted = review(client, documents, revised)
+    assert accepted.status_code == 201, accepted.text
+    assert blockers("reviewed-document") == []
+    assert blockers("advisory")[0]["code"] == "ADVISORY_REVIEW_REQUIRED"
+    assert blockers("functional-qa") == [qa_blocker]
+
+    with factory.begin() as session:
+        turn = session.get(ConversationTurnRow, admitted["turn_id"])
+        original = turn.response_text
+        turn.response_text = "A different synthetic result"
+    assert blockers("reviewed-document")[0]["code"] == "CURRENT_DOCUMENT_REVIEW_REQUIRED"
+    with factory.begin() as session:
+        session.get(ConversationTurnRow, admitted["turn_id"]).response_text = original
+    assert blockers("reviewed-document") == []
+
+    project, _ = enroll(client, f"/api/workspaces/{wid}", "Other dependency scope")
+    link = client.put(f"/api/workspaces/{wid}/projects/{project}/tasks/{task['id']}")
+    assert link.status_code == 200, link.text
+    assert blockers("reviewed-document")[0]["code"] == "PREREQUISITE_SCOPE_CHANGED"
+
+
+@pytest.mark.parametrize("native_task", ["typed_evidence"], indirect=True)
+def test_unknown_native_result_cannot_satisfy_document_prerequisite(native_task):
+    client, factory, models, wid, task_url, task, documents, _ = native_task
+    _, admitted = start_task(client, factory, wid, task_url + "/native-run", task)
+
+    def interrupted(*_args, **_kwargs):
+        raise ProviderEgressError("PROVIDER_TIMEOUT", outcome_unknown=True)
+
+    result = dispatch_reserved_chat_run(models, SecuritySettings(), wid, admitted["run_id"], send=interrupted)
+    assert result.state == "unknown", result
+    current = client.get(task_url).json()
+    rejected = client.post(documents, json=attachment({"child": current, "turn_id": admitted["turn_id"],
+        "content": "An unverified synthetic result"}))
+    assert rejected.status_code == 409, rejected.text
+    tasks = task_url.rsplit("/", 1)[0]
+    items = client.get(tasks).json()
+    waiting = next(item for item in items if item["task_key"] == "reviewed-document")
+    assert waiting["dependency_blockers"] == [{"prerequisite_id": task["id"],
+        "kind": "reviewed_document", "code": "CURRENT_DOCUMENT_REVIEW_REQUIRED"}]
