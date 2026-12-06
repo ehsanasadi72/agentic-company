@@ -254,7 +254,9 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                         (run.budget_microcredits or run.budget_microusd) != admission.reservation_amount or
                         run_call_limit(run) != admission.model_call_limit):
                     raise ModelRunError("ADMISSION_CHANGED")
-            except ModelRunError as error:
+            except (ModelRunError, ModelBudgetError) as error:
+                if error.code.endswith("_MODEL_QUOTA_EXCEEDED"):
+                    raise HTTPException(409, "Native Run capacity is full for this scope. Wait for settlement or reconcile unknown outcomes, then refresh.") from None
                 if error.code == "ASSISTANT_FOLLOWUP_CONFLICT":
                     raise HTTPException(409, "Assistant follow-up consent differs from the original request") from None
                 if error.code in {"MODEL_PRESET_NOT_CONFIGURED", "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED",
@@ -291,7 +293,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 raise
             except ProjectScopeError:
                 raise HTTPException(409, "Project execution target, access or tool is unavailable") from None
-            except (ModelResolutionError, ModelBudgetError,
+            except (ModelResolutionError,
                     ConversationRunLinkError, ConversationContextError, ChatTranscriptError):
                 raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
             return view(turn)
