@@ -37,8 +37,8 @@ from agentic_company.project_scope_models import (
 from agentic_company.qa_routes import verified_proposal
 from agentic_company.research_briefs import research_brief_context
 from agentic_company.security_models import WorkspaceMemberRow
-from agentic_company.task_qa_flow import TaskQAJobRow, TaskQAReviewRow
-from agentic_company.task_qa_registry import TaskQAReceiptRow
+from agentic_company.task_qa_bridge import current_task_qa_proof
+from agentic_company.task_qa_flow import TaskQAJobRow
 
 SCHEMA_VERSION = 1
 MAX_PAGE = 100
@@ -394,7 +394,7 @@ def _base(scope, candidate, *, mission_id=None, task_id=None, conversation_id=No
         "source_kind": candidate.kind, "source_id": candidate.source_id,
         "links": {"mission_id": mission_id, "task_id": task_id, "conversation_id": conversation_id},
         "title": candidate.kind.replace("_", " ").capitalize(),
-        "delivery_id": None, "revision": None, "created_at": candidate.created_at,
+        "delivery_id": None, "revision": None, "created_at": _utc(candidate.created_at),
         "content_sha256": None, "hash_basis": None, "media_type": None, "size_bytes": None,
         "availability": "unavailable", "producer": None, "source_inputs": [],
         "preview": None, "download": None, "detail": None, "review": None,
@@ -498,6 +498,19 @@ def _patch_view(session, scope, candidate, row):
             raise ValueError("Plan unavailable")
         size = _code_content(row.replacement, row.replacement_sha256)
         _code_content(row.snapshot_text, row.snapshot_sha256)
+        if row.state == "accepted":
+            execution = session.scalar(select(MissionExecutionRow).where(
+                MissionExecutionRow.workspace_id == scope.workspace_id,
+                MissionExecutionRow.mission_id == row.mission_id,
+            ))
+            if not execution or (
+                execution.worktree_id, execution.file_path, execution.plan_sha256,
+                execution.expected_sha256, execution.replacement_sha256, execution.replacement,
+            ) != (
+                row.worktree_id, row.file_path, row.plan_sha256,
+                row.snapshot_sha256, row.replacement_sha256, row.replacement,
+            ):
+                raise ValueError("Accepted proposal no longer matches the approved execution")
     except (ValueError, TypeError):
         return out
     out.update(availability="available", content_sha256=row.replacement_sha256,
@@ -585,44 +598,10 @@ def _functional_view(session, scope, candidate, row):
                 conversation_id=scope.conversation_id)
     out["detail"] = _route("task_functional_qa", mission_id=row.mission_id,
                            task_id=row.task_id, execution_id=row.execution_id)
-    try:
-        receipt = _scoped(session, TaskQAReceiptRow, row.receipt_run_id, scope.workspace_id)
-        execution = _scoped(session, MissionExecutionRow, row.execution_id, scope.workspace_id)
-        if (not receipt or not execution or (receipt.mission_id, receipt.task_id, receipt.execution_id) !=
-                (row.mission_id, row.task_id, row.execution_id) or
-                (execution.mission_id, execution.worktree_id, execution.plan_sha256, execution.replacement_sha256) !=
-                (row.mission_id, row.worktree_id, row.plan_sha256, row.source_sha256)):
-            raise ValueError("Functional QA scope mismatch")
-        delivery = _delivery(session, scope.workspace_id, execution)
-        if (not delivery or delivery.task_id != row.task_id or
-                delivery.owner_agent_id != row.owner_agent_id or
-                delivery.owner_profile_version != row.owner_profile_version or
-                delivery.qa_evidence_sha256 != row.static_qa_evidence_sha256):
-            raise ValueError("Functional QA delivery mismatch")
-        audit = _scoped(session, QAAuditRow, row.execution_id, scope.workspace_id)
-        if not audit:
-            raise ValueError("Static QA evidence unavailable")
-        static = _static_view(session, scope, Candidate("static_qa", audit.execution_id, audit.created_at), audit)
-        if (not static or static["availability"] != "available" or
-                static["content_sha256"] != row.static_qa_evidence_sha256):
-            raise ValueError("Static QA evidence changed")
-        body = _json_receipt(receipt.receipt_json)
-        fields = ("workspace_id", "mission_id", "task_id", "execution_id", "worktree_id", "plan_sha256",
-                  "source_sha256", "static_qa_evidence_sha256", "owner_agent_id", "owner_profile_version",
-                  "test_revision_sha256", "recipe_sha256", "snapshot_sha256", "sandbox_image_id")
-        if (not _is_hash(receipt.receipt_sha256) or _hash(_canonical(body)) != receipt.receipt_sha256 or
-                any(body.get(field) != getattr(row, field) for field in fields) or
-                body.get("run_id") != receipt.run_id or
-                not isinstance(body.get("attestation"), dict) or
-                body["attestation"].get("key_id") != receipt.signer_key_id or
-                row.functional_tests != receipt.functional_tests or
-                receipt.functional_tests not in ("passed", "failed", "not_run") or
-                receipt.result_state not in ("functional_qa_ready_for_independent_review",
-                                             "functional_qa_failed", "functional_qa_blocked") or
-                row.state not in (receipt.result_state, "review_accepted", "rework_required")):
-            raise ValueError("Functional QA receipt mismatch")
-    except (HTTPException, ValueError, TypeError, AttributeError, KeyError):
+    proof, _ = current_task_qa_proof(session, task)
+    if not proof or proof["job"].job_id != row.job_id:
         return out
+    receipt = proof["receipt"]
     out.update(availability="available", content_sha256=receipt.receipt_sha256,
                hash_basis="evidence_receipt", media_type="application/json",
                producer={"kind": "trusted_qa_receipt", "job_id": row.job_id},
@@ -631,12 +610,9 @@ def _functional_view(session, scope, candidate, row):
                    static_qa=row.static_qa_evidence_sha256),
                verification="recorded_trusted_runner_receipt", state=row.state,
                functional_tests=receipt.functional_tests)
-    review = session.get(TaskQAReviewRow, row.job_id, populate_existing=True)
-    if review and review.receipt_run_id == receipt.run_id:
-        expected = {"review_accepted": "accepted", "rework_required": "changes_required"}.get(row.state)
-        if review.verdict == expected and (expected != "accepted" or receipt.functional_tests == "passed"):
-            out["review"] = {"kind": "functional_qa", "decision": review.verdict,
-                             "content_sha256": receipt.receipt_sha256}
+    if review := proof["review"]:
+        out["review"] = {"kind": "functional_qa", "decision": review.verdict,
+                         "content_sha256": receipt.receipt_sha256}
     return out
 
 
