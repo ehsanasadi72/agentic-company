@@ -84,7 +84,11 @@ def _resume_scope(session: Session, parent: ModelRunRow, *,
             ConversationTurnRow.workspace_id == parent.workspace_id,
             ConversationTurnRow.run_id == linked.id,
         ))
-    if turn is None or turn.request_key != parent.request_key:
+    # Relinking deliberately replaces the Turn request key with the child's
+    # request key. Match the durable key of the actual linked Run, not the
+    # historical parent's key after the transition.
+    expected_request_key = parent.request_key if direct is not None else linked.request_key
+    if turn is None or turn.request_key != expected_request_key:
         raise ResumeBoundaryError("RESUME_LINEAGE_CHANGED")
     conversation = session.get(ConversationRow, turn.conversation_id, populate_existing=True)
     if (conversation is None or conversation.workspace_id != parent.workspace_id or
