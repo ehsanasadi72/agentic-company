@@ -190,7 +190,7 @@ def test_native_task_admission_upgrade_preserves_workspace_and_prior_document_sc
         with engine.connect() as connection:
             assert connection.scalar(text(
                 "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, "
-                "LATERAL aclexplode(p.proacl) acl WHERE p.oid = "
+                "LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl WHERE p.oid = "
                 "'public.agentic_company_task_native_current(text,text)'::regprocedure "
                 "AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE')"
             ))
