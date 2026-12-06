@@ -299,3 +299,5 @@ Reviewed changes for Local installation and dispatch, private recovery, native s
 [PR #102](https://github.com/ehsanasadi72/agentic-company/pull/102) merged at `ca8c7674ce2abbecbdf21dd028cbd34cf2068864`. Its tree matches the successful hosted merge-candidate run. The verified topic tip was archived locally before the merged topic was removed. [Keycloak acceptance](../acceptance/IDENTITY.md).
 
 [PR #103](https://github.com/ehsanasadi72/agentic-company/pull/103) records the exact DEL-01 source and regression gates in [work-output acceptance](../acceptance/m2-work-outputs.md).
+
+[PR #104](https://github.com/ehsanasadi72/agentic-company/pull/104) records exact API-02 source and repeatable-read service evidence in [Work summary acceptance](../acceptance/m1-work-summary.md).
