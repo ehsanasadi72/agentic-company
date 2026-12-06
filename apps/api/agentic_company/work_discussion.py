@@ -70,7 +70,9 @@ def _access(session: Session, request: Request, wid: str, tid: str, *, write=Fal
     who = getattr(request.state, "principal", None)
     if security.enabled:
         if write:
-            lock_membership_workspace(session, wid)
+            # Keep membership stable while allowing concurrent commit-time
+            # Workspace reads from writers that already hold the Task lock.
+            lock_membership_workspace(session, wid, read=True)
             from agentic_company.security_models import WorkspaceMemberRow
             member = session.get(WorkspaceMemberRow, (wid, actor), populate_existing=True)
             role = "admin" if security.is_platform_admin(who) else member.role if member else None
@@ -107,7 +109,7 @@ def _access(session: Session, request: Request, wid: str, tid: str, *, write=Fal
 
 def _reference(session, wid, actor, artifact_id, *, expected_hash=None, lock=False):
     artifact = visible_artifact(session, wid, artifact_id, actor, lock=lock)
-    if artifact.visibility != "workspace" or (expected_hash and artifact.sha256 != expected_hash):
+    if artifact.visibility != "workspace" or (expected_hash is not None and artifact.sha256 != expected_hash):
         raise HTTPException(404, "Shared artifact unavailable")
     authorize_document_artifact(session, artifact, actor)
     verified_content(artifact)

@@ -30,13 +30,13 @@ def principal_for(issuer: str, subject: str) -> str:
     return hashlib.sha256((issuer + "\0" + subject).encode()).hexdigest()
 
 
-def lock_membership_workspace(session, workspace_id: str, *, active: bool = True):
+def lock_membership_workspace(session, workspace_id: str, *, active: bool = True, read: bool = False):
     """Serialize direct membership, archive, invitation and acceptance writes."""
     if session.get_bind().dialect.name == "sqlite":
         session.execute(update(WorkspaceRow).where(WorkspaceRow.id == workspace_id)
                         .values(version=WorkspaceRow.version))
     workspace = session.scalar(select(WorkspaceRow).where(WorkspaceRow.id == workspace_id)
-                               .with_for_update().execution_options(populate_existing=True))
+                               .with_for_update(read=read).execution_options(populate_existing=True))
     if workspace is None:
         raise HTTPException(404, "Workspace not found")
     if active and workspace.archived_at is not None:
