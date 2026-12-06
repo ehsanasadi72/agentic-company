@@ -136,6 +136,9 @@ def _envelope(session, link, output_id, actor, issuer, generation, parent_versio
             (output.created_by != "local-operator" and issuer == output.created_by) or
             not _reviewer_current(session, link.workspace_id, review.reviewer)):
         raise HTTPException(409, "Independent document review is no longer current")
+    source = json.loads(output.source_refs_json)
+    if not isinstance(source, dict) or not isinstance(source.get("task_delivery"), dict):
+        raise HTTPException(409, "A document attached to the current child attempt is required")
     if reviewed_document(session, child, issuer, projects=projects) != proof:
         raise HTTPException(409, "Issuing reviewer no longer has current document access")
     return {
@@ -201,7 +204,7 @@ def verified_document_return(session, link, actor):
 def record_document_return(factory, wid, mid, tid, collaboration_id, body, request: Request):
     """Explicit human decision over a shared, already independently reviewed revision."""
     from agentic_company.mission_documents import _require_write_authority
-    from agentic_company.mission_tasks import lock_task_graph, task_or_404, event
+    from agentic_company.mission_tasks import lock_task_graph, event
     from agentic_company.project_scope import ProjectScopeError
 
     actor = principal(request)
@@ -216,8 +219,20 @@ def record_document_return(factory, wid, mid, tid, collaboration_id, body, reque
             raise HTTPException(409, "Current delegated child link unavailable; refresh")
         if session.get(TaskDelegationReturnRow, collaboration_id) is not None:
             raise HTTPException(409, "Existing advisory return cannot be replaced by a document")
-        parent = task_or_404(session, wid, mid, tid)
-        child = task_or_404(session, wid, mid, link.child_task_id)
+        # Lock exact current Task and output generations before issuing a
+        # receipt. A skipped lock is a retryable conflict, not a new return.
+        locked = {task.id: task for task in session.scalars(select(MissionTaskRow).where(
+            MissionTaskRow.workspace_id == wid, MissionTaskRow.mission_id == mid,
+            MissionTaskRow.id.in_((tid, link.child_task_id)),
+        ).order_by(MissionTaskRow.id).with_for_update(skip_locked=True).execution_options(populate_existing=True))}
+        parent, child = locked.get(tid), locked.get(link.child_task_id)
+        output = session.scalar(select(MissionDocumentOutputRow).where(
+            MissionDocumentOutputRow.workspace_id == wid, MissionDocumentOutputRow.mission_id == mid,
+            MissionDocumentOutputRow.task_id == link.child_task_id,
+            MissionDocumentOutputRow.id == str(body.output_id),
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True))
+        if not parent or not child or not output or parent.id == child.id:
+            raise HTTPException(409, "Task or document changed; refresh")
         prior = latest_document_return(session, link)
         replay = session.scalar(select(TaskDocumentReturnRow).where(
             TaskDocumentReturnRow.workspace_id == wid,
@@ -251,6 +266,8 @@ def record_document_return(factory, wid, mid, tid, collaboration_id, body, reque
             )
         except ProjectScopeError:
             raise HTTPException(404, "Delegated document unavailable") from None
+        except (ValueError, TypeError, KeyError, AttributeError):
+            raise HTTPException(409, "Invalid document source evidence") from None
         if (envelope["document_revision"] != body.expected_revision or
                 envelope["document_review_version"] != body.expected_review_version or
                 envelope["content_sha256"] != body.expected_sha256):

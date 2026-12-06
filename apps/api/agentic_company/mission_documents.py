@@ -483,7 +483,7 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     ModelBudgetReservationRow.workspace_id == run.workspace_id)).where(
                     t.workspace_id == workspace_id, c.owner_principal_id == actor,
                     c.test_agent_version.is_(None), run.agent_id == c.agent_id,
-                    t.state == "completed", run.state == "completed",
+                    t.state == "completed", t.blocked_reason == "", run.state == "completed",
                     ModelBudgetReservationRow.state == "settled", t.response_text.is_not(None))
             if task is not None:
                 from agentic_company.mission_tasks import delegation_projects
@@ -525,6 +525,13 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     target = MissionDocumentOutputRow(workspace_id=workspace_id, mission_id=mission_id,
                         task_id=str(task_id) if task_id else None, conversation_id=turn.conversation_id)
                     _require_project_access(session, target, actor)
+                    from agentic_company.model_budgets import reservation_matches
+                    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+                        ModelBudgetReservationRow.workspace_id == workspace_id,
+                        ModelBudgetReservationRow.run_id == current.id,
+                    ))
+                    if not reservation_matches(current, reservation) or reservation.state != "settled":
+                        continue
                     _context_snapshot(session, turn, current, actor)
                     valid_text(turn.response_text)
                     items.append({"turn_id": turn.id, "response_sha256": digest,
@@ -583,7 +590,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             reservation = session.scalar(select(ModelBudgetReservationRow).where(
                 ModelBudgetReservationRow.workspace_id == workspace_id,
                 ModelBudgetReservationRow.run_id == run.id))
-            if not reservation or reservation.state != "settled":
+            from agentic_company.model_budgets import reservation_matches
+            if not reservation_matches(run, reservation) or reservation.state != "settled" or turn.blocked_reason:
                 raise HTTPException(409, "Response is not settled")
             from agentic_company.project_scope import validate_project_run
             try:
@@ -635,7 +643,12 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             ))
             if existing:
                 existing_artifact = visible_artifact(session, workspace_id, existing.artifact_id, actor, owner_only=True)
-                old_pin = json.loads(existing.source_refs_json).get("task_delivery")
+                try:
+                    old_pin = json.loads(existing.source_refs_json).get("task_delivery")
+                    if old_pin is not None and not isinstance(old_pin, dict):
+                        raise ValueError()
+                except (ValueError, TypeError, AttributeError):
+                    raise HTTPException(409, "Recorded document source unavailable") from None
                 if (bool(old_pin) != payload.confirm_task_delivery or
                         (old_pin is not None and old_pin.get("task_version") != payload.expected_task_version) or
                         existing.created_by != actor or existing_artifact.visibility != payload.visibility or

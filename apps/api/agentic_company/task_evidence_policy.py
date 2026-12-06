@@ -141,7 +141,7 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
             review.expected_revision != output.revision or review.artifact_sha256 != output.content_sha256):
         return None
     turn = session.get(ConversationTurnRow, output.turn_id, populate_existing=True)
-    if (not turn or turn.response_text is None or
+    if (not turn or turn.workspace_id != task.workspace_id or turn.response_text is None or
             hashlib.sha256(turn.response_text.encode("utf-8")).hexdigest() != output.content_sha256):
         return None
     try:

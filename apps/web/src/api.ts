@@ -620,9 +620,10 @@ export type TaskInteraction = {
   state: string; child_task_id: string | null; error_code: string | null;
   response: string | null; return_status: string | null;
   child_return: {
-    child_task_id: string; evidence_kind: 'consultation';
+    child_task_id: string; evidence_kind: 'consultation' | 'reviewed_document';
     evidence_sha256: string; evidence_ref_id: string;
     review_version: number; receipt_sha256: string; release_ready: false;
+    document_revision?: number; child_task_version?: number; generation?: number;
   } | null;
 };
 export type TaskDispatchStatus = {
@@ -1520,6 +1521,12 @@ export const api = {
   taskInteractions: (wid: string, mid: string, tid: string) =>
     request<TaskInteraction[]>(
       `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/interactions`),
+  returnTaskDocument: (wid: string, mid: string, tid: string, cid: string, payload: {
+    request_id: string; parent_version: number; child_version: number; output_id: string;
+    expected_revision: number; expected_review_version: number; expected_sha256: string; confirm: true;
+  }) => request<NonNullable<TaskInteraction['child_return']>>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/interactions/${encodeURIComponent(cid)}/document-return`,
+    {method:'POST',body:JSON.stringify(payload)}),
   taskDelegate: (wid: string, mid: string, tid: string, payload: {
     expected_version: number; request_key: string; to_agent_id: string;
     purpose: string; expected_result: string;

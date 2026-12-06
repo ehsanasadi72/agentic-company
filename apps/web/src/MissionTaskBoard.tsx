@@ -1,7 +1,8 @@
 import TaskDiscussion from './TaskDiscussion';
 import { ActionButton, ActionForm, useAccess } from './Access';
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { api, type MissionTaskEvent, type TaskInteraction } from './api';
+import { api, ApiError, type MissionDocument, type MissionTaskEvent, type TaskInteraction } from './api';
+import { readContextVersion } from './pendingReads';
 import { useMissionTasks } from './useMissionTasks';
 import { taskEvidencePath } from './reviewLinks';
 import { functionalQAState } from './workBoard';
@@ -146,7 +147,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
           const purpose = consultPurpose[task.id] ?? ('Investigate: ' + task.title);
           const expected = consultResult[task.id] ?? task.expected_result;
           const verifiedReturns = (delegations[task.id] ?? []).filter(item =>
-            item.kind === 'delegate' && item.return_status === 'verified' && !!item.child_return);
+            item.kind === 'delegate' && item.return_status === 'verified' && item.child_return?.evidence_kind === 'consultation');
           const selectedReturn = continuationReturn[task.id] ?? '';
           const consultationLimitReached = (task.consultation_count ?? 0) >= (task.consultation_limit ?? 6);
           const note = reviewNotes[task.id] ?? '';
@@ -388,9 +389,24 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
                       onClick={link(taskPath(workspaceId, missionId, item.child_task_id))} dir="auto">{taskNames[item.child_task_id]}</a>
                   : item.child_task_id.slice(0, 8)}</p>}
                 {item.return_status && <p>Return: {item.return_status}</p>}
-                {item.child_return && <p>Verified advisory SHA: {item.child_return.evidence_sha256.slice(0, 16)}… ·
+                {item.child_return && <p>Verified {item.child_return.evidence_kind==='reviewed_document'?'document':'advisory'} SHA: {item.child_return.evidence_sha256.slice(0, 16)}… ·
                   Return receipt: {item.child_return.receipt_sha256.slice(0, 16)}… · No release authorization</p>}
-                {item.kind === 'delegate' && item.return_status === 'verified' &&
+                {item.child_return?.evidence_kind==='reviewed_document' && <p>
+                  <a href={taskPath(workspaceId, missionId, item.child_return.child_task_id)+'?document='+encodeURIComponent(item.child_return.evidence_ref_id)}
+                    onClick={link(taskPath(workspaceId, missionId, item.child_return.child_task_id)+'?document='+encodeURIComponent(item.child_return.evidence_ref_id))}>
+                    Open returned document revision {item.child_return.document_revision}
+                  </a> · Reviewed document, not QA or a model-context grant.
+                </p>}
+                {access?.review && item.kind==='delegate' && item.child_task_id && item.request_state==='accepted' &&
+                  (item.state==='child_created'||(item.state==='returned'&&item.return_status==='stale')) &&
+                  ['active','review_ready'].includes(task.state) &&
+                  tasks.find(child=>child.id===item.child_task_id) &&
+                  <DocumentReturnControl key={[workspaceId,missionId,task.id,task.version,item.collaboration_id,
+                    tasks.find(child=>child.id===item.child_task_id)?.version].join(':')}
+                    workspaceId={workspaceId} missionId={missionId} parentId={task.id} parentVersion={task.version}
+                    childId={item.child_task_id} childVersion={tasks.find(child=>child.id===item.child_task_id)!.version}
+                    collaborationId={item.collaboration_id} onRecorded={()=>{setDelegations({});void refresh();}}/>}
+                {item.kind === 'delegate' && item.return_status === 'verified' && item.child_return?.evidence_kind==='consultation' &&
                   task.state === 'active' && <ActionButton permission="edit" type="button"
                     onClick={() => setContinuationReturn(v => ({...v, [task.id]: item.collaboration_id}))}>
                     Use this return for parent consultation
@@ -463,3 +479,114 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
 }
 import ReviewRevision, {reviewRevisionMatches} from './ReviewRevision';
 import { useLinkedSection } from './useLinkedSection';
+
+
+/** Parent-side return decision; exact bytes and versions are checked before the explicit write. */
+function DocumentReturnControl({workspaceId,missionId,parentId,parentVersion,childId,childVersion,collaborationId,onRecorded}:{
+  workspaceId:string;missionId:string;parentId:string;parentVersion:number;childId:string;childVersion:number;
+  collaborationId:string;onRecorded:()=>void;
+}) {
+  const access=useAccess();
+  const [documents,setDocuments]=useState<MissionDocument[]|null>(null);
+  const [selectedId,setSelectedId]=useState('');
+  const [content,setContent]=useState<{identity:string;text:string}|null>(null);
+  const [confirmed,setConfirmed]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [unknown,setUnknown]=useState(false);
+  const running=useRef(false);
+  const epoch=useRef(0);
+  const requestId=useRef<{identity:string;id:string}|null>(null);
+  const currentAccess=useRef(access);
+  currentAccess.current=access;
+  const selected=documents?.find(doc=>doc.id===selectedId);
+  const identity=selected?[selected.id,selected.revision,selected.review_version,selected.content_sha256,
+    parentVersion,childVersion].join(':'):'';
+  const inspected=!!selected&&content?.identity===identity;
+  useEffect(()=>{
+    const invalidate=()=>{epoch.current++;running.current=false;setDocuments(null);setSelectedId('');
+      setContent(null);setConfirmed(false);setBusy(false);setError('');setUnknown(false);requestId.current=null;};
+    window.addEventListener('agentic_company:permissions-refresh',invalidate);
+    window.addEventListener('agentic_company:session-expired',invalidate);
+    return()=>{epoch.current++;running.current=false;
+      window.removeEventListener('agentic_company:permissions-refresh',invalidate);
+      window.removeEventListener('agentic_company:session-expired',invalidate);};
+  },[]);
+  async function perform(action:(current:()=>boolean)=>Promise<void>){
+    if(running.current||!currentAccess.current?.review)return;
+    const seq=++epoch.current,context=readContextVersion();
+    const current=()=>seq===epoch.current&&context===readContextVersion()&&!!currentAccess.current?.review;
+    running.current=true;setBusy(true);setError('');
+    try{await action(current);}catch(cause){if(current())setError(cause instanceof Error?cause.message:'Document return unavailable.');}
+    finally{if(seq===epoch.current){running.current=false;setBusy(false);}}
+  }
+  async function find(){
+    if(unknown){setError('The previous return may have succeeded. Refresh the parent Task before choosing another document.');return;}
+    setDocuments(null);setSelectedId('');setContent(null);setConfirmed(false);
+    await perform(async current=>{
+      const page=await api.missionDocuments(workspaceId,missionId,childId);
+      if(!current())return;
+      if(page.items.some(doc=>doc.workspace_id!==workspaceId||doc.mission_id!==missionId||doc.task_id!==childId))
+        throw new Error('Document scope differs from the delegated child.');
+      setDocuments(page.items.filter(doc=>doc.visibility==='workspace'&&doc.availability==='available'&&
+        doc.latest_review?.decision==='accepted'&&doc.latest_review.review_version===doc.review_version));
+    });
+  }
+  async function preview(){
+    if(!selected||!identity)return;
+    setContent(null);setConfirmed(false);
+    await perform(async current=>{
+      const result=await api.missionDocumentPreview(workspaceId,missionId,selected.id,selected.revision,selected.content_sha256);
+      const bytes=new TextEncoder().encode(result.content);
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+        byte=>byte.toString(16).padStart(2,'0')).join('');
+      if(!current())return;
+      if(result.output_id!==selected.id||result.revision!==selected.revision||
+        result.sha256!==selected.content_sha256||result.size_bytes!==selected.size_bytes||
+        bytes.length!==selected.size_bytes||digest!==selected.content_sha256)
+        throw new Error('Document bytes differ from the selected reviewed revision.');
+      setContent({identity,text:result.content});
+    });
+  }
+  async function submit(){
+    if(!selected||!inspected||!confirmed||!identity)return;
+    if(unknown&&requestId.current?.identity!==identity){setError('Refresh the parent Task to reconcile the unknown return.');return;}
+    if(requestId.current?.identity!==identity)requestId.current={identity,id:crypto.randomUUID()};
+    const id=requestId.current.id;
+    await perform(async current=>{
+      try{
+        const result=await api.returnTaskDocument(workspaceId,missionId,parentId,collaborationId,{
+          request_id:id,parent_version:parentVersion,child_version:childVersion,
+          output_id:selected.id,expected_revision:selected.revision,expected_review_version:selected.review_version,
+          expected_sha256:selected.content_sha256,confirm:true,
+        });
+        if(!current())return;
+        if(result.evidence_kind!=='reviewed_document'||result.child_task_id!==childId||
+          result.evidence_ref_id!==selected.id||result.evidence_sha256!==selected.content_sha256||
+          result.document_revision!==selected.revision||result.review_version!==selected.review_version)
+          throw new Error('Recorded return identity differs. Refresh the parent Task.');
+        setUnknown(false);requestId.current=null;setConfirmed(false);onRecorded();
+      }catch(cause){if(current())setUnknown(cause instanceof ApiError&&cause.status===0);throw cause;}
+    });
+  }
+  if(!access?.review)return null;
+  return <details className="technical-details"><summary>Return a reviewed child document</summary>
+    <p>Choose an independently accepted shared document from the current child attempt. This records a reference, not Task completion, QA or automatic model input.</p>
+    <ActionButton permission="review" type="button" disabled={busy||unknown} onClick={()=>void find()}>Find reviewed documents</ActionButton>
+    {documents&&<label>Exact reviewed document<select value={selectedId} disabled={busy||unknown}
+      onChange={event=>{setSelectedId(event.target.value);setContent(null);setConfirmed(false);}}>
+      <option value="">{documents.length?'Choose revision':'No eligible reviewed document on this page'}</option>
+      {documents.map(doc=><option key={doc.id} value={doc.id}>{doc.title} · v{doc.revision} · review {doc.review_version}</option>)}
+    </select></label>}
+    {selected&&<><p>Document SHA: <code dir="ltr">{selected.content_sha256}</code></p>
+      <ActionButton permission="review" type="button" disabled={busy} onClick={()=>void preview()}>Inspect exact document</ActionButton>
+      {inspected&&<><div className="document-content" dir="auto" tabIndex={0}>{content?.text}</div>
+        <label><input type="checkbox" checked={confirmed} disabled={busy}
+          onChange={event=>setConfirmed(event.target.checked)}/>Return this exact document to parent Task version {parentVersion} from child version {childVersion}.</label></>}
+      <ActionButton permission="review" type="button" disabled={busy||!inspected||!confirmed} onClick={()=>void submit()}>
+        {busy?'Checking…':'Record document return'}
+      </ActionButton></>}
+    {unknown&&<p role="status">Return outcome unknown. Refresh the parent Task or retry the identical request.</p>}
+    {error&&<p role="alert">{error}</p>}
+  </details>;
+}
