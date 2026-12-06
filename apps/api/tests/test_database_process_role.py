@@ -7,6 +7,8 @@ from agentic_company.db_role_policy import (
     MODEL_WORKFLOW_ROLES, QA_API_TABLE_RESTRICTIONS, TASK_ROLE_POLICIES, check_process_role_privileges,
 )
 
+NATIVE_TASK_SCOPE_FUNCTION = "public.agentic_company_task_native_current(text,text)"
+
 
 def test_role_guard_rejects_invalid_role_name():
     with pytest.raises(ValueError, match="Invalid expected database role"):
@@ -57,9 +59,12 @@ class PrivilegeCursor:
                 "routine_output_candidates", "routine_output_decisions", "mission_task_document_returns",
             }:
                 return ((table, permission) in self.extra,)
-            if self.role != "agentic_company_api" and table in {"conversation_compactions", "routine_run_admissions"}:
-                return ((table, permission) in self.extra or
-                        (permission == "SELECT" and self.role == "agentic_company_model_worker"),)
+            if self.role != "agentic_company_api" and table in {
+                "conversation_compactions", "routine_run_admissions", "mission_task_native_admissions",
+            }:
+                grant = (table, permission)
+                return (grant in self.extra or (grant not in self.denied and permission == "SELECT"
+                                                and self.role == "agentic_company_model_worker"),)
             if self.role == "agentic_company_patch_model_worker" and (table, permission) == ("mission_patch_drafts", "UPDATE"):
                 return ((table, permission) in self.extra,)
             if self.role == "agentic_company_advisory_worker" and table in {"model_runs", "model_budgets", "model_budget_reservations"}:
@@ -199,6 +204,10 @@ class PrivilegeCursor:
         if "has_sequence_privilege" in self.query:
             return (True,)
         if "has_function_privilege" in self.query:
+            if NATIVE_TASK_SCOPE_FUNCTION in self.query:
+                grant = (NATIVE_TASK_SCOPE_FUNCTION, "EXECUTE")
+                return (grant in self.extra or (grant not in self.denied and
+                                                self.role == "agentic_company_model_worker"),)
             return (self.role == "agentic_company_model_worker",)
         raise AssertionError(self.query)
 
@@ -253,6 +262,18 @@ def test_model_role_denies_missing_read_or_extra_write():
     with pytest.raises(RuntimeError, match="privileges"):
         check_process_role_privileges(PrivilegeCursor("agentic_company_model_worker", extra={("tool_grants", "state")}),
                                       "agentic_company_model_worker")
+
+
+def test_native_task_scope_is_reserved_for_the_model_worker():
+    model = "agentic_company_model_worker"
+    unrelated = "agentic_company_interactions"
+    check_process_role_privileges(PrivilegeCursor(model), model)
+    check_process_role_privileges(PrivilegeCursor(unrelated), unrelated)
+    for grant in ((NATIVE_TASK_SCOPE_FUNCTION, "EXECUTE"), ("mission_task_native_admissions", "SELECT")):
+        with pytest.raises(RuntimeError, match="privileges"):
+            check_process_role_privileges(PrivilegeCursor(model, denied={grant}), model)
+        with pytest.raises(RuntimeError, match="privileges"):
+            check_process_role_privileges(PrivilegeCursor(unrelated, extra={grant}), unrelated)
 
 
 @pytest.mark.parametrize("grant", (
