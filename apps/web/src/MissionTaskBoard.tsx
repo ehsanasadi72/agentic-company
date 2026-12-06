@@ -45,9 +45,32 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
   const [delegateResult, setDelegateResult] = useState<Record<string, string>>({});
   const [dispatchOwnerCap, setDispatchOwnerCap] = useState<Record<string, string>>({});
   const [dispatchSpecialistCap, setDispatchSpecialistCap] = useState<Record<string, string>>({});
+  const relationEpoch = useRef(0);
+  const relationScope = useRef('');
+  relationScope.current = [workspaceId, missionId, taskId ?? ''].join(':');
+  const relationReads = useRef(new Map<string, number>());
+  const relationSequence = useRef(0);
+  const relationAccess = useRef(access);
+  relationAccess.current = access;
+  function invalidateRelations() {
+    relationEpoch.current++;
+    relationReads.current.clear();
+    setDelegations({}); setContinuationReturn({}); setEvents({});
+  }
+  useEffect(() => {
+    invalidateRelations();
+    const invalidate = () => invalidateRelations();
+    window.addEventListener('agentic_company:permissions-refresh', invalidate);
+    window.addEventListener('agentic_company:session-expired', invalidate);
+    return () => {
+      relationEpoch.current++; relationReads.current.clear();
+      window.removeEventListener('agentic_company:permissions-refresh', invalidate);
+      window.removeEventListener('agentic_company:session-expired', invalidate);
+    };
+  }, [workspaceId, missionId, taskId]);
 
   async function act(action: () => Promise<unknown>) {
-    await store.act(async () => { await action(); setDelegations({}); });
+    await store.act(async () => { await action(); invalidateRelations(); });
   }
   const link = (path: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -70,24 +93,37 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
     });
   }
 
+  function relationRead(key: string) {
+    const sequence = ++relationSequence.current, epoch = relationEpoch.current;
+    const scope = relationScope.current, context = readContextVersion();
+    relationReads.current.set(key, sequence);
+    return () => !!relationAccess.current && relationEpoch.current === epoch &&
+      relationScope.current === scope && context === readContextVersion() &&
+      relationReads.current.get(key) === sequence;
+  }
   async function loadEvents(tid: string) {
+    const current = relationRead('events:' + tid);
     if (events[tid]) { setEvents(data => { const x = { ...data }; delete x[tid]; return x; }); return; }
+    if (!relationAccess.current) return;
     try {
       const history = await api.taskEvents(workspaceId, missionId, tid);
-      setEvents(data => ({ ...data, [tid]: history }));
-    } catch { setError('Could not load Task transition events'); }
+      if (current()) setEvents(data => ({ ...data, [tid]: history }));
+    } catch { if (current()) setError('Could not load Task transition events'); }
   }
 
   async function toggleDelegations(taskId: string) {
+    const current = relationRead('delegations:' + taskId);
     if (delegations[taskId]) {
-      setDelegations(current => { const next = { ...current }; delete next[taskId]; return next; });
+      setDelegations(data => { const next = { ...data }; delete next[taskId]; return next; });
+      setContinuationReturn(data => { const next = { ...data }; delete next[taskId]; return next; });
       return;
     }
+    if (!relationAccess.current) return;
     try {
       const rows = await api.taskInteractions(workspaceId, missionId, taskId);
-      setDelegations(current => ({ ...current, [taskId]: rows }));
+      if (current()) setDelegations(data => ({ ...data, [taskId]: rows }));
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Could not load delegated work');
+      if (current()) setError(error instanceof Error ? error.message : 'Could not load delegated work');
     }
   }
 
@@ -405,7 +441,7 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
                     tasks.find(child=>child.id===item.child_task_id)?.version].join(':')}
                     workspaceId={workspaceId} missionId={missionId} parentId={task.id} parentVersion={task.version}
                     childId={item.child_task_id} childVersion={tasks.find(child=>child.id===item.child_task_id)!.version}
-                    collaborationId={item.collaboration_id} onRecorded={()=>{setDelegations({});void refresh();}}/>}
+                    collaborationId={item.collaboration_id} onRecorded={()=>{invalidateRelations();void refresh();}}/>}
                 {item.kind === 'delegate' && item.return_status === 'verified' && item.child_return?.evidence_kind==='consultation' &&
                   task.state === 'active' && <ActionButton permission="edit" type="button"
                     onClick={() => setContinuationReturn(v => ({...v, [task.id]: item.collaboration_id}))}>

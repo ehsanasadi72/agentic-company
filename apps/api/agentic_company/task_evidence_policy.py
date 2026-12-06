@@ -160,8 +160,7 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
         # private conversation artifact into shared work through a DAG edge.
         if artifact.visibility != "workspace" or artifact.sha256 != output.content_sha256:
             return None
-        if (len(document_bytes(session, output, actor, artifact=artifact)) != output.size_bytes or
-                not _document_access(session, output, actor, artifact=artifact)["available"]):
+        if len(document_bytes(session, output, actor, artifact=artifact)) != output.size_bytes:
             return None
         if not _document_access(session, output, output.created_by, artifact=artifact)["available"]:
             return None

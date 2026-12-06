@@ -1126,8 +1126,11 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
 
     @app.post(base + "/{tid}/review")
     def review_task(wid: str, mid: str, tid: str, payload: ReviewTask, http_request: Request):
-        """Human local-owner decision about advisory evidence, not QA/production."""
+        """Human decision about advisory evidence, not QA/production."""
+        from agentic_company.mission_documents import _require_write_authority
+
         with factory() as session:
+            _require_write_authority(session, http_request, wid, principal(http_request), "review")
             _, plan_sha = approved_mission(session, wid, mid)
             lock_task_graph(session, mid)
             task = task_or_404(session, wid, mid, tid)

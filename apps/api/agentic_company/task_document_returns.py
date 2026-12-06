@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 
 from agentic_company.conversations import principal
 from agentic_company.db import (
-    CollaborationRequestRow, MissionTaskRow, OrganizationRelationRow,
+    CollaborationRequestRow, MissionTaskEventRow, MissionTaskRow, OrganizationRelationRow,
     TaskDelegationReturnRow, TaskInteractionRow,
 )
 from agentic_company.mission_delivery_models import (
@@ -139,7 +139,7 @@ def _envelope(session, link, output_id, actor, issuer, generation, parent_versio
     source = json.loads(output.source_refs_json)
     if not isinstance(source, dict) or not isinstance(source.get("task_delivery"), dict):
         raise HTTPException(409, "A document attached to the current child attempt is required")
-    if reviewed_document(session, child, issuer, projects=projects) != proof:
+    if actor != issuer and reviewed_document(session, child, issuer, projects=projects) != proof:
         raise HTTPException(409, "Issuing reviewer no longer has current document access")
     return {
         "schema_version": 1, "evidence_kind": "reviewed_document",
@@ -204,7 +204,7 @@ def verified_document_return(session, link, actor):
 def record_document_return(factory, wid, mid, tid, collaboration_id, body, request: Request):
     """Explicit human decision over a shared, already independently reviewed revision."""
     from agentic_company.mission_documents import _require_write_authority
-    from agentic_company.mission_tasks import lock_task_graph, event
+    from agentic_company.mission_tasks import lock_task_graph
     from agentic_company.project_scope import ProjectScopeError
 
     actor = principal(request)
@@ -283,7 +283,11 @@ def record_document_return(factory, wid, mid, tid, collaboration_id, body, reque
         session.add(row)
         link.state = "returned"
         link.error_code = None
-        event(session, parent, "delegated_document_returned", parent.state)
+        session.add(MissionTaskEventRow(
+            workspace_id=wid, mission_id=mid, task_id=tid,
+            from_state=parent.state, to_state=parent.state, version=parent.version,
+            event_kind="delegated_document_returned", evidence_sha256=row.receipt_sha256,
+        ))
         try:
             session.flush()
         except IntegrityError:
