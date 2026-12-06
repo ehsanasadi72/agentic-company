@@ -5,7 +5,6 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import sessionmaker
 
@@ -118,24 +117,22 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
-            # Serialize every start, including first admission and legacy
-            # resume, before deciding whether this is an exact replay. Use
-            # the same budget -> Turn order as preparation and settlement.
+            # Both first admission and continuation must share the reservation
+            # serialization point. Read the Turn again *after* obtaining it;
+            # otherwise two requests can prepare the same model request key.
             try:
                 budget = lock_workspace_budget(session, workspace_id)
+                if not budget:
+                    raise HTTPException(409, "Model budget is unavailable")
+                session.refresh(turn, with_for_update=True)
+                session.refresh(conversation)
             except OperationalError as error:
-                if session.get_bind().dialect.name == "sqlite" and (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
-                    raise HTTPException(409, "Admission is busy; repeat the same request") from None
+                if session.get_bind().dialect.name == "sqlite" and (
+                        getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                    raise HTTPException(409, "Run admission is busy; repeat the same request") from None
                 raise
-            if budget is None:
-                raise HTTPException(409, "Model budget is unavailable")
-            turn = session.scalar(select(ConversationTurnRow).where(
-                ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,
-                ConversationTurnRow.conversation_id == cid,
-            ).with_for_update().execution_options(populate_existing=True))
-            conversation = session.get(ConversationRow, cid, populate_existing=True)
-            if (turn is None or conversation is None or conversation.workspace_id != workspace_id or
-                    conversation.owner_principal_id != actor):
+            if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
+                    conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
                 raise HTTPException(404, "Conversation turn not found")
             from agentic_company.routine_admission import routine_turn_bound
             if routine_turn_bound(session, workspace_id, tid):
@@ -276,10 +273,19 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if error.code.startswith("PROJECT_BUDGET_"):
                     raise HTTPException(409, "Project budget is missing or has insufficient balance") from None
                 raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
-            except IntegrityError:
-                # The transaction rolls back every partial reservation and link.
-                # A retry must pass the same persisted quote/replay checks.
-                raise HTTPException(409, "Concurrent admission; repeat the same request") from None
+            except IntegrityError as error:
+                # A database uniqueness fence is the final replay guard. Only
+                # the known request-key conflict is a retryable admission.
+                constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+                if (constraint == "uq_model_run_request" or
+                        "UNIQUE constraint failed: model_runs.workspace_id, model_runs.request_key" in str(error.orig)):
+                    raise HTTPException(409, "Run admission changed; repeat the same request") from None
+                raise
+            except OperationalError as error:
+                if session.get_bind().dialect.name == "sqlite" and (
+                        getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                    raise HTTPException(409, "Run admission is busy; repeat the same request") from None
+                raise
             except ProjectScopeError:
                 raise HTTPException(409, "Project execution target, access or tool is unavailable") from None
             except (ModelResolutionError, ModelBudgetError,

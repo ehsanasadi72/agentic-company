@@ -217,43 +217,56 @@ def _validate_coverage(session, workspace_id: str, mission_id: str, plan_sha: st
     return sorted(normalized, key=lambda item: (item["target_kind"], item["target_id"]))
 
 
-def _bind_approved_contract_tasks(session, mission, contract, plan_sha, coverage, tasks):
-    """Bind the exact reviewed graph; do not silently replace existing Task IDs.
+def _bind_approved_tasks(session, mission, plan_sha, contract_row, coverage, prior_pin):
+    """Bind the existing reviewed Task inventory without replacing manual work.
 
-    Typed plans retain strict materialization checks. Older free-form plans
-    also support explicit operator-created Tasks. In that case the reviewed
-    coverage must name every existing Task, and the graph must be valid in
-    the current Mission before assigning the new contract pins.
+    Typed plans keep their exact materialized graph contract. A historical
+    steps-only plan can instead use its explicitly covered, bounded manual
+    Task graph. The independent contract decision binds that existing graph;
+    it does not invent new Task IDs, accept execution, or rewrite the plan.
     """
+    from agentic_company.db import TaskDispatchRow
     from agentic_company.mission_tasks import (
         MAX_DEPS, MAX_TASKS, materialize_approved_tasks, move, prerequisite_ids, would_cycle,
     )
 
+    tasks = list(session.scalars(select(MissionTaskRow).where(
+        MissionTaskRow.workspace_id == mission.workspace_id,
+        MissionTaskRow.mission_id == mission.id,
+    ).order_by(MissionTaskRow.id).with_for_update().execution_options(populate_existing=True)))
+    if (len(tasks) > MAX_TASKS or any(
+            task.plan_sha256 != plan_sha or task.state != "pending" or task.attempts > 0 or
+            (task.contract_revision, task.contract_sha256) != prior_pin or
+            session.get(TaskDispatchRow, task.id) is not None for task in tasks)):
+        raise HTTPException(409, "Contract approval requires current unstarted Tasks")
     try:
-        plan = json.loads(mission.proposal_json)
-        if not isinstance(plan, dict):
-            raise ValueError()
+        raw = json.loads(mission.proposal_json)
     except (ValueError, TypeError):
         raise HTTPException(409, "Approved Mission plan is invalid") from None
-    covered = {task_id for item in coverage for task_id in item["task_ids"]}
-    ids = {task.id for task in tasks}
-    if not tasks or plan.get("tasks") or not ids.issubset(covered):
+    if not isinstance(raw, dict):
+        raise HTTPException(409, "Approved Mission plan is invalid")
+    covered_ids = {task_id for item in coverage for task_id in item["task_ids"]}
+    task_ids = {task.id for task in tasks}
+    if (raw.get("tasks", []) != [] or not tasks or task_ids != covered_ids):
         return materialize_approved_tasks(session, mission, plan_sha)
-    # A legacy, manually authored graph is explicitly covered by the reviewed
-    # contract. Preserve its identities and edges instead of synthesizing step
-    # rows that would orphan the coverage links.
-    if len(tasks) > MAX_TASKS or covered != ids:
-        raise HTTPException(409, "Contract coverage does not match the current Task graph")
+    # An existing steps-only graph may have human-selected Task identifiers
+    # rather than generated step-01 keys. Do not silently substitute them.
+    steps = raw.get("steps")
+    if (not isinstance(steps, list) or not 1 <= len(steps) <= 12 or
+            any(not isinstance(step, str) or not 3 <= len(step.strip()) <= 400 for step in steps)):
+        raise HTTPException(409, "Approved legacy Mission plan is invalid")
+    if len({task.task_key for task in tasks}) != len(tasks):
+        raise HTTPException(409, "Current Task graph is invalid")
     for task in tasks:
         dependencies = prerequisite_ids(session, task.id)
         if (len(dependencies) > MAX_DEPS or len(set(dependencies)) != len(dependencies) or
-                not set(dependencies).issubset(ids) or
+                not set(dependencies).issubset(task_ids) or
                 any(would_cycle(session, task.id, depid) for depid in dependencies)):
-            raise HTTPException(409, "Contract Task graph is invalid")
+            raise HTTPException(409, "Current Task graph is invalid")
     for task in tasks:
-        move(session, task, task.version, "contract_bound",
-             contract_revision=contract.revision,
-             contract_sha256=contract.contract_sha256)
+        if (task.contract_revision, task.contract_sha256) != (contract_row.revision, contract_row.contract_sha256):
+            move(session, task, task.version, "contract_bound",
+                 contract_revision=contract_row.revision, contract_sha256=contract_row.contract_sha256)
     return tasks
 
 
@@ -464,10 +477,10 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
         expected = payload.get("expected_contract_sha256") if isinstance(payload, dict) else None
         if not isinstance(expected, str) or not __import__("re").fullmatch(SHA_PATTERN, expected):
             raise HTTPException(422, "Exact contract hash is required")
-        from agentic_company.mission_documents import _require_write_authority
-        from agentic_company.mission_tasks import lock_task_graph
-
         with factory.begin() as session:
+            from agentic_company.mission_documents import _require_write_authority
+            from agentic_company.mission_tasks import lock_task_graph
+
             _require_write_authority(session, request, workspace_id, actor, "review")
             lock_task_graph(session, mission_id)
             mission, plan_sha = _mission_and_plan(session, workspace_id, mission_id, lock=True)
@@ -475,7 +488,7 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
                 MissionContractRevisionRow.workspace_id == workspace_id,
                 MissionContractRevisionRow.mission_id == mission_id,
                 MissionContractRevisionRow.revision == revision,
-            ).with_for_update().execution_options(populate_existing=True))
+            ).with_for_update())
             if not row or row.state != "draft":
                 raise HTTPException(404, "Draft contract not found")
             if request.app.state.security.enabled and row.created_by == actor:
@@ -495,24 +508,22 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             ).order_by(MissionContractRevisionRow.revision.desc()).limit(1).with_for_update())
             if row.parent_revision != (previous.revision if previous else None):
                 raise HTTPException(409, "Contract approval base changed")
-            from agentic_company.db import TaskDispatchRow
-            tasks = session.scalars(select(MissionTaskRow).where(
-                MissionTaskRow.workspace_id == workspace_id,
-                MissionTaskRow.mission_id == mission_id,
-            ).order_by(MissionTaskRow.id).with_for_update()
-              .execution_options(populate_existing=True)).all()
             prior_pin = ((previous.revision, previous.contract_sha256) if previous else (None, None))
-            if any(task.state != "pending" or task.attempts > 0 or
-                   task.plan_sha256 != plan_sha or
-                   (task.contract_revision, task.contract_sha256) != prior_pin or
-                   session.get(TaskDispatchRow, task.id) is not None
-                   for task in tasks):
-                raise HTTPException(409, "Contract approval requires current unstarted Tasks")
+            if previous:
+                from agentic_company.db import TaskDispatchRow
+                tasks = session.scalars(select(MissionTaskRow).where(
+                    MissionTaskRow.workspace_id == workspace_id,
+                    MissionTaskRow.mission_id == mission_id,
+                ).with_for_update()).all()
+                if any(task.state != "pending" or task.attempts > 0 or
+                       session.get(TaskDispatchRow, task.id) is not None
+                       for task in tasks):
+                    raise HTTPException(409, "A changed Mission contract requires a new plan before execution has begun")
             row.state = "approved"
             row.approved_by = actor
             row.approved_at = datetime.now(timezone.utc)
             session.flush()
-            materialized = _bind_approved_contract_tasks(session, mission, row, plan_sha, coverage, tasks)
+            materialized = _bind_approved_tasks(session, mission, plan_sha, row, coverage, prior_pin)
             if previous:
                 previous.state = "superseded"
             return {"revision": row.revision, "contract_sha256": row.contract_sha256,

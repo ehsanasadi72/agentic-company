@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
-from agentic_company.model_budgets import (MAX_MICROUSD, lock_workspace_budget,
+from agentic_company.model_budgets import (MAX_MICROUSD, ModelBudgetError, lock_workspace_budget,
                                     require_project_reservation, reservation_matches,
                                     reserve_model_budget, settle_model_budget)
 from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, USD, budget_unit
@@ -48,8 +48,9 @@ def prepare_model_run(session: Session, workspace_id: str, request_key: str, age
     dollar_amount, credit_amount = (0, budget_microusd) if unit == CODEX_CREDIT else (budget_microusd, None)
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
     config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
+    # The same Workspace fence serializes request-key lookup and reservation,
+    # including callers that do not arrive through ordinary chat admission.
     if lock_workspace_budget(session, workspace_id) is None:
-        from agentic_company.model_budgets import ModelBudgetError
         raise ModelBudgetError("BUDGET_NOT_CONFIGURED")
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
                                                         ModelRunRow.request_key == request_key)
@@ -109,8 +110,9 @@ def prepare_priced_model_run(session: Session, workspace_id: str, request_key: s
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
     config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
     expected_snapshot = json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":"))
+    # The same Workspace fence serializes request-key lookup and reservation,
+    # including callers that do not arrive through ordinary chat admission.
     if lock_workspace_budget(session, workspace_id) is None:
-        from agentic_company.model_budgets import ModelBudgetError
         raise ModelBudgetError("BUDGET_NOT_CONFIGURED")
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
                                                         ModelRunRow.request_key == request_key)
@@ -317,30 +319,42 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
-    session.refresh(run)
     if reason not in {"RUN_CANCELLED", "RUN_PAUSED", "RESUME_REVIEW_REQUIRED"}:
         raise ModelRunError("CANCEL_REASON_INVALID")
-    if project_scope_revoked:
-        reason = "PROJECT_SCOPE_INVALID"
-    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
+    session.refresh(run)
     if reason == "RESUME_REVIEW_REQUIRED":
-        # Internal-only preclaim rejection, not an operator stop option.
-        # A corrupt checkpoint cannot justify releasing a possibly sent Run.
+        if project_scope_revoked or not run.resume_from_run_id:
+            raise ModelRunError("CANCEL_REASON_INVALID")
         if run.state != "queued":
             return False
+    if run.resume_from_run_id and run.state == "queued":
+        # Only an exact, unclaimed child with its own still-reserved
+        # budget can be terminally withheld. Apply this guard to generic
+        # worker recovery and cancellation too; neither may bypass it.
         from agentic_company.tool_models import ToolInvocationRow
+
         reservation = session.scalar(select(ModelBudgetReservationRow).where(
             ModelBudgetReservationRow.workspace_id == workspace_id,
             ModelBudgetReservationRow.run_id == run_id,
         ).execution_options(populate_existing=True))
+        turn = session.scalar(select(ConversationTurnRow).where(
+            ConversationTurnRow.workspace_id == workspace_id,
+            ConversationTurnRow.run_id == run_id,
+            ConversationTurnRow.state == "queued",
+        ).with_for_update().execution_options(populate_existing=True))
         if (not run.resume_from_run_id or run.dispatch_protocol is not None or run.version != 1 or
-                run.usage_steps_json is not None or run.input_tokens_used is not None or
-                run.output_tokens_used is not None or call_rows(session, run) or
+                call_rows(session, run) or run.usage_steps_json is not None or
+                run.input_tokens_used is not None or run.output_tokens_used is not None or
                 session.scalar(select(ToolInvocationRow.id).where(
                     ToolInvocationRow.workspace_id == workspace_id,
-                    ToolInvocationRow.run_id == run_id).limit(1)) is not None or
+                    ToolInvocationRow.run_id == run_id,
+                ).limit(1)) is not None or
+                not turn or turn.request_key != run.request_key or
                 not reservation_matches(run, reservation) or reservation.state != "reserved"):
-            raise ModelRunError("RESUME_REJECTION_NOT_SAFE")
+            raise ModelRunError("RESUME_RELEASE_UNPROVED")
+    if project_scope_revoked:
+        reason = "PROJECT_SCOPE_INVALID"
+    terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
     changed = session.execute(update(ModelRunRow).where(ModelRunRow.id == run_id,
         ModelRunRow.workspace_id == workspace_id, ModelRunRow.state == "queued")
         .values(state=terminal_state, version=ModelRunRow.version + 1,

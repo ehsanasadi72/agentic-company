@@ -10,9 +10,9 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from agentic_company.db import (
-    ConversationRow, ConversationTurnRow, ModelBudgetReservationRow, ModelRunCallRow, ModelRunRow,
-)
+from agentic_company.db import (ConversationRow, ConversationTurnRow, ModelBudgetReservationRow,
+                                ModelRunCallRow, ModelRunRow)
+from agentic_company.model_budgets import reservation_matches
 from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows, run_call_limit
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.project_scope import ProjectScopeError, validate_project_run
@@ -133,36 +133,6 @@ def _resume_scope(session: Session, parent: ModelRunRow, *,
     return actual_project
 
 
-def _verified_unclaimed_pause(session: Session, run: ModelRunRow, calls) -> bool:
-    """A queued -> paused CAS is the only supported protocol-less boundary.
-
-    The native claim always sets CALL_PROTOCOL and advances version. Require
-    the exact initial generation, no usage or effects, and the zero settlement
-    written atomically by cancellation. Never infer no-send from missing calls
-    alone, or treat a historical untracked dispatched Run as a safe pause.
-    """
-    from agentic_company.model_budgets import reservation_matches
-
-    if (run.dispatch_protocol is not None or run.version != 2 or not run.stop_requested or
-            run.state != "paused" or run.stop_reason != "RUN_PAUSED" or calls or
-            run.usage_steps_json is not None or run.input_tokens_used is not None or
-            run.output_tokens_used is not None):
-        return False
-    if session.scalar(select(ToolInvocationRow.id).where(
-            ToolInvocationRow.workspace_id == run.workspace_id,
-            ToolInvocationRow.run_id == run.id).limit(1)) is not None:
-        return False
-    reservation = session.scalar(select(ModelBudgetReservationRow).where(
-        ModelBudgetReservationRow.workspace_id == run.workspace_id,
-        ModelBudgetReservationRow.run_id == run.id,
-    ).execution_options(populate_existing=True))
-    if not reservation_matches(run, reservation) or reservation.state != "settled":
-        return False
-    if run.budget_microcredits is not None:
-        return reservation.actual_microcredits == 0 and reservation.actual_microusd is None
-    return reservation.actual_microusd == 0 and reservation.actual_microcredits is None
-
-
 def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                             *, project_id: str | None = None) -> ResumeCheckpoint:
     """Revalidate a paused Run's exact model-call and read-receipt boundary."""
@@ -171,8 +141,26 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     effective_project_id = _resume_scope(session, paused_run, project_id=project_id)
     calls = tuple(call_rows(session, paused_run))
-    if (paused_run.dispatch_protocol != CALL_PROTOCOL and
-            not _verified_unclaimed_pause(session, paused_run, calls)):
+    if paused_run.dispatch_protocol is None:
+        # A queued Run can be paused before any worker claim. Require the
+        # exact queued-to-paused generation, zero settlement, and absence
+        # of every outbound call and tool receipt. No new read privileges.
+        reservation = session.scalar(select(ModelBudgetReservationRow).where(
+            ModelBudgetReservationRow.workspace_id == paused_run.workspace_id,
+            ModelBudgetReservationRow.run_id == paused_run.id,
+        ).execution_options(populate_existing=True))
+        receipt = session.scalar(select(ToolInvocationRow.id).where(
+            ToolInvocationRow.workspace_id == paused_run.workspace_id,
+            ToolInvocationRow.run_id == paused_run.id,
+        ).limit(1))
+        if (paused_run.version != 2 or not paused_run.stop_requested or calls or receipt is not None or
+                paused_run.usage_steps_json is not None or paused_run.input_tokens_used is not None or
+                paused_run.output_tokens_used is not None or not reservation_matches(paused_run, reservation) or
+                reservation.state != "settled" or
+                (reservation.actual_microcredits, reservation.actual_microusd) != (
+                    (0, None) if reservation.reserved_microcredits is not None else (None, 0))):
+            raise ResumeBoundaryError("RESUME_UNCLAIMED_PROOF_INVALID")
+    elif paused_run.dispatch_protocol != CALL_PROTOCOL:
         raise ResumeBoundaryError("RESUME_CALL_HISTORY_INCOMPLETE")
     try:
         steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []

@@ -26,8 +26,7 @@ from agentic_company.run_capabilities import resolve_turn_capabilities, validate
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
 from agentic_company.harness_profiles import HarnessName
 from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
-                                                   resume_context_message, same_resume_budget,
-                                                   verify_resume_boundary)
+                                                   resume_context_message, same_resume_budget, verify_resume_boundary)
 
 def assistant_followup_matches(session: Session, turn: ConversationTurnRow,
                                followup: tuple[str, bool] | None) -> bool:
@@ -289,21 +288,23 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
     from agentic_company.routine_admission import require_routine_run_current
     require_routine_run_current(session, settings, run, turn, conversation)
-    if run.resume_from_run_id:
-        # Validate the exact persisted continuation before committing a claim.
-        # This includes the policy digest, actual Turn and parent call evidence.
-        try:
-            verify_resume_boundary(session, run)
-        except ResumeBoundaryError:
+    try:
+        policy = checked_native_work_policy(run, turn=turn, require_current=True)
+        if policy is not None:
+            validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
+            scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id)
+        else:
+            grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
+            scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
+                                         grant=grant)
+        if run.resume_from_run_id:
+            verify_resume_boundary(session, run, project_id=scope.project_id if scope else None)
+    except ResumeBoundaryError:
+        raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+    except ModelRunError:
+        if run.resume_from_run_id:
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
-    policy = checked_native_work_policy(run, turn=turn, require_current=True)
-    if policy is not None:
-        validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
-        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id)
-    else:
-        grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
-        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
-                                     grant=grant)
+        raise
     preview = checked_preview(session, workspace_id, conversation.owner_principal_id,
         run.reference_claims_json, run.reference_preview_sha256, agent_id=run.agent_id,
         project_id=scope.project_id if scope else None)
