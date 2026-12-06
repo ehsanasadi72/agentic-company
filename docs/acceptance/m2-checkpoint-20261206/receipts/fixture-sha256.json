@@ -1,5 +1,6 @@
 {
   "test_agent_history_migration.py": "e0f0ef82abab1c2c77e8fae6d92c69de1ce0d349853ba5dce89b4853d4caacf8",
+  "test_budget_contention_acceptance.py": "ed089a3de74a64ccf3b74c11c1729fcbf852fdca27645f387df5ccc304d81a7e",
   "test_m2_checkpoint_acceptance.py": "d89e77b395564c9842c35de3cacb989112bc48ca36db420c96b995ffb5eba408",
   "test_m2_decision_acceptance.py": "087ddda94548474b480447f539b8903601a102053baf4c0828f5e9979cf8896b",
   "test_m2_dispatch_acceptance.py": "699eb202ee5aaf469c957e4c56626d3de86ad0fc1589248f3a7a39d0f04f19d5",

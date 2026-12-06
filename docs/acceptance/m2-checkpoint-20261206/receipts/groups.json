@@ -30,6 +30,57 @@
     }
   },
   {
+    "group": "base-identity-boundaries",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 39.026,
+    "counts": {
+      "passed": 11
+    }
+  },
+  {
+    "group": "base-identity-version",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 182.729,
+    "counts": {
+      "passed": 23
+    }
+  },
+  {
+    "group": "base-mission-revision",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 93.871,
+    "counts": {
+      "passed": 10,
+      "skipped": 1
+    }
+  },
+  {
+    "group": "base-operations",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 203.003,
+    "counts": {
+      "passed": 61
+    }
+  },
+  {
+    "group": "base-plan",
+    "source_sha": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+    "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+    "exit_code": 0,
+    "seconds": 0.76,
+    "counts": {
+      "passed": 43
+    }
+  },
+  {
     "group": "postgres-RUN-02",
     "source_sha": "190ba2796c99610b04fa9c418f11891467dda3e6",
     "source_tree": "167f89aba228956de8e03bf5923d0063caaf1012",
