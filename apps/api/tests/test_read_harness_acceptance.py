@@ -1,8 +1,11 @@
 """Verify the finite read-harness policy from confirmation through a scoped call."""
 from uuid import uuid4
 
+import pytest
+
 from agentic_company.db import ModelBudgetRow, ModelRunRow
 from agentic_company.native_work_policy import checked_native_work_policy
+from agentic_company.tool_models import ToolInvocationRow
 from test_chat_execution_path import start_body
 from test_chat_tool_dispatch import answer
 from test_model_connections import master_key  # noqa: F401
@@ -10,7 +13,8 @@ from test_model_profiles import profile
 from test_run_capabilities import bundle, dispatch, proposal  # noqa: F401
 
 
-def test_read_harness_is_versioned_and_cannot_expand_confirmed_authority(bundle):
+@pytest.mark.parametrize("provider_case", ["allowed", "unoffered_read"])
+def test_read_harness_is_versioned_and_cannot_expand_confirmed_authority(bundle, provider_case):
     client, wid = bundle["client"], bundle["wid"]
     ids = list(bundle["grants"])
     start = bundle["path"] + "/start"
@@ -54,15 +58,24 @@ def test_read_harness_is_versioned_and_cannot_expand_confirmed_authority(bundle)
 
     def send(_url, _secret, payload, **_kwargs):
         sends.append(payload)
+        if provider_case == "unoffered_read":
+            return proposal(bundle, key="repository_inspect")
         return proposal(bundle) if len(sends) == 1 else answer(bundle["model"])
 
-    assert dispatch(bundle, run_id, send).state == "completed"
-    assert len(sends) == 2
-    assert sends[0]["tool_choice"] == "auto" and sends[1]["tool_choice"] == "none"
+    result = dispatch(bundle, run_id, send)
+    blocked = provider_case == "unoffered_read"
+    assert result.state == ("unknown" if blocked else "completed"), result
+    assert len(sends) == (1 if blocked else 2)
+    assert sends[0]["tool_choice"] == "auto"
+    if not blocked:
+        assert sends[1]["tool_choice"] == "none"
     with bundle["factory"]() as session:
         saved = checked_native_work_policy(session.get(ModelRunRow, run_id))
         assert saved.manifest.harness_profile.model_dump(mode="json") == policy
-        assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
+        invoked = session.query(ToolInvocationRow).filter_by(run_id=run_id).count()
+        assert invoked == (0 if blocked else 1)
+        assert session.get(ModelBudgetRow, wid).reserved_microusd == (
+            ready["max_reservation_microusd"] if blocked else 0)
 
 
 def test_read_harness_rejects_a_model_without_the_tool_capability(bundle):
