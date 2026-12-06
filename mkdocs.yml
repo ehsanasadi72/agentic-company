@@ -79,6 +79,7 @@ nav:
       - M8 Codex handoff: plan/CODEX_M8_HANDOFF.md
       - M9 implementation status: plan/M9_IMPLEMENTATION_STATUS.md
       - Final Codex handoff: plan/CODEX_FINAL_HANDOFF.md
+      - Integrated validation checkpoint: acceptance/final-integrated-20261206.md
       - Integrated release candidate: acceptance/release-candidate.md
       - Registries and protocols: plan/INTEROPERABILITY.md
       - Keycloak identity: plan/KEYCLOAK_IDENTITY.md

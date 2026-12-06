@@ -156,3 +156,46 @@ def test_agent_history_backfills_only_actual_current_generation(migration_databa
     with pytest.raises(RuntimeError, match="Cannot discard recorded immutable Agent profile history"):
         command.downgrade(config, "0118_task_context_packets")
     workspace_preserved(engine)
+
+
+def test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema(migration_database):
+    config, engine = migration_database
+    command.upgrade(config, "0139_task_document_returns")
+    existing_workspace(engine)
+    table = "mission_task_native_admissions"
+    assert not inspect(engine).has_table(table)
+
+    command.upgrade(config, "0140_task_native_admissions")
+    verify_schema(engine)
+    workspace_preserved(engine)
+    schema = inspect(engine)
+    assert schema.get_pk_constraint(table)["constrained_columns"] == ["run_id"]
+    assert {row["name"] for row in schema.get_check_constraints(table)} == {
+        "ck_native_task_generations", "ck_native_task_reservation",
+        "ck_native_task_security_mode", "ck_native_task_parent_pin",
+    }
+    assert {row["name"]: tuple(row["constrained_columns"]) for row in schema.get_foreign_keys(table)} == {
+        "fk_native_task_scope": ("workspace_id", "mission_id", "task_id"),
+        "fk_native_task_contract": ("workspace_id", "mission_id", "contract_revision"),
+        "fk_native_task_run": ("workspace_id", "run_id"),
+        "fk_native_task_turn": ("workspace_id", "turn_id"),
+        "fk_native_task_conversation": ("workspace_id", "conversation_id"),
+        "fk_native_task_delegation": ("workspace_id", "mission_id", "parent_task_id", "task_id", "collaboration_id"),
+    }
+    assert {tuple(row["column_names"]) for row in schema.get_unique_constraints(table)} == {
+        ("workspace_id", "task_id", "task_attempt"), ("workspace_id", "request_key"),
+        ("workspace_id", "turn_id"), ("workspace_id", "conversation_id"),
+    }
+    if engine.dialect.name == "postgresql":
+        with engine.connect() as connection:
+            assert connection.scalar(text(
+                "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, "
+                "LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl WHERE p.oid = "
+                "'public.agentic_company_task_native_current(text,text)'::regprocedure "
+                "AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE')"
+            ))
+    command.downgrade(config, "0139_task_document_returns")
+    workspace_preserved(engine)
+    original_schema = inspect(engine)
+    assert original_schema.has_table("mission_task_document_returns")
+    assert not original_schema.has_table(table)

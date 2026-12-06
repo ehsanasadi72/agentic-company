@@ -21293,7 +21293,7 @@
           "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
         }
       ],
-      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified current signed independent review and issuer demotion in the typed document return path. Full typed Evidence requirement coverage remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified current signed independent review and issuer demotion in the typed document return path. Full typed Evidence requirement coverage remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nVerified reviewed, rejected, changed and unknown document evidence against typed readiness and other Project scope. The functional edge still needs a direct wrong-revision and exact affirmative receipt verification. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "DEL-04": {
       "status": "in_progress",
@@ -24501,13 +24501,171 @@
       "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md.\nVerified no-call pause/resume, exact checkpoint denial, fail-closed contradictory reservation generations and retained USD/Codex-credit allowance. RUN-05 and full Task-linked authority remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "RUN-07": {
-      "status": "in_progress",
-      "branch": "feat/m2-run-04-native-decisions",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
-      "commit": null,
-      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
-      "evidence": [],
-      "notes": "Explicit versioned model presets retained; fixed SQLAlchemy capability default import and read-only worker preset lookup serialized by the existing agent lock. Codex model, role and concurrency acceptance pending."
+      "status": "done",
+      "branch": "test/final-integrated-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/130",
+      "commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+      "local_reason": null,
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "run07-presets-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "tested_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "tested_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/090cfbf386e5a5f920d95c9fd689d4d532aa13f2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run07-presets",
+            "roles": [
+              "local_operator_or_signed_synthetic_member"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_model_preset_admission.py::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+            "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+            "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Exact preset, configured readiness, current capability, pinned provider and unit allowlist"
+        },
+        {
+          "schema_version": 1,
+          "id": "run07-scope-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "tested_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "tested_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/090cfbf386e5a5f920d95c9fd689d4d532aa13f2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run07-scope",
+            "roles": [
+              "local_operator_or_signed_synthetic_member"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_model_preset_admission.py::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+            "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+            "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+            "apps/api/tests/test_model_profiles.py::test_model_profiles_are_workspace_admin_only"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_preset_admission.py::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_preset_admission.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_profiles.py::test_model_profiles_are_workspace_admin_only",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_profiles.py",
+                "apps/api/agentic_company/model_runtime_config.py",
+                "apps/api/agentic_company/agent_model_bindings.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/chat_admission.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Foreign Agent denial, Workspace role and unit checks, snapshot pin and unknown model settlement"
+        }
+      ],
+      "notes": "Explicit versioned model presets retained; fixed SQLAlchemy capability default import and read-only worker preset lookup serialized by the existing agent lock. Codex model, role and concurrency acceptance pending.\nAccepted explicit economical model selection. Wrong capabilities, unavailable default, missing capacity or price, stale mapping, different confirmation unit and unexpected provider model were exercised. An in-flight preset change did not switch models. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "TOOL-02": {
       "status": "in_progress",
@@ -29880,7 +30038,7 @@
       "commit": "8b27dbbfa499c9dafeefa20a2f180455f66e2d50",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending.\nFresh required migration head and selected populated upgrade/downgrade receipts passed SQLite/PostgreSQL. Full supported production upgrade history and all critical negative checks remain open. See docs/acceptance/native-gates-20261206.md.\nRestricted PostgreSQL retains both exact reviewed return generations after refusing a populated 0139 downgrade. All thirteen database role profiles were verified for typed return table privileges. General supported-history evidence remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending.\nFresh required migration head and selected populated upgrade/downgrade receipts passed SQLite/PostgreSQL. Full supported production upgrade history and all critical negative checks remain open. See docs/acceptance/native-gates-20261206.md.\nRestricted PostgreSQL retains both exact reviewed return generations after refusing a populated 0139 downgrade. All thirteen database role profiles were verified for typed return table privileges. General supported-history evidence remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n0140 exact schema and constraints preserved prior Workspace/document data. Empty downgrade succeeded and default PUBLIC function access was denied. Preserve the earlier populated 0139 guard and check data-bearing 0140 downgrade and broader supported histories before closing. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "QA-07": {
       "status": "in_progress",
@@ -30355,8 +30513,123 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/94",
       "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Atomic outstanding model-reservation quota and single-owner worker fair selection. Other native work/resource quotas and multi-worker fairness remain open. Development checkpoint only. No acceptance claimed."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "ops07-scoped-quotas-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "tested_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+          "tested_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/090cfbf386e5a5f920d95c9fd689d4d532aa13f2"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ops07-scoped-quotas",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+            "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_scoped_reservation_limits.py::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_scoped_reservation_limits.py",
+                "apps/api/agentic_company/workload_quotas.py",
+                "apps/api/agentic_company/model_budgets.py",
+                "apps/api/agentic_company/conversation_turns.py"
+              ]
+            }
+          ],
+          "executed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Both accounting units and all three scopes checked on restricted PostgreSQL",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-ops07-scoped-quotas",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        }
+      ],
+      "notes": "Atomic outstanding model-reservation quota and single-owner worker fair selection. Other native work/resource quotas and multi-worker fairness remain open. Development checkpoint only. No acceptance claimed.\nThe scoped native reservation matrix passed for 64 Workspace, 16 Agent and 32 Project entries in both units. Unknown results retained a slot, exact replay did not add one, and known settlement released exactly one. Wider resource fairness and predecessor gates remain open. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "OPS-09": {
       "status": "in_progress",

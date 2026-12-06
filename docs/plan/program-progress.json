@@ -3132,13 +3132,133 @@
       "notes": "Optional isolated Keycloak fixture generator, compose and compatibility matrix. Requires explicitly selected digest and real OIDC evidence; no fixture was launched.\nAccepted the optional isolated Keycloak fixture. HTTPS browser login and logout, exact audience/scope, verified signing-key rotation and current restricted API behavior passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-IDN-02": {
-      "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "da9ad5da0444fbc53ae770cd0a6e02cc1b8c4f0c",
+      "status": "done",
+      "branch": "test/final-integrated-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/130",
+      "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Exact issuer and reviewed mapping revision/digest, verified login claim reconciliation, deterministic deny/conflict/missing-family failure, separate manual grants, managed Viewer-only authorization and administration. Managed editor/reviewer/admin and Worker authority remain deliberately disabled."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "eidn02-preview-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "tested_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "tested_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/001613b8b4fc580342ab9401c66d1177c697e001"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "eidn02-preview",
+            "roles": [
+              "local_operator_or_signed_synthetic_member"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_identity_revision_acceptance.py::test_preview_is_exact_and_conflicts_cannot_grant",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_preview_is_exact_and_conflicts_cannot_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/identity_mapping_preview.py",
+                "apps/api/agentic_company/managed_identity.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/identity_mapping_preview.py",
+                "apps/api/agentic_company/managed_identity.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Exact policy version, issuer, case, client ID and deny semantics"
+        },
+        {
+          "schema_version": 1,
+          "id": "eidn02-managed-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "tested_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "tested_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/001613b8b4fc580342ab9401c66d1177c697e001"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "eidn02-managed",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_identity_revision_acceptance.py::test_preview_is_exact_and_conflicts_cannot_grant",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_preview_is_exact_and_conflicts_cannot_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/identity_mapping_preview.py",
+                "apps/api/agentic_company/managed_identity.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/identity_mapping_preview.py",
+                "apps/api/agentic_company/managed_identity.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Signed browser callback and separately held manual membership",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-eidn02-managed",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        }
+      ],
+      "notes": "Exact issuer and reviewed mapping revision/digest, verified login claim reconciliation, deterministic deny/conflict/missing-family failure, separate manual grants, managed Viewer-only authorization and administration. Managed editor/reviewer/admin and Worker authority remain deliberately disabled.\nAccepted reviewed opt-in Viewer policy with real signed browser flow using a fixture issuer, both exact group and exact client-role mappings, conflicts and deny rules, managed policy provenance, and preserved manual grants. Wider managed roles and actual revocation timing remain separate. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "E-IDN-03": {
       "status": "in_progress",
@@ -3654,13 +3774,158 @@
       "notes": "Common typed reference and bounded history projection reuse existing SkillRevisionRow and activation pointers; reject corrupt or rejected exact comparisons and distinguish inactive historical guidance from execution authority. No duplicate storage or changes to activation authority. Codex evidence pending.\nAccepted the bounded typed Skill revision adapter. Current legacy activation, exact prior revision, corrupted stored hash denial and foreign reference rejection passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-VER-03": {
-      "status": "in_progress",
-      "branch": "feat/m5-native-resource-history",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
-      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "status": "done",
+      "branch": "test/final-integrated-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/130",
+      "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Authorized Agent and Skill version history and exact two-revision field comparisons; Agent snapshot detail and bounded current Skill resolution, explicitly not a historical lock. Full registry/version-control UI and exact transitive dependency lock remain separate. Codex evidence pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "ever03-diffs-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "tested_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "tested_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/001613b8b4fc580342ab9401c66d1177c697e001"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ever03-diffs",
+            "roles": [
+              "local_operator_or_signed_synthetic_member"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_identity_revision_acceptance.py::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_two_skill_revisions_diff_and_current_dependency_resolution",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/agent_revision_codec.py",
+                "apps/api/agentic_company/skills_api.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_two_skill_revisions_diff_and_current_dependency_resolution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/agent_revision_codec.py",
+                "apps/api/agentic_company/skills_api.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/agent_revision_codec.py",
+                "apps/api/agentic_company/skills_api.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Two resource types, bounded delta and exact current dependency read"
+        },
+        {
+          "schema_version": 1,
+          "id": "ever03-scope-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "tested_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+          "tested_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/001613b8b4fc580342ab9401c66d1177c697e001"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "ever03-scope",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_identity_revision_acceptance.py::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_two_skill_revisions_diff_and_current_dependency_resolution",
+            "apps/api/tests/test_identity_revision_acceptance.py::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_two_skill_revisions_diff_and_current_dependency_resolution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_identity_revision_acceptance.py::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_identity_revision_acceptance.py",
+                "apps/api/agentic_company/resource_history.py",
+                "apps/api/agentic_company/authorized_routes.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/final-integrated-20261206/checks.json",
+          "reason": "Restricted API role, signed outsider and cross-Workspace denial",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-ever03-scope",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        }
+      ],
+      "notes": "Authorized Agent and Skill version history and exact two-revision field comparisons; Agent snapshot detail and bounded current Skill resolution, explicitly not a historical lock. Full registry/version-control UI and exact transitive dependency lock remain separate. Codex evidence pending.\nAccepted Agent and Skill revision comparisons, foreign signed scope denial, bounded diff and current Skill dependency metadata. Release-bound admission and atomic ref acceptance remain separate. See docs/acceptance/final-integrated-20261206.md and PR #130."
     },
     "E-UX-01": {
       "status": "in_progress",

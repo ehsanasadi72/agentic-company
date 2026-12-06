@@ -63,3 +63,13 @@ The handoff follows 148/171 cards with source work or earlier accepted evidence,
 ## Current parallel assignment — 2026-12-06
 
 The owner has requested concurrent production development and Codex validation. [CODEX_PARALLEL_20261206.md](CODEX_PARALLEL_20261206.md) is the scoped current assignment. ChatGPT's merged M2 source change is PR #107; Codex owns test-source/acceptance for that change and the separately assigned ready Foundation and Identity work. Do not overlap production edits, bypass dependencies or rewrite existing evidence. Coordinate shared ledger, schema and route files before merging.
+
+## Integrated validation — 2026-12-06
+
+The current owner assignment reserves production source, architecture and feature integration
+for ChatGPT. Codex owns test implementation, CI, isolated deployment, evidence and its
+reviewed test/evidence integration. The [integrated validation checkpoint](../acceptance/final-integrated-20261206.md)
+records the six quota matrix combinations, native Task and migration checks, scoped
+acceptance, and the remaining task dependency and live-service boundaries. Use the
+latest develop, preserve earlier evidence, and keep production promotion under explicit
+owner approval.

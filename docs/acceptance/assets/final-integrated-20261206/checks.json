@@ -1,0 +1,1574 @@
+{
+  "quota-sqlite-first": {
+    "source_commit": "a70d180c520262f796844d52ef0df98960933fc5",
+    "source_tree": "00cd1d0f2ce6521834ae117198c8d30eb8dc2251",
+    "database": "sqlite",
+    "purpose": "Six synthetic quota cases, before committing that unchanged fixture",
+    "duration_seconds": 24.802,
+    "counts": {
+      "PASS": 6
+    },
+    "checks": [
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "a95d84a1bfd08d807686bac1da53aca6c0a51eea24edfb49d652e95e64393c61"
+  },
+  "quota-postgres-first": {
+    "source_commit": "a70d180c520262f796844d52ef0df98960933fc5",
+    "source_tree": "00cd1d0f2ce6521834ae117198c8d30eb8dc2251",
+    "database": "pg",
+    "purpose": "Same quota cases with restricted API role",
+    "duration_seconds": 29.185,
+    "counts": {
+      "PASS": 6
+    },
+    "checks": [
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "7c387caaad98d8b182ead52c8aa1d812d7d1b03fdd8644f03ea0f2b9eab7943a"
+  },
+  "native-task-sqlite-first": {
+    "source_commit": "a70d180c520262f796844d52ef0df98960933fc5",
+    "source_tree": "00cd1d0f2ce6521834ae117198c8d30eb8dc2251",
+    "database": "sqlite",
+    "purpose": "First after-send assertion expected blocked dispatcher state",
+    "duration_seconds": 25.47,
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 6
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "fd0f39582693b7c1a85438bdb432669a1d1c1384964d3282fd95691348eedd70"
+  },
+  "native-task-postgres-first": {
+    "source_commit": "a70d180c520262f796844d52ef0df98960933fc5",
+    "source_tree": "00cd1d0f2ce6521834ae117198c8d30eb8dc2251",
+    "database": "pg",
+    "purpose": "Same first assertion on restricted roles",
+    "duration_seconds": 29.752,
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 6
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "d7e34e560e60677b69b654e01865514e46ca7d4db907ae5ca79d89fcc0e22d8e"
+  },
+  "p0-sqlite": {
+    "source_commit": "acc3db140797c17e8f27c9a3c14e40b35913ec15",
+    "source_tree": "0ee97b31d5b0a5be58714763f153db61997052d8",
+    "database": "sqlite",
+    "purpose": "Second assertion expected blocked Turn despite known settlement",
+    "duration_seconds": 29.89,
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 12
+    },
+    "checks": [
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "a7b0f3ee7d12aebd749be9eaa9da174f3c173b88536006b41f8175767ba188b5"
+  },
+  "p0-postgres": {
+    "source_commit": "acc3db140797c17e8f27c9a3c14e40b35913ec15",
+    "source_tree": "0ee97b31d5b0a5be58714763f153db61997052d8",
+    "database": "pg",
+    "purpose": "Same second assertion on restricted roles",
+    "duration_seconds": 47.139,
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 12
+    },
+    "checks": [
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "e771ce1d102bb72468e216c7f75c3aa792becda96fdd2c3b8aaa16aed4091815"
+  },
+  "task-boundaries.sqlite": {
+    "source_commit": "acc3db140797c17e8f27c9a3c14e40b35913ec15",
+    "source_tree": "0ee97b31d5b0a5be58714763f153db61997052d8",
+    "database": "sqlite",
+    "purpose": "Trial corrected Turn state then expected one unit instead of separately rounded usage",
+    "duration_seconds": 33.527,
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 1
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "a1be4ba0eeb6e44e4f9c838e8a9a3506234ab73823caa0fada00a4886911c659"
+  },
+  "presets-first": {
+    "source_commit": "acc3db140797c17e8f27c9a3c14e40b35913ec15",
+    "source_tree": "0ee97b31d5b0a5be58714763f153db61997052d8",
+    "database": "sqlite",
+    "purpose": "Three preset scenarios before committing the unchanged fixture",
+    "duration_seconds": 37.342,
+    "counts": {
+      "PASS": 3
+    },
+    "checks": [
+      {
+        "id": "tests.test_model_preset_admission::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "143c4c20f66c891a8c5f090df993e02a58e8c1c68543b412a007edf54cbe8eb0"
+  },
+  "exact-sqlite": {
+    "source_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+    "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+    "database": "sqlite",
+    "purpose": "Quota, native Task, migration, presets and security",
+    "duration_seconds": 187.595,
+    "counts": {
+      "PASS": 83
+    },
+    "checks": [
+      {
+        "id": "tests.test_native_gate_migrations::test_decision_pause_and_continuation_revisions_round_trip",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_agent_history_backfills_only_actual_current_generation",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_runtime_config::test_model_resolution_is_scoped_secret_safe_and_fails_closed",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_profiles::test_models_share_connection_without_repeating_credentials",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_profiles::test_model_profiles_are_workspace_admin_only",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_profiles::test_reconfirmation_keeps_profile_and_requires_current_price_and_capacity",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes4]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_profiles::test_update_compatibility_preserves_omitted_fields_and_rejects_credentials",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes5]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_profiles::test_model_profile_migration_guards_existing_rows",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_missing_required_claim_and_wrong_algorithm_are_rejected",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_rbac_filters_lists_and_both_path_parameter_styles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_token_role_claims_do_not_create_membership",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-GET-/api/workspaces/{wid}/missions-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-POST-/api/workspaces/{wid}/missions-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/missions/{mid}/approve-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-POST-/api/workspaces/{wid}/missions/{mid}/approve-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-POST-/api/workspaces/{wid}/missions-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/skills/{slug}/activate-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-PUT-/api/workspaces/{wid}/organization/agents/{agent_id}-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-PUT-/api/workspaces/{wid}/members-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-GET-/api/workspaces/{wid}/knowledge/sources/{source_id}-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-POST-/api/workspaces/{wid}/knowledge/sources-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-DELETE-/api/workspaces/{wid}/knowledge/sources/{source_id}-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/model-connections-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-POST-/api/workspaces/{wid}/model-connections-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-POST-/api/workspaces/{wid}/unreviewed-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_membership_revocation_takes_effect_immediately",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_editor_cannot_borrow_global_git_credential_profiles[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_editor_cannot_borrow_global_git_credential_profiles[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_every_registered_business_route_requires_identity",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_login_pkce_csrf_logout_and_session_hash",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_inventory_and_targeted_revocation",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_local_operator_does_not_bypass_missing_route_policy",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_inventory_pages_active_same_issuer_sessions",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_management_is_unavailable_in_local_mode",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes0]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_is_browser_bound_and_one_use",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes1]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override0]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes2]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override1]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override2]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes3]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_has_identity_and_no_tokens_or_payload",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_session_expiration_and_ambiguous_credentials_fail_closed",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_history_filters_past_legacy_limit_and_scopes_cursors",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_mutation_is_blocked_when_audit_is_unavailable",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_export_is_bounded_filtered_scoped_and_recorded",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_login_rate_limit_is_durable",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_oidc_startup_rejects_unmigrated_configuration",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_discovery_cannot_redirect_secret_to_other_origin",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secret_files_reject_symlinks_permissions_and_conflicts",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_membership_changes_record_the_target_and_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_unknown_global_resource_is_denied_even_to_admin",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_query_secrets_are_removed_from_uvicorn_access_log",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_provider_outage_fails_closed_without_exposing_token",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_denied_review_audit_binds_exact_mission_and_task_ids",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secure_settings_reject_bad_origins_and_shared_audience",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_store_inventory_and_catalog_require_scoped_roles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_unknown_or_ambiguous_signing_keys_are_rejected",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secret_files_reject_oversized_and_empty_values",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_project_execution_membership_does_not_follow_workspace_editor_role",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "d8b149ebc7e2aa304c4288c291692e5fa88f42460764ac20cce54f2be4401319"
+  },
+  "exact-postgres": {
+    "source_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+    "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+    "database": "pg",
+    "purpose": "Quota, native Task, migration and presets on actual restricted roles",
+    "duration_seconds": 83.771,
+    "counts": {
+      "PASS": 21
+    },
+    "checks": [
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[USD-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-workspace-64]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-agent-16]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_scoped_reservation_limits::test_scoped_limit_serializes_chat_admission_and_preserves_a_replay[codex_credit-project-32]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_preset_readiness_explains_missing_disabled_and_incompatible_profiles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[changed_mapping]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_model_preset_admission::test_admitted_preset_keeps_one_model_and_preserves_ambiguous_usage[wrong_reported_identity]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_decision_pause_and_continuation_revisions_round_trip",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_agent_history_backfills_only_actual_current_generation",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_native_gate_migrations::test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "141f9594c47a573c031185bd091a6744d294e213961fb1f43be1ca205264f458"
+  },
+  "milestone-matrix": {
+    "source_commit": "acc3db140797c17e8f27c9a3c14e40b35913ec15",
+    "source_tree": "0ee97b31d5b0a5be58714763f153db61997052d8",
+    "database": "sqlite",
+    "purpose": "Selected existing API and script gates across milestones",
+    "duration_seconds": 185.789,
+    "counts": {
+      "PASS": 104
+    },
+    "checks": [
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-POST-/api/workspaces/{wid}/missions-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/missions/{mid}/approve-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-POST-/api/workspaces/{wid}/missions/{mid}/approve-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-POST-/api/workspaces/{wid}/missions-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/skills/{slug}/activate-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[reviewer-PUT-/api/workspaces/{wid}/organization/agents/{agent_id}-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-PUT-/api/workspaces/{wid}/members-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-GET-/api/workspaces/{wid}/knowledge/sources/{source_id}-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-POST-/api/workspaces/{wid}/knowledge/sources-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-DELETE-/api/workspaces/{wid}/knowledge/sources/{source_id}-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[editor-POST-/api/workspaces/{wid}/model-connections-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-POST-/api/workspaces/{wid}/model-connections-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[admin-POST-/api/workspaces/{wid}/unreviewed-False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_membership_revocation_takes_effect_immediately",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_every_registered_business_route_requires_identity",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_editor_cannot_borrow_global_git_credential_profiles[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_editor_cannot_borrow_global_git_credential_profiles[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_login_pkce_csrf_logout_and_session_hash",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_local_operator_does_not_bypass_missing_route_policy",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_inventory_and_targeted_revocation",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes0]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_inventory_pages_active_same_issuer_sessions",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_browser_session_management_is_unavailable_in_local_mode",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes1]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes2]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_is_browser_bound_and_one_use",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes3]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override0]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes4]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override1]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_invalid_signed_tokens_are_rejected[changes5]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_callback_rejects_wrong_nonce_and_authorized_party[override2]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_missing_required_claim_and_wrong_algorithm_are_rejected",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_session_expiration_and_ambiguous_credentials_fail_closed",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_workspace_rbac_filters_lists_and_both_path_parameter_styles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_has_identity_and_no_tokens_or_payload",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_token_role_claims_do_not_create_membership",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_role_permissions[viewer-GET-/api/workspaces/{wid}/missions-True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secure_settings_reject_bad_origins_and_shared_audience",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secret_files_reject_oversized_and_empty_values",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_history_filters_past_legacy_limit_and_scopes_cursors",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_store_inventory_and_catalog_require_scoped_roles",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_audit_export_is_bounded_filtered_scoped_and_recorded",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_project_execution_membership_does_not_follow_workspace_editor_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_goal_schedules::test_restart_recovers_each_utc_slot_exactly_once_with_role_boundaries",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_mutation_is_blocked_when_audit_is_unavailable",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_goal_schedules::test_rollback_pause_and_goal_archive_prevent_duplicate_or_unauthorized_work",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_login_rate_limit_is_durable",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_discovery_cannot_redirect_secret_to_other_origin",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_secret_files_reject_symlinks_permissions_and_conflicts",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_goal_schedules::test_scheduled_report_uses_independent_review_and_current_citation",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_oidc_startup_rejects_unmigrated_configuration",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_membership_changes_record_the_target_and_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_denied_review_audit_binds_exact_mission_and_task_ids",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_mcp_registry::test_mcp_catalog_requires_operator_approval_and_workspace_admin",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_unknown_global_resource_is_denied_even_to_admin",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_query_secrets_are_removed_from_uvicorn_access_log",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_mcp_registry::test_stateless_catalog_exchange_and_failed_refresh_keep_saved_revision",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_provider_outage_fails_closed_without_exposing_token",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_records::test_create_correct_expire_and_forget_purges_revisions",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_security::test_unknown_or_ambiguous_signing_keys_are_rejected",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_records::test_reply_sourced_memory_stays_marked_as_model_suggestion",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_records::test_memory_migration_refuses_downgrade_with_data",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_records::test_workspace_visibility_and_owner_controls",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_search::test_memory_search_current_revision_expiry_and_forget",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_improvement_compares_exact_versions_before_promotion[unequal_quote]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_improvement_compares_exact_versions_before_promotion[stale_source]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_search::test_memory_search_scope_and_corruption",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_search::test_exact_memory_phrase_ignores_embedded_and_longer_identifiers",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_improvement_compares_exact_versions_before_promotion[stale_skill]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_memory_search::test_memory_search_refuses_partial_corpus",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_skill_improvement_endpoints_keep_the_admin_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_improvement_compares_exact_versions_before_promotion[accept]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_project_revocation_hides_review_and_prevents_model_admission",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_additional_ledger_cannot_override_core",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_complete_inventory_and_status",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_unknown_dependency",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_migration_graph_contract[two-one-Duplicate migration revision]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_migration_graph_contract[three-absent-Missing migration ancestor]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_migration_graph_contract[three-three-Migration ancestry cycle]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_migration_graph_contract[three-one-exactly one migration head]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_dirty_wrong_and_metadata_only_checkouts",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_noncanonical_packet_inputs_are_rejected[{\"evidence\": [], \"evidence\": []}]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_noncanonical_packet_inputs_are_rejected[{\"value\": NaN}]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[missing_receipt-receipt contract]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[wrong_tree-identity differs]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[wrong_scenario-incompatible evidence class]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[missing_attestation-Missing supply-chain evidence]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[same_image-image identities overlap]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[aliased_image-image identities overlap]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[wrong_images-identifies both candidate images]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[unsupported_profile-lacks matching actual environment evidence]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_packet_failures[unselected_check-did not execute successfully]",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_structurally_complete_packet_never_authorizes_release",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_status_verifies_saved_artifact_and_rejects_tampering",
+        "result": "PASS"
+      },
+      {
+        "id": "::test_status_refuses_a_run_directory_symlink",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_skill_improvements::test_improvement_compares_exact_versions_before_promotion[same_quality]",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_cycle",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_done_without_evidence_fails_closed",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_duplicate_assignment",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_missing_assignment",
+        "result": "PASS"
+      },
+      {
+        "id": ".ProgramPlanTests::test_ready_respects_dependencies",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "eac49016862660b31942a5aca863b1ed24bfaa25c3d27c780852edec27ed6283"
+  },
+  "typed-first": {
+    "source_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+    "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+    "database": "sqlite",
+    "purpose": "Initial typed readiness scenario before committing that fixture",
+    "duration_seconds": 8.686,
+    "counts": {
+      "PASS": 1
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "6d1ae4a888d061003f607d6bed86df4a8a2f6185fb9b240ea739b8b1e2b692ee"
+  },
+  "typed-sqlite": {
+    "source_commit": "936d2e112dbbfdf06a85fba41116192e60d5f7c7",
+    "source_tree": "ca7ac2ec83f6f6b5e50073834439a0ef042c7f1a",
+    "database": "sqlite",
+    "purpose": "Native Task, typed readiness, advisory, static and functional QA checks",
+    "duration_seconds": 37.189,
+    "counts": {
+      "PASS": 15
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_qa_bridge::test_task_qa_requires_explicit_opt_in_trusted_pin_and_human_review",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_qa_bridge::test_tampered_static_evidence_and_authority_cannot_queue",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_qa_bridge::test_static_failure_cannot_be_mislabeled_as_functional_qa",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_mission_tasks::test_real_specialist_advice_becomes_review_ready_then_unblocks_next_task",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_mission_tasks::test_review_refuses_changed_collaboration_evidence",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_work_outputs::test_functional_qa_output_rechecks_the_current_trusted_recipe",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "c508155403e7782beb33c5277c96b59840551c4653c97f68eb579dc0af2ebabd"
+  },
+  "typed-postgres": {
+    "source_commit": "936d2e112dbbfdf06a85fba41116192e60d5f7c7",
+    "source_tree": "ca7ac2ec83f6f6b5e50073834439a0ef042c7f1a",
+    "database": "pg",
+    "purpose": "Native Task and typed readiness under restricted API and model roles",
+    "duration_seconds": 32.563,
+    "counts": {
+      "PASS": 9
+    },
+    "checks": [
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_settled_task_rework_requires_a_fresh_exact_admission",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_task_cannot_rework_or_resend",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[before-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_worker_rechecks_task_generation_at_provider_boundaries[after-send]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_task_native_execution::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "653646fb421f872a2f4199c0e67d7712ef11e103e5f56717d7f840277f610040"
+  },
+  "migration-0140.sqlite": {
+    "source_commit": "29119d51f243e7fee792d57a7d9284fdce4e1851",
+    "source_tree": "928f38c3d08ba481522d225e5feb83f1e08b6fb2",
+    "database": "sqlite",
+    "purpose": "Previous Workspace and document schema preserved after supported empty downgrade",
+    "duration_seconds": 6.378,
+    "counts": {
+      "PASS": 1
+    },
+    "checks": [
+      {
+        "id": "tests.test_native_gate_migrations::test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "2f2e94da8c76dc276d06eee73749ef3bc9197b1b30a590666961377342e7d5e3"
+  },
+  "migration-0140.postgres": {
+    "source_commit": "29119d51f243e7fee792d57a7d9284fdce4e1851",
+    "source_tree": "928f38c3d08ba481522d225e5feb83f1e08b6fb2",
+    "database": "pg",
+    "purpose": "Dedicated migration database and default function ACL check",
+    "duration_seconds": 11.124,
+    "counts": {
+      "PASS": 1
+    },
+    "checks": [
+      {
+        "id": "tests.test_native_gate_migrations::test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "4dcf2eeece3c3e4dc09699402980b110acf9843734a65d4163e5d4de1397237c"
+  },
+  "independent-draft-gates.sqlite": {
+    "source_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+    "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+    "database": "sqlite",
+    "purpose": "Four exact external scenarios copied byte-for-byte from #117",
+    "duration_seconds": 13.873,
+    "counts": {
+      "PASS": 4
+    },
+    "checks": [
+      {
+        "id": ".local.final-validation.test_identity_mapping_acceptance::test_preview_is_exact_and_conflicts_cannot_grant",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_newly_ready::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_identity_mapping_acceptance::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_newly_ready::test_two_skill_revisions_diff_and_current_dependency_resolution",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "e0fe8238b35e866f132a5e30954a69c4967a9468e60165501b0ef629aa0040a6"
+  },
+  "independent-draft-gates.postgres": {
+    "source_commit": "090cfbf386e5a5f920d95c9fd689d4d532aa13f2",
+    "source_tree": "13cccd9fba10c62ed00e316945e30e8c3c9cd67e",
+    "database": "pg",
+    "purpose": "Four draft scenarios on restricted PostgreSQL",
+    "duration_seconds": 9.313,
+    "counts": {
+      "PASS": 4
+    },
+    "checks": [
+      {
+        "id": ".local.final-validation.test_identity_mapping_acceptance::test_preview_is_exact_and_conflicts_cannot_grant",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_identity_mapping_acceptance::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_newly_ready::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+        "result": "PASS"
+      },
+      {
+        "id": ".local.final-validation.test_newly_ready::test_two_skill_revisions_diff_and_current_dependency_resolution",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "ab11b7ec714256a8b2c955b9468c08c3f8a1d37bea3cb2d78f2c64ca44e67bb4"
+  },
+  "identity-revision-first": {
+    "source_commit": "29119d51f243e7fee792d57a7d9284fdce4e1851",
+    "source_tree": "928f38c3d08ba481522d225e5feb83f1e08b6fb2",
+    "database": "sqlite",
+    "purpose": "New combined fixture omitted two test-only helper imports on first execution",
+    "duration_seconds": 23.028,
+    "counts": {
+      "ERROR": 1,
+      "FAILURE": 1,
+      "PASS": 3
+    },
+    "checks": [
+      {
+        "id": "tests.test_identity_revision_acceptance::test_preview_is_exact_and_conflicts_cannot_grant",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_two_skill_revisions_diff_and_current_dependency_resolution",
+        "result": "ERROR"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member",
+        "result": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "b36a2566835412a4fbb62fb875299e44098d32060a8aae32a97708af1bead9d6"
+  },
+  "identity-revision.sqlite": {
+    "source_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+    "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+    "database": "sqlite",
+    "purpose": "Signed exact issuer and client-role policy, revision history, diffs and denial",
+    "duration_seconds": 13.749,
+    "counts": {
+      "PASS": 5
+    },
+    "checks": [
+      {
+        "id": "tests.test_identity_revision_acceptance::test_preview_is_exact_and_conflicts_cannot_grant",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_two_skill_revisions_diff_and_current_dependency_resolution",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "98bbbe13ecd59933b879fcc1aad55c9ad9c8da50cf51de4e495c774253f7bf1f"
+  },
+  "identity-revision.postgres": {
+    "source_commit": "001613b8b4fc580342ab9401c66d1177c697e001",
+    "source_tree": "3601eb9c5cd8924dd2c034384c8d4df6d7f04275",
+    "database": "pg",
+    "purpose": "Same signed synthetic fixture with restricted PostgreSQL persistence",
+    "duration_seconds": 11.367,
+    "counts": {
+      "PASS": 5
+    },
+    "checks": [
+      {
+        "id": "tests.test_identity_revision_acceptance::test_preview_is_exact_and_conflicts_cannot_grant",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_signed_membership_reconciliation_requires_review_and_preserves_manual_role",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_agent_diff_and_dependency_metadata_require_current_workspace_membership",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_two_skill_revisions_diff_and_current_dependency_resolution",
+        "result": "PASS"
+      },
+      {
+        "id": "tests.test_identity_revision_acceptance::test_skill_diff_is_bounded_and_denies_an_unrelated_signed_member",
+        "result": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "d1ac4ee36d74c62b15e8b2ff853565ed9d5d6bdf45cffebb170f27472d3e4fcd"
+  },
+  "candidate-read-only": {
+    "candidate": {
+      "api_version": "0.3.0a1",
+      "commit": "a70d180c520262f796844d52ef0df98960933fc5",
+      "input_sha256": {
+        "apps/api/pyproject.toml": "6f7d45c45a4dccd1bd8ceb1381f9892d0896e6720e67de93f36723efec71a793",
+        "apps/web/package-lock.json": "e9c476636bdaa6e7facb8ee834675c964b717acc4df4edd2a3ba2fb4ce84914b",
+        "apps/web/package.json": "dfe8f3afc55027478a1c8dfd202cd7dfc695f5ef6fa4fcde98554bc45f6a7179",
+        "requirements-docs.txt": "a97e1e4c59b20cb8464276f9b97466f0a1aeeb1cdad373c5284fa224b47215eb"
+      },
+      "schema_heads": [
+        "0140_task_native_admissions"
+      ],
+      "tree": "00cd1d0f2ce6521834ae117198c8d30eb8dc2251",
+      "web_version": "0.3.0-alpha.1"
+    },
+    "status": "BLOCKED",
+    "blockers": [
+      "PROGRAM_CARDS_NOT_ACCEPTED",
+      "INTEGRATED_EVIDENCE_PACKET_MISSING"
+    ],
+    "accepted": 32,
+    "total": 171,
+    "deployed": false,
+    "published": false,
+    "release_authorized": false
+  },
+  "draft_fixture_provenance": {
+    "commit": "ecc7d517fae08892eb20c6d812348a8fea236da0",
+    "test_identity_mapping_acceptance.py": "de3c80495d8de7eeddb697ff00b914a78ab207f78bb7b303155abf3cb221b7e8",
+    "test_newly_ready.py": "c845cb7c87b54823f2f942c8036f0c3d0e9993fac93ff6f02f057a914337e845"
+  }
+}
