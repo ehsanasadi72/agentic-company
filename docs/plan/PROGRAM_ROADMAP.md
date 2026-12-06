@@ -81,7 +81,7 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 
 | Milestone | Total | Done | In progress | Not started | Untracked | Development coverage* | Accepted |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M0 — Foundation | 14 | 5 | 8 | 1 | 0 | 92.9% | 35.7% |
+| M0 — Foundation | 14 | 7 | 6 | 1 | 0 | 92.9% | 50.0% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
 | M2 — Verified Execution | 36 | 2 | 33 | 1 | 0 | 97.2% | 5.6% |
 | M3 — Team & Identity | 19 | 0 | 17 | 2 | 0 | 89.5% | 0.0% |
@@ -91,12 +91,12 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 14 | 140 | 13 | 4 | 90.1% | 8.2% |
+| **Total** | 171 | 16 | 138 | 13 | 4 | 90.1% | 9.4% |
 
-- Accepted completion on the candidate: **14/171 (8.2%)**. Development coverage: **154/171 (90.1%)**.
+- Accepted completion on the candidate: **16/171 (9.4%)**. Development coverage: **154/171 (90.1%)**.
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
 - M8: **20/23** cards started or accepted (87.0% canonical coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrated production operations foundations and additive migration 0137. QA-02 through QA-05 are accepted on the candidate. QA-07 and QA-08 have scoped evidence and remain in progress. See [server recovery](../acceptance/m8-private-recovery.md), [native authorization](../acceptance/m8-native-scope.md), [Keycloak identity](../acceptance/IDENTITY.md), [Run interruption](../acceptance/m8-native-recovery.md), [local capacity](../acceptance/CAPACITY.md) and [M8 status](M8_IMPLEMENTATION_STATUS.md).
-- M0/M1 have scoped acceptance, including API-02. The integrated foundation and Workspace gates remain open. [Work summary acceptance](../acceptance/m1-work-summary.md).
+- M0/M1 have scoped acceptance for A-01, E-FND-01 and API-02. The integrated foundation and Workspace gates remain open. [Foundation contracts](../acceptance/m0-foundation-contracts.md) · [Work summaries](../acceptance/m1-work-summary.md).
 - M2: **35/36** cards started or accepted (97.2%). DEL-01 passed both scoped acceptance gates. Automatic model invocation, typed delegation and the integrated native delivery journey remain open. [Work-output acceptance](../acceptance/m2-work-outputs.md) · [M2 implementation status](M2_IMPLEMENTATION_STATUS.md).
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.
 - M4: **13/15** cards started (86.7% canonical; 13/13 implementation-bearing cards, excluding GATE-04 and AUTO-06 verification). [PR #65](https://github.com/ehsanasadi72/agentic-company/pull/65) adds occurrence, attention, Workbench, MCP and multi-file source work. [PR #66](https://github.com/ehsanasadi72/agentic-company/pull/66) adds a second reviewed conditional Staging draft field operation. [PR #91](https://github.com/ehsanasadi72/agentic-company/pull/91) adds exact owner-confirmed native occurrence admission, live pre-send checks and UI. [PR #92](https://github.com/ehsanasadi72/agentic-company/pull/92) adds opt-in bounded automatic schedule admission with immutable explicit provider-spend consent. Independent output publication, real provider/worker evidence and wider routine profiles remain open.
