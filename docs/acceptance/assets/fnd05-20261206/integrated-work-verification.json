@@ -1,0 +1,49 @@
+{
+  "tested_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+  "tested_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+  "tracked_source_clean": true,
+  "browser_version": "151.0.7922.34",
+  "production_matrix": {
+    "status": "PASS",
+    "executed": 130,
+    "passed": 130,
+    "failed": 0,
+    "skipped": 0,
+    "fixture_sha256": "9d77c271cbf953fc36a78f23ff61ac3ed597739e4baf6a9b14b174a1affc942a",
+    "hosted_report": "https://github.com/ehsanasadi72/agentic-company/actions/runs/47639744980/artifacts/15983072974"
+  },
+  "work_state_checks": [
+    {
+      "id": "1366x768/light/work-loading",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work-populated",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work-refresh-failure-preserves-stale",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work-successful-empty-after-retry",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-loading",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-populated",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-refresh-failure-preserves-stale",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-successful-empty-after-retry",
+      "status": "PASS"
+    }
+  ]
+}

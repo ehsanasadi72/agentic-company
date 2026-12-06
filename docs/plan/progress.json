@@ -2444,10 +2444,10 @@
       "notes": "FND-04 source inventory complete. Catalog + 17 focused tests; strict docs and submitted-file public-text/whitespace scans. Five blobs verified against remote source commit. Root reviewed action/scope/budget distinctions and checked named direct-model predicates. Live/provider/runtime acceptance remains separate."
     },
     "FND-05": {
-      "status": "in_progress",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
-      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
+      "status": "done",
+      "branch": "docs/fnd05-owner-acceptance",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/110",
+      "commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
       "local_reason": null,
       "evidence": [
         {
@@ -2567,9 +2567,555 @@
           "command": "python -m mkdocs build --strict; python scripts/check_public_language.py; git diff --check origin/develop HEAD",
           "artifact": "docs/acceptance/parallel-20261206.md",
           "reason": "The original production revision passed 130 browser checks; Work pair captures include actual 200% zoom. Human approval is outstanding."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-capture-1366-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "source",
+          "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/fceed996f64184d9e4ba035a55cee7cd3ed26ef7"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "workspace-recovery-v2",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Work comparison capture at 1366x768"
+          ],
+          "checks": [
+            {
+              "id": "Work comparison capture at 1366x768",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx",
+                "scripts/smoke_workspace_recovery_browser.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "fixture_id": "workspace-recovery-v2",
+            "role": "synthetic_local_operator",
+            "viewport": {
+              "width": 1366,
+              "height": 768,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "artifacts": [
+            {
+              "id": "work-capture-1366",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/fnd05-20261206/production-work-1366.png",
+              "sha256": "c50ea258f10ca67189a25a59ac98fe67f22ecc8f1156609a37cd16aa554f4b50",
+              "source_binding_sha256": "ceb81180f22a351a0fe4aa1bb7d56bc2d5320bf0f419033f49777f578317b34f",
+              "check_ids": [
+                "Work comparison capture at 1366x768"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+                "fixture_id": "workspace-recovery-v2",
+                "role": "synthetic_local_operator",
+                "viewport": {
+                  "width": 1366,
+                  "height": 768,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              },
+              "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+              "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+              "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+              "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589"
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-owner-work-1366-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "human_review",
+          "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/fceed996f64184d9e4ba035a55cee7cd3ed26ef7"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "workspace-recovery-v2",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Owner approved the current Work layout at 1366x768"
+          ],
+          "checks": [
+            {
+              "id": "Owner approved the current Work layout at 1366x768",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/VISUAL_TARGET.md"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "fixture_id": "workspace-recovery-v2",
+            "role": "synthetic_local_operator",
+            "viewport": {
+              "width": 1366,
+              "height": 768,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "review": {
+            "reviewer_kind": "human",
+            "reviewer_id": "project-owner",
+            "method": "visual",
+            "reviewed_evidence_ids": [
+              "fnd-05-capture-1366-20261206"
+            ]
+          },
+          "reason": "One direct owner decision approved the current desktop and mobile Work comparison. This receipt identifies the applicable viewport and capture."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-capture-390-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "source",
+          "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/fceed996f64184d9e4ba035a55cee7cd3ed26ef7"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "workspace-recovery-v2",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Work comparison capture at 390x900"
+          ],
+          "checks": [
+            {
+              "id": "Work comparison capture at 390x900",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx",
+                "scripts/smoke_workspace_recovery_browser.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "fixture_id": "workspace-recovery-v2",
+            "role": "synthetic_local_operator",
+            "viewport": {
+              "width": 390,
+              "height": 900,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "artifacts": [
+            {
+              "id": "work-capture-390",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/fnd05-20261206/production-work-390.png",
+              "sha256": "9e32d9cc10ee6fbf3882fd6343de91393ba5cebef487432827a89c566aaa62e4",
+              "source_binding_sha256": "ceb81180f22a351a0fe4aa1bb7d56bc2d5320bf0f419033f49777f578317b34f",
+              "check_ids": [
+                "Work comparison capture at 390x900"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+                "fixture_id": "workspace-recovery-v2",
+                "role": "synthetic_local_operator",
+                "viewport": {
+                  "width": 390,
+                  "height": 900,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              },
+              "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+              "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+              "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+              "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589"
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-owner-work-390-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "human_review",
+          "commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "source_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "tested_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+          "tested_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/fceed996f64184d9e4ba035a55cee7cd3ed26ef7"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "workspace-recovery-v2",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Owner approved the current Work layout at 390x900"
+          ],
+          "checks": [
+            {
+              "id": "Owner approved the current Work layout at 390x900",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/VISUAL_TARGET.md"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+            "fixture_id": "workspace-recovery-v2",
+            "role": "synthetic_local_operator",
+            "viewport": {
+              "width": 390,
+              "height": 900,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "review": {
+            "reviewer_kind": "human",
+            "reviewer_id": "project-owner",
+            "method": "visual",
+            "reviewed_evidence_ids": [
+              "fnd-05-capture-390-20261206"
+            ]
+          },
+          "reason": "One direct owner decision approved the current desktop and mobile Work comparison. This receipt identifies the applicable viewport and capture."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-plan-closure-20261206",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "source_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "tested_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "tested_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c43fbe321d9cb126eba2954fce0b882a184301fa"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "fnd05-owner-closeout",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "Core plan validation",
+            "Unified program validation",
+            "Core and unified plan tests"
+          ],
+          "checks": [
+            {
+              "id": "Core plan validation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "docs/plan/backlog.json"
+              ]
+            },
+            {
+              "id": "Unified program validation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/program_plan.py",
+                "docs/plan/program.json"
+              ]
+            },
+            {
+              "id": "Core and unified plan tests",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py",
+                "scripts/tests/test_program_plan.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "command": "python3 scripts/implementation_plan.py validate && python3 scripts/program_plan.py validate && python3 -m pytest -q scripts/tests/test_implementation_plan.py scripts/tests/test_program_plan.py",
+          "reason": "The exact integrated candidate passed both validators, 43 tests and 4 subtests."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-docs-closure-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "source_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "tested_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "tested_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c43fbe321d9cb126eba2954fce0b882a184301fa"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "fnd05-owner-closeout",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "Strict MkDocs and links",
+            "Public language",
+            "Paired comparison capture SHA-256 integrity",
+            "Integrated browser receipt source tree and counts"
+          ],
+          "checks": [
+            {
+              "id": "Strict MkDocs and links",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml",
+                "docs/plan/VISUAL_TARGET.md"
+              ]
+            },
+            {
+              "id": "Public language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/check_public_language.py",
+                "docs/plan/VISUAL_TARGET.md"
+              ]
+            },
+            {
+              "id": "Paired comparison capture SHA-256 integrity",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/acceptance/assets/fnd05-20261206/report.json"
+              ]
+            },
+            {
+              "id": "Integrated browser receipt source tree and counts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_workspace_recovery_browser.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/plan/VISUAL_TARGET.md#december-6-work-comparison",
+          "command": "python3 -m mkdocs build --strict && python3 scripts/check_public_language.py",
+          "reason": "Verified eight published capture digests and the exact installed-source browser receipt. The observed browser checks and the human decision are described separately."
+        },
+        {
+          "schema_version": 1,
+          "id": "fnd-05-integrated-browser-record-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "source",
+          "commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "source_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "tested_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
+          "tested_tree": "ae7263d8f95593dfc36aadb1ca314aa67d9d96dc",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c43fbe321d9cb126eba2954fce0b882a184301fa"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "fnd05-owner-closeout",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "Production React responsive fixture matrix",
+            "1366x768/light/work-loading",
+            "1366x768/light/work-populated",
+            "1366x768/light/work-refresh-failure-preserves-stale",
+            "1366x768/light/work-successful-empty-after-retry",
+            "390x900/dark/work-loading",
+            "390x900/dark/work-populated",
+            "390x900/dark/work-refresh-failure-preserves-stale",
+            "390x900/dark/work-successful-empty-after-retry"
+          ],
+          "checks": [
+            {
+              "id": "Production React responsive fixture matrix",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx",
+                "scripts/smoke_workspace_recovery_browser.py"
+              ]
+            },
+            {
+              "id": "1366x768/light/work-loading",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "1366x768/light/work-populated",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "1366x768/light/work-refresh-failure-preserves-stale",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "1366x768/light/work-successful-empty-after-retry",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "390x900/dark/work-loading",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "390x900/dark/work-populated",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "390x900/dark/work-refresh-failure-preserves-stale",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            },
+            {
+              "id": "390x900/dark/work-successful-empty-after-retry",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/web/src/WorkInbox.tsx"
+              ]
+            }
+          ],
+          "executed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/fnd05-20261206/integrated-work-verification.json",
+          "command": "npm --prefix apps/web run build && python3 scripts/smoke_workspace_recovery_browser.py",
+          "reason": "The exact integrated source passed 130 browser assertions in five widths and both themes. The supplemental disposable fixture passed eight loading, populated, stale-on-failure and empty-on-retry checks."
         }
       ],
-      "notes": "Implementation mapping is complete in VISUAL_TARGET.md, including exact production source ownership and current correction notes. The Home 320px textarea has a source-level 62px pre-paint/resize fix; Work Board, navigation, component sheet and command-menu implementations are mapped. Same-fixture reference/production review, keyboard/zoom and human visual acceptance remain open for Codex/user; do not mark accepted from source inspection.\nCodex review and validation: The intercepted production build passed 130 browser checks in five widths and both themes. The same-fixture human visual assessment remains open. See docs/acceptance/m9-integration-evidence.md.\nParallel validation 2026-12-06: Recorded the source-bound Work comparison, keyboard and zoom, and requested human review. Full same-fixture visual parity and owner review remain pending.\nOwner decision 2026-12-06: provisional visual-target approval granted to unblock implementation; final product-wide UI/UX approval not granted. Mobile search hierarchy and later owner screenshot-led refinement tracked in https://github.com/ehsanasadi72/agentic-company/issues/114. Codex must reconcile existing required gates; no new test results or automatic acceptance."
+      "notes": "Implementation mapping is complete in VISUAL_TARGET.md, including exact production source ownership and current correction notes. The Home 320px textarea has a source-level 62px pre-paint/resize fix; Work Board, navigation, component sheet and command-menu implementations are mapped. Same-fixture reference/production review, keyboard/zoom and human visual acceptance remain open for Codex/user; do not mark accepted from source inspection.\nCodex review and validation: The intercepted production build passed 130 browser checks in five widths and both themes. The same-fixture human visual assessment remains open. See docs/acceptance/m9-integration-evidence.md.\nParallel validation 2026-12-06: Recorded the source-bound Work comparison, keyboard and zoom, and requested human review. Full same-fixture visual parity and owner review remain pending.\nOwner decision 2026-12-06: provisional visual-target approval granted to unblock implementation; final product-wide UI/UX approval not granted. Mobile search hierarchy and later owner screenshot-led refinement tracked in https://github.com/ehsanasadi72/agentic-company/issues/114. Codex must reconcile existing required gates; no new test results or automatic acceptance.\nThe owner approved the current Work layout in the paired desktop and mobile captures. The exact integrated production build passed 130 browser checks, and supplementary Work checks passed for loading, populated, error with stale data and confirmed empty after retry. The closure applies to the visual target and the reviewed Work layout."
     },
     "GATE-00": {
       "status": "not_started",

@@ -22,7 +22,7 @@ A suggestion is not a started task. Completion requires recorded evidence for ev
 | [FND-02](tasks-P0.md#fnd-02) | Freeze additive shared contracts against actual services | P0 | P0 | done | [FND-01](tasks-P0.md#fnd-01), [FND-04](tasks-P0.md#fnd-04) |
 | [FND-03](tasks-P0.md#fnd-03) | Record skip-aware task and milestone evidence manifests | P0 | P0 | done | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01) |
 | [FND-04](tasks-P0.md#fnd-04) | Inventory actual action admission runtime and budget paths | P0 | P0 | done | [FND-01](tasks-P0.md#fnd-01) |
-| [FND-05](tasks-P0.md#fnd-05) | Align production acceptance with the supplied visual target | P0 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02) |
+| [FND-05](tasks-P0.md#fnd-05) | Align production acceptance with the supplied visual target | P0 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |
 | [GATE-00](tasks-P0.md#gate-00) | Verify implementation baseline and contract evidence | P0 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01), [FND-01](tasks-P0.md#fnd-01), [FND-04](tasks-P0.md#fnd-04), [FND-03](tasks-P0.md#fnd-03), [FND-05](tasks-P0.md#fnd-05) |
 | [QA-01](tasks-P0.md#qa-01) | Make fixture evaluation skip-aware and candidate gates complete | P0 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |
 | [API-01](tasks-P1.md#api-01) | Project action-specific readiness from existing preflight services | P1 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |

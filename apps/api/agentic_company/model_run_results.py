@@ -4,13 +4,13 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from agentic_company.db import (ConversationTurnRow, ModelBudgetRow, ModelPriceRevisionRow,
+from agentic_company.db import (ConversationTurnRow, ModelPriceRevisionRow,
                          ModelRunRow, NativeDecisionRow)
 from agentic_company.native_decisions import (
     NativeDecision, persist_native_decision, repeated_input_request, same_native_decision,
 )
 from agentic_company.grounded_response import GroundedResponse, has_conflict_evidence
-from agentic_company.model_budgets import settle_model_budget
+from agentic_company.model_budgets import lock_workspace_budget, settle_model_budget
 from agentic_company.model_prices import MAX_TOKENS, estimate_revision_cost
 from agentic_company.model_budget_units import budget_unit
 from agentic_company.model_run_calls import CALL_PROTOCOL, MAX_MODEL_CALLS, call_rows, finish_model_call, run_call_limit
@@ -145,11 +145,12 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
                                  response_text != decision.display_text):
         raise ModelRunError("RESULT_INVALID")
     run_id, turn_id = _uuid(run_id), _uuid(turn_id)
-    budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     run = session.scalar(select(ModelRunRow).where(ModelRunRow.id == run_id,
-        ModelRunRow.workspace_id == workspace_id).with_for_update())
+        ModelRunRow.workspace_id == workspace_id).with_for_update().execution_options(populate_existing=True))
     turn = session.scalar(select(ConversationTurnRow).where(ConversationTurnRow.id == turn_id,
-        ConversationTurnRow.workspace_id == workspace_id, ConversationTurnRow.run_id == run_id).with_for_update())
+        ConversationTurnRow.workspace_id == workspace_id, ConversationTurnRow.run_id == run_id)
+        .with_for_update().execution_options(populate_existing=True))
     if not budget or not run or not turn:
         raise ModelRunError("RESULT_TARGET_NOT_FOUND")
     if (run.reference_claims_json is None) != (grounding is None):
@@ -223,8 +224,7 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
 def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
                        reason: str, continuation_proved_unsent: bool = False) -> str | None:
     """Stop at a safe boundary, settle recorded calls and return the committed reason."""
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     run = session.scalar(select(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id
     ).with_for_update().execution_options(populate_existing=True))
@@ -232,7 +232,7 @@ def stop_chat_dispatch(session: Session, workspace_id: str, run_id: str, *,
         return None
     turn = session.scalar(select(ConversationTurnRow).where(
         ConversationTurnRow.workspace_id == workspace_id, ConversationTurnRow.run_id == run_id,
-        ConversationTurnRow.state == "queued").with_for_update())
+        ConversationTurnRow.state == "queued").with_for_update().execution_options(populate_existing=True))
     if turn is None:
         return None
     if run.stop_requested and run.stop_reason in {"RUN_PAUSED", "RUN_CANCELLED"}:

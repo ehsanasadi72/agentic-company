@@ -1,6 +1,6 @@
 # FND-05 visual target checkpoint
 
-Status: implementation mapping is complete on the M0/M1 candidate; acceptance remains open pending same-fixture visual review and required plan/docs evidence. This document does not approve an alternate visual design or mark FND-05 done.
+The project owner accepted the current desktop and mobile Work layout. FND-05 records that decision, the production mapping and the plan and documentation checks.
 
 ## Authority
 
@@ -21,12 +21,12 @@ The [recovery contract](../design/RECOVERY.md) identifies the accepted `design/w
 
 A visual inspection of the retained production browser artifacts from [CI run 46504186666](https://github.com/ehsanasadi72/agentic-company/actions/runs/46504186666) was performed against the accepted reference screenshots at design commit a91815ff.
 
-- **Home:** the production composition retains the outcome heading, compact request composer, next-action strip, work focus and workspace/team context. The 320px source correction now applies a 62px minimum textarea height before paint and remeasures on responsive container changes. This is an implemented correction; the exact M0/M1 candidate still needs a fresh Codex browser capture before visual acceptance.
+- **Home:** the production composition retains the outcome heading, compact request composer, next-action strip, work focus and workspace/team context. The 320px source correction now applies a 62px minimum textarea height before paint and remeasures on responsive container changes. The fresh integrated browser matrix below rechecked this correction.
 - **Work:** the production List view is readable at 320px, with filters and status labels contained. The earlier browser matrix did not capture the production Board view even though the accepted reference includes it; the current review adds a separate Board capture and column assertion.
 - **Mission:** the production surface presents the actual recorded advice, task-version reference and work report. It does not claim a generic immutable document or a universal approval action; this is an intentional current-data substitution pending the native delivery milestones.
 - **Access failure:** the protected result is hidden after access is revoked and the operator is offered an explicit retry-access action.
 
-These observations are model-assisted visual inspection of synthetic browser evidence, not human or representative-user acceptance. The same-fixture reference/production comparison, keyboard and zoom review, and user acceptance remain open. FND-05 must not be marked done from the screenshots alone.
+These are model-assisted observations of synthetic fixtures. The Work comparison and the owner's decision are recorded separately below.
 
 
 ## Current implementation mapping
@@ -48,7 +48,7 @@ The Work summary applies the active actor's private-conversation boundary and, w
 
 ## Implementation versus acceptance
 
-The M0/M1 coding and contract deliverables are implemented. The following remain acceptance work and must not be inferred from this source map: FND-05 same-fixture comparison and human visual review; GATE-00 plan/API/scope evidence; GATE-01 integrated usability evidence; API-02 API/scope/PostgreSQL evidence; and UX-02/03/04/05/06/07/09 browser, keyboard, role, archive and narrow-layout checks. Codex owns those runs in the current workflow.
+The M0/M1 coding and contract deliverables are implemented. The following remain acceptance work and must not be inferred from this source map: GATE-00 plan/API/scope evidence; GATE-01 integrated usability evidence; API-02 API/scope/PostgreSQL evidence; and UX-02/03/04/05/06/07/09 browser, keyboard, role, archive and narrow-layout checks. Codex owns those runs in the current workflow.
 
 ## Required acceptance matrix
 
@@ -92,10 +92,12 @@ The accepted prototype was byte-identical to `a91815fffd0259341eccabc9c007e3706d
 
 Both Work surfaces kept the focal row visible without whole-page horizontal overflow at the three widths and at Chromium's actual 200% page zoom. Keyboard Enter and Escape opened and dismissed the prototype's task dialog. Enter switched between production's My tasks and All tasks quick views. The 130-check read-only production matrix additionally exercised both themes, the Board view, the Home-to-Assistant draft handoff, the command menu, and empty, partial-failure and access-failure views on the same starting revision.
 
-The shell rail, breadcrumb, palette, and Work quick-view and list hierarchy carry across both designs. Production moves category tabs into its navigation strip and adds scoped cross-object search, a refresh control and a summary for the current result. The first mobile row begins lower as a result. Production preserves the owner and review state on mobile, while the reference omits the owner column there. Review states and counts reflect each fixture's actual records. These differences remain available for the owner's visual decision. The visual owner was asked to review the paired Work captures. The full same-fixture review and human approval remain open.
+The shell rail, breadcrumb, palette, and Work quick-view and list hierarchy carry across both designs. Production moves category tabs into its navigation strip and adds scoped cross-object search, a refresh control and a summary for the current result. The first mobile row begins lower as a result. Production preserves the owner and review state on mobile, while the reference omits the owner column there. Review states and counts reflect each fixture's actual records. The project owner accepted the current Work layout after reviewing the desktop and mobile comparison. The acceptance includes the disclosed difference in mobile row placement and preserves owner and review-state visibility.
 
-### Owner decision — 2026-12-06
+The provisional decision applies to the present visual target. Further refinement of the 390px mobile search hierarchy and other owner-identified areas remains tracked in [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114).
 
-The owner explicitly granted provisional approval of the current visual target for FND-05 so dependent development can proceed. This is a checkpoint decision, not final product-wide frontend or design acceptance. The owner remains dissatisfied with multiple areas and will supply screenshots for a later refinement pass. The 390px mobile search hierarchy and first-row vertical offset remain open; the proposed correction retains task search within Work, opens global search from the header and retains owner/status on each card. See [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114).
+### Integrated verification
 
-Codex should reconcile this human decision with the existing FND-05 plan/docs and source-bound comparison evidence and close the card only if its remaining required gates are satisfied. Full visual parity, unrelated UX cards and final design acceptance must not be inferred. No additional screenshot inspection, design change, automated test or acceptance evidence is claimed by this record.
+The built React application at [c43fbe3](https://github.com/ehsanasadi72/agentic-company/commit/c43fbe321d9cb126eba2954fce0b882a184301fa) passed all 130 production browser fixture checks across five viewports and both themes. The hosted receipt uses the identical source tree and fixture. A supplemental Work run also passed eight checks at 1366x768 light and 390x900 dark. It showed pending loading, populated rows, a read failure with clearly labeled previous rows, and a confirmed empty result after a successful retry. [Integrated verification record](../acceptance/assets/fnd05-20261206/integrated-work-verification.json)
+
+The paired comparison identifies the same workspace and focal work items on both sides. Counts and workflow statuses follow each fixture's recorded state. The retained prototype hash, visual differences, keyboard and actual 200% zoom checks, exact integrated browser run and scoped owner approval form the FND-05 evidence. Broader workspace usability and real-service acceptance retain their separate cards.

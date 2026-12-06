@@ -26,7 +26,10 @@ from agentic_company.db import (
     ProjectMissionLinkRow, ProjectTaskLinkRow,
 )
 from agentic_company.mission_graph import PlanDraft
-from agentic_company.mission_execution_policy import DispatchWaveRequest, queue_ready_wave
+from agentic_company.mission_execution_policy import (
+    DispatchCancelRequest, DispatchPlanRequest, DispatchWaveRequest,
+    cancel_planned_dispatch, queue_dispatch_plan, queue_ready_wave,
+)
 from agentic_company.model_budget_units import CODEX_CREDIT
 from agentic_company.model_run_calls import call_evidence, call_rows
 from agentic_company.project_advisory import pin_advisory_project
@@ -810,6 +813,15 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
     def dispatch_wave(wid: str, mid: str, payload: DispatchWaveRequest, request: Request):
         """Admit one explicit bounded wave; the existing dispatcher owns claims."""
         return queue_ready_wave(factory, wid, mid, payload, request)
+
+    @app.post(base + "/dispatch-plan", status_code=202)
+    def dispatch_plan(wid: str, mid: str, payload: DispatchPlanRequest, request: Request):
+        """Confirm the finite set of Tasks to wait for reviewed prerequisites."""
+        return queue_dispatch_plan(factory, wid, mid, payload, request)
+
+    @app.post(base + "/{tid}/dispatch/cancel")
+    def cancel_dispatch_plan_task(wid: str, mid: str, tid: str, payload: DispatchCancelRequest, request: Request):
+        return cancel_planned_dispatch(factory, wid, mid, tid, payload, request)
 
     @app.post(base + "/from-plan", status_code=201)
     def create_from_plan(wid: str, mid: str, payload: FromPlan):
