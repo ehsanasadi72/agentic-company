@@ -376,6 +376,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/functional-qa"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/functional-qa/review"): "review",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/interactions"): "edit",
+    ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/interactions/{}/document-return"): "review",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/request-rework"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/review"): "review",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/start"): "edit",

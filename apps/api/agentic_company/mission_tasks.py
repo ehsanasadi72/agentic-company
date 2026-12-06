@@ -373,7 +373,7 @@ def verified_delegation_return(session: Session, link: TaskInteractionRow) -> Ta
     return receipt
 
 
-def outstanding_delegated_children(session: Session, task: MissionTaskRow) -> list[str]:
+def outstanding_delegated_children(session: Session, task: MissionTaskRow, *, actor=None) -> list[str]:
     """Accepted delegations must return verified receipts before parent review."""
     links = session.scalars(select(TaskInteractionRow).join(
         CollaborationRequestRow,
@@ -385,10 +385,17 @@ def outstanding_delegated_children(session: Session, task: MissionTaskRow) -> li
         CollaborationRequestRow.kind == "delegate",
         CollaborationRequestRow.state.in_(["pending", "accepted"]),
     )).all()
-    return sorted(
-        link.child_task_id or link.collaboration_id for link in links
-        if verified_delegation_return(session, link) is None
-    )
+    def current(link):
+        if verified_delegation_return(session, link) is not None:
+            return True
+        # The restricted workers have no document-read authority. Only the
+        # authenticated API reader/reviewer may evaluate a document return.
+        if actor is None:
+            return False
+        from agentic_company.task_document_returns import verified_document_return
+        return verified_document_return(session, link, actor) is not None
+
+    return sorted(link.child_task_id or link.collaboration_id for link in links if not current(link))
 
 
 def delegation_depth(session: Session, task: MissionTaskRow) -> int:
@@ -509,7 +516,7 @@ def task_out(session: Session, task: MissionTaskRow, *, actor: str | None = None
         "waiting_for_ids": waiting,
         "dependency_blockers": blockers,
         "work_reports": reports_for_task(session, task),
-        "waiting_for_delegated_child_ids": outstanding_delegated_children(session, task),
+        "waiting_for_delegated_child_ids": outstanding_delegated_children(session, task, actor=actor),
         "delegation_depth": delegation_depth(session, task),
         "delegation_hop_limit": MAX_DELEGATION_HOPS,
         "evidence_kind": task.evidence_kind,
@@ -1118,7 +1125,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             return {"collaboration_id": relation.id, "state": "waiting"}
 
     @app.post(base + "/{tid}/review")
-    def review_task(wid: str, mid: str, tid: str, payload: ReviewTask):
+    def review_task(wid: str, mid: str, tid: str, payload: ReviewTask, http_request: Request):
         """Human local-owner decision about advisory evidence, not QA/production."""
         with factory() as session:
             _, plan_sha = approved_mission(session, wid, mid)
@@ -1138,7 +1145,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                     request.to_agent_id == task.owner_agent_id or
                     advisory_proof(session, request) != task.evidence_sha256):
                 raise HTTPException(409, "Consultation evidence changed after submission")
-            if payload.decision == "accepted" and outstanding_delegated_children(session, task):
+            if payload.decision == "accepted" and outstanding_delegated_children(session, task, actor=principal(http_request)):
                 raise HTTPException(409, "Delegated child Tasks need independent review first")
             if len(payload.note.strip()) < 10 or "\x00" in payload.note:
                 raise HTTPException(422, "A meaningful review note is required")
@@ -1148,7 +1155,7 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
                  review_note=payload.note.strip(),
                  review_level="advisory_only" if reviewed else None)
             session.commit()
-            return task_out(session, task)
+            return task_out(session, task, actor=principal(http_request))
 
     @app.post(base + "/{tid}/request-rework")
     def request_rework(wid: str, mid: str, tid: str, payload: ReviewTask):

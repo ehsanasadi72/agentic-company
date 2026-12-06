@@ -47,6 +47,10 @@ SCOPE_FOREIGN_KEYS = (
     ("routine_output_candidates", ("workspace_id", "turn_id"), "routine_run_admissions", ("workspace_id", "turn_id")),
     ("routine_output_decisions", ("workspace_id", "occurrence_id"), "routine_output_candidates", ("workspace_id", "occurrence_id")),
     ("routine_output_decisions", ("workspace_id", "artifact_id"), "managed_artifacts", ("workspace_id", "id")),
+    ("mission_task_document_returns", ("workspace_id", "mission_id", "parent_task_id", "child_task_id", "collaboration_id"),
+     "mission_task_interactions", ("workspace_id", "mission_id", "task_id", "child_task_id", "collaboration_id")),
+    ("mission_task_document_returns", ("workspace_id", "output_id", "review_version"),
+     "mission_document_reviews", ("workspace_id", "output_id", "review_version")),
 )
 SCOPE_UNIQUES = (
     ("model_budget_reservations", ("workspace_id", "run_id")),
@@ -56,6 +60,8 @@ SCOPE_UNIQUES = (
     ("workspace_config_channel_events", ("workspace_id", "channel", "generation")),
     ("registry_skill_packages", ("workspace_id", "archive_sha256")),
     ("registry_skill_imports", ("workspace_id", "slug", "revision_id")),
+    ("mission_task_document_returns", ("workspace_id", "collaboration_id", "generation")),
+    ("mission_task_document_returns", ("workspace_id", "request_key")),
 )
 SCOPE_INDEXES = (
     ("workspace_config_commits", ("workspace_id",)),

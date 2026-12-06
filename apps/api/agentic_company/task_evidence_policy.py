@@ -110,10 +110,11 @@ def _typed_scope(session, task, prerequisite, actor: str) -> bool:
 
 def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: set[str]) -> dict | None:
     """Return only current reviewed output identity, not private document text."""
-    from agentic_company.managed_artifacts import verified_content, visible_artifact
-    from agentic_company.mission_documents import _document_access
+    from agentic_company.managed_artifacts import visible_artifact
+    from agentic_company.mission_documents import _document_access, document_bytes
     from agentic_company.mission_delivery_models import MissionDocumentOutputRow, MissionDocumentReviewRow
     from agentic_company.project_scope import ProjectScopeError, require_project_executor, visible_project_scope
+    from agentic_company.security_models import WorkspaceMemberRow
 
     output = session.scalar(select(MissionDocumentOutputRow).where(
         MissionDocumentOutputRow.workspace_id == task.workspace_id,
@@ -147,14 +148,19 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
         source = visible_project_scope(session, task.workspace_id, output.conversation_id)
         if source is not None and source.project_id not in projects:
             return None
+        if review.reviewer != "local-operator":
+            member = session.get(WorkspaceMemberRow, (task.workspace_id, review.reviewer), populate_existing=True)
+            if not member or member.role not in {"reviewer", "admin"}:
+                return None
         for project_id in projects:
             require_project_executor(session, task.workspace_id, project_id, output.created_by)
+            require_project_executor(session, task.workspace_id, project_id, review.reviewer)
         artifact = visible_artifact(session, task.workspace_id, output.artifact_id, actor)
         # A dependency may be executed by a different Agent; do not convert a
         # private conversation artifact into shared work through a DAG edge.
         if artifact.visibility != "workspace" or artifact.sha256 != output.content_sha256:
             return None
-        if (len(verified_content(artifact)) != output.size_bytes or
+        if (len(document_bytes(session, output, actor, artifact=artifact)) != output.size_bytes or
                 not _document_access(session, output, actor, artifact=artifact)["available"]):
             return None
         if not _document_access(session, output, output.created_by, artifact=artifact)["available"]:
