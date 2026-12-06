@@ -119,3 +119,7 @@ Source `8b8f71c6ca364443871545049fa6cfad7e601e44`. Validate migration 0125, scop
 ## PR #107 — exact call provenance and continuation
 
 Use the merged develop revision. Regress the full native conversation send/receipt path with exact proposal IDs, normalized argument hashes, linked receipt order, prior prefix preservation, missing/unlinked legacy evidence, cross-scope rejection, budget/stop handling and actual paused-parent Turn relink. Verify trailing not-sent fence recovery; changed scope, expired or revoked grants, increased allowance and stale/missing checkpoint must fail closed. No migration. See [current parallel assignment](CODEX_PARALLEL_20261206.md); earlier Codex receipts remain historical, not evidence for the changed source. No tests, builds or deployment executed by development owner.
+
+## PR #109 follow-up
+
+Use [CODEX_PR109_HANDOFF.md](CODEX_PR109_HANDOFF.md) for precise document attachment, typed return, PostgreSQL, role and UI regressions. Validate the actual merged develop tree, not the earlier CI checkpoint. Five cards remain in progress; automatic Task-origin admission and automatic model consumption of typed returns remain development gaps.

@@ -43,6 +43,8 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `apps/api/agentic_company/db.py`
 - `apps/api/agentic_company/db_role_policy.py`
 - `apps/api/migrations/versions`
+- `apps/api/agentic_company/mission_documents.py`
+- `apps/api/agentic_company/task_evidence_policy.py`
 
 #### Proposed new paths
 
@@ -62,6 +64,9 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/agentic_company/db.py`
 - `file:apps/api/agentic_company/db_role_policy.py`
 - `file:apps/api/migrations/versions`
+- `task-evidence-contract`
+- `file:apps/api/agentic_company/mission_documents.py`
+- `file:apps/api/agentic_company/task_evidence_policy.py`
 
 #### Implementation steps
 
@@ -1420,6 +1425,8 @@ None.
 - `apps/web/src/MissionsPanel.tsx`
 - `apps/web/src/TaskWorkReports.tsx`
 - `apps/web/src/api.ts`
+- `apps/web/src/MissionDocuments.tsx`
+- `apps/web/src/MissionTaskBoard.tsx`
 
 #### Proposed new paths
 
@@ -1439,6 +1446,8 @@ None.
 - `file:apps/web/src/ui/ArtifactPreview.css`
 - `file:apps/web/src/ui/ArtifactPreview.tsx`
 - `web-mission`
+- `file:apps/web/src/MissionDocuments.tsx`
+- `file:apps/web/src/MissionTaskBoard.tsx`
 
 #### Implementation steps
 
@@ -1661,6 +1670,9 @@ None.
 - `apps/api/agentic_company/main.py`
 - `apps/api/agentic_company/authorized_routes.py`
 - `apps/api/agentic_company/managed_artifacts.py`
+- `apps/api/agentic_company/mission_documents.py`
+- `apps/web/src/MissionDocuments.tsx`
+- `apps/web/src/api.ts`
 
 #### Proposed new paths
 
@@ -1684,6 +1696,11 @@ None.
 - `file:apps/api/agentic_company/main.py`
 - `file:apps/api/agentic_company/authorized_routes.py`
 - `file:apps/api/agentic_company/managed_artifacts.py`
+- `web-mission`
+- `api-client`
+- `file:apps/api/agentic_company/mission_documents.py`
+- `file:apps/web/src/MissionDocuments.tsx`
+- `file:apps/web/src/api.ts`
 
 #### Implementation steps
 
@@ -1774,6 +1791,7 @@ None.
 - `apps/api/agentic_company/mission_tasks.py`
 - `apps/api/agentic_company/task_work_status.py`
 - `apps/api/tests/test_mission_tasks.py`
+- `apps/api/agentic_company/mission_documents.py`
 
 #### Proposed new paths
 
@@ -1789,6 +1807,8 @@ None.
 - `file:apps/api/tests/test_task_evidence_policy.py`
 - `task-evidence-contract`
 - `task-readiness-contract`
+- `document-review-contract`
+- `file:apps/api/agentic_company/mission_documents.py`
 
 #### Implementation steps
 
@@ -1979,10 +1999,22 @@ None.
 - `apps/api/agentic_company/mission_tasks.py`
 - `apps/api/agentic_company/collaboration_worker.py`
 - `apps/api/tests/test_task_interactions.py`
+- `apps/api/agentic_company/task_interactions.py`
+- `apps/api/agentic_company/mission_delivery_models.py`
+- `apps/api/agentic_company/mission_documents.py`
+- `apps/api/agentic_company/task_evidence_policy.py`
+- `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `apps/api/agentic_company/migration_check.py`
+- `scripts/db_role_grants.sql`
+- `apps/api/migrations/versions`
+- `apps/web/src/MissionTaskBoard.tsx`
+- `apps/web/src/api.ts`
 
 #### Proposed new paths
 
-None.
+- `apps/api/agentic_company/task_document_returns.py` (proposed)
+- `apps/api/migrations/versions/0139_task_document_returns.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -1992,6 +2024,24 @@ None.
 - `file:apps/api/tests/test_task_interactions.py`
 - `native-dispatch`
 - `task-evidence-contract`
+- `db-schema`
+- `auth-route-registry`
+- `document-review-contract`
+- `api-client`
+- `web-mission`
+- `file:apps/api/agentic_company/task_interactions.py`
+- `file:apps/api/agentic_company/mission_delivery_models.py`
+- `file:apps/api/agentic_company/mission_documents.py`
+- `file:apps/api/agentic_company/task_evidence_policy.py`
+- `file:apps/api/agentic_company/authorized_routes.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:apps/api/agentic_company/migration_check.py`
+- `file:scripts/db_role_grants.sql`
+- `file:apps/api/migrations/versions`
+- `file:apps/web/src/MissionTaskBoard.tsx`
+- `file:apps/web/src/api.ts`
+- `file:apps/api/agentic_company/task_document_returns.py`
+- `file:apps/api/migrations/versions/0139_task_document_returns.py`
 
 #### Implementation steps
 

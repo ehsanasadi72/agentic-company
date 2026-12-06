@@ -202,3 +202,14 @@ Migration 0125 adds scoped immutable job and result rows, with API append-only r
 - Revalidate paused parent capabilities after the Turn moves to the single exact child; read-only fallback requires the same scoped Turn and current compatible native policies. No old Run dispatch, broader scope, increased allowance, or multi-resume support. A resumed payload must include the verified checkpoint exactly once. Correct trailing not-sent composite key comparison.
 
 The previous Codex evidence is retained at its historical source identity. These four cards remain in progress. This is a source-stage correction, not a new successful test or complete M2 implementation. Planning/consultation/multimodal context acceptance, broad typed delivery and delegation remain open. See [parallel Codex assignment](CODEX_PARALLEL_20261206.md) for precise regression and work ownership.
+
+## 2026-12-06 — Native Task document attachment and typed return (PR #109)
+
+[PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) advances DEL-02, DEL-03, DEL-05, UX-15 and API-03 from the post-PR #108 integration. Source commits: `834ec1f35ceb071cb836a673279b1e95dc3d3ace`, `443781e4aa56a5eff4ccd7f7ecf6313e90894639`, `baf919255ea6c85310ba5621514fb9509a109140`, `c5e14ed403063ea1c2b0884ceb6f9b19a2331d01`.
+
+- Explicitly attach a completed settled native response from the current assigned Agent and active Task attempt, with Task version and consent, exact attempt-start event, owner, actor, plan/contract, Project, Run, turn and content identity. Source preview and reads fail closed on changed scope or provenance. Existing origin-linked documents remain readable under the existing contract.
+- Current reviewed-document dependencies recheck shared bytes and independent review authority. Advisory prerequisites require the exact delivered Task consultation.
+- Add an immutable API-only reviewed-document return receipt with scoped lineage, generations and request identity (migration 0139). Parent/child current authority, attempts, accepted relationship, plan, contract, Project, child output/review and descendant work are rechecked. Parent Relations exposes an exact inspected revision and explicit return decision; parent advisory review recognizes only a currently verified return. Legacy advisory receipts stay separate; stale typed returns require fresh confirmation.
+- Record the exact return receipt digest in the Task event. Fence pending UI relation reads on permission/session and scope changes.
+
+Remaining: automatic Task-origin native admission, typed automatic dispatch, actual model-context use of typed returns, mixed typed/advisory worker continuation, broader output formats, full execution/QA/recovery and acceptance. See [Codex handoff](CODEX_PR109_HANDOFF.md). No runtime tests, test-source changes, build, migration execution, deployment or new acceptance by the development owner. Canonical and source coverage counts are unchanged.

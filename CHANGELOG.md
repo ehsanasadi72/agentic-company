@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — M2 native Task document attachment and reviewed delegation returns (PR #109)
+
+- Bind explicit attachment of exact settled native response bytes to the current assigned Task attempt and source/Project/contract authority; preserve origin-linked history.
+- Require current exact independent document review and shared bytes for typed dependencies; bind advisory proof to the delivered Task consultation.
+- Add append-only scoped reviewed-document delegation receipts (migration 0139), independent reviewer confirmation, exact lineage, idempotency, stale generation handling, role fences and receipt SHA events.
+- Expose exact child document selection, byte inspection, return confirmation and deep links; invalidate stale relation reads after access or scope change. Keep human decisions distinct from worker context and QA/release.
+- Update card ownership and Codex validation handoff. No new acceptance, test execution, build, migration execution or deployment claimed.
+
 ## 2026-12-06 — M4–M8 source follow-up (PR #108)
 
 - Native exact settled routine output inspection, explicit review consent and withdrawal, independent decision and managed text publication; additive migration 0138 and scoped API-only records.
