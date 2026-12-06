@@ -383,8 +383,9 @@ def test_workspace_queue_limit_is_independent_of_owner_limit(import_workspace, l
 def test_pdf_child_bounds_resources_before_parser_failure(monkeypatch):
     limits = []
     stdout = BytesIO()
-    monkeypatch.setattr(pdf_text_child.sys, "stdin", SimpleNamespace(buffer=BytesIO(pdf_with_text("Ordinary PDF"))))
-    monkeypatch.setattr(pdf_text_child.sys, "stdout", SimpleNamespace(buffer=stdout))
+    streams = SimpleNamespace(stdin=SimpleNamespace(buffer=BytesIO(pdf_with_text("Ordinary PDF"))),
+                              stdout=SimpleNamespace(buffer=stdout))
+    monkeypatch.setattr(pdf_text_child, "sys", streams)
     monkeypatch.setattr(pdf_text_child.resource, "setrlimit", lambda key, value: limits.append((key, value)))
 
     def fail_within_budget(*_args, **_kwargs):
