@@ -1,7 +1,7 @@
 """Atomically reserve a priced run and bind it to one private response turn."""
 import json
 from sqlalchemy import select
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 from sqlalchemy.orm import Session
 
 from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_build_chat_transcript
@@ -132,7 +132,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
         resume_parent = previous
         resume_checkpoint_sha256 = checkpoint.sha256
-        request_key = str(uuid4())
+        request_key = (str(uuid5(NAMESPACE_URL, f"native-resume:{previous.id}:{checkpoint.sha256}"))
+                       if capabilities is not None and capabilities.resume_checkpoint_sha256 else str(uuid4()))
     call_limit = capabilities.model_call_limit if capabilities is not None else (
         run_call_limit(previous) if previous else admitted_call_limit(grant))
     prior_policy = checked_native_work_policy(previous) if previous else None

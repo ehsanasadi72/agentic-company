@@ -5,6 +5,8 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
@@ -16,7 +18,7 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.conversation_turns import view
 from agentic_company.conversations import principal
 from agentic_company.context_preview import ContextSelection
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelRunRow
 from agentic_company.mission_coordination import can_approve_repair
 from agentic_company.model_budgets import ModelBudgetError
 from agentic_company.model_budget_units import BudgetUnit, budget_unit
@@ -116,6 +118,33 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
+            if (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED" and
+                    payload.tool_grant_ids is not None):
+                # Serialize repeated continuation admissions before re-reading the
+                # Turn. PostgreSQL follows preparation's budget -> Turn order;
+                # SQLite needs a real write lock rather than FOR UPDATE.
+                if session.get_bind().dialect.name == "sqlite":
+                    try:
+                        session.execute(update(ConversationTurnRow).where(
+                            ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,
+                            ConversationTurnRow.conversation_id == cid,
+                        ).values(request_key=ConversationTurnRow.request_key)
+                         .execution_options(synchronize_session=False))
+                    except OperationalError as error:
+                        if (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                            raise HTTPException(409, "Continuation admission is busy; repeat the same request") from None
+                        raise
+                    session.refresh(turn)
+                else:
+                    budget = session.scalar(select(ModelBudgetRow).where(
+                        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+                    if not budget:
+                        raise HTTPException(409, "Model budget is unavailable")
+                    session.refresh(turn, with_for_update=True)
+                session.refresh(conversation)
+                if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
+                        conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
+                    raise HTTPException(404, "Conversation turn not found")
             from agentic_company.routine_admission import routine_turn_bound
             if routine_turn_bound(session, workspace_id, tid):
                 raise HTTPException(409, "Routine occurrences cannot be replayed or resumed as ordinary chat turns")
@@ -131,9 +160,12 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             if work_kind and (not conversation.assistant_mode or not payload.expected_context_sha256
                     or payload.selected_references or payload.tool_grant_id or payload.tool_grant_ids):
                 raise HTTPException(422, "Automatic follow-up requires a quoted Assistant request")
-            if turn.run_id and not (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED"):
-                # An active or unknown Run cannot be replayed. A paused Run may only resume through a new quoted intent.
-                run = session.get(ModelRunRow, turn.run_id)
+            current_run = session.get(ModelRunRow, turn.run_id) if turn.run_id else None
+            if turn.run_id and (not (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED") or
+                                (current_run is not None and current_run.resume_from_run_id)):
+                # Return the already linked child for the exact continuation
+                # intent, even if it has stopped. A different quote conflicts.
+                run = current_run
                 if not run or run.workspace_id != workspace_id:
                     raise HTTPException(409, "Queued request unavailable")
                 try:

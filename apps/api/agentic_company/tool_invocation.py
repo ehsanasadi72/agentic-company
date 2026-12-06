@@ -274,7 +274,7 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
                 ToolGrantRow.workspace_id == workspace_id, ToolGrantRow.id == grant_id,
             ).values(used_calls=ToolGrantRow.used_calls).execution_options(synchronize_session=False))
         except OperationalError as error:
-            if getattr(error.orig, "sqlite_errorcode", 0) & 255 in {5, 6}:
+            if (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
                 raise ToolInvocationError("TOOL_INVOCATION_BUSY") from None
             raise
     run = session.scalar(select(ModelRunRow).where(ModelRunRow.id == run_id,

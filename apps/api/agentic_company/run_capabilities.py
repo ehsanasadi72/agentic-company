@@ -126,7 +126,8 @@ class RunCapabilityManifest(BaseModel):
 
     def provider_tools(self) -> list[dict]:
         """Only registered function schemas; never send grant IDs or authority."""
-        return [function_schema(pin.tool_key) for pin in self.capabilities if pin.remaining_calls > 0]
+        return [function_schema(pin.tool_key) for pin in self.capabilities
+                if self.model_call_limit > 1 and pin.remaining_calls > 0]
 
 
 def _conversation_agent(session, workspace_id, agent_id, conversation_id, actor):
