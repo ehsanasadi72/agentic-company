@@ -6,8 +6,9 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
+from agentic_company import chat_dispatch
 from agentic_company.call_context import capture_call_context
 from agentic_company.chat_dispatch import dispatch_reserved_chat_run
 from agentic_company.db import ModelBudgetRow, ModelRunCallRow, ModelRunRow, make_session_factory
@@ -117,7 +118,7 @@ def test_quote_is_ordered_finite_and_scope_checked(bundle):
     assert client.post(start, json={**expected, "expected_capability_sha256": "0" * 64}).status_code == 409
     assert client.post(start, json={**expected, "expected_native_quote_sha256": "0" * 64}).status_code == 409
     for bad in (bundle["issue"]("knowledge.search"),
-                bundle["issue"]("knowledge.search", scoped=False), str(uuid4())):
+                bundle["issue"]("knowledge.artifact_excerpt", scoped=False), str(uuid4())):
         rejected = quote(bundle, (search, bad)).json()
         assert not rejected["ready"] and "capability_bundle" not in rejected
     assert client.post(bundle["grant_path"] + f"/{excerpt}/revoke",
@@ -202,27 +203,45 @@ def test_worker_binds_both_results_to_the_exact_continuation_payload(bundle):
         assert budget.reserved_microusd == 0 and budget.spent_microusd > 0
 
 
-def test_resume_preserves_trailing_proven_unsent_call_and_tool_receipt(bundle):
+@pytest.mark.parametrize("before_next_send", [False, True], ids=["proven-unsent", "after-completed-read"])
+def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch, before_next_send):
     parent = queue(bundle, bundle["grants"])
     old_sent, new_sent = [], []
     path = bundle["path"] + "/run"
+
+    def pause():
+        paused = bundle["client"].post(path + "/pause")
+        assert paused.status_code == 200, paused.text
+
+    if before_next_send:
+        record = chat_dispatch.record_model_tool_invocation
+
+        def pause_at_committed_receipt(session, *args, **kwargs):
+            result = record(session, *args, **kwargs)
+            event.listen(session, "after_commit", lambda _session: pause(), once=True)
+            return result
+
+        monkeypatch.setattr(chat_dispatch, "record_model_tool_invocation", pause_at_committed_receipt)
 
     def stop_after_read(_url, _key, payload, **_kwargs):
         old_sent.append(deepcopy(payload))
         if len(old_sent) == 1:
             return proposal(bundle)
         assert old_sent[1]["messages"][-1]["role"] == "tool"
-        paused = bundle["client"].post(path + "/pause")
-        assert paused.status_code == 200, paused.text
+        assert not before_next_send
+        pause()
         raise ProviderEgressError("PROVIDER_NOT_SENT", outcome_unknown=False)
 
     dispatch(bundle, parent, stop_after_read)
+    if before_next_send:
+        monkeypatch.setattr(chat_dispatch, "record_model_tool_invocation", record)
     with bundle["factory"]() as session:
         root = session.get(ModelRunRow, parent)
         assert root.state == "paused", (root.state, root.stop_reason)
         old_calls = list(session.scalars(select(ModelRunCallRow).filter_by(run_id=parent)
                                         .order_by(ModelRunCallRow.sequence)))
-        assert [row.state for row in old_calls] == ["recorded", "not_sent"]
+        expected_states = ["recorded"] if before_next_send else ["recorded", "not_sent"]
+        assert [row.state for row in old_calls] == expected_states
         preserved = [(row.context_manifest_json, row.context_manifest_sha256) for row in old_calls]
         assert session.get(ToolGrantRow, bundle["grants"][0]).used_calls == 1
     path_start = bundle["path"] + "/start"
@@ -240,12 +259,19 @@ def test_resume_preserves_trailing_proven_unsent_call_and_tool_receipt(bundle):
 
     assert dispatch(bundle, parent, finish).state == "not_claimed"
     assert dispatch(bundle, child, finish).state == "completed"
-    assert len(old_sent) == 2 and len(new_sent) == 1
+    assert len(old_sent) == len(expected_states) and len(new_sent) == 1
     assert any("Verified native continuation checkpoint." in item["content"] for item in new_sent[0]["messages"])
     with bundle["factory"]() as session:
         root = session.get(ModelRunRow, parent)
         resumed = session.get(ModelRunRow, child)
         assert resumed.resume_from_run_id == parent and resumed.resume_checkpoint_sha256
+        child_call = session.get(ModelRunCallRow, (child, 1))
+        assert child_call and child_call.state == "recorded"
+        from agentic_company.call_context import checked_call_context
+        manifest = checked_call_context(resumed, child_call)
+        assert str(manifest.resume_from_run_id) == parent
+        assert manifest.resume_checkpoint_sha256 == resumed.resume_checkpoint_sha256
+        assert manifest.payload_sha256 == sha256(canonical_bytes(new_sent[0])).hexdigest()
         assert (resumed.agent_id, resumed.input_token_bound, resumed.output_token_bound) == (
             root.agent_id, root.input_token_bound, root.output_token_bound)
         assert session.query(ToolInvocationRow).filter_by(run_id=parent).count() == 1

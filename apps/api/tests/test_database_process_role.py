@@ -54,6 +54,7 @@ class PrivilegeCursor:
                 "native_eval_suites", "native_eval_suite_reviews", "native_eval_suite_stops",
                 "native_eval_runs", "native_eval_run_reviews", "memory_proposals", "memory_proposal_decisions",
                 "mcp_review_app_sessions", "skill_improvement_changes",
+                "routine_output_candidates", "routine_output_decisions", "mission_task_document_returns",
             }:
                 return ((table, permission) in self.extra,)
             if self.role != "agentic_company_api" and table in {"conversation_compactions", "routine_run_admissions"}:
@@ -321,3 +322,13 @@ def test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write(role):
     schema = MODEL_WORKFLOW_ROLES[role][0]
     with pytest.raises(RuntimeError, match="privileges"):
         check_process_role_privileges(PrivilegeCursor(role, extra={(schema + ".checkpoint_migrations", "INSERT")}), role)
+
+
+
+@pytest.mark.parametrize("table", [
+    "routine_output_candidates", "routine_output_decisions", "mission_task_document_returns",
+])
+def test_model_role_rejects_read_authority_for_reviewed_outputs(table):
+    role = "agentic_company_model_worker"
+    with pytest.raises(RuntimeError, match="privileges"):
+        check_process_role_privileges(PrivilegeCursor(role, extra={(table, "SELECT")}), role)

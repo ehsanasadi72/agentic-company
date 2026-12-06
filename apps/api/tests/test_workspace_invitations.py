@@ -89,9 +89,11 @@ def test_invitation_binds_identity_role_and_audit_without_disclosing_secret(oidc
     wrong_issuer = {"Authorization": "Bearer " + c.token("invited-reviewer", iss="https://other.example")}
     accept = workspace_invitations.ACCEPT_ROUTE
     assert c.admin.post(accept, headers=wrong_issuer, json=proof).status_code == 401
+    c.identity["override"] = {"email": "invited-reviewer@example.invalid", "email_verified": False}
     with browser_member(c, "other-subject") as other:
         assert other.post(accept, json=proof).status_code == 404
         assert other.get(route).status_code in {403, 404}
+    c.identity["override"] = {}
     with browser_member(c, "invited-reviewer") as invited:
         csrf = invited.headers.pop("X-CSRF-Token")
         assert invited.post(accept, json=proof).status_code == 403
@@ -113,7 +115,9 @@ def test_invitation_binds_identity_role_and_audit_without_disclosing_secret(oidc
         audit = list(session.scalars(select(SecurityAuditRow).where(SecurityAuditRow.workspace_id == c.wid,
             SecurityAuditRow.action.in_(("invitation_create", "invitation_accept")))))
         assert sorted(row.action for row in audit) == ["invitation_accept", "invitation_create"]
-        output = " ".join(f"{row.route} {row.bindings_json}" for row in audit) + listed.text + caplog.text
+        audit_projection = " ".join(f"{row.route} {row.bindings_json}" for row in audit)
+        assert "invited-reviewer" not in audit_projection
+        output = audit_projection + listed.text + caplog.text
         assert proof["token"] not in output and hashed not in output and "invite_link" not in output
 
 
@@ -135,6 +139,13 @@ def test_expiry_revocation_and_issuer_demotion_revoke_pending_authority(oidc_wor
         assert result.status_code == 200 and result.json()["state"] == "revoked"
     with browser_member(c, "revoked") as invited:
         assert invited.post(accept, json=proof).status_code == 404
+    replaced, original_proof, _ = invitation(c, "now-direct-member", "reviewer")
+    grant(c.admin, c.token, c.wid, "now-direct-member", "viewer")
+    with browser_member(c, "now-direct-member") as directly_granted:
+        assert directly_granted.post(accept, json=original_proof).status_code == 404
+    with c.factory() as session:
+        assert session.get(WorkspaceInvitationRow, replaced["id"]).revoked_at is not None
+        assert session.get(WorkspaceMemberRow, (c.wid, replaced["principal_id"])).role == "viewer"
     grant(c.admin, c.token, c.wid, "delegated-admin", "admin")
     delegated = {"Authorization": "Bearer " + c.token("delegated-admin")}
     stale, proof, _ = invitation(c, "stale-issuer", headers=delegated)
