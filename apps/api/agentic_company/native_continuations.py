@@ -10,7 +10,9 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunCallRow, ModelRunRow
+from agentic_company.db import (ConversationRow, ConversationTurnRow, ModelBudgetReservationRow,
+                                ModelRunCallRow, ModelRunRow)
+from agentic_company.model_budgets import reservation_matches
 from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows, run_call_limit
 from agentic_company.tool_models import ToolInvocationRow
 from agentic_company.project_scope import ProjectScopeError, validate_project_run
@@ -139,6 +141,27 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
         raise ResumeBoundaryError("RUN_NOT_RESUMABLE")
     effective_project_id = _resume_scope(session, paused_run, project_id=project_id)
     calls = tuple(call_rows(session, paused_run))
+    if paused_run.dispatch_protocol is None:
+        # A queued Run can be paused before any worker claim. Require the
+        # exact queued-to-paused generation, zero settlement, and absence
+        # of every outbound call and tool receipt. No new read privileges.
+        reservation = session.scalar(select(ModelBudgetReservationRow).where(
+            ModelBudgetReservationRow.workspace_id == paused_run.workspace_id,
+            ModelBudgetReservationRow.run_id == paused_run.id,
+        ).execution_options(populate_existing=True))
+        receipt = session.scalar(select(ToolInvocationRow.id).where(
+            ToolInvocationRow.workspace_id == paused_run.workspace_id,
+            ToolInvocationRow.run_id == paused_run.id,
+        ).limit(1))
+        if (paused_run.version != 2 or not paused_run.stop_requested or calls or receipt is not None or
+                paused_run.usage_steps_json is not None or paused_run.input_tokens_used is not None or
+                paused_run.output_tokens_used is not None or not reservation_matches(paused_run, reservation) or
+                reservation.state != "settled" or
+                (reservation.actual_microcredits, reservation.actual_microusd) != (
+                    (0, None) if reservation.reserved_microcredits is not None else (None, 0))):
+            raise ResumeBoundaryError("RESUME_UNCLAIMED_PROOF_INVALID")
+    elif paused_run.dispatch_protocol != CALL_PROTOCOL:
+        raise ResumeBoundaryError("RESUME_CALL_HISTORY_INCOMPLETE")
     try:
         steps = json.loads(paused_run.usage_steps_json) if paused_run.usage_steps_json else []
     except (TypeError, ValueError):
@@ -287,7 +310,7 @@ def verify_resume_boundary(session: Session, run: ModelRunRow, *,
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
             parent.reference_claims_json != run.reference_claims_json or
             parent.reference_preview_sha256 != run.reference_preview_sha256 or
-            parent.dispatch_protocol != CALL_PROTOCOL or run.dispatch_protocol not in {None, CALL_PROTOCOL}):
+            parent.dispatch_protocol not in {None, CALL_PROTOCOL} or run.dispatch_protocol not in {None, CALL_PROTOCOL}):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
     effective_project_id = _resume_scope(session, parent, child=run, project_id=project_id,
                                          allow_pending_link=allow_pending_link)

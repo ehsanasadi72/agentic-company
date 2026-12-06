@@ -97,6 +97,17 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         with factory.begin() as session:
             cancelled = cancel_unstarted_model_run(session, workspace_id, run_id, project_scope_revoked=True)
         return ChatDispatchOutcome("blocked" if cancelled else "not_claimed", run_id, error.code)
+    except ModelRunError as error:
+        if error.code != "RESUME_REVIEW_REQUIRED":
+            raise
+        # The failed claim transaction has rolled back before any transport.
+        # Release only the still-unclaimed child's exact reservation, and
+        # persist the specific review blocker on the linked Turn.
+        with factory.begin() as session:
+            withheld = cancel_unstarted_model_run(
+                session, workspace_id, run_id, reason="RESUME_REVIEW_REQUIRED")
+        return ChatDispatchOutcome("blocked" if withheld else "not_claimed",
+                                   run_id, "RESUME_REVIEW_REQUIRED" if withheld else "")
     # Recheck access from a new transaction after the dispatch claim commits.
     tool_key = None
     bundle_policy = None
@@ -174,8 +185,10 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             ProjectScopeError, ModelCallError) as error:
         if getattr(error, "code", None) in {"RUN_PAUSED", "RUN_CANCELLED"}:
             reason = error.code
-        elif getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
-                                             "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"}:
+        elif (getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
+                                               "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"} or
+              (getattr(error, "code", None) in {"NATIVE_POLICY_CHANGED", "NATIVE_POLICY_EXPIRED"} and
+               run is not None and run.resume_from_run_id)):
             reason = "RESUME_REVIEW_REQUIRED"
         elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                              "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
