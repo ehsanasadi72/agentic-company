@@ -97,6 +97,17 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
         with factory.begin() as session:
             cancelled = cancel_unstarted_model_run(session, workspace_id, run_id, project_scope_revoked=True)
         return ChatDispatchOutcome("blocked" if cancelled else "not_claimed", run_id, error.code)
+    except ModelRunError as error:
+        if error.code != "RESUME_REVIEW_REQUIRED":
+            raise
+        # The failed claim transaction has rolled back before any transport.
+        # Release only the still-unclaimed child's exact reservation, and
+        # persist the specific review blocker on the linked Turn.
+        with factory.begin() as session:
+            withheld = cancel_unstarted_model_run(
+                session, workspace_id, run_id, reason="RESUME_REVIEW_REQUIRED")
+        return ChatDispatchOutcome("blocked" if withheld else "not_claimed",
+                                   run_id, "RESUME_REVIEW_REQUIRED" if withheld else "")
     # Recheck access from a new transaction after the dispatch claim commits.
     tool_key = None
     bundle_policy = None

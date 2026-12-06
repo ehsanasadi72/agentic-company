@@ -309,8 +309,37 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
-    if reason not in {"RUN_CANCELLED", "RUN_PAUSED"}:
+    if reason not in {"RUN_CANCELLED", "RUN_PAUSED", "RESUME_REVIEW_REQUIRED"}:
         raise ModelRunError("CANCEL_REASON_INVALID")
+    session.refresh(run)
+    if reason == "RESUME_REVIEW_REQUIRED":
+        # Claim validation has rolled back. Only an exact, unclaimed child
+        # with its own still-reserved budget can be terminally withheld.
+        from agentic_company.tool_models import ToolInvocationRow
+
+        if project_scope_revoked:
+            raise ModelRunError("CANCEL_REASON_INVALID")
+        if run.state != "queued":
+            return False
+        reservation = session.scalar(select(ModelBudgetReservationRow).where(
+            ModelBudgetReservationRow.workspace_id == workspace_id,
+            ModelBudgetReservationRow.run_id == run_id,
+        ).execution_options(populate_existing=True))
+        turn = session.scalar(select(ConversationTurnRow).where(
+            ConversationTurnRow.workspace_id == workspace_id,
+            ConversationTurnRow.run_id == run_id,
+            ConversationTurnRow.state == "queued",
+        ).with_for_update().execution_options(populate_existing=True))
+        if (not run.resume_from_run_id or run.dispatch_protocol is not None or
+                call_rows(session, run) or run.usage_steps_json is not None or
+                run.input_tokens_used is not None or run.output_tokens_used is not None or
+                session.scalar(select(ToolInvocationRow.id).where(
+                    ToolInvocationRow.workspace_id == workspace_id,
+                    ToolInvocationRow.run_id == run_id,
+                ).limit(1)) is not None or
+                not turn or turn.request_key != run.request_key or
+                not reservation_matches(run, reservation) or reservation.state != "reserved"):
+            raise ModelRunError("RESUME_RELEASE_UNPROVED")
     if project_scope_revoked:
         reason = "PROJECT_SCOPE_INVALID"
     terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"
