@@ -3222,6 +3222,180 @@
       }
     ]
   },
+  "role-migration-fixtures-api": {
+    "source_commit": "5ee24c50a458e6f17097d3af70587d606440d348",
+    "tree": "2c32eac9202e46cd19bd34ea9eee37d1cff244ac",
+    "database": "file-backed SQLite",
+    "fixture": "tracked test source",
+    "counts": {
+      "selected": 31,
+      "passed": 31,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "5959ae4e7506e286e6ca8e206d6a0c83175094c4592f1778b51d4770e455eee7",
+    "cases": [
+      {
+        "id": "test_database_process_role::test_role_guard_rejects_invalid_role_name",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_role_guard_cannot_be_satisfied_by_sqlite",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_api_role_cannot_write_migration_history",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_api_role_cannot_read_archive_bytes_or_write_operator_evidence",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_patch_workers_cannot_reassign_the_requester_or_approver[agentic_company_snapshot_worker]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_patch_workers_cannot_reassign_the_requester_or_approver[agentic_company_patch_model_worker]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_denies_missing_read_or_extra_write",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_native_task_scope_is_reserved_for_the_model_worker",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_grants_that_bypass_image_admission[grant0]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_grants_that_bypass_image_admission[grant1]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_grants_that_bypass_image_admission[grant2]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_grants_that_bypass_image_admission[grant3]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_executor_role_rejects_schema_create_or_model_secret_read",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_git_role_rejects_model_read_and_unowned_job_creation",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_qa_role_cannot_approve_or_modify_mission",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_snapshot_role_cannot_read_model_secrets_or_create_drafts",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_planner_role_reads_only_the_settled_plan_projection",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_dispatcher]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_coordinator]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_delivery]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_interactions]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_planner_worker]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_advisory_worker]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_patch_model_worker]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_read_authority_for_reviewed_outputs[routine_output_candidates]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_read_authority_for_reviewed_outputs[routine_output_decisions]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_database_process_role::test_model_role_rejects_read_authority_for_reviewed_outputs[mission_task_document_returns]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_decision_pause_and_continuation_revisions_round_trip",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_agent_history_backfills_only_actual_current_generation",
+        "status": "PASS"
+      }
+    ]
+  },
+  "role-migration-fixtures-postgres": {
+    "source_commit": "5ee24c50a458e6f17097d3af70587d606440d348",
+    "tree": "2c32eac9202e46cd19bd34ea9eee37d1cff244ac",
+    "database": "restricted PostgreSQL",
+    "fixture": "tracked test source",
+    "counts": {
+      "selected": 4,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "ea31c5953c0dd8494354f8b75dda4a011ee831a51b718b2ccb8314541f2e6442",
+    "cases": [
+      {
+        "id": "test_native_gate_migrations::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_decision_pause_and_continuation_revisions_round_trip",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_gate_migrations::test_agent_history_backfills_only_actual_current_generation",
+        "status": "PASS"
+      }
+    ]
+  },
   "missing-reference-api": {
     "source_commit": "db4ee36d4490b893ec2a9b470f280e16917a3bef",
     "tree": "99875645ef45f0dbba97ba2bd40341bb83aecc92",

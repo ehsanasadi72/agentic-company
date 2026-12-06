@@ -23,6 +23,7 @@ Validation followed [PR #112](https://github.com/ehsanasadi72/agentic-company/pu
 | `f28c372`, parser, grant, exact policy change and ordinary admission cases | 34 passed | Restricted role coverage is in the preceding suite |
 | `713d5d9`, PR #129 budget and admission integration regressions | 49 passed | 41 passed |
 | `713d5d9`, Agent quota contention and exact replay | One passed | One passed |
+| `5ee24c5`, current process-role fixtures and migration regression | 31 passed | Four migration cases passed |
 | `db4ee36`, missing contract input acceptance assertion | One failed as reported in #127 | One failed as reported in #127 |
 
 The [case inventory](assets/lifecycle-20261206/test-inventory.json) contains the full SHAs and trees, exact case names, counts and JUnit SHA-256 digests. Counts from different checkpoints describe separate test runs. The test-source commits differ from the production merge commits because they include the regression fixtures. `331e5c7` uses the named external fixture blobs from the two reviewed PR branches as recorded in the inventory.
@@ -64,6 +65,12 @@ The first restricted run reached the normal HTTP mutation quota during the late 
 PR #129's 16-reservation Agent limit admitted only one of two simultaneous distinct requests for the last slot. At capacity, an exact request replay reused its Run and the other request created no Run or reservation. Releasing one slot allowed the earlier refusal to be retried. Aggregate diagnostics showed the limit and saturation without the Agent identifier. This is scoped OPS-07 evidence. Project, Workspace, unknown-outcome and credit-unit quota scenarios retain separate gates. [Retained Agent quota fixture](assets/lifecycle-20261206/test_agent_quota_boundary.py).
 
 The production reporter returned 154/154 source-start-bearing cards and 155/171 canonical started or accepted cards. Accepted completion is 32/171. The source-start threshold invocation exited successfully at 98 percent and is independent of release acceptance.
+
+## Hosted fixture correction
+
+The first full hosted candidate returned 1,147 passing API cases, 178 skips and 13 failures. Twelve stale process-role fixtures omitted the new immutable admission table. The other test compared historical schema 0139 with current packaged metadata at 0140. The installed PostgreSQL role job, browser, Web build, clean install and recovery passed on that candidate. [First API job](https://github.com/ehsanasadi72/agentic-company/actions/runs/47681381178/job/146183089496).
+
+The corrected fixture keeps all prior privilege denials, models the exact model-worker permission and tests rejection of missing or excessive native-admission grants. The migration test verifies the exact historical 0139 constraints before upgrading to head for the current metadata comparison. The supported empty downgrade still preserves the preexisting Workspace.
 
 ## Reproduction
 
