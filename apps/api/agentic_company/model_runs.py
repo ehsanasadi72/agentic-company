@@ -64,7 +64,7 @@ def prepare_model_run(session: Session, workspace_id: str, request_key: str, age
         return existing
     run_id = str(uuid4())
     if not binding:
-        reserve_model_budget(session, workspace_id, run_id, budget_microusd, unit=unit)
+        reserve_model_budget(session, workspace_id, run_id, budget_microusd, unit=unit, agent_id=agent_id)
     run = ModelRunRow(id=run_id, workspace_id=workspace_id, request_key=request_key,
         agent_id=agent_id, budget_microusd=dollar_amount, budget_microcredits=credit_amount,
         config_snapshot_json=json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":")),
@@ -78,7 +78,7 @@ def prepare_model_run(session: Session, workspace_id: str, request_key: str, age
                                    advisory_project_id=scope_id if advisory_project_binding else None,
                                    executor_version=executor_version))
         session.flush()
-        reserve_model_budget(session, workspace_id, run_id, budget_microusd, unit=unit)
+        reserve_model_budget(session, workspace_id, run_id, budget_microusd, unit=unit, agent_id=agent_id)
     record_run_state(session, workspace_id, run.id, run.version, 'queued')
     return run
 

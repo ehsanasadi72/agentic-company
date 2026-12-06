@@ -159,19 +159,18 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                         project_blocker = {'project_blocker': error.code}
                     elif error.code.startswith(("TOOL_BUNDLE_", "HARNESS_", "RESUME_", "NATIVE_POLICY_")):
                         setup_blocker = {'setup_blocker': error.code}
-                    elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
-                                         'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
+                    elif error.code.endswith("_MODEL_QUOTA_EXCEEDED") or error.code in {
+                            'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
+                            'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE',
+                            'MODEL_TOOLS_UNSUPPORTED', 'MODEL_VISION_UNSUPPORTED',
+                            'MODEL_STRUCTURED_OUTPUT_UNSUPPORTED', 'MODEL_PRESET_NOT_CONFIGURED',
+                            'MODEL_PRESET_DISABLED', 'MODEL_PRESET_CHANGED'}:
                         setup_blocker = {'setup_blocker': error.code}
                 except ModelResolutionError as error:
                     if error.code.startswith("MODEL_PRESET") or error.code in {
                         "MODEL_DISABLED", "MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
                         "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "TRANSPORT_UNSUPPORTED",
                     }:
-                        setup_blocker = {"setup_blocker": error.code}
-                except ModelRunError as error:
-                    if error.code in {"MODEL_TOOLS_UNSUPPORTED", "MODEL_VISION_UNSUPPORTED",
-                                      "MODEL_STRUCTURED_OUTPUT_UNSUPPORTED", "MODEL_PRESET_NOT_CONFIGURED",
-                                      "MODEL_PRESET_DISABLED", "MODEL_PRESET_CHANGED"}:
                         setup_blocker = {"setup_blocker": error.code}
                 except ModelBudgetError:
                     pass
@@ -217,6 +216,8 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                                 context_summary['attachment_blocker'] = error.code
                             else:
                                 admission = None
+                                if error.code.endswith("_MODEL_QUOTA_EXCEEDED"):
+                                    setup_blocker = {"setup_blocker": error.code}
                         except (ModelBudgetError, ModelResolutionError):
                             admission = None
             if capabilities is not None:

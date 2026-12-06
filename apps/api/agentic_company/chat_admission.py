@@ -15,6 +15,7 @@ from agentic_company.model_runtime_config import resolve_agent_model
 from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
 from agentic_company.project_scope_models import ProjectBudgetRow
 from agentic_company.run_capabilities import RunCapabilityManifest
+from agentic_company.workload_quotas import model_admission_blocker
 
 MAX_CHAT_OUTPUT_TOKENS = 256
 MAX_REQUEST_OUTPUT_TOKENS = 2048
@@ -105,6 +106,11 @@ def admission_for_agent(session: Session, workspace_id: str, agent_id: str,
             raise ModelRunError("PROJECT_BUDGET_NOT_CONFIGURED")
         if project_remaining < amount:
             raise ModelRunError("PROJECT_BUDGET_EXCEEDED")
+    # Informational only: the budget transaction rechecks these same
+    # limits before any reservation is inserted.
+    blocker = model_admission_blocker(session, workspace_id, agent_id=agent_id, project_id=project_id)
+    if blocker:
+        raise ModelRunError(blocker)
     return ChatAdmission(config.profile_id, capacity.id, capacity.revision, price.id, price.revision,
                          capacity.context_tokens * steps, output_bound * steps, amount, steps, unit,
                          hashlib.sha256(json.dumps(config.public_snapshot(), sort_keys=True,

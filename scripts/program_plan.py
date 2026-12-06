@@ -10,6 +10,31 @@ from implementation_plan import STATUSES, validate_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Fixed scope of the existing supplemental development-only coverage metric.
+# Do not exclude a card merely because it is unstarted. These are execution,
+# acceptance and rehearsal gates, with their prepared tooling retained.
+# E-GATE-00 is intentionally included: it owns a source contract. Optional
+# protocol assessment cards remain included as technical decision work.
+DEVELOPMENT_COVERAGE_EXCLUSIONS = {
+    "GATE-00": "Foundation acceptance evidence",
+    "GATE-01": "Integrated Workspace usability evidence",
+    "GATE-02": "Integrated native request/output/recovery evidence",
+    "GATE-03": "Integrated collaboration and visibility evidence",
+    "UX-22": "Human visual and native journey acceptance",
+    "GATE-04": "Integrated routine and native capability evidence",
+    "AUTO-06": "End-to-end routine recovery and authorization proof",
+    "E-GATE-01": "Version history, native run and identity acceptance",
+    "E-GATE-02": "Integrated repository/release/activation acceptance",
+    "E-GATE-03": "Protocol and registry conformance acceptance",
+    "E-GATE-04": "Evaluated release and portability acceptance",
+    "GATE-05": "Supported installation and operational acceptance",
+    "REL-01": "Actual provider compatibility and human acceptance; tooling already prepared",
+    "REL-02": "Actual candidate provenance, dependency and licensing verification; tooling already prepared",
+    "GATE-06": "Integrated release evidence",
+    "E-GATE-05": "Integrated extension release evidence",
+    "A-17": "Actual mission delivery and publication acceptance",
+}
+
 
 def read_json(path):
     def unique(pairs):
@@ -149,6 +174,49 @@ def summary(program, tasks, states):
     return rows
 
 
+def development_coverage(program, tasks, states):
+    """Report source-start coverage without modifying the acceptance ledger.
+
+    A started card can still contain substantial incomplete implementation.
+    Neither 100% source-start coverage nor passing a coverage threshold
+    authorizes a release, acceptance, or execution.
+    """
+    excluded = set(DEVELOPMENT_COVERAGE_EXCLUSIONS)
+    if not excluded <= set(tasks):
+        raise ValueError(f"development scope references unknown cards: {sorted(excluded - set(tasks))}")
+    rows = []
+    for phase in program["milestones"]:
+        ids = phase["tasks"]
+        source_ids = [card_id for card_id in ids if card_id not in excluded]
+        missing = [card_id for card_id in source_ids
+                   if states.get(card_id, {}).get("status") not in {"done", "in_progress"}]
+        started = len(source_ids) - len(missing)
+        canonical_started = sum(states.get(card_id, {}).get("status") in {"done", "in_progress"}
+                                for card_id in ids)
+        accepted = sum(states.get(card_id, {}).get("status") == "done" for card_id in ids)
+        rows.append({
+            "id": phase["id"], "title": phase["title"],
+            "source_started": started, "source_total": len(source_ids),
+            "source_coverage_percent": round(100 * started / len(source_ids), 1) if source_ids else None,
+            "source_unstarted": missing,
+            "verification_only": [card_id for card_id in ids if card_id in excluded],
+            "canonical_started": canonical_started, "canonical_total": len(ids),
+            "canonical_coverage_percent": round(100 * canonical_started / len(ids), 1) if ids else None,
+            "accepted": accepted,
+        })
+    source_total = sum(row["source_total"] for row in rows)
+    source_started = sum(row["source_started"] for row in rows)
+    return {
+        "metric": "started_or_accepted_source_contract_or_decision_cards",
+        "implementation_completion_percent": None,
+        "milestones": rows, "source_total": source_total, "source_started": source_started,
+        "source_coverage_percent": round(100 * source_started / source_total, 1) if source_total else None,
+        "canonical_total": len(tasks), "canonical_started": sum(row["canonical_started"] for row in rows),
+        "accepted": sum(row["accepted"] for row in rows),
+        "exclusion_reasons": dict(DEVELOPMENT_COVERAGE_EXCLUSIONS),
+    }
+
+
 def ready(program, tasks, states, limit):
     rows = []
     for phase in program["milestones"]:
@@ -164,12 +232,18 @@ def ready(program, tasks, states, limit):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("validate", "status", "next"))
+    parser.add_argument("command", choices=("validate", "status", "next", "coverage"))
     parser.add_argument("--limit", type=int, default=5)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--min-source-coverage", type=float, default=None,
+                        help="Coverage reporting threshold only; not a release or acceptance gate.")
     args = parser.parse_args(argv)
     if args.limit < 1:
         parser.error("--limit must be positive")
+    if args.min_source_coverage is not None and (
+        args.command != "coverage" or not 0 <= args.min_source_coverage <= 100
+    ):
+        parser.error("--min-source-coverage requires coverage and a percentage from 0 to 100")
     try:
         program, tasks, states = load()
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -187,6 +261,34 @@ def main(argv=None):
             for row in rows:
                 print(f"{row['id']} {row['title']}: {row['done']}/{row['total']} ({row['percent']}%)")
             print(f"Program: {done}/{len(tasks)} ({result['percent']}%)")
+    elif args.command == "coverage":
+        try:
+            result = development_coverage(program, tasks, states)
+        except (ValueError, KeyError, TypeError) as error:
+            parser.exit(1, f"Development coverage unavailable: {error}\n")
+        below = [row["id"] for row in result["milestones"]
+                 if args.min_source_coverage is not None and (
+                     not row["source_total"] or
+                     100 * row["source_started"] < args.min_source_coverage * row["source_total"])]
+        result["minimum_source_coverage_percent"] = args.min_source_coverage
+        result["milestones_below_threshold"] = below
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print("Source-start coverage only; actual implementation completion is not measured.")
+            for row in result["milestones"]:
+                print(f"{row['id']} {row['title']}: source {row['source_started']}/{row['source_total']} "
+                      f"({row['source_coverage_percent']}%); canonical {row['canonical_started']}/"
+                      f"{row['canonical_total']}; accepted {row['accepted']}/{row['canonical_total']}")
+                if row["source_unstarted"]:
+                    print("  Source cards not started: " + ", ".join(row["source_unstarted"]))
+            print(f"Source coverage: {result['source_started']}/{result['source_total']} "
+                  f"({result['source_coverage_percent']}%)")
+            print(f"Canonical started: {result['canonical_started']}/{result['canonical_total']}; "
+                  f"accepted: {result['accepted']}/{result['canonical_total']}")
+            if below:
+                print("Below source-start threshold: " + ", ".join(below))
+        return 2 if below else 0
     else:
         rows = ready(program, tasks, states, args.limit)
         if args.json:

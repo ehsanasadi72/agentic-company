@@ -119,23 +119,34 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 
 
 
-### M0–M5 development-only coverage (separate from canonical coverage)
+### M0–M9 development-only coverage (separate from canonical coverage)
 
-Counts cards with substantive source work or accepted source scope, excluding solely acceptance/verification cards: GATE-00, GATE-01, GATE-02, GATE-03, UX-22, GATE-04, AUTO-06, E-GATE-01 and E-GATE-02. E-GATE-00 remains in the source denominator because its source contract has been started. This supplemental metric does not alter canonical card totals, evidence, completion or dependency gates.
+This retains the existing source-start reporting convention and extends the same explicit classification across all ten milestones. Source-bearing cards include technical contracts and optional-protocol decisions. The following 17 execution/acceptance-only cards are excluded from this supplemental denominator: `GATE-00`, `GATE-01`, `GATE-02`, `GATE-03`, `UX-22`, `GATE-04`, `AUTO-06`, `E-GATE-01`, `E-GATE-02`, `E-GATE-03`, `E-GATE-04`, `GATE-05`, `REL-01`, `REL-02`, `GATE-06`, `E-GATE-05`, `A-17`. E-GATE-00 remains included as a source contract. REL-01 and REL-02 require actual provider/user and candidate verification; their prepared tooling is not proof of those checks. All 171 cards remain in the canonical program, with all dependencies and evidence requirements unchanged.
 
-| Milestone | Source cards started/accepted | Development-only coverage |
-|---|---:|---:|
-| M0 | 13/13 | 100.0% |
-| M1 | 10/10 | 100.0% |
-| M2 | 35/35 | 100.0% |
-| M3 | 17/17 | 100.0% |
-| M4 | 13/13 | 100.0% |
-| M5 | 16/16 | 100.0% |
-| **Total M0–M5** | **104/104** | **100.0%** |
+Current ledger snapshot at `6da9c3e1fcc9a6804e3a03b36e1c58b1f261712d`:
 
-Unstarted implementation-bearing cards in M0–M5: none. All 104 have substantive source work or previously accepted source scope. Nine verification-only cards are excluded from this supplemental metric. Started cards can still contain substantial missing integration, functionality and validation. This is coverage, not implementation completion or production readiness.
+| Milestone | Source cards started/accepted | Development-only coverage | All canonical cards started/accepted | Accepted |
+|---|---:|---:|---:|---:|
+| M0 — Foundation | 13/13 | 100.0% | 14/14 (100.0%) | 12/14 |
+| M1 — Workspace UX | 10/10 | 100.0% | 10/11 (90.9%) | 3/11 |
+| M2 — Verified Execution | 35/35 | 100.0% | 35/36 (97.2%) | 4/36 |
+| M3 — Team & Identity | 17/17 | 100.0% | 17/19 (89.5%) | 4/19 |
+| M4 — Automation | 13/13 | 100.0% | 13/15 (86.7%) | 0/15 |
+| M5 — Workspace GitOps | 16/16 | 100.0% | 16/18 (88.9%) | 2/18 |
+| M6 — Protocols & Ecosystem | 17/17 | 100.0% | 17/18 (94.4%) | 0/18 |
+| M7 — Evaluation & Memory | 11/11 | 100.0% | 11/12 (91.7%) | 0/12 |
+| M8 — Production Readiness | 20/20 | 100.0% | 20/23 (87.0%) | 4/23 |
+| M9 — Release & Adoption | 2/2 | 100.0% | 2/5 (40.0%) | 0/5 |
+| **Total** | **154/154** | **100.0%** | **155/171 (90.6%)** | **29/171** |
 
-Development-only card coverage, excluding the two acceptance gates: M6 **17/17**, M7 **11/11**. This measures cards with source or explicit scope/decision records, not finished functionality. Unimplemented functionality remains listed in the phase status and Codex handoffs; no acceptance gate is closed.
+No source-bearing card is unstarted in the recorded ledgers. This is not a new improvement in the canonical counts and is not an estimate of finished implementation. The user-requested 98% development-source coverage threshold can now be checked independently for every milestone using the read-only reporting command:
+
+```sh
+python3 scripts/program_plan.py coverage --min-source-coverage 98
+python3 scripts/program_plan.py coverage --json
+```
+
+Actual remaining product gaps continue to be tracked in the individual milestone implementation status records and source audit. Codex owns test/acceptance gates; none are closed or treated as passed by this metric. The source owner inspected ledger data without running the reporting command, validators or tests.
 
 2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.
 

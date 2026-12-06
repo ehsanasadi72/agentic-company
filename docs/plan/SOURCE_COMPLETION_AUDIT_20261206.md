@@ -82,3 +82,9 @@ Concurrent production fixes for #120/#121/#124 were retained from the current de
 ### Native Task execution implementation checkpoint (2026-12-06)
 
 Implemented the bounded Task-native text execution profile and exact admission/claim/send/result/attachment fences, migration 0140, owner-scoped status and explicit settled-run rework, plus Task detail controls. See [production scope and Codex validation handoff](CODEX_M2_NATIVE_TASK_ADMISSION_HANDOFF_20261206.md). Full general DAG execution, typed child-result consumption, Project scope and Task-native resume/input-resolution remain open. No new acceptance is asserted; the source owner did not execute tests, builds or deployment.
+
+## 2026-12-06 — Scoped native model quota follow-up
+
+Added per-Agent (16) and per-Project (32) outstanding native model reservation ceilings within the existing Workspace limit (64), exact replay and settlement behavior, read-only readiness blockers and aggregate operations diagnostics. See [Codex handoff](CODEX_SCOPED_QUOTA_COVERAGE_HANDOFF_20261206.md). The defaults are installation policy choices; no actual resource tuning or runtime validation has occurred. General resource quotas and multi-worker fairness remain open. No new acceptance is claimed.
+
+Development-only source-start reporting now explicitly separates all ten milestones from the canonical acceptance ledger. See [program roadmap](PROGRAM_ROADMAP.md). All source-bearing cards were already started or accepted; the count is not actual source completion.

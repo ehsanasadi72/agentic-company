@@ -1345,6 +1345,7 @@ function StartTurnControl({ workspaceId, conversationId, agentId, agentName, pro
                     readiness.setup_blocker?.startsWith('TOOL_BUNDLE_') ? 'The selected capability bundle is unavailable or has changed. Review the grants and refresh.' :
                     readiness.attachment_blocker === 'ATTACHMENT_TOOL_BUNDLE_UNSUPPORTED' ? 'Image input cannot be combined with a read capability bundle.' :
                     readiness.setup_blocker === 'TOOL_GRANT_UNAVAILABLE' ? 'This read grant or one of its sources is no longer available. Choose another grant.' :
+                    readiness.setup_blocker?.endsWith('_MODEL_QUOTA_EXCEEDED') ? 'Native Run capacity is full for this scope. Wait for settlement or reconcile unknown outcomes, then refresh.' :
                     readiness.project_blocker === 'PROJECT_CATALOG_CREDENTIAL_UNAVAILABLE' ? 'The Agent is missing its read credential for this Staging catalog.' :
                     readiness.project_blocker?.startsWith('PROJECT_BUDGET_') ? 'Project budget is missing or has insufficient balance.' :
                     readiness.project_blocker ? 'Project access or selected checkout is unavailable.' :
