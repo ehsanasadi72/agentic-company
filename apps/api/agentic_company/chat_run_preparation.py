@@ -8,8 +8,9 @@ from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_buil
 from agentic_company.context_preview import ContextSelection
 from agentic_company.conversation_runs import link_queued_run
 from agentic_company.db import (AgentProfileRow, AssistantRepairIntentRow, ConversationMessageRow, ConversationRow,
-                                ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow)
+                                ConversationTurnRow, ModelCapacityRevisionRow, ModelRunRow)
 from agentic_company.agent_test_policy import AGENT_TEST_PROMPT, AGENT_TEST_MAX_OUTPUT_TOKENS
+from agentic_company.model_budgets import lock_workspace_budget
 from agentic_company.model_capacity import confirmed_capacity
 from agentic_company.model_prices import confirmed_price
 from agentic_company.model_run_calls import run_call_limit
@@ -62,8 +63,7 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     session.expire_all()
     # The budget row is the serialization point shared with claim/cancel/settle.
     # Take it before the turn and membership locks to avoid an inverse lock order.
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("BUDGET_NOT_CONFIGURED")
     turn = session.scalar(select(ConversationTurnRow).where(
@@ -252,8 +252,7 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
     if session.new or session.dirty or session.deleted:
         raise ModelRunError("CLAIM_REQUIRES_CLEAN_SESSION")
     session.expire_all()
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
     run = session.scalar(select(ModelRunRow).where(

@@ -5,8 +5,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select, update
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
@@ -18,9 +17,9 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.conversation_turns import view
 from agentic_company.conversations import principal
 from agentic_company.context_preview import ContextSelection
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelRunRow
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.mission_coordination import can_approve_repair
-from agentic_company.model_budgets import ModelBudgetError
+from agentic_company.model_budgets import ModelBudgetError, lock_workspace_budget
 from agentic_company.model_budget_units import BudgetUnit, budget_unit
 from agentic_company.model_run_calls import run_call_limit
 from agentic_company.model_runs import ModelRunError
@@ -118,33 +117,23 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
-            if (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED" and
-                    payload.tool_grant_ids is not None):
-                # Serialize repeated continuation admissions before re-reading the
-                # Turn. PostgreSQL follows preparation's budget -> Turn order;
-                # SQLite needs a real write lock rather than FOR UPDATE.
-                if session.get_bind().dialect.name == "sqlite":
-                    try:
-                        session.execute(update(ConversationTurnRow).where(
-                            ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,
-                            ConversationTurnRow.conversation_id == cid,
-                        ).values(request_key=ConversationTurnRow.request_key)
-                         .execution_options(synchronize_session=False))
-                    except OperationalError as error:
-                        if (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
-                            raise HTTPException(409, "Continuation admission is busy; repeat the same request") from None
-                        raise
-                    session.refresh(turn)
-                else:
-                    budget = session.scalar(select(ModelBudgetRow).where(
-                        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
-                    if not budget:
-                        raise HTTPException(409, "Model budget is unavailable")
-                    session.refresh(turn, with_for_update=True)
+            # Both first admission and continuation must share the reservation
+            # serialization point. Read the Turn again *after* obtaining it;
+            # otherwise two requests can prepare the same model request key.
+            try:
+                budget = lock_workspace_budget(session, workspace_id)
+                if not budget:
+                    raise HTTPException(409, "Model budget is unavailable")
+                session.refresh(turn, with_for_update=True)
                 session.refresh(conversation)
-                if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
-                        conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
-                    raise HTTPException(404, "Conversation turn not found")
+            except OperationalError as error:
+                if session.get_bind().dialect.name == "sqlite" and (
+                        getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                    raise HTTPException(409, "Run admission is busy; repeat the same request") from None
+                raise
+            if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
+                    conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
+                raise HTTPException(404, "Conversation turn not found")
             from agentic_company.routine_admission import routine_turn_bound
             if routine_turn_bound(session, workspace_id, tid):
                 raise HTTPException(409, "Routine occurrences cannot be replayed or resumed as ordinary chat turns")
@@ -278,6 +267,19 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if error.code.startswith("PROJECT_BUDGET_"):
                     raise HTTPException(409, "Project budget is missing or has insufficient balance") from None
                 raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
+            except IntegrityError as error:
+                # A database uniqueness fence is the final replay guard. Only
+                # the known request-key conflict is a retryable admission.
+                constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+                if (constraint == "uq_model_run_request" or
+                        "UNIQUE constraint failed: model_runs.workspace_id, model_runs.request_key" in str(error.orig)):
+                    raise HTTPException(409, "Run admission changed; repeat the same request") from None
+                raise
+            except OperationalError as error:
+                if session.get_bind().dialect.name == "sqlite" and (
+                        getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                    raise HTTPException(409, "Run admission is busy; repeat the same request") from None
+                raise
             except ProjectScopeError:
                 raise HTTPException(409, "Project execution target, access or tool is unavailable") from None
             except (ModelResolutionError, ModelBudgetError,
