@@ -2,17 +2,20 @@
 
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from io import BytesIO
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 from uuid import uuid4
 
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 import pytest
+import pypdf
 from sqlalchemy import select
 
-from agentic_company import knowledge_sources
+from agentic_company import knowledge_sources, pdf_text_child
 from agentic_company.artifact_parsers import extract_artifact
 from agentic_company.db import KnowledgeImportRow, KnowledgeRevisionRow
 from agentic_company.knowledge_import_jobs import _claim, _finish, process_one_import
@@ -187,6 +190,14 @@ def test_import_rechecks_current_signed_editor_when_finishing(import_workspace):
     jobs = base + "/import-jobs"
     with (browser_member(context, "importer") as client,
           browser_member(context, "unrelated-editor") as other):
+        queued = client.post(jobs, json=queue_payload(client, context.wid, "Cancelled SKU-808 record"))
+        assert queued.status_code == 202, queued.text
+        cancelled, old_lease, old_content, old_media = _claim(factory, settings)
+        assert cancelled == queued.json()["id"]
+        assert client.post(f"{jobs}/{cancelled}/cancel").json()["state"] == "cancelled"
+        _finish(factory, settings, cancelled, old_lease, extract_artifact(old_content, old_media), None)
+        assert saved_job(client, jobs, cancelled)["source_id"] is None
+        assert client.get(base + "/search", params={"q": "SKU-808"}).json()["items"] == []
         body = queue_payload(client, context.wid, "Revoked SKU-818 record")
         assert other.post(jobs, json=body).status_code == 404
         response = client.post(jobs, json=body)
@@ -264,7 +275,7 @@ os._exit(48 if stage == "after" and processed else 49)
         assert [(source["id"], source["current_revision"]) for source in sources] == [(saved["source_id"], 1)]
 
 
-@pytest.mark.parametrize("failure", ["invalid-pdf", "output-limit", "parser-timeout"])
+@pytest.mark.parametrize("failure", ["invalid-pdf", "output-limit", "parser-timeout", "worker-exit"])
 def test_failed_pdf_job_keeps_an_empty_source_list(import_workspace, monkeypatch, failure):
     context = import_workspace
     settings = context.app.state.security.settings
@@ -281,6 +292,11 @@ def test_failed_pdf_job_keeps_an_empty_source_list(import_workspace, monkeypatch
             raise subprocess.TimeoutExpired(command, timeout)
 
         monkeypatch.setattr("agentic_company.artifact_parsers.subprocess.run", timed_out)
+    if failure == "worker-exit":
+        def exited(command, **_kwargs):
+            return subprocess.CompletedProcess(command, -9, stdout=b"")
+
+        monkeypatch.setattr("agentic_company.artifact_parsers.subprocess.run", exited)
 
     with browser_member(context, "admin") as client:
         artifact = client.post(context.url + "/artifacts", params={
@@ -362,3 +378,22 @@ def test_workspace_queue_limit_is_independent_of_owner_limit(import_workspace, l
             with context.factory.begin() as session:
                 for job_id in ids:
                     session.get(KnowledgeImportRow, job_id).state = "cancelled"
+
+
+def test_pdf_child_bounds_resources_before_parser_failure(monkeypatch):
+    limits = []
+    stdout = BytesIO()
+    monkeypatch.setattr(pdf_text_child.sys, "stdin", SimpleNamespace(buffer=BytesIO(pdf_with_text("Ordinary PDF"))))
+    monkeypatch.setattr(pdf_text_child.sys, "stdout", SimpleNamespace(buffer=stdout))
+    monkeypatch.setattr(pdf_text_child.resource, "setrlimit", lambda key, value: limits.append((key, value)))
+
+    def fail_within_budget(*_args, **_kwargs):
+        assert limits == [
+            (pdf_text_child.resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024)),
+            (pdf_text_child.resource.RLIMIT_CPU, (5, 5)),
+        ]
+        raise MemoryError("Synthetic resource exhaustion")
+
+    monkeypatch.setattr(pypdf, "PdfReader", fail_within_budget)
+    assert pdf_text_child.main() == 2
+    assert stdout.getvalue() == b""
