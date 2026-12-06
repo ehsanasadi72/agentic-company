@@ -26,7 +26,7 @@ from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.run_references import canonical_claims
 from agentic_company.project_scope import ProjectScopeError, visible_project_scope
 from agentic_company.skill_improvements import check_improvement_admission
-from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
+from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_turn_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy
 from agentic_company.harness_profiles import HarnessName
 
@@ -186,7 +186,7 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if payload.tool_grant_ids is not None:
                     if image_digest:
                         raise HTTPException(422, "Image input and capability bundles cannot be combined")
-                    capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
+                    capabilities = resolve_turn_capabilities(session, turn, workspace_id, conversation.agent_id,
                         cid, actor, payload.tool_grant_ids, lock=False, harness_name=payload.harness_profile)
                     if capabilities.sha256 != payload.expected_capability_sha256:
                         raise HTTPException(409, "Capability scope or limits changed; refresh the quote")

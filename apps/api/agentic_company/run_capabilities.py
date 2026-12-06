@@ -50,7 +50,7 @@ class ReadCapabilityPin(BaseModel):
     grant_version: StrictInt = Field(ge=1)
     scope_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     expires_at: datetime
-    remaining_calls: StrictInt = Field(ge=1, le=20)
+    remaining_calls: StrictInt = Field(ge=0, le=20)
     knowledge_source_ids: tuple[UUID, ...] | None = Field(default=None, max_length=32)
 
     @model_validator(mode="after")
@@ -82,6 +82,7 @@ class RunCapabilityManifest(BaseModel):
     capabilities: tuple[ReadCapabilityPin, ...] = Field(max_length=MAX_CAPABILITIES)
     model_call_limit: StrictInt = Field(ge=1, le=MAX_MODEL_CALLS)
     harness_profile: HarnessProfile | None = None
+    resume_checkpoint_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @model_serializer(mode="wrap")
     def serialize_manifest(self, handler):
@@ -89,6 +90,8 @@ class RunCapabilityManifest(BaseModel):
         # Preserve the exact canonical bytes of historical unprofiled bundles.
         if self.harness_profile is None:
             value.pop("harness_profile", None)
+        if self.resume_checkpoint_sha256 is None:
+            value.pop("resume_checkpoint_sha256", None)
         return value
 
     @model_validator(mode="after")
@@ -106,10 +109,12 @@ class RunCapabilityManifest(BaseModel):
             if not keys or not set(keys) <= set(self.harness_profile.allowed_tools):
                 raise ValueError("Harness does not permit the selected read tools")
             maximum = min(maximum, self.harness_profile.max_model_calls)
-        if self.model_call_limit != min(
-            maximum, 1 + sum(pin.remaining_calls for pin in self.capabilities)
-        ):
-            raise ValueError("Invalid bundle call limit")
+        maximum = min(maximum, 1 + sum(pin.remaining_calls for pin in self.capabilities))
+        if self.resume_checkpoint_sha256 is None:
+            if self.model_call_limit != maximum or any(pin.remaining_calls == 0 for pin in self.capabilities):
+                raise ValueError("Invalid initial bundle call limit")
+        elif not keys or self.model_call_limit > maximum:
+            raise ValueError("Invalid continuation bundle call limit")
         return self
 
     def canonical_json(self) -> str:
@@ -121,7 +126,7 @@ class RunCapabilityManifest(BaseModel):
 
     def provider_tools(self) -> list[dict]:
         """Only registered function schemas; never send grant IDs or authority."""
-        return [function_schema(pin.tool_key) for pin in self.capabilities]
+        return [function_schema(pin.tool_key) for pin in self.capabilities if pin.remaining_calls > 0]
 
 
 def _conversation_agent(session, workspace_id, agent_id, conversation_id, actor):
@@ -227,13 +232,89 @@ def same_capability_authority(left: RunCapabilityManifest, right: RunCapabilityM
     """A continuation may consume allowance, not change its reviewed authority."""
     def identity(manifest):
         value = manifest.model_dump(mode="json")
+        value.pop("model_call_limit")
+        value.pop("resume_checkpoint_sha256", None)
         for pin in value["capabilities"]:
             pin.pop("remaining_calls")
         return value
 
     return (identity(left) == identity(right) and
+            right.model_call_limit <= left.model_call_limit and
+            (right.resume_checkpoint_sha256 is not None or
+             right.model_call_limit == left.model_call_limit) and
             all(after.remaining_calls <= before.remaining_calls
                 for before, after in zip(left.capabilities, right.capabilities, strict=True)))
+
+
+def resume_manifest_matches_checkpoint(parent, child, checkpoint):
+    """Check durable limits against recorded sends and completed receipts."""
+    if not same_capability_authority(parent, child):
+        return False
+    if child.resume_checkpoint_sha256 is None:
+        # Preserve the meaning of older, exact-limit continuation records.
+        return parent.model_call_limit == child.model_call_limit
+    if child.resume_checkpoint_sha256 != checkpoint.sha256:
+        return False
+    consumed = {}
+    for receipt in checkpoint.receipts:
+        consumed[receipt.grant_id] = consumed.get(receipt.grant_id, 0) + 1
+    remaining_sends = parent.model_call_limit - sum(call.state == "recorded" for call in checkpoint.calls)
+    return (child.model_call_limit == min(
+                remaining_sends, 1 + sum(pin.remaining_calls for pin in child.capabilities)
+            ) and
+            all(after.remaining_calls <= before.remaining_calls - consumed.get(str(before.grant_id), 0)
+                for before, after in zip(parent.capabilities, child.capabilities, strict=True)))
+
+
+def resolve_turn_capabilities(session, turn, workspace_id, agent_id, conversation_id,
+                              actor, approved_grant_ids, *, lock=True, harness_name=None):
+    """Use one server-owned continuation envelope instead of fresh grant authority."""
+    if (turn is None or turn.state != "blocked" or turn.blocked_reason != "RUN_PAUSED"):
+        return resolve_run_capabilities(session, workspace_id, agent_id, conversation_id,
+                                        actor, approved_grant_ids, lock=lock,
+                                        harness_name=harness_name)
+    from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
+    from agentic_company.native_work_policy import checked_native_work_policy
+
+    parent = session.get(ModelRunRow, turn.run_id, populate_existing=True) if turn.run_id else None
+    if (not parent or turn.workspace_id != workspace_id or turn.conversation_id != conversation_id or
+            parent.workspace_id != workspace_id or parent.agent_id != agent_id or
+            parent.request_key != turn.request_key or parent.state != "paused" or parent.resume_from_run_id):
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    policy = checked_native_work_policy(parent, turn=turn, require_current=True)
+    if policy is None:
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    manifest = policy.manifest
+    try:
+        ids = tuple(str(UUID(str(item))) for item in approved_grant_ids)
+    except (TypeError, ValueError, AttributeError):
+        raise ModelRunError("TOOL_BUNDLE_INVALID") from None
+    if (len(ids) != len(set(ids)) or set(ids) != {str(pin.grant_id) for pin in manifest.capabilities} or
+            str(manifest.conversation_id) != conversation_id or manifest.actor_principal_id != actor or
+            harness_name != (manifest.harness_profile.name if manifest.harness_profile else None)):
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    grants, counts = validate_pinned_capabilities(session, parent, manifest, lock=lock)
+    try:
+        checkpoint = build_resume_checkpoint(
+            session, parent, project_id=str(manifest.project_id) if manifest.project_id else None)
+    except ResumeBoundaryError:
+        raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+    remaining_sends = manifest.model_call_limit - sum(call.state == "recorded" for call in checkpoint.calls)
+    if remaining_sends < 1:
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    pins = []
+    for pin in manifest.capabilities:
+        grant = grants[pin.tool_key]
+        remaining = min(pin.remaining_calls - counts.get(grant.id, 0), grant.max_calls - grant.used_calls)
+        pins.append(pin.model_copy(update={"remaining_calls": remaining}))
+    value = manifest.model_dump(mode="python")
+    value.update(capabilities=tuple(pins),
+                 model_call_limit=min(remaining_sends, 1 + sum(pin.remaining_calls for pin in pins)),
+                 resume_checkpoint_sha256=checkpoint.sha256)
+    result = RunCapabilityManifest.model_validate(value)
+    if not resume_manifest_matches_checkpoint(manifest, result, checkpoint):
+        raise ModelRunError("RESUME_REVIEW_REQUIRED")
+    return result
 
 
 def _historical_parent_turn(session, run, manifest):
@@ -319,8 +400,11 @@ def validate_pinned_capabilities(session: Session, run: ModelRunRow,
                 _utc(grant.expires_at) != pin.expires_at or
                 _effective_source_ids(session, wid, aid, project_id, grant) != pin.knowledge_source_ids):
             raise ModelRunError("TOOL_BUNDLE_CHANGED")
-        if require_initial and (counts or grant.max_calls - grant.used_calls != pin.remaining_calls):
-            raise ModelRunError("TOOL_BUNDLE_CHANGED")
+        if require_initial:
+            live_remaining = grant.max_calls - grant.used_calls
+            if (counts or (live_remaining < pin.remaining_calls if manifest.resume_checkpoint_sha256
+                           else live_remaining != pin.remaining_calls)):
+                raise ModelRunError("TOOL_BUNDLE_CHANGED")
         grants[pin.tool_key] = grant
     return grants, counts
 

@@ -21,11 +21,11 @@ from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.chat_tool_grant import admitted_call_limit, require_active_chat_grant
 from agentic_company.chat_admission import MAX_REQUEST_OUTPUT_TOKENS
 from agentic_company.project_scope import validate_project_conversation, validate_project_run
-from agentic_company.run_capabilities import resolve_run_capabilities, validate_pinned_capabilities
+from agentic_company.run_capabilities import resolve_turn_capabilities, validate_pinned_capabilities
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
 from agentic_company.harness_profiles import HarnessName
 from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
-                                                   resume_context_message)
+                                                   resume_context_message, same_resume_budget)
 
 def assistant_followup_matches(session: Session, turn: ConversationTurnRow,
                                followup: tuple[str, bool] | None) -> bool:
@@ -97,9 +97,9 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         if (not tool_grant_ids or tool_grant_id or selected_references is not None
                 or attachment_manifest_sha256 is not None):
             raise ModelRunError("TOOL_BUNDLE_INVALID")
-        capabilities = resolve_run_capabilities(session, workspace_id, conversation.agent_id,
-                                                conversation_id, actor_principal_id, tool_grant_ids,
-                                                harness_name=harness_name)
+        capabilities = resolve_turn_capabilities(session, turn, workspace_id, conversation.agent_id,
+                                                 conversation_id, actor_principal_id, tool_grant_ids,
+                                                 harness_name=harness_name)
         if capabilities.sha256 != expected_capability_sha256 or not expected_native_quote_sha256:
             raise ModelRunError("TOOL_BUNDLE_CHANGED")
         # Retain the legacy marker for accounting and the existing call fence.
@@ -107,7 +107,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     if tool_grant_id is not None:
         if selected_references is not None:
             raise ModelRunError("TOOL_AND_REFERENCES_UNSUPPORTED")
-        grant = require_active_chat_grant(session, workspace_id, conversation.agent_id, tool_grant_id)
+        grant = require_active_chat_grant(session, workspace_id, conversation.agent_id, tool_grant_id,
+                                          allow_exhausted=bool(capabilities and capabilities.resume_checkpoint_sha256))
     scope, member = validate_project_conversation(session, workspace_id, conversation_id, actor_principal_id,
                                                   grant=grant)
     if conversation.test_agent_version is not None and scope is not None:
@@ -132,8 +133,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         resume_parent = previous
         resume_checkpoint_sha256 = checkpoint.sha256
         request_key = str(uuid4())
-    call_limit = run_call_limit(previous) if previous else (
-        capabilities.model_call_limit if capabilities is not None else admitted_call_limit(grant))
+    call_limit = capabilities.model_call_limit if capabilities is not None else (
+        run_call_limit(previous) if previous else admitted_call_limit(grant))
     prior_policy = checked_native_work_policy(previous) if previous else None
     if previous:
         if (prior_policy is None) != (capabilities is None):
@@ -185,11 +186,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         if (run.config_snapshot_json != resume_parent.config_snapshot_json or
                 run.price_revision_id != resume_parent.price_revision_id or
                 run.capacity_revision_id != resume_parent.capacity_revision_id or
-                run.input_token_bound != resume_parent.input_token_bound or
-                run.output_token_bound != resume_parent.output_token_bound or
-                run.budget_microusd != resume_parent.budget_microusd or
-                run.budget_microcredits != resume_parent.budget_microcredits or
-                run_call_limit(run) != run_call_limit(resume_parent)):
+                not same_resume_budget(resume_parent, run,
+                    reduced=bool(capabilities and capabilities.resume_checkpoint_sha256))):
             raise ModelRunError("RESUME_REVIEW_REQUIRED")
         run.prompt_skill_pins_json = resume_parent.prompt_skill_pins_json
     elif skills.revisions or skill_scope == "planning":

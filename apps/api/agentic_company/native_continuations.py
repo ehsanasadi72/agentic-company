@@ -173,16 +173,37 @@ def build_resume_checkpoint(session: Session, paused_run: ModelRunRow,
                             digest, calls, tuple(receipts), pending_tool)
 
 
-def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow) -> bool:
+def same_resume_budget(parent: ModelRunRow, run: ModelRunRow, *, reduced: bool) -> bool:
+    """Preserve price and per-send bounds; reserve only the child's send ceiling."""
+    old, new = run_call_limit(parent), run_call_limit(run)
+    if not reduced:
+        return (old == new and parent.input_token_bound == run.input_token_bound and
+                parent.output_token_bound == run.output_token_bound and
+                parent.budget_microusd == run.budget_microusd and
+                parent.budget_microcredits == run.budget_microcredits)
+    if not 1 <= new <= old or not parent.input_token_bound or not parent.output_token_bound:
+        return False
+    if (parent.input_token_bound % old or parent.output_token_bound % old or
+            run.input_token_bound != parent.input_token_bound // old * new or
+            run.output_token_bound != parent.output_token_bound // old * new or
+            (parent.budget_microcredits is None) != (run.budget_microcredits is None)):
+        return False
+    def reduced_amount(amount):
+        return None if amount is None else (0 if amount == 0 else max(1, amount // old * new))
+    return (run.budget_microusd == reduced_amount(parent.budget_microusd) and
+            run.budget_microcredits == reduced_amount(parent.budget_microcredits))
+
+
+def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow, checkpoint: ResumeCheckpoint) -> bool:
     from agentic_company.native_work_policy import checked_native_work_policy
 
     parent_policy = checked_native_work_policy(parent)
     current_policy = checked_native_work_policy(run)
     if parent_policy is None or current_policy is None:
         return parent_policy is None and current_policy is None and parent.tool_grant_id == run.tool_grant_id
-    from agentic_company.run_capabilities import same_capability_authority
+    from agentic_company.run_capabilities import resume_manifest_matches_checkpoint
     return (parent_policy.turn_id == current_policy.turn_id and
-            same_capability_authority(parent_policy.manifest, current_policy.manifest))
+            resume_manifest_matches_checkpoint(parent_policy.manifest, current_policy.manifest, checkpoint))
 
 
 def resume_context_message(session: Session, run: ModelRunRow, *, project_id: str | None = None) -> dict:
@@ -195,21 +216,25 @@ def resume_context_message(session: Session, run: ModelRunRow, *, project_id: st
             parent.config_snapshot_json != run.config_snapshot_json or
             parent.price_revision_id != run.price_revision_id or
             parent.capacity_revision_id != run.capacity_revision_id or
-            parent.input_token_bound != run.input_token_bound or
-            parent.output_token_bound != run.output_token_bound or
-            parent.budget_microusd != run.budget_microusd or
-            parent.budget_microcredits != run.budget_microcredits or
-            parent.model_call_limit != run.model_call_limit or
             parent.prompt_skill_pins_json != run.prompt_skill_pins_json or
             parent.attachment_manifest_sha256 != run.attachment_manifest_sha256 or
             parent.reference_claims_json != run.reference_claims_json or
             parent.reference_preview_sha256 != run.reference_preview_sha256 or
-            parent.dispatch_protocol != CALL_PROTOCOL or run.dispatch_protocol not in {None, CALL_PROTOCOL} or
-            not _same_resume_authority(parent, run)):
+            parent.dispatch_protocol != CALL_PROTOCOL or run.dispatch_protocol not in {None, CALL_PROTOCOL}):
         raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
     checkpoint = build_resume_checkpoint(session, parent, project_id=project_id)
     if checkpoint.sha256 != run.resume_checkpoint_sha256:
         raise ResumeBoundaryError("RESUME_CHECKPOINT_CHANGED")
+    from agentic_company.native_work_policy import checked_native_work_policy
+    from agentic_company.model_runs import ModelRunError
+    try:
+        policy = checked_native_work_policy(run)
+        reduced = bool(policy and policy.manifest.resume_checkpoint_sha256)
+        if (not _same_resume_authority(parent, run, checkpoint) or
+                not same_resume_budget(parent, run, reduced=reduced)):
+            raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED")
+    except ModelRunError:
+        raise ResumeBoundaryError("RESUME_REVIEW_REQUIRED") from None
     lines = [
         "Verified native continuation checkpoint.",
         f"Parent Run: {parent.id}",
