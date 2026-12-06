@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 — Work visual acceptance
+
+- Record the owner's acceptance of the current desktop and mobile Work layout and close FND-05 with the source-bound comparison and integrated browser checks.
+
 ## 2026-12-06 — Bounded advisory ready-wave admission (PR #113)
 
 - Atomically queue one or two explicitly confirmed, versioned Local Tasks against the current approved Mission contract and plan; reuse the existing advisory dispatcher and finite slot ceiling.

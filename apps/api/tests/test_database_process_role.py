@@ -75,7 +75,8 @@ class PrivilegeCursor:
                 (table == "native_decisions" and permission in {"UPDATE", "DELETE"})
             ):
                 return ((table, permission) in self.extra,)
-            if self.role in {"agentic_company_advisory_worker", "agentic_company_interactions"} and table in {
+            if self.role in {"agentic_company_advisory_worker", "agentic_company_dispatcher",
+                             "agentic_company_interactions"} and table in {
                 "project_mission_links", "project_task_links",
             }:
                 return ((table, permission) in self.extra,)
