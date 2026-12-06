@@ -19,6 +19,7 @@
 - Declare the browser profile and access-token subject mappings in the disposable Keycloak realm and verify browser and API token handling over trusted HTTPS.
 - Keep approved patch and functional QA references tied to current eligible evidence, and serialize research output references consistently in the list and Run detail.
 - Recheck Project executor generation and Workspace access before counting private Runs in the Work summary.
+- Update the authoritative resource inventory and record reviewed mission evidence and resource ownership contracts.
 - Rehearse private-server backup and restore with isolated PostgreSQL roles and retain a sanitized CI receipt. Refresh the pinned Node builder and fence maintenance against active application writers.
 
 ## M9 — Release preparation and final Codex handoff (PR #95)

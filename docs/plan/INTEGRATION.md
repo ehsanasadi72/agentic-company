@@ -301,3 +301,5 @@ Reviewed changes for Local installation and dispatch, private recovery, native s
 [PR #103](https://github.com/ehsanasadi72/agentic-company/pull/103) records the exact DEL-01 source and regression gates in [work-output acceptance](../acceptance/m2-work-outputs.md).
 
 [PR #104](https://github.com/ehsanasadi72/agentic-company/pull/104) records exact API-02 source and repeatable-read service evidence in [Work summary acceptance](../acceptance/m1-work-summary.md).
+
+[PR #105](https://github.com/ehsanasadi72/agentic-company/pull/105) refreshes resource ownership and records the reviewed A-01 and E-FND-01 plan and documentation gates in [foundation contract acceptance](../acceptance/m0-foundation-contracts.md).
