@@ -30,6 +30,8 @@ from agentic_company.db_role_config import DB_ROLE_FILES, validated_role_urls
 from agentic_company.worker_inventory import KINDS, WORKER_SERVICES, WORKER_INVENTORY_VERSION
 from local_db_role_secrets import prepare_runtime_copy, verify_runtime_copy
 from server_watch_delivery import send_watch_status, watch_delivery
+from restore_authority import (marker_digest, marker_path, read_marker, require_review,
+                               restore_authority_sql, revision_number)
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 PROJECT = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
@@ -363,6 +365,8 @@ class Deployment:
         return revision, image
 
     def up(self, *, upgrading=False):
+        if self.mode == "server":
+            require_review(self.root, self.project)
         if self.mode == "local":
             self.basic_checks()
             self.compose("build", "--build-arg", "AGENTIC_COMPANY_REVISION=" + local_build_revision(self.root))
@@ -717,18 +721,59 @@ class Deployment:
         if tables != "0":
             raise ValueError("Restore requires a fresh empty database; use a new Compose project")
         self.compose("run", "--rm", "--no-deps", "-T", "archive", "empty")
+        revision = manifest.get("database_revision")
+        revision_number(revision)
+        marker = {"schema_version": 1, "project": self.project, "state": "restoring",
+                  "runtime_revision": manifest["runtime_revision"], "database_revision": revision,
+                  "backup_manifest_sha256": file_digest(directory / "manifest.json")}
+        # Create the private fence before writing either restored volume.
+        # A partial restore must remain blocked, not accidentally start writers.
+        path = marker_path(self.root, self.project)
+        write_private(path, json.dumps(marker, sort_keys=True) + "\n")
         with (directory / "database.dump").open("rb") as source:
-            self.compose("exec", "-T", "db", "pg_restore", "--exit-on-error", "--no-owner", "--no-acl",
+            self.compose("exec", "-T", "db", "pg_restore", "--exit-on-error", "--single-transaction", "--no-owner", "--no-acl",
                          "-U", "agentic_company", "-d", "agentic_company", stdin=source)
         with (directory / "workspaces.tar.gz").open("rb") as source:
             self.compose("run", "--rm", "--no-deps", "-T", "archive", "restore-stdin", stdin=source)
-        self.compose("exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1", "-U", "agentic_company", "-d", "agentic_company",
-                     "-c", "DELETE FROM security_sessions; DELETE FROM security_login_flows;")
-        print("Restore finished with application services stopped and browser sessions revoked; verify before startup.")
+        self.compose("exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+                     "-U", "agentic_company", "-d", "agentic_company", "-f", "-",
+                     input_text=restore_authority_sql(revision))
+        marker["state"] = "awaiting_review"
+        replace_watch_snapshot(path, marker)
+        print("Restore finished with application services stopped and transient authority revoked.")
+        print("Review current identity grants, provider keys, work/unknown effects, routine consent and backup integrity offline.")
+        print("After actual review, use server restore-review --confirm REVIEW_RESTORED_" + marker_digest(marker))
+
+    def restore_review(self, confirm: str):
+        if self.mode != "server":
+            raise ValueError("Restore review is server-only")
+        self.require_local_context()
+        marker = read_marker(self.root, self.project)
+        if marker is None or marker["state"] != "awaiting_review":
+            raise ValueError("No complete restore is awaiting review")
+        if confirm != "REVIEW_RESTORED_" + marker_digest(marker):
+            raise ValueError("Explicit confirmation must bind the exact restored backup review marker")
+        if marker["runtime_revision"] != self.values.get("AGENTIC_COMPANY_RELEASE"):
+            raise ValueError("Review using the exact restored source and images")
+        if any(name != "db" for name in self.services_with_status("running", "restarting", "paused")):
+            raise ValueError("Keep all application services stopped for restore review")
+        if self.values.get("AGENTIC_COMPANY_ROUTINE_SCHEDULER_ENABLED", "false") != "false":
+            raise ValueError("Disable automatic routine admission before restore review")
+        # Reapply only idempotent revocation of restored transient authority.
+        # This also rechecks the exact database schema. Never change manual
+        # memberships, immutable evidence or queued/unknown Run accounting.
+        self.compose("exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+                     "-U", "agentic_company", "-d", "agentic_company", "-f", "-",
+                     input_text=restore_authority_sql(marker["database_revision"]))
+        marker["state"] = "reviewed"
+        marker["reviewed_at"] = datetime.now(timezone.utc).isoformat()
+        replace_watch_snapshot(marker_path(self.root, self.project), marker)
+        print("Operator review acknowledgement recorded. This is not live identity or release acceptance.")
 
     def upgrade(self, confirm: str, destination: Path | None):
         if self.mode != "server" or confirm != "UPGRADE_PRIVATE_SERVER":
             raise ValueError("Upgrade requires CONFIRM=UPGRADE_PRIVATE_SERVER")
+        require_review(self.root, self.project)
         self.build()
         self.doctor()
         backup = self.backup(destination, keep_stopped=True)
@@ -781,7 +826,7 @@ def main() -> int:
     parser.add_argument("mode", choices=("local", "server"))
     parser.add_argument("action", choices=("init", "config", "doctor", "build", "install", "permissions", "role-prepare", "up", "down",
                                            "stop", "restart", "recreate", "set-secret", "status", "logs", "health", "smoke", "identity-check", "model-check", "report", "migrate", "backup",
-                                           "validate-backup", "restore", "upgrade", "watch"))
+                                           "validate-backup", "restore", "restore-review", "upgrade", "watch"))
     parser.add_argument("--prebuilt", action="store_true")
     parser.add_argument("--env-file", type=Path, default=Path(os.environ["ENV_FILE"]) if os.getenv("ENV_FILE") else None)
     parser.add_argument("--backup", type=Path, default=Path(os.environ["BACKUP"]) if os.getenv("BACKUP") else None)
@@ -802,9 +847,11 @@ def main() -> int:
             initialize(args.mode, env_path)
             return 0
         deployment = Deployment(args.mode, env_path, observe_only=args.action in {"watch", "report"})
-        mutating = args.action in {"build", "install", "permissions", "role-prepare", "up", "down", "stop", "restart", "recreate", "set-secret", "model-check", "migrate", "backup", "restore", "upgrade"}
+        mutating = args.action in {"build", "install", "permissions", "role-prepare", "up", "down", "stop", "restart", "recreate", "set-secret", "model-check", "migrate", "backup", "restore", "restore-review", "upgrade"}
         scope = operation_lock(deployment.root, deployment.project) if mutating else nullcontext()
         with scope:
+            if args.mode == "server" and args.action in {"up", "install", "restart", "recreate", "upgrade", "model-check", "backup"}:
+                require_review(deployment.root, deployment.project)
             if args.action in {"permissions", "backup", "restore"}:
                 deployment.require_local_context()
             if args.action == "validate-backup":
@@ -865,6 +912,7 @@ def main() -> int:
             elif args.action == "restore":
                 if not args.backup: parser.error("--backup is required")
                 deployment.restore(args.backup, args.confirm)
+            elif args.action == "restore-review": deployment.restore_review(args.confirm)
             elif args.action == "upgrade": deployment.upgrade(args.confirm, args.backup)
         return 0
     except (ValueError, OSError, subprocess.SubprocessError, AssertionError, URLError, tarfile.TarError) as exc:

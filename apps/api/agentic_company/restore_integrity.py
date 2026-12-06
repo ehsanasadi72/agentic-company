@@ -128,7 +128,7 @@ def verify_restored(engine, expected_revision: str, *, row_limit: int = MAX_ROWS
              lambda row: read_bound_envelope(cipher(), row))
 
         # Restored authorization must not be mistaken for live authority.
-        for table in ("security_sessions", "security_login_flows"):
+        for table in ("security_sessions", "security_login_flows", "mcp_review_app_sessions"):
             if table not in inspect(session.connection()).get_table_names():
                 checks[table] = {"pass": False, "error": "TABLE_UNAVAILABLE"}
             else:
@@ -139,6 +139,11 @@ def verify_restored(engine, expected_revision: str, *, row_limit: int = MAX_ROWS
         leases = session.scalar(select(func.count()).select_from(ManagedMembershipRow))
         checks["restored_service_grants"] = {"pass": grants == 0, "rows": grants}
         checks["restored_managed_leases"] = {"pass": leases == 0, "rows": leases}
+        pending_invites = session.scalar(text(
+            "SELECT count(*) FROM security_workspace_invitations "
+            "WHERE accepted_at IS NULL AND revoked_at IS NULL"
+        ))
+        checks["restored_pending_invitations"] = {"pass": pending_invites == 0, "rows": pending_invites}
 
     return {"format": 1, "status": "PASS" if all(x["pass"] for x in checks.values()) else "BLOCKED",
             "checks": checks, "live_identity_review_required": True,
