@@ -130,6 +130,11 @@ def reserve_model_budget(session: Session, workspace_id: str, run_id: str, amoun
     dollar_amount, credit_amount = (0, amount) if is_credit else (amount, None)
     run_id = _run_id(run_id)
     budgets = list(_budgets_for_run(session, workspace_id, run_id))
+    run = session.get(ModelRunRow, run_id, populate_existing=True)
+    if run is not None:
+        if run.workspace_id != workspace_id or (agent_id is not None and run.agent_id != agent_id):
+            raise ModelBudgetError("RESERVATION_SCOPE_INVALID")
+        agent_id = run.agent_id
     existing = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == workspace_id, ModelBudgetReservationRow.run_id == run_id)
         .execution_options(populate_existing=True))
@@ -142,11 +147,6 @@ def reserve_model_budget(session: Session, workspace_id: str, run_id: str, amoun
     # The Workspace budget fence serializes all scoped counts with
     # admission and settlement. Prepared Runs supply their actual Agent
     # even when the reservation precedes the insertion of the Run row.
-    run = session.get(ModelRunRow, run_id, populate_existing=True)
-    if run is not None:
-        if run.workspace_id != workspace_id or (agent_id is not None and run.agent_id != agent_id):
-            raise ModelBudgetError("RESERVATION_SCOPE_INVALID")
-        agent_id = run.agent_id
     project_id = next((key["project_id"] for model, key, _ in budgets if model == ProjectBudgetRow), None)
     blocker = model_admission_blocker(session, workspace_id, agent_id=agent_id, project_id=project_id)
     if blocker is not None:
