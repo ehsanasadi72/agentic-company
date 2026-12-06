@@ -1032,10 +1032,11 @@ None.
 - `docs/OPERATIONS.md`
 - `scripts/keycloak_fixture.py`
 - `scripts/tests/test_keycloak_fixture.py`
+- `docs/acceptance/IDENTITY.md`
 
 #### Proposed new paths
 
-- `docs/acceptance/IDENTITY.md` (proposed)
+None.
 
 #### Exclusive lock keys
 
