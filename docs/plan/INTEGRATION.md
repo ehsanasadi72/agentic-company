@@ -295,3 +295,7 @@ PRs #82–84 merged to develop. See [the exact checkpoint](M6_M7_INTEGRATION_202
 The branch cleanup verified 53 remote topics against develop `2a7d1c6dde6505179de15d27b8b394f5c94f4dce`. Each exact tip was an ancestor of develop. Codex saved the tips locally under `refs/archive/merged/` and removed those remote topics in one atomic Git operation. The 18 documented aliases, the two open review branches, develop and main were present immediately afterward.
 
 Reviewed changes for Local installation and dispatch, private recovery, native scope, model interruption and Team readiness are documented in the [M9 integration evidence](../acceptance/m9-integration-evidence.md), [private recovery](../acceptance/m8-private-recovery.md), [native scope](../acceptance/m8-native-scope.md), [native interruption](../acceptance/m8-native-recovery.md) and [capacity observations](../acceptance/CAPACITY.md). Main remains at `f44f6a9f1f337d2f4edf584e33bce1e27b938042`. Production release approval is separate.
+
+[PR #102](https://github.com/ehsanasadi72/agentic-company/pull/102) merged at `ca8c7674ce2abbecbdf21dd028cbd34cf2068864`. Its tree matches the successful hosted merge-candidate run. The verified topic tip was archived locally before the merged topic was removed. [Keycloak acceptance](../acceptance/IDENTITY.md).
+
+[PR #103](https://github.com/ehsanasadi72/agentic-company/pull/103) records the exact DEL-01 source and regression gates in [work-output acceptance](../acceptance/m2-work-outputs.md).
