@@ -3,7 +3,7 @@
   "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
   "environment": "Disposable PostgreSQL 17 with current restricted login roles and deterministic provider transport",
   "reported": 8,
-  "past_subtest_entries": 0,
+  "subtests": 0,
   "failed": 0,
   "skipped": 0,
   "cases": [

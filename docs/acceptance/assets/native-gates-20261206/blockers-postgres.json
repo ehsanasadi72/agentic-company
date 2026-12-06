@@ -1,9 +1,7 @@
 {
-  "commit": "d28088bd3e1fd0f5b31ac40ae0a6d4bced1606fb",
-  "source_tree": "1d06ed80365838d32040a326c6daf391bad305f4",
   "environment": "Disposable PostgreSQL 17 with current restricted login roles and deterministic provider transport",
   "reported": 31,
-  "past_subtest_entries": 0,
+  "subtests": 0,
   "failed": 3,
   "skipped": 0,
   "cases": [
@@ -255,5 +253,9 @@
         "apps/api/tests/test_native_work_policy.py"
       ]
     }
-  ]
+  ],
+  "production_commit": "d28088bd3e1fd0f5b31ac40ae0a6d4bced1606fb",
+  "production_tree": "1d06ed80365838d32040a326c6daf391bad305f4",
+  "source_mode": "production checkout with working-tree test fixtures",
+  "test_source_commit": null
 }

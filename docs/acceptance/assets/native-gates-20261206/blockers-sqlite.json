@@ -3,7 +3,7 @@
   "source_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
   "environment": "File-backed SQLite with deterministic provider transport",
   "reported": 4,
-  "past_subtest_entries": 0,
+  "subtests": 0,
   "failed": 4,
   "skipped": 0,
   "cases": [

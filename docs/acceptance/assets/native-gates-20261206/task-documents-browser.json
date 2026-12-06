@@ -10,7 +10,7 @@
       "invalid_preview_rejected": true,
       "exact_deep_link": true,
       "screenshot_sha256": {
-        "1366-light-attachment.png": "b082d8b1337d7680ef079467f16ff8a31903ea9b1c175e3fa4214f809d84dc9e",
+        "1366-light-attachment.png": "957d30b1d75cb945ef7cd72d9dc6d279d1ef13354814f360c62ed5aeb003e859",
         "1366-light-return.png": "93b1b5dc862e198ce66a554cff85ee8f90b5399487abd4a08a73211b544311ae"
       }
     },
@@ -23,8 +23,8 @@
       "invalid_preview_rejected": true,
       "exact_deep_link": true,
       "screenshot_sha256": {
-        "1366-dark-attachment.png": "dd272ade423ad1b29a65db3927841a1d785e2d1f8b9761b079fd296b5471b71f",
-        "1366-dark-return.png": "01eae87fb3f54ea535e2a89ac098d619221140bfe73fad365063c355952d3ff8"
+        "1366-dark-attachment.png": "d1848e1beeab8119577a17f4c54096d6619eb17d3128fe950ad5fbc3fa110d51",
+        "1366-dark-return.png": "9ff669bd3c2038b40952075610a6c88108d1f52935501eb8b256d05f19c6a7ee"
       }
     },
     {
@@ -36,7 +36,7 @@
       "invalid_preview_rejected": true,
       "exact_deep_link": true,
       "screenshot_sha256": {
-        "390-light-attachment.png": "d390aae0e26c26ec3d1121facb1b5da003dce683d538947851c8f46c293adb68",
+        "390-light-attachment.png": "f70bc6f7315fe5b77cdfcce7684113b7f37088995416708a80d733ff738c35c4",
         "390-light-return.png": "8dbb2ed053657246a4b0dd2ea48708444b915cb9212915525dd82eb647b73dfe"
       }
     },
@@ -49,12 +49,12 @@
       "invalid_preview_rejected": true,
       "exact_deep_link": true,
       "screenshot_sha256": {
-        "390-dark-attachment.png": "3c8f00faa4113a8efb24756c0b864f99ca3abc40f0890077fdfdc6f7bc36590c",
-        "390-dark-return.png": "e918eaa2c5b70c58bdfbd958df8fcd6337f7ca70f29e35d15fea9dc23dd30915"
+        "390-dark-attachment.png": "d265ffb6705e47a7312dd51236d66f34888ce9a9512478e01eb331d91393b40e",
+        "390-dark-return.png": "5743c451fe8ac0e4f25108bfdb34f45828749f50465548243ca2bffe014f7ad9"
       }
     }
   ],
-  "frontend_build_commit": "c43fbe321d9cb126eba2954fce0b882a184301fa",
-  "frontend_source_identical_at": "5708a9e73750b59d10943275768174869dc973b0",
-  "fixture": "intercepted-tasks"
+  "frontend_build_commit": "5708a9e73750b59d10943275768174869dc973b0",
+  "fixture": "intercepted-tasks",
+  "harness": "scripts/smoke_task_document_browser.py"
 }

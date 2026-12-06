@@ -37,7 +37,7 @@ The canonical ledgers report **29/171 accepted (17.0%)** and **155/171 with deve
 
 ## Reproduced defects for the production owner
 
-[Draft PR #123](https://github.com/ehsanasadi72/agentic-company/pull/123) retains the four targeted assertions. They all failed on its exact SQLite checkout. On restricted PostgreSQL using the earlier source-equivalent production checkout, the stale Task version and the two resume failures also reproduced; the first-admission race completed in that iteration. The concurrent SQLite start can either return an exact replay or a controlled conflict, but the reproduced unhandled uniqueness error remains open. See [SQLite defects](assets/native-gates-20261206/blockers-sqlite.json) and [PostgreSQL defects](assets/native-gates-20261206/blockers-postgres.json).
+[Draft PR #123](https://github.com/ehsanasadi72/agentic-company/pull/123) retains the four targeted assertions. They all failed on its exact SQLite checkout. On restricted PostgreSQL using production checkout `d28088b` and working-tree test fixtures, the stale Task version and the two resume failures also reproduced; the first-admission race completed in that iteration. The PostgreSQL observation identifies its frozen production source and carries no exact test-source commit claim. The concurrent SQLite start can either return an exact replay or a controlled conflict, but the reproduced unhandled uniqueness error remains open. See [SQLite defects](assets/native-gates-20261206/blockers-sqlite.json) and [PostgreSQL defects](assets/native-gates-20261206/blockers-postgres.json).
 
 | Card | Observed behavior and ownership |
 | --- | --- |

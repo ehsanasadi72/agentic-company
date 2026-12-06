@@ -4,7 +4,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
@@ -23,7 +23,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
@@ -42,7 +42,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
@@ -61,7 +61,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
@@ -80,7 +80,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
@@ -99,7 +99,7 @@
     "source_tree": "270a213e77d8062a002078b26b49fe4fc582c7c4",
     "environment": "File-backed SQLite with deterministic provider transport",
     "reported": 1,
-    "past_subtest_entries": 0,
+    "subtests": 0,
     "failed": 0,
     "skipped": 0,
     "cases": [
