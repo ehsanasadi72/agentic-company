@@ -138,6 +138,10 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 .order_by(ToolInvocationRow.created_at, ToolInvocationRow.id).limit(51)).all()
             context = admitted_context_manifest(session, workspace_id, turn, run, owner)
             context["calls"] = authorized_call_contexts(session, run, model_calls, context)
+            if context["calls"] and run.attachment_manifest_sha256 is None:
+                first_call = context["calls"][0]
+                if first_call["sequence"] == 1 and first_call["availability"] == "current":
+                    context["initial_text_messages_sha256"] = first_call["messages_sha256"]
             context["subsequent_tool_context"] = "recorded_when_available"
             return {
                 'id': run.id, 'state': run.state, 'turn_state': turn.state,

@@ -49,6 +49,27 @@ class ChatDispatchOutcome:
     http_status: int | None = None
 
 
+def frame_chat_text_messages(session, run, messages, per_call_input, *, project_id, skills=None):
+    """Build the same first-call text framing for dispatch and inspection."""
+    messages = list(messages)
+    if run.resume_from_run_id:
+        try:
+            messages.insert(0, resume_context_message(session, run, project_id=project_id))
+        except ResumeBoundaryError:
+            raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+    if skills is None:
+        skills = checked_run_prompt_skills(session, run)
+    prompt_reserve = max(128, (len(NATIVE_DECISION_SYSTEM_PROMPT.encode("utf-8")) + 3) // 4)
+    messages = list(skills.messages(messages, max(1, per_call_input - prompt_reserve)))
+    system_index = next((index for index, item in enumerate(messages)
+                         if item.get("role") != "system"), len(messages))
+    messages.insert(system_index, {"role": "system", "content": NATIVE_DECISION_SYSTEM_PROMPT})
+    request_size = len(json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    if request_size > max(0, per_call_input * 4 - 512):
+        raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
+    return messages
+
+
 def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings,
                                workspace_id: str, run_id: str, *,
                                send: Callable[..., dict] = post_provider_json) -> ChatDispatchOutcome:
@@ -122,26 +143,8 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 reference_owner = conversation.owner_principal_id
             else:
                 messages = [{"role": item.role, "content": item.content} for item in current.items]
-            if run.resume_from_run_id:
-                try:
-                    messages.insert(0, resume_context_message(session, run, project_id=project_id))
-                except ResumeBoundaryError:
-                    raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
             per_call_input = input_bound // call_limit
-            prompt_reserve = max(128, (len(NATIVE_DECISION_SYSTEM_PROMPT.encode("utf-8")) + 3) // 4)
-            messages = checked_run_prompt_skills(session, run).messages(
-                messages, max(1, per_call_input - prompt_reserve))
-            messages = list(messages)
-            system_index = next((index for index, item in enumerate(messages)
-                                 if item.get("role") != "system"), len(messages))
-            messages.insert(system_index, {
-                "role": "system",
-                "content": NATIVE_DECISION_SYSTEM_PROMPT,
-            })
-            request_size = len(json.dumps(
-                messages, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-            if request_size > max(0, per_call_input * 4 - 512):
-                raise ModelRunError("NATIVE_DECISION_CONTEXT_TOO_LARGE")
+            messages = frame_chat_text_messages(session, run, messages, per_call_input, project_id=project_id)
             config = resolve_agent_model(session, workspace_id, run.agent_id, selection_preset=run_selection_preset(run))
             if json.dumps(config.public_snapshot(), sort_keys=True,
                           separators=(",", ":")) != run.config_snapshot_json:
