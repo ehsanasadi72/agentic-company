@@ -40,7 +40,7 @@ QA-04 passed at `b9f4c226173eb9c6a72ec0f700cd777382ec0b95`. The integrated evide
 - GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
 - QA-05: real IdP/browser session lifecycle.
 - QA-07: three model worker exit windows, exact budget and reply readback, and packaged effect recovery were exercised. Resume, tool cancellation and packaged model-worker ownership remain open. See [native interruption evidence](../acceptance/m8-native-recovery.md).
-- QA-08: supported-host capacity and recovery measurements.
+- QA-08: two bounded server runs and two browser throttle settings were measured. Supported-host and native queue capacity remain open. See [local capacity observations](../acceptance/CAPACITY.md).
 - REL-01: actual native model compatibility and user acceptance.
 - REL-02: candidate provenance, dependency and licensing checks.
 

@@ -9238,7 +9238,8 @@
       "write_paths": [
         "scripts/smoke_private_server.py",
         "scripts/smoke_ux1_performance_browser.py",
-        "docs/DEPLOYMENT.md"
+        "docs/DEPLOYMENT.md",
+        "apps/web/src/OrganizationPanel.tsx"
       ],
       "new_paths": [
         "docs/acceptance/CAPACITY.md"
@@ -9250,7 +9251,8 @@
         "file:docs/acceptance/CAPACITY.md",
         "file:scripts/smoke_private_server.py",
         "file:scripts/smoke_ux1_performance_browser.py",
-        "private-server-rehearsal"
+        "private-server-rehearsal",
+        "file:apps/web/src/OrganizationPanel.tsx"
       ],
       "steps": [
         "Declare synthetic workload and host CPU/RAM/storage/container identities.",

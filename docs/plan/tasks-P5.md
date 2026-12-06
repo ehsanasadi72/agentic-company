@@ -2096,6 +2096,7 @@ None.
 - `scripts/smoke_private_server.py`
 - `scripts/smoke_ux1_performance_browser.py`
 - `docs/DEPLOYMENT.md`
+- `apps/web/src/OrganizationPanel.tsx`
 
 #### Proposed new paths
 
@@ -2110,6 +2111,7 @@ None.
 - `file:scripts/smoke_private_server.py`
 - `file:scripts/smoke_ux1_performance_browser.py`
 - `private-server-rehearsal`
+- `file:apps/web/src/OrganizationPanel.tsx`
 
 #### Implementation steps
 

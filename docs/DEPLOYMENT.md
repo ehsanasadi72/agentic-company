@@ -55,3 +55,5 @@ Before running a candidate with M8 changes, read the [operations contracts](OPER
 ## Candidate operator handoff
 
 Follow the [candidate user journeys](USER_JOURNEYS.md) and [upgrade and recovery packet](UPGRADE_RELEASE_PACKET.md) for the next isolated validation pass. No production readiness claim is implied by the merged source.
+
+The [local capacity observations](acceptance/CAPACITY.md) record the tested load, hardware and measured recovery times. Supported-host capacity remains an open gate.

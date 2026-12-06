@@ -1,13 +1,13 @@
 """Local, synthetic UX1-33 timing evidence. No SaaS telemetry or Provider calls."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -58,6 +58,22 @@ def run(args):
                 case = scenario(args.workspace_id, name)
                 unexpected = install(page, args.workspace_id, records=case.records, http_errors=case.http_errors,
                                      workspace_name='Synthetic performance fixture')
+                readiness = []
+                agent_id = next(agent['id'] for agent in case.records['organization/agents'] if agent['enabled'])
+
+                def readiness_response(route):
+                    query = parse_qs(urlparse(route.request.url).query)
+                    if route.request.method != 'GET' or query != {'action': ['assistant_reply'], 'agent_id': [agent_id]}:
+                        route.fallback()
+                        return
+                    readiness.append(agent_id)
+                    observed = datetime.now(timezone.utc)
+                    route.fulfill(json={'schema_version': 1, 'action': 'assistant_reply',
+                        'scope': {'workspace_id': args.workspace_id, 'agent_id': agent_id}, 'supported': True,
+                        'authorization': 'allowed', 'readiness': 'blocked', 'observed_at': observed.isoformat(),
+                        'stale_after': (observed + timedelta(minutes=2)).isoformat(), 'checks': [], 'preflight_kind': None})
+
+                page.route(f'**/api/workspaces/{args.workspace_id}/action-readiness?*', readiness_response)
                 errors, writes = [], []
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.on('request', lambda req: writes.append(req.url) if req.method not in ('GET', 'HEAD', 'OPTIONS') else None)
@@ -67,6 +83,8 @@ def run(args):
                 cdp.send('Network.setCacheDisabled', {'cacheDisabled': True})
                 cdp.send('Emulation.setCPUThrottlingRate', {'rate': args.cpu_rate})
                 page.goto(f'{args.base_url.rstrip("/")}/workspaces/{args.workspace_id}/team', wait_until='networkidle')
+                assert not readiness and not unexpected, (readiness, unexpected)
+                page.get_by_text('Explore configured team structure', exact=True).click()
                 if name == 'graph-80':
                     page.get_by_role('button', name='Map', exact=True).first.click()
                     page.wait_for_function('document.querySelectorAll(".ux-team-explorer .react-flow__node").length===80')
@@ -82,6 +100,13 @@ def run(args):
                     assert page.locator('.ux-team-explorer-list li').count() == 1
                 page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
                 timing = page.evaluate('window.__uxTiming')
+                detail = page.get_by_text('Check current response readiness', exact=True).first
+                assert not readiness
+                detail.click()
+                page.get_by_text('Action blocked', exact=True).wait_for()
+                assert readiness == [agent_id]
+                detail.click()
+                page.get_by_text('Action blocked', exact=True).wait_for(state='detached')
                 lcp = timing['lcp'][-1]['start'] if timing['lcp'] else None
                 interactions = [item['duration'] for item in timing['events'] if item['interaction']]
                 # A small local sample: worst observed Event Timing interaction, not field p75.
@@ -89,7 +114,8 @@ def run(args):
                 row = {'fixture': name, 'fingerprint': case.fingerprint(), 'lcp_ms': lcp,
                        'worst_observed_interaction_ms': interaction, 'event_timing': timing['events'],
                        'long_tasks_over_50ms': [item for item in timing['longtasks'] if item['duration'] > 50],
-                       'supported_entry_types': timing['supported'], 'writes': len(writes), 'pageerrors': errors}
+                       'supported_entry_types': timing['supported'], 'writes': len(writes), 'pageerrors': errors,
+                       'collapsed_readiness_requests': 0, 'expanded_readiness_requests': len(readiness)}
                 row['timing_status'] = 'MEASURED' if lcp is not None and interaction is not None else 'INCOMPLETE'
                 row['within_local_target'] = lcp is not None and interaction is not None and lcp <= 2500 and interaction <= 200
                 cases.append(row)

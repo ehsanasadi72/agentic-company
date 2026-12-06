@@ -19776,13 +19776,163 @@
       "notes": "Redacted bounded audit export, integrity envelope, private atomic operator-pull sink; authoritative audit is never deleted. Outage, durable cursor and automated delivery expansion remain open. Development checkpoint only. No acceptance claimed."
     },
     "QA-08": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "in_progress",
+      "branch": "test/qa08-capacity-rehearsal",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/101",
+      "commit": "7904942c617abfce2a055f48d89d61832ab0da9c",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "status": "PASS",
+          "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "source_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "tested_commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "tested_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/d8e25a2ab4079a04990b817d4f195c7cb76cd466"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-bounded-capacity",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "selected_checks": [
+            "bounded_http_concurrency",
+            "expired_planner_claim",
+            "database_restore"
+          ],
+          "checks": [
+            {
+              "id": "bounded_http_concurrency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "expired_planner_claim",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "database_restore",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            }
+          ],
+          "artifact": "docs/acceptance/CAPACITY.md",
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "id": "codex-local-capacity-docker-20261206",
+          "gate": "docker",
+          "evidence_class": "real_service",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-isolated-capacity-rehearsal",
+            "configuration_sha256": "2b4f49b5db1edd722417d7bed20de030b6f2101c64f8114e96659a5b0b015e31",
+            "role_context": "secured_roles",
+            "schema_revision": "0137_signed_skill_packages",
+            "image_digests": [
+              "sha256:58e647842fe64e7bffe34316ae41b8e9b825b980f458f45f2a1fe36f9eee7763",
+              "sha256:ca2edc67e3453195b28493a0375853ed8a7011d57039351b2eb4906166f49338",
+              "sha256:fa7e2700e906190f900a3c9d47e87f9032cfa38b60d9ac25129a357f85c2da8c"
+            ]
+          }
+        },
+        {
+          "schema_version": 1,
+          "status": "PASS",
+          "commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "source_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "tested_commit": "d8e25a2ab4079a04990b817d4f195c7cb76cd466",
+          "tested_tree": "97c60b27f8b0fc0c6ba45e9d22e1ad54cc9f7dea",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/d8e25a2ab4079a04990b817d4f195c7cb76cd466"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-bounded-capacity",
+            "roles": [
+              "synthetic_operator",
+              "restricted_database_roles"
+            ]
+          },
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "selected_checks": [
+            "bounded_http_concurrency",
+            "expired_planner_claim",
+            "database_restore"
+          ],
+          "checks": [
+            {
+              "id": "bounded_http_concurrency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "expired_planner_claim",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            },
+            {
+              "id": "database_restore",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_private_server.py",
+                "compose.server.yml"
+              ]
+            }
+          ],
+          "artifact": "docs/acceptance/CAPACITY.md",
+          "command": "python3.12 scripts/smoke_private_server.py --confirm DISPOSABLE_LOCAL --isolated-roles --capacity --report <private-report>",
+          "id": "codex-local-capacity-postgres-20261206",
+          "gate": "postgres",
+          "evidence_class": "real_service",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-isolated-capacity-rehearsal",
+            "configuration_sha256": "2b4f49b5db1edd722417d7bed20de030b6f2101c64f8114e96659a5b0b015e31",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex recorded two server capacity runs and two browser throttle settings. The Team change eliminates reads for collapsed readiness panels. Supported-host load and resource envelopes, native queue behavior and agreed recovery thresholds remain open. See docs/acceptance/CAPACITY.md."
     },
     "GATE-06": {
       "status": "not_started",
