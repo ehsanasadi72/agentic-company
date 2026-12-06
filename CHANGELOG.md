@@ -3,7 +3,7 @@
 ## 2026-12-06 — Native lifecycle repairs and Knowledge acceptance
 
 - Verify exact first admission, no-call pause/resume, invalid-checkpoint withholding, stale Task attachment, independent reviewed return and covered contract binding on SQLite and restricted PostgreSQL.
-- Accept bounded Knowledge imports after queue capacity, failed replacement, worker interruption, current authority and stale context checks. Report missing Mission contract input eligibility in [issue #127](https://github.com/ehsanasadi72/agentic-company/issues/127). [Lifecycle evidence](docs/acceptance/native-lifecycle-20261206.md).
+- Accept RUN-02 and RUN-03 after bounded delegated leaf and continuation checks, scoped tool receipts and every-call accounting. Accept KNW-02 after queue capacity, rollback, worker interruption and source revocation checks. Report missing Mission contract input eligibility in [issue #127](https://github.com/ehsanasadi72/agentic-company/issues/127). [Lifecycle evidence](docs/acceptance/native-lifecycle-20261206.md).
 
 ## 2026-12-06 — Native execution and dependency-ready validation
 

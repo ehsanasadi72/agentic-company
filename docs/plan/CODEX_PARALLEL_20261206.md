@@ -71,3 +71,5 @@ Read the [scoped execution record](../acceptance/native-gates-20261206.md) for a
 ## Lifecycle validation follow-up
 
 PR #123 preserves its original regression history and adds verification on the combined PR #125/#126 production code. KNW-02 now has accepted lifecycle evidence. Existing source ownership and acceptance boundaries still apply. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).
+
+PR #128 adds an explicitly confirmed leaf profile with exact Task and attempt authority. RUN-02 and RUN-03 are accepted after dual-database verification. RUN-04 through RUN-06 retain their remaining Task and predecessor gates. [Exact acceptance](../acceptance/native-lifecycle-20261206.md).

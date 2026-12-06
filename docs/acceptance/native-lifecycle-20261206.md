@@ -1,6 +1,6 @@
 # Native lifecycle repair validation
 
-Validation followed [PR #112](https://github.com/ehsanasadi72/agentic-company/pull/112), [PR #125](https://github.com/ehsanasadi72/agentic-company/pull/125) and [PR #126](https://github.com/ehsanasadi72/agentic-company/pull/126). The integration base for the final test-source work is [33213da](https://github.com/ehsanasadi72/agentic-company/commit/33213dae5ce253d6067730d6b6fe2159bf1d1196). The historic evidence from [PRs #110 and #111](parallel-20261206.md) and [PR #122](native-gates-20261206.md) is preserved. [PR #123](https://github.com/ehsanasadi72/agentic-company/pull/123) retains the original regression commits and adds the passing verification on the corrected source.
+Validation followed [PR #112](https://github.com/ehsanasadi72/agentic-company/pull/112), [PR #125](https://github.com/ehsanasadi72/agentic-company/pull/125) [PR #126](https://github.com/ehsanasadi72/agentic-company/pull/126) and [PR #128](https://github.com/ehsanasadi72/agentic-company/pull/128). The final verification incorporates [6da9c3e](https://github.com/ehsanasadi72/agentic-company/commit/6da9c3e1fcc9a6804e3a03b36e1c58b1f261712d). The historic evidence from [PRs #110 and #111](parallel-20261206.md) and [PR #122](native-gates-20261206.md) is preserved. [PR #123](https://github.com/ehsanasadi72/agentic-company/pull/123) retains the original regression commits and adds the passing verification on the corrected source.
 
 ## Exact checkpoints
 
@@ -18,6 +18,9 @@ Validation followed [PR #112](https://github.com/ehsanasadi72/agentic-company/pu
 | `dcc9215`, unchanged PR #117 lineage fixtures | 17 passed, one failed, one deselected | 17 passed, one failed, one deselected |
 | `dcc9215`, lineage fixture updated to assert durable checkpoint withholding | One passed | One passed |
 | `dcc9215`, parser limit assertion outside the guarded call | One passed | Covered by the earlier parser lifecycle suite |
+| `7d42487`, lifecycle regressions with PR #128 and migration 0140 | 46 passed | 46 passed |
+| `f28c372`, Task-native, capability, provider and policy cases | 54 passed, one PostgreSQL-only case skipped | 34 passed |
+| `f28c372`, parser, grant, exact policy change and ordinary admission cases | 34 passed | Restricted role coverage is in the preceding suite |
 | `db4ee36`, missing contract input acceptance assertion | One failed as reported in #127 | One failed as reported in #127 |
 
 The [case inventory](assets/lifecycle-20261206/test-inventory.json) contains the full SHAs and trees, exact case names, counts and JUnit SHA-256 digests. Counts from different checkpoints describe separate test runs. The test-source commits differ from the production merge commits because they include the regression fixtures. `331e5c7` uses the named external fixture blobs from the two reviewed PR branches as recorded in the inventory.
@@ -42,7 +45,11 @@ The restricted PostgreSQL migration rehearsal used a signed workflow that produc
 
 The repository UTC test records a single branch movement, exact replay and history timestamps, exact Agent and Skill entry pins, and the dependency lock. E-VER-05 remains gated by E-VER-03 and its wider acceptance record.
 
-RUN-02 still requires native delegated admission under an exact reviewed authority ceiling. RUN-03 depends on RUN-02. RUN-04 and RUN-05 require native Task-version binding and acceptance of their predecessors before RUN-06 can close. The typed Task document delivery cards require native Task admission and their corresponding reviewed consumption and UI gates. A-03 remains open for #127. Existing FND-05 acceptance remains scoped to the owner-reviewed Work layout.
+RUN-02 and RUN-03 passed their gates on `f28c372`. The current scope covers ordinary reviewed chat and the newly supported independent and accepted single-hop delegated leaf profiles. The leaf rejected additional tool rights, and exact admission replay produced one Run and one reservation. A stale Task version blocked before transport and released its unused reservation. The successful native output attached to its exact attempt and retained the quote digest. The two-tool workflow recorded distinct ordered receipts, three sends and terminal settlement. The legacy multi-step fixtures separately asserted exact totals across every call. Read revocation, repeated tool requests, unexpected schemas and uncertain second sends kept their documented boundaries.
+
+RUN-04 still lacks Task-version-bound input resolution. RUN-05 and RUN-06 retain their predecessor gates. Typed child output consumption, wider Project/delegation scenarios, and the complete reviewed delivery and UI gates remain open. A-03 remains open for #127. Existing FND-05 acceptance is scoped to the owner-reviewed Work layout.
+
+After the Work detail introduced native Run status, the first document browser fixture run found two new status requests absent from its route inventory. The updated exact fixture covers those reads and passed attachment and reviewed return in four viewport/theme combinations against the built React app. [Browser report](assets/lifecycle-20261206/task-native-document-browser.json).
 
 ## Accepted Knowledge import lifecycle
 

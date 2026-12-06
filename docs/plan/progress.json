@@ -19187,10 +19187,10 @@
       "notes": "RUN-01 implemented and independently source-reviewed with no blocker. After source commit, root ran the combined 35-case native/legacy inspection, events, unknown-closure, Skill and Project fixture suite: 35 passed, 0 failed/skipped. The same run supplies unit and scope evidence; it is not 70 distinct tests. Input refs, private Project scope, role/send-fence controls and currency-aware cost refs are additive. Missing history/output adapters remain absent; no global list, task completion, new runtime or live-provider acceptance claimed. Submitted blobs matched the remote tree. Strict docs and scoped public-text/whitespace checks passed. PR #91: Shared Run link explicitly flushes native configuration provenance in the admission transaction before clean-session check. No new acceptance evidence."
     },
     "RUN-02": {
-      "status": "in_progress",
-      "branch": "fix/sqlite-model-run-view-migration",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/50",
-      "commit": "ec0ca681dcfc002c1c5b9f9fc3b975b0a410b947",
+      "status": "done",
+      "branch": "test/native-run-blocker-reproductions-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/123",
+      "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
       "local_reason": null,
       "evidence": [
         {
@@ -19390,9 +19390,484 @@
             "role_context": "restricted_database_roles",
             "schema_revision": "0139_task_document_returns"
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "run02-finite-policy-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run02-finite-policy",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+            "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+            "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+            "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+            "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            }
+          ],
+          "executed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Approved bounded chat continues and exact first admission and replay preserve its reviewed revision and reservation."
+        },
+        {
+          "schema_version": 1,
+          "id": "run02-review-boundary-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run02-review-boundary",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+            "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+            "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+            "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+            "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            }
+          ],
+          "executed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Denied expanded delegated leaf rights, wrong quote and changed authority; verified exact one-pass admission and concurrent replay."
+        },
+        {
+          "schema_version": 1,
+          "id": "run02-policy-change-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run02-policy-change",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_chat_execution_path.py::test_policy_change_before_claim_blocks_without_sending"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_chat_execution_path.py::test_policy_change_before_claim_blocks_without_sending",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_execution_path.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "A policy change before claim withheld the Run before transport."
+        },
+        {
+          "schema_version": 1,
+          "id": "run02-restricted-admission-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run02-restricted-admission",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker",
+              "agentic_company_interactions"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+            "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+            "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+            "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+            "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+            "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+            "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+            "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[priced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_admission_fences.py::test_direct_preparation_serializes_request_key[unpriced]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_admission_fences.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            }
+          ],
+          "executed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Restricted API and model roles verify quote, conflicting revisions, current delegated authority and stable reservation under contention.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-run02-restricted-admission",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
         }
       ],
-      "notes": "Production correction: migration 0104 now preserves and restores the SQLite mission_plan_model_outcomes view around the model_runs batch rebuild; PostgreSQL keeps the direct ALTER path. Company Constitution now reports the explicit parent allow-set contract. Empty/populated migration, downgrade and API-unit evidence remain Codex-owned and pending.\nScoped SQLite and restricted PostgreSQL fixtures passed finite continuation, revoked Project and changed price. Concurrent first admission remains unaccepted under issue #121. See docs/acceptance/native-gates-20261206.md.\nPRs #125 and #126 verify concurrent first admission, one linked Run and reservation, direct preparation and exact price/capacity replay. Delegated native authority remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Production correction: migration 0104 now preserves and restores the SQLite mission_plan_model_outcomes view around the model_runs batch rebuild; PostgreSQL keeps the direct ALTER path. Company Constitution now reports the explicit parent allow-set contract. Empty/populated migration, downgrade and API-unit evidence remain Codex-owned and pending.\nScoped SQLite and restricted PostgreSQL fixtures passed finite continuation, revoked Project and changed price. Concurrent first admission remains unaccepted under issue #121. See docs/acceptance/native-gates-20261206.md.\nPRs #125 and #126 verify concurrent first admission, one linked Run and reservation, direct preparation and exact price/capacity replay. Delegated native authority remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n2026-12-06 acceptance verifies reviewed bounded continuation, changed price/capacity/project denial, existing explicit admission, and the scoped delegated leaf rejecting broader tool rights under PR #128. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "TOOL-01": {
       "status": "done",
@@ -20739,7 +21214,7 @@
           }
         }
       ],
-      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified stale Task version conflicts and exact current attachment under both databases. Native Task admission and delivery gates remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified stale Task version conflicts and exact current attachment under both databases. Native Task admission and delivery gates remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 proves exact persisted admission provenance in an attached native Task response on both engines. The wider Task-native delivery and independent workflow acceptance remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "DEL-03": {
       "status": "in_progress",
@@ -20979,10 +21454,10 @@
       "notes": "Partial: two declarative native role presets and template guidance/setup preview; matching prior application can be reused. No automatic model mapping or grants. Full setup flow and acceptance remain open."
     },
     "RUN-03": {
-      "status": "in_progress",
-      "branch": "fix/m2-exact-tool-context-continuation",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/107",
-      "commit": "358953ef090a7a1d1ae7798be5e100ec470ee900",
+      "status": "done",
+      "branch": "test/native-run-blocker-reproductions-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/123",
+      "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
       "local_reason": null,
       "evidence": [
         {
@@ -22090,9 +22565,655 @@
             "role_context": "restricted_database_roles",
             "schema_revision": "0139_task_document_returns"
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "run03-two-reads-and-accounting-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run03-two-reads-and-accounting",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+            "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+            "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[full]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[repeat]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unsent]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unknown]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[invalid_receipt-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_confirmed_tool_turn_reads_once_and_settles_both_provider_steps",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[unused_grant-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[True]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[full]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[repeat]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unsent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[invalid_receipt-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_confirmed_tool_turn_reads_once_and_settles_both_provider_steps",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[unused_grant-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            }
+          ],
+          "executed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Both native read receipts feed one answer and all calls reconcile, with legacy one-tool and no-tool compatibility."
+        },
+        {
+          "schema_version": 1,
+          "id": "run03-input-and-output-bounds-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run03-input-and-output-bounds",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_is_only_a_bounded_untrusted_proposal",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change0-MODEL_MISMATCH]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change1-CHOICES_INVALID]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change2-USAGE_MISSING]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change3-USAGE_INVALID]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>0]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>1]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>2]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>3]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>4]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"secret\",\"query\":\"different\"}]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"secret\",\"extra\":true}]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"\\\\u0000\"}]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"   \"}]",
+            "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"valid\", \"limit\":99}]",
+            "apps/api/tests/test_model_tool_step.py::test_provider_proposal_executes_one_real_scoped_read_with_replay_guard",
+            "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_is_only_a_bounded_untrusted_proposal",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change0-MODEL_MISMATCH]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change1-CHOICES_INVALID]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change2-USAGE_MISSING]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_identity_and_usage_errors[change3-USAGE_INVALID]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unapproved_or_ambiguous_calls[<lambda>4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"secret\",\"query\":\"different\"}]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"secret\",\"extra\":true}]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"\\\\u0000\"}]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"   \"}]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_provider_results.py::test_read_tool_proposal_rejects_unsafe_arguments[{\"query\":\"valid\", \"limit\":99}]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_provider_results.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_model_tool_step.py::test_provider_proposal_executes_one_real_scoped_read_with_replay_guard",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_model_tool_step.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_context_preview.py::test_preview_rejects_oversized_selection",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_context_preview.py"
+              ]
+            }
+          ],
+          "executed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Unapproved or ambiguous schema, oversized context and input errors are rejected."
+        },
+        {
+          "schema_version": 1,
+          "id": "run03-no-extra-effect-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run03-no-extra-effect",
+            "roles": [
+              "signed_fixture_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+            "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+            "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[full]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[repeat]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unsent]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unknown]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[invalid_receipt-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_confirmed_tool_turn_reads_once_and_settles_both_provider_steps",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[unused_grant-False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[False]",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[True]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[full]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[repeat]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unsent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_multiple_tool_steps_and_continuation_outcomes[unknown]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[invalid_receipt-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_confirmed_tool_turn_reads_once_and_settles_both_provider_steps",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[unused_grant-False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_second_send_timeout_keeps_full_reservation_without_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_source_revoked_between_read_and_continuation_stops_second_send",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_revoked_grant_stops_tool_execution[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            }
+          ],
+          "executed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Reject repeating or changed grants and data, preserve unknown reservations without retry, and enforce scope across tool calls."
+        },
+        {
+          "schema_version": 1,
+          "id": "run03-restricted-receipts-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "source_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "tested_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+          "tested_tree": "b96606e695ee0973e7d8019c05c8d915822d6e3d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f28c372892a4c3518aeda9308b328c79257c0074"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "run03-restricted-receipts",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker",
+              "agentic_company_interactions"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+            "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+            "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+            "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+            "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_worker_binds_both_results_to_the_exact_continuation_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/lifecycle-20261206/test-inventory.json",
+          "reason": "Exact ordered receipts, bounded continuation and restricted concurrent accounting, including asymmetric tool grant use.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-run03-restricted-receipts",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
         }
       ],
-      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence.\nParallel validation 2026-12-06: Exact multi-tool and legacy cases passed. Restricted PostgreSQL kept one receipt with competing consumers. SQLite produced two completed receipts against one charged allowance. The production owner must correct the shared admission/receipt boundary. RUN-02 is also unaccepted.\nPR #111 follow-up: SQLite and PostgreSQL preserved one completed receipt and one charged allowance in concurrent independent Runs. The original failing observations remain in history. RUN-02 remains unaccepted.\nOn PR #119 code, six independent SQLite contention repetitions and one restricted PostgreSQL run reconciled the exact reservations and one allowance. RUN-02 is still unaccepted. See docs/acceptance/native-gates-20261206.md.\nRevalidated tool/accounting compatibility on the combined source, including the shared-grant settlement race. RUN-02 remains the prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence.\nParallel validation 2026-12-06: Exact multi-tool and legacy cases passed. Restricted PostgreSQL kept one receipt with competing consumers. SQLite produced two completed receipts against one charged allowance. The production owner must correct the shared admission/receipt boundary. RUN-02 is also unaccepted.\nPR #111 follow-up: SQLite and PostgreSQL preserved one completed receipt and one charged allowance in concurrent independent Runs. The original failing observations remain in history. RUN-02 remains unaccepted.\nOn PR #119 code, six independent SQLite contention repetitions and one restricted PostgreSQL run reconciled the exact reservations and one allowance. RUN-02 is still unaccepted. See docs/acceptance/native-gates-20261206.md.\nRevalidated tool/accounting compatibility on the combined source, including the shared-grant settlement race. RUN-02 remains the prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n2026-12-06 acceptance verifies two distinct native reads contributing ordered receipts, exact every-call accounting, compatibility and read safety across both engines. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "RUN-04": {
       "status": "in_progress",
@@ -22189,7 +23310,7 @@
           "reason": "Saved typed missing-input reason and exact withheld-result behavior."
         }
       ],
-      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "RUN-05": {
       "status": "in_progress",
@@ -22514,7 +23635,7 @@
           }
         }
       ],
-      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 verifies Task-specific before-claim rejection and exact reservation clearing on stale versions. Its original lifecycle recovery tests pass; RUN-04 remains a prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "RUN-06": {
       "status": "in_progress",
