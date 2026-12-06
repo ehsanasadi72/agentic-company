@@ -247,6 +247,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("GET", "/api/workspaces/{}/routines/{}/occurrences/{}/output"): "read",
     ("POST", "/api/workspaces/{}/routines/{}/occurrences/{}/output/prepare"): "edit",
     ("POST", "/api/workspaces/{}/routines/{}/occurrences/{}/output/decision"): "review",
+    ("POST", "/api/workspaces/{}/routines/{}/occurrences/{}/output/withdraw"): "edit",
     ("GET", "/api/workspaces/{}/attention-preferences"): "read",
     ("PUT", "/api/workspaces/{}/attention-preferences"): "read",
     ("GET", "/api/workspaces/{}/routine-attention"): "read",

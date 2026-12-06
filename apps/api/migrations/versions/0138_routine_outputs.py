@@ -42,10 +42,10 @@ def upgrade():
                                 ["routine_output_candidates.workspace_id", "routine_output_candidates.occurrence_id"]),
         sa.ForeignKeyConstraint(["workspace_id", "artifact_id"], ["managed_artifacts.workspace_id", "managed_artifacts.id"]),
         sa.UniqueConstraint("workspace_id", "artifact_id", name="uq_routine_publication_artifact"),
-        sa.CheckConstraint("decision IN ('accepted','rejected')", name="ck_routine_output_decision"),
-        sa.CheckConstraint("authority IN ('human_reviewer','local_confirmation')", name="ck_routine_output_authority"),
+        sa.CheckConstraint("decision IN ('accepted','rejected','withdrawn')", name="ck_routine_output_decision"),
+        sa.CheckConstraint("(decision = 'withdrawn' AND authority = 'owner_withdrawal') OR (decision IN ('accepted','rejected') AND authority IN ('human_reviewer','local_confirmation'))", name="ck_routine_output_authority"),
         sa.CheckConstraint("(decision = 'accepted' AND artifact_id IS NOT NULL) OR "
-                           "(decision = 'rejected' AND artifact_id IS NULL)", name="ck_routine_output_publication"))
+                           "(decision IN ('rejected','withdrawn') AND artifact_id IS NULL)", name="ck_routine_output_publication"))
 
 
 def downgrade():

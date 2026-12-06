@@ -21,14 +21,15 @@ from agentic_company.config_repository import digest, write_actor
 from agentic_company.conversations import valid_text
 from agentic_company.db import (
     ConversationRow, ConversationTurnRow, ManagedArtifactRow, ModelBudgetReservationRow,
-    ModelPriceRevisionRow, ModelRunRow, ProjectRunRow, WorkspaceRow,
+    ModelPriceRevisionRow, ModelRunRow, WorkspaceRow,
 )
 from agentic_company.managed_artifacts import verified_content, visible_artifact
 from agentic_company.model_budgets import reservation_matches
 from agentic_company.model_prices import estimate_revision_cost
 from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows
 from agentic_company.model_runs import ModelRunError
-from agentic_company.project_scope import visible_project_scope
+from agentic_company.project_scope import ProjectScopeError, visible_project_scope
+from agentic_company.project_scope_models import ProjectRunRow
 from agentic_company.routine_admission import _occurrence, _run_matches, require_routine_run_current
 from agentic_company.routine_admission_models import (
     RoutineOutputCandidateRow, RoutineOutputDecisionRow, RoutineRunAdmissionRow,
@@ -45,6 +46,12 @@ class PrepareOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_candidate_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     confirm_review_share: Literal[True]
+
+
+class WithdrawOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_candidate_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    confirm_withdrawal: Literal[True]
 
 
 class DecideOutput(BaseModel):
@@ -129,7 +136,7 @@ def _source(session, security, wid, rid, oid, *, lock=False):
                     "response_sha256": _sha(data), "call_sha256": calls[0].context_manifest_sha256,
                     "size_bytes": len(data)}
         return identity, digest(identity), data
-    except (HTTPException, ModelRunError, ValueError, TypeError, KeyError, AttributeError, UnicodeError):
+    except (HTTPException, ModelRunError, ProjectScopeError, ValueError, TypeError, KeyError, AttributeError, UnicodeError):
         raise HTTPException(409, "Exact settled routine output is unavailable or changed") from None
 
 
@@ -158,15 +165,20 @@ def _view(session, request, wid, rid, oid):
     decision = session.get(RoutineOutputDecisionRow, (wid, oid), populate_existing=True)
     if candidate is not None and (candidate.routine_id != rid or candidate.owner != routine.owner):
         raise HTTPException(409, "Routine output identity unavailable")
+    owner = actor == routine.owner and role in ROLES["edit"]
+    reviewer = role in ROLES["review"] and (not security.enabled or actor != routine.owner)
     if decision is not None:
         if (candidate is None or decision.candidate_sha256 != candidate.candidate_sha256
                 or decision.decision_sha256 != _decision_hash(
                     wid, oid, decision.reviewer, decision.authority, decision.candidate_sha256,
                     decision.decision, decision.note, decision.artifact_id)):
             raise HTTPException(409, "Routine output decision integrity unavailable")
-        result = {"state": decision.decision, "candidate_sha256": candidate.candidate_sha256,
-                  "review_authority": decision.authority, "can_prepare": False, "can_review": False,
-                  "publication_available": False}
+        result = {"state": decision.decision, "can_prepare": False, "can_review": False,
+                  "can_withdraw": False, "publication_available": False}
+        if owner or reviewer:
+            result.update(candidate_sha256=candidate.candidate_sha256, review_authority=decision.authority)
+        elif decision.decision != "accepted":
+            result["state"] = "unavailable"
         if decision.decision == "accepted":
             try:
                 artifact = visible_artifact(session, wid, decision.artifact_id, actor)
@@ -182,8 +194,6 @@ def _view(session, request, wid, rid, oid):
 
     # No private response/digest for ordinary members before explicit owner
     # consent. Review access is restricted to current reviewers, not all readers.
-    owner = actor == routine.owner and role in ROLES["edit"]
-    reviewer = role in ROLES["review"] and (not security.enabled or actor != routine.owner)
     if not active or not (owner or (candidate is not None and reviewer)):
         return {"state": "unavailable", "can_prepare": False, "can_review": False,
                 "publication_available": False}
@@ -192,8 +202,11 @@ def _view(session, request, wid, rid, oid):
         if candidate is not None and not _candidate_matches(candidate, identity, sha):
             raise HTTPException(409, "Routine output changed")
     except HTTPException:
-        return {"state": "unavailable", "can_prepare": False, "can_review": False,
-                "publication_available": False}
+        result = {"state": "unavailable", "can_prepare": False, "can_review": False,
+                  "publication_available": False, "can_withdraw": bool(owner and candidate is not None)}
+        if result["can_withdraw"]:
+            result["candidate_sha256"] = candidate.candidate_sha256
+        return result
     return {"state": "pending_review" if candidate else "eligible",
             "candidate_sha256": sha, "response_sha256": identity["response_sha256"],
             "call_sha256": identity["call_sha256"], "size_bytes": len(data),
@@ -201,6 +214,7 @@ def _view(session, request, wid, rid, oid):
                 session, routine, occurrence.routine_version)[2].output_contract,
             "can_prepare": bool(owner and candidate is None),
             "can_review": bool(reviewer and candidate is not None),
+            "can_withdraw": bool(owner and candidate is not None),
             "publication_available": False}
 
 
@@ -282,5 +296,32 @@ def register_routine_output_routes(app, factory):
             session.add(RoutineOutputDecisionRow(workspace_id=wid, occurrence_id=oid, candidate_sha256=sha,
                 reviewer=actor, authority=authority, decision=payload.decision, note=note,
                 decision_sha256=decision_sha, artifact_id=artifact_id))
+            session.flush()
+            return _view(session, request, wid, rid, oid)
+
+    @app.post(BASE + "/withdraw", status_code=201)
+    def withdraw_output(wid: str, rid: str, oid: str, payload: WithdrawOutput, request: Request, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with factory.begin() as session:
+            actor = write_actor(session, request, wid, "edit")
+            routine = _routine(session, wid, rid)
+            _occurrence(session, wid, rid, oid)
+            if routine.owner != actor:
+                raise HTTPException(403, "Current routine owner required")
+            candidate = session.get(RoutineOutputCandidateRow, (wid, oid), populate_existing=True)
+            if (candidate is None or candidate.routine_id != rid or candidate.owner != actor
+                    or candidate.candidate_sha256 != payload.expected_candidate_sha256):
+                raise HTTPException(409, "Exact owner-consented candidate required")
+            prior = session.get(RoutineOutputDecisionRow, (wid, oid), populate_existing=True)
+            if prior is not None:
+                if prior.decision != "withdrawn" or prior.reviewer != actor:
+                    raise HTTPException(409, "An immutable output decision already exists")
+                return _view(session, request, wid, rid, oid)
+            note = "Owner withdrew review consent"
+            sha = _decision_hash(wid, oid, actor, "owner_withdrawal", candidate.candidate_sha256,
+                                 "withdrawn", note, None)
+            session.add(RoutineOutputDecisionRow(workspace_id=wid, occurrence_id=oid,
+                candidate_sha256=candidate.candidate_sha256, reviewer=actor, authority="owner_withdrawal",
+                decision="withdrawn", note=note, decision_sha256=sha, artifact_id=None))
             session.flush()
             return _view(session, request, wid, rid, oid)

@@ -65,10 +65,10 @@ class RoutineOutputDecisionRow(Base):
                              ["routine_output_candidates.workspace_id", "routine_output_candidates.occurrence_id"]),
         ForeignKeyConstraint(["workspace_id", "artifact_id"], ["managed_artifacts.workspace_id", "managed_artifacts.id"]),
         UniqueConstraint("workspace_id", "artifact_id", name="uq_routine_publication_artifact"),
-        CheckConstraint("decision IN ('accepted','rejected')", name="ck_routine_output_decision"),
-        CheckConstraint("authority IN ('human_reviewer','local_confirmation')", name="ck_routine_output_authority"),
+        CheckConstraint("decision IN ('accepted','rejected','withdrawn')", name="ck_routine_output_decision"),
+        CheckConstraint("(decision = 'withdrawn' AND authority = 'owner_withdrawal') OR (decision IN ('accepted','rejected') AND authority IN ('human_reviewer','local_confirmation'))", name="ck_routine_output_authority"),
         CheckConstraint("(decision = 'accepted' AND artifact_id IS NOT NULL) OR "
-                        "(decision = 'rejected' AND artifact_id IS NULL)", name="ck_routine_output_publication"),
+                        "(decision IN ('rejected','withdrawn') AND artifact_id IS NULL)", name="ck_routine_output_publication"),
     )
     workspace_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     occurrence_id: Mapped[str] = mapped_column(String(36), primary_key=True)
