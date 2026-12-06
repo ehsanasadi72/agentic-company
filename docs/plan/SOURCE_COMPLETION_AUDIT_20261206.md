@@ -62,3 +62,7 @@ Source commits: `834ec1f35ceb071cb836a673279b1e95dc3d3ace`, `443781e4aa56a5eff4c
 ## M2 defect repair follow-up — 2026-12-06
 
 The development owner addressed the two defects reproduced in [PR #110](https://github.com/ehsanasadi72/agentic-company/pull/110): native paused bundle capacity/cost and SQLite concurrent tool allowance. See [the source changes and exact Codex validation assignment](CODEX_M2_RESUME_SQLITE_HANDOFF_20261206.md). The canonical counts are unchanged by this source-only pass. Shared roadmap, README, changelog and ledger reconciliation remain coordinated with the active Codex validation branch. No tests, build, deployment or new acceptance are claimed.
+
+## M2 successor scheduling follow-up — 2026-12-06
+
+The source owner added exact Local-only planned advisory dispatch with bounded selected Tasks, wait-until-reviewed prerequisite scheduling, pre-claim cancellation and security-profile fencing, extending PR #113. See [source changelog and Codex validation](CODEX_M2_SUCCESSOR_DISPATCH_HANDOFF_20261206.md). Full native Task admission, typed/OIDC execution, resource locks and acceptance remain open. No new accepted-card or development-coverage count is claimed. Shared ledgers are reserved by the concurrent validation branches.
