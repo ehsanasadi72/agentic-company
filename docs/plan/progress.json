@@ -18078,10 +18078,10 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex integration pass: A disposable Local restart and PostgreSQL backup/restore passed. The private-server recovery gate remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex review and validation: The refreshed isolated Local build passed restart and readback. The private-host rehearsal remains open. See docs/acceptance/m9-integration-evidence.md.\nCodex isolated rehearsal: a prebuilt fallback on the preceding integration candidate passed restricted-role recovery and bounded capacity. The original Node builder digest was unavailable on the test host. The refreshed pin and dedicated CI receipt require exact-candidate validation.\nCodex exact-source validation passed local and hosted two-stack isolated recovery with restored Workspace and artifact fingerprints. The hosted rerun passed after a registry rate limit. See docs/acceptance/m8-private-recovery.md."
     },
     "QA-04": {
-      "status": "in_progress",
-      "branch": "test/qa04-native-scope",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/98",
-      "commit": "dac0851226f14447744b5acbafdeff85b2a0c73c",
+      "status": "done",
+      "branch": "test/qa04-route-matrix",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/100",
+      "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
       "local_reason": null,
       "evidence": [
         {
@@ -18319,9 +18319,949 @@
             "role_context": "restricted_database_roles",
             "schema_revision": "0137_signed_skill_packages"
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-full-sqlite-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "source_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "tested_commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "tested_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bc41e613c4ac2ba7a25f5e7102a8ada1297fd568"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "synthetic_oidc_members"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+            "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+            "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-full-postgres-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "source_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "tested_commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "tested_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bc41e613c4ac2ba7a25f5e7102a8ada1297fd568"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-scope-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-full-postgres-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "source_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "tested_commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "tested_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bc41e613c4ac2ba7a25f5e7102a8ada1297fd568"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-scope-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-full-replay-postgres-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "source_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "tested_commit": "bc41e613c4ac2ba7a25f5e7102a8ada1297fd568",
+          "tested_tree": "33813ae35fc7f3d94d6d8ca4b8f501afe488ae91",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bc41e613c4ac2ba7a25f5e7102a8ada1297fd568"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-scope-replay-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-final-sqlite-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b6f45e6590653ab515a048c023e9c55cff538d71",
+          "tested_tree": "8fc8814c62ceb37d28ffbf37850924efb5f63535",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b6f45e6590653ab515a048c023e9c55cff538d71",
+            "paths": [
+              {
+                "path": "apps/api/tests/test_native_scope_matrix.py",
+                "source_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e",
+                "tested_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e"
+              },
+              {
+                "path": "apps/api/tests/test_security.py",
+                "source_sha256": "bb5a651115763fa4d764467d209e4017de0e81ea3c0ef0d54bae193d9240af42",
+                "tested_sha256": "bb5a651115763fa4d764467d209e4017de0e81ea3c0ef0d54bae193d9240af42"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "synthetic_oidc_members"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+            "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+            "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_workspace_routes_have_explicit_inventory_and_unknown_paths_are_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_local_operator_does_not_bypass_missing_route_policy",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "reason": "The only change after these checks is the isolated Playwright wait for the fixture response.",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)"
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-final-postgres-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b6f45e6590653ab515a048c023e9c55cff538d71",
+          "tested_tree": "8fc8814c62ceb37d28ffbf37850924efb5f63535",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b6f45e6590653ab515a048c023e9c55cff538d71",
+            "paths": [
+              {
+                "path": "apps/api/tests/test_chat_tool_dispatch.py",
+                "source_sha256": "de0b2da4bd2f077ffc1e8bd8a921e58cfab667313e153e9e2f11f4fb31d8db5a",
+                "tested_sha256": "de0b2da4bd2f077ffc1e8bd8a921e58cfab667313e153e9e2f11f4fb31d8db5a"
+              },
+              {
+                "path": "apps/api/tests/test_native_scope_matrix.py",
+                "source_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e",
+                "tested_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "reason": "The only change after these checks is the isolated Playwright wait for the fixture response.",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-scope-final-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-final-postgres-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b6f45e6590653ab515a048c023e9c55cff538d71",
+          "tested_tree": "8fc8814c62ceb37d28ffbf37850924efb5f63535",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b6f45e6590653ab515a048c023e9c55cff538d71",
+            "paths": [
+              {
+                "path": "apps/api/tests/test_chat_tool_dispatch.py",
+                "source_sha256": "de0b2da4bd2f077ffc1e8bd8a921e58cfab667313e153e9e2f11f4fb31d8db5a",
+                "tested_sha256": "de0b2da4bd2f077ffc1e8bd8a921e58cfab667313e153e9e2f11f4fb31d8db5a"
+              },
+              {
+                "path": "apps/api/tests/test_native_scope_matrix.py",
+                "source_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e",
+                "tested_sha256": "0089f0df59b329d80f434af3f47891b3aab65dbe78dcecd74ca9e891f11d813e"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-workspace-route-policy",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+            "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_chat_tool_dispatch.py::test_stale_tool_output_is_not_resent_via_later_chat_history[revoked_source-True]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_chat_tool_dispatch.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "reason": "The only change after these checks is the isolated Playwright wait for the fixture response.",
+          "command": "python -m pytest -q (exact selected scope cases from the retained report)",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "codex-native-scope-final-postgres",
+            "configuration_sha256": "17f2aeedcd60839c2d491f9dfb59ba1d89c48ef2d73909732ce183c94afdedb9",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-narrow-projects-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b9f4c226173eb9c6a72ec0f700cd777382ec0b95"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "roles": [
+              "synthetic local operator"
+            ]
+          },
+          "selected_checks": [
+            "projects-failed-read-clears-prior-records"
+          ],
+          "checks": [
+            {
+              "id": "projects-failed-read-clears-prior-records",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_ux1_scoped_lists_browser.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/projects",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/projects",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "role": "synthetic local operator",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "command": "python scripts/smoke_ux1_scoped_lists_browser.py --output <synthetic-capture-directory>",
+          "artifacts": [
+            {
+              "id": "projects-failed-panel",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-scope/projects-unavailable.png",
+              "sha256": "74dd91bc702f66b5da358bf2e9e3fedf1e06e87fa96dac5de55bb1c3784d8823",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "projects-failed-read-clears-prior-records"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/projects",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/projects",
+                "fixture_id": "codex-synthetic-narrow-scoped-lists",
+                "role": "synthetic local operator",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              }
+            },
+            {
+              "id": "projects-browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-scope/report.json",
+              "sha256": "fbb946409c3802389496149639a1fa9e68912019ee4257ebd45bd9103bccf1bf",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "projects-failed-read-clears-prior-records"
+              ]
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-narrow-goals-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b9f4c226173eb9c6a72ec0f700cd777382ec0b95"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "roles": [
+              "synthetic local operator"
+            ]
+          },
+          "selected_checks": [
+            "goals-failed-read-clears-prior-records"
+          ],
+          "checks": [
+            {
+              "id": "goals-failed-read-clears-prior-records",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_ux1_scoped_lists_browser.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/goals",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/goals",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "role": "synthetic local operator",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "command": "python scripts/smoke_ux1_scoped_lists_browser.py --output <synthetic-capture-directory>",
+          "artifacts": [
+            {
+              "id": "goals-failed-panel",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-scope/goals-unavailable.png",
+              "sha256": "c5bd561124ce89568dbbd708789692c6b67e62c4b2d1baa0bc9bb379c347b8a1",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "goals-failed-read-clears-prior-records"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/goals",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/goals",
+                "fixture_id": "codex-synthetic-narrow-scoped-lists",
+                "role": "synthetic local operator",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              }
+            },
+            {
+              "id": "goals-browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-scope/report.json",
+              "sha256": "fbb946409c3802389496149639a1fa9e68912019ee4257ebd45bd9103bccf1bf",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "goals-failed-read-clears-prior-records"
+              ]
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-narrow-knowledge-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b9f4c226173eb9c6a72ec0f700cd777382ec0b95"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "roles": [
+              "synthetic local operator"
+            ]
+          },
+          "selected_checks": [
+            "knowledge-failed-read-clears-prior-records"
+          ],
+          "checks": [
+            {
+              "id": "knowledge-failed-read-clears-prior-records",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_ux1_scoped_lists_browser.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "role": "synthetic local operator",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "command": "python scripts/smoke_ux1_scoped_lists_browser.py --output <synthetic-capture-directory>",
+          "artifacts": [
+            {
+              "id": "knowledge-failed-panel",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-scope/knowledge-unavailable.png",
+              "sha256": "613fd9d33c8a5c591b0c52e2434395fb2457ac22f193b90f308c99036850f8db",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "knowledge-failed-read-clears-prior-records"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+                "fixture_id": "codex-synthetic-narrow-scoped-lists",
+                "role": "synthetic local operator",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              }
+            },
+            {
+              "id": "knowledge-browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-scope/report.json",
+              "sha256": "fbb946409c3802389496149639a1fa9e68912019ee4257ebd45bd9103bccf1bf",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "knowledge-failed-read-clears-prior-records"
+              ]
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-scope-narrow-memory-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+          "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/b9f4c226173eb9c6a72ec0f700cd777382ec0b95"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "roles": [
+              "synthetic local operator"
+            ]
+          },
+          "selected_checks": [
+            "memory-failed-read-clears-prior-records",
+            "memory-empty-discards-delayed-detail"
+          ],
+          "checks": [
+            {
+              "id": "memory-failed-read-clears-prior-records",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_ux1_scoped_lists_browser.py"
+              ]
+            },
+            {
+              "id": "memory-empty-discards-delayed-detail",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/smoke_ux1_scoped_lists_browser.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/m8-native-scope.md",
+          "browser": {
+            "route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+            "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+            "fixture_id": "codex-synthetic-narrow-scoped-lists",
+            "role": "synthetic local operator",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "intercepted"
+          },
+          "command": "python scripts/smoke_ux1_scoped_lists_browser.py --output <synthetic-capture-directory>",
+          "artifacts": [
+            {
+              "id": "memory-failed-panel",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-scope/memory-unavailable.png",
+              "sha256": "84475bb243abdd79b1b8faaea491ef34fc44de1a386bf6f944d8e652e454f953",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "memory-failed-read-clears-prior-records"
+              ],
+              "browser": {
+                "route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+                "entry_route": "/workspaces/12345678-1234-4123-8123-123456789abc/knowledge",
+                "fixture_id": "codex-synthetic-narrow-scoped-lists",
+                "role": "synthetic local operator",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "intercepted"
+              }
+            },
+            {
+              "id": "memory-browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-scope/report.json",
+              "sha256": "fbb946409c3802389496149639a1fa9e68912019ee4257ebd45bd9103bccf1bf",
+              "commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "source_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "tested_commit": "b9f4c226173eb9c6a72ec0f700cd777382ec0b95",
+              "tested_tree": "9eeb1c6dcdb29d6024a75fe50cc9957f6068850f",
+              "source_binding_sha256": "8b2edf099b7a04cf616d2a90ea10a588c6e40f9601fcb5138e9c93f5304a6817",
+              "check_ids": [
+                "memory-failed-read-clears-prior-records",
+                "memory-empty-discards-delayed-detail"
+              ]
+            }
+          ]
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex scope matrix covers private Run reads, history, trace, AG-UI reconnect cursors, controls and artifact-derived revocation. Scoped API and browser checks remain distinct.\nBoth matrix cases passed with the restricted API process on fresh PostgreSQL. Four narrow stale-list checks passed on the packaged fixture and captures were retained locally. See docs/acceptance/m8-native-scope.md.\nIndependent review corrections verified at 46dad97. PostgreSQL explicitly checks the restricted API identity, a second same-Workspace Project has an independent valid Run, and retained screenshots use synthetic responses and private permissions. The full route/action inventory and persisted stale-tab recovery after a Workspace switch remain open."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex scope matrix covers private Run reads, history, trace, AG-UI reconnect cursors, controls and artifact-derived revocation. Scoped API and browser checks remain distinct.\nBoth matrix cases passed with the restricted API process on fresh PostgreSQL. Four narrow stale-list checks passed on the packaged fixture and captures were retained locally. See docs/acceptance/m8-native-scope.md.\nIndependent review corrections verified at 46dad97. PostgreSQL explicitly checks the restricted API identity, a second same-Workspace Project has an independent valid Run, and retained screenshots use synthetic responses and private permissions. The full route/action inventory and persisted stale-tab recovery after a Workspace switch remain open.\nPR #100 adds 408 registered Workspace method/path combinations and 1,448 central policy denials per database, a separate PostgreSQL replay check, and current 390px failure/empty/delayed Memory evidence. The separate persisted mobile Workspace switch showed no stale Task title and a wrong-Workspace URL returned 404. See docs/acceptance/m8-native-scope.md.\nFinal evidence at b9f4c22 binds the identical API tests and runtime from b6f45e6 and a fresh exact-source narrow browser rehearsal. The native authorization card excludes live IdP acceptance."
     },
     "QA-05": {
       "status": "not_started",
@@ -18838,7 +19778,7 @@
     "QA-08": {
       "status": "in_progress",
       "branch": "test/qa08-capacity-rehearsal",
-      "pr": null,
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/101",
       "commit": "7904942c617abfce2a055f48d89d61832ab0da9c",
       "local_reason": null,
       "evidence": [

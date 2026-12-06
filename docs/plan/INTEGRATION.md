@@ -289,3 +289,9 @@ See [the exact reconciliation](OFFLINE_RECONCILIATION_20261205.md). At PR #69 he
 ## 2026-12-05 — M6/M7 integration and branch audit
 
 PRs #82–84 merged to develop. See [the exact checkpoint](M6_M7_INTEGRATION_20261205.md) for merge SHAs, canonical coverage and 62 ancestor-proven non-main/non-develop branch tips. No physical deletion is claimed. M6 implementation remains partial; M7 source coverage is 8/12. Codex owns acceptance.
+
+## Codex integration and branch cleanup — 2026-12-06
+
+The branch cleanup verified 53 remote topics against develop `2a7d1c6dde6505179de15d27b8b394f5c94f4dce`. Each exact tip was an ancestor of develop. Codex saved the tips locally under `refs/archive/merged/` and removed those remote topics in one atomic Git operation. The 18 documented aliases, the two open review branches, develop and main were present immediately afterward.
+
+Reviewed changes for Local installation and dispatch, private recovery, native scope, model interruption and Team readiness are documented in the [M9 integration evidence](../acceptance/m9-integration-evidence.md), [private recovery](../acceptance/m8-private-recovery.md), [native scope](../acceptance/m8-native-scope.md), [native interruption](../acceptance/m8-native-recovery.md) and [capacity observations](../acceptance/CAPACITY.md). Main remains at `f44f6a9f1f337d2f4edf584e33bce1e27b938042`. Production release approval is separate.

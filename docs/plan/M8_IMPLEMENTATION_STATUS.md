@@ -31,12 +31,13 @@ The canonical M8 count is 23 cards: **14 in progress, 9 not started, 0 accepted*
 
 QA-02 passed on `2deaf4d36d52b7d0078b8a98737c00302773f88f`. The branch records seven focused harness checks, 27 real PostgreSQL process-role cases with zero skips, a same-tree hosted receipt, and all 13 PostgreSQL identities in the packaged role-enabled deployment. See the [actual integration evidence](../acceptance/m9-integration-evidence.md).
 
-QA-03 passed on `01a2495011ba59442535325e7076019cf40f2a3c`. Both Local and hosted recovery verified a fresh restricted-role server, backup and restore, and bounded capacity. The Local report retains the restored Workspace and artifact fingerprints, recovery timing and exact image IDs. Current M8 acceptance is 2 of 23 cards. See the [recovery evidence](../acceptance/m8-private-recovery.md).
+QA-03 passed on `01a2495011ba59442535325e7076019cf40f2a3c`. Both Local and hosted recovery verified a fresh restricted-role server, backup and restore, and bounded capacity. The Local report retains the restored Workspace and artifact fingerprints, recovery timing and exact image IDs. See the [recovery evidence](../acceptance/m8-private-recovery.md).
+
+QA-04 passed at `b9f4c226173eb9c6a72ec0f700cd777382ec0b95`. The integrated evidence includes the complete route-denial inventory, restricted-role replay and peer Project scope, plus browser failure and stale-detail recovery. Current M8 acceptance is 3 of 23 cards. See the [authorization evidence](../acceptance/m8-native-scope.md).
 
 ## Open verification-only cards
 
 - GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
-- QA-04: authorization/revocation matrix.
 - QA-05: real IdP/browser session lifecycle.
 - QA-07: three model worker exit windows, exact budget and reply readback, and packaged effect recovery were exercised. Resume, tool cancellation and packaged model-worker ownership remain open. See [native interruption evidence](../acceptance/m8-native-recovery.md).
 - QA-08: two bounded server runs and two browser throttle settings were measured. Supported-host and native queue capacity remain open. See [local capacity observations](../acceptance/CAPACITY.md).

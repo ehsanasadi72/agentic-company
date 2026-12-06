@@ -922,6 +922,7 @@ None.
 - `scripts/smoke_ux1_scoped_lists_browser.py`
 - `apps/api/tests/test_action_readiness.py`
 - `apps/api/tests/test_native_scope_matrix.py`
+- `apps/web/src/MemoryPanel.tsx`
 
 #### Proposed new paths
 
@@ -937,6 +938,7 @@ None.
 - `file:scripts/smoke_ux1_scoped_lists_browser.py`
 - `native-scope-matrix`
 - `file:apps/api/tests/test_action_readiness.py`
+- `file:apps/web/src/MemoryPanel.tsx`
 
 #### Implementation steps
 

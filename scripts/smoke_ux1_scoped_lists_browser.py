@@ -51,6 +51,20 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                     unexpected = install(page, workspace_id, records=records, workspace_name="Scoped list fixture",
                                          operating_model="team")
                 page.route(f"**/api/workspaces/{workspace_id}/{path}", list_response)
+                pending_details = []
+                delay_detail = [False]
+                if section == "Memory":
+                    detail_path = f"**/api/workspaces/{workspace_id}/memory/m-fixture"
+                    memory = {**payload["items"][0], "revision": 1, "version": 1, "expires_at": None,
+                              "content": "Synthetic saved memory detail", "confidence_basis": "self_reported"}
+
+                    def memory_response(route):
+                        if delay_detail[0]:
+                            pending_details.append(route)
+                        else:
+                            route.fulfill(json=memory)
+
+                    page.route(detail_path, memory_response)
                 if output is not None:
                     def only_fixture_reads(route):
                         parsed = urlparse(route.request.url)
@@ -73,10 +87,18 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                     page.get_by_role("button", name=section, exact=True).click()
                 page.get_by_text(label, exact=False).first.wait_for()
                 scope = page.locator(".memory-panel" if section else ".knowledge-panel" if tab == "knowledge" else ".projects-panel" if tab == "projects" else ".goals-panel")
+                if section == "Memory":
+                    note = scope.get_by_role("button", name=re.compile(re.escape(label)))
+                    note.click()
+                    scope.get_by_text(memory["content"], exact=True).wait_for()
                 unavailable[0] = True
                 scope.get_by_role("button", name=refresh_label, exact=True).first.click()
                 scope.get_by_role("alert").first.wait_for()
                 assert scope.get_by_text(label, exact=False).count() == 0, (tab, section)
+                if section == "Memory":
+                    scope.get_by_text("Memories could not be loaded. Refresh to try again.", exact=True).wait_for()
+                    assert scope.get_by_text("No memories saved yet", exact=True).count() == 0
+                    assert scope.get_by_text(memory["content"], exact=True).count() == 0
                 assert calls[0] >= 2 and not writes and not errors and not unexpected, unexpected
                 assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
                 if output is not None:
@@ -86,8 +108,29 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                     file.write_bytes(content)
                     screenshots.append({"file": file.name, "sha256": hashlib.sha256(content).hexdigest()})
                     assert not unexpected, unexpected
+                if section == "Memory":
+                    unavailable[0] = False
+                    scope.get_by_role("button", name=refresh_label, exact=True).first.click()
+                    note.click()
+                    scope.get_by_text(memory["content"], exact=True).wait_for()
+                    delay_detail[0] = True
+                    with page.expect_request(detail_path):
+                        note.click()
+                    payload["items"] = []
+                    scope.get_by_role("button", name=refresh_label, exact=True).first.click()
+                    scope.get_by_text("No memories saved yet", exact=True).wait_for()
+                    assert len(pending_details) == 1
+                    with page.expect_event("requestfinished", predicate=lambda request:
+                                           urlparse(request.url).path.endswith("/memory/m-fixture")):
+                        pending_details.pop().fulfill(json={**memory, "content": "Delayed synthetic memory detail"})
+                    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                    assert scope.get_by_text(memory["content"], exact=True).count() == 0
+                    assert scope.get_by_text("Delayed synthetic memory detail", exact=True).count() == 0
+                    assert scope.get_by_role("alert").count() == 0 and not writes and not errors and not unexpected
                 page.close()
-            result = {"scoped_list_error_states": 4, "stale_records_visible": 0, "writes": 0, "pageerrors": 0}
+            result = {"scoped_list_error_states": 4, "memory_empty_after_success_only": True,
+                      "stale_memory_details_visible_after_refresh": 0,
+                      "stale_records_visible": 0, "writes": 0, "pageerrors": 0}
             if output is not None:
                 report = {**result, "browser_version": browser.version, "viewport": {"width": 390, "height": 844},
                           "fixture": "read-only-synthetic", "screenshots": screenshots}

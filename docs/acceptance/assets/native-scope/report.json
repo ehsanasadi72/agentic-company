@@ -1,0 +1,32 @@
+{
+  "scoped_list_error_states": 4,
+  "memory_empty_after_success_only": true,
+  "stale_memory_details_visible_after_refresh": 0,
+  "stale_records_visible": 0,
+  "writes": 0,
+  "pageerrors": 0,
+  "browser_version": "151.0.7922.34",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixture": "read-only-synthetic",
+  "screenshots": [
+    {
+      "file": "projects-unavailable.png",
+      "sha256": "74dd91bc702f66b5da358bf2e9e3fedf1e06e87fa96dac5de55bb1c3784d8823"
+    },
+    {
+      "file": "goals-unavailable.png",
+      "sha256": "c5bd561124ce89568dbbd708789692c6b67e62c4b2d1baa0bc9bb379c347b8a1"
+    },
+    {
+      "file": "knowledge-unavailable.png",
+      "sha256": "613fd9d33c8a5c591b0c52e2434395fb2457ac22f193b90f308c99036850f8db"
+    },
+    {
+      "file": "memory-unavailable.png",
+      "sha256": "84475bb243abdd79b1b8faaea491ef34fc44de1a386bf6f944d8e652e454f953"
+    }
+  ]
+}
