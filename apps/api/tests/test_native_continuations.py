@@ -130,17 +130,26 @@ def test_price_change_after_pause_cannot_increase_reserved_allowance(bundle):
         assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
 
 
-def test_worker_reports_changed_checkpoint_as_requiring_review(bundle):
+def test_worker_reports_changed_checkpoint_as_requiring_review(bundle, monkeypatch):
     parent = paused_with_read(bundle)
     child = queue(bundle, bundle["grants"])
-    engine = bundle["factory"].kw["bind"]
-    with Session(engine) as session, session.begin():
-        session.get(ModelRunRow, child).resume_checkpoint_sha256 = "0" * 64
+    worker_engine = bundle["factory"].kw["bind"]
+    fixture_owner = os.getenv("AGENTIC_COMPANY_TEST_QA_OWNER_URL")
+    if os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL"):
+        assert fixture_owner
+        monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_model_worker")
+    engine = create_engine(fixture_owner) if fixture_owner else worker_engine
+    try:
+        with Session(engine) as session, session.begin():
+            session.get(ModelRunRow, child).resume_checkpoint_sha256 = "0" * 64
+    finally:
+        if fixture_owner:
+            engine.dispose()
 
     def unexpected_send(*_args, **_kwargs):
         pytest.fail("A changed checkpoint must not reach transport")
 
-    worker = ChatModelWorker(engine.url.render_as_string(hide_password=False),
+    worker = ChatModelWorker(worker_engine.url.render_as_string(hide_password=False),
                              ConversationAuthoritySettings("local"), send=unexpected_send)
     try:
         assert worker.run_once()
