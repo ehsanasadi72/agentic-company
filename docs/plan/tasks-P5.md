@@ -1030,6 +1030,8 @@ None.
 - `apps/api/tests/test_security.py`
 - `docs/DEPLOYMENT.md`
 - `docs/OPERATIONS.md`
+- `scripts/keycloak_fixture.py`
+- `scripts/tests/test_keycloak_fixture.py`
 
 #### Proposed new paths
 
@@ -1044,6 +1046,8 @@ None.
 - `file:scripts/smoke_account_sessions_browser.py`
 - `file:scripts/smoke_workspace_administration_browser.py`
 - `identity-acceptance`
+- `file:scripts/keycloak_fixture.py`
+- `file:scripts/tests/test_keycloak_fixture.py`
 
 #### Implementation steps
 

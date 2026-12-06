@@ -8322,7 +8322,9 @@
         "scripts/smoke_workspace_administration_browser.py",
         "apps/api/tests/test_security.py",
         "docs/DEPLOYMENT.md",
-        "docs/OPERATIONS.md"
+        "docs/OPERATIONS.md",
+        "scripts/keycloak_fixture.py",
+        "scripts/tests/test_keycloak_fixture.py"
       ],
       "new_paths": [
         "docs/acceptance/IDENTITY.md"
@@ -8334,7 +8336,9 @@
         "file:docs/acceptance/IDENTITY.md",
         "file:scripts/smoke_account_sessions_browser.py",
         "file:scripts/smoke_workspace_administration_browser.py",
-        "identity-acceptance"
+        "identity-acceptance",
+        "file:scripts/keycloak_fixture.py",
+        "file:scripts/tests/test_keycloak_fixture.py"
       ],
       "steps": [
         "Document a disposable identity fixture and TLS/browser origin configuration.",

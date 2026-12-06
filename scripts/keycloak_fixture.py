@@ -41,6 +41,8 @@ def realm_fixture(public_url, secret):
         "ssoSessionIdleTimeout": 600,
         "ssoSessionMaxLifespan": 1800,
         "clientScopes": [{
+            "name": "profile", "protocol": "openid-connect",
+        }, {
             "name": audience, "protocol": "openid-connect",
             "attributes": {"include.in.token.scope": "true"},
             "protocolMappers": [{
