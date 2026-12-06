@@ -20,15 +20,15 @@ from sqlalchemy.orm import Session, aliased, sessionmaker
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
     MissionTaskConsultationRow, MissionTaskRow, OrganizationRelationRow,
-    TaskDispatchRow, make_session_factory,
+    TaskDispatchRow, WorkspaceRow, make_session_factory,
 )
+from agentic_company.mission_execution_policy import MAX_ACTIVE_DISPATCHES, lock_local_dispatch_claim
 from agentic_company.mission_tasks import (
-    MAX_ATTEMPTS, approved_mission, clean_capabilities, latest_consultation, lock_task_graph,
+    MAX_ATTEMPTS, approved_mission, clean_capabilities, delegation_projects, latest_consultation, lock_task_graph,
     move, pending_dependencies, require_task_contract,
 )
 
 LOG = logging.getLogger("agentic_company.task_dispatcher")
-MAX_ACTIVE_DISPATCHES = 2
 # An unknown send or missing linked Run continues to occupy its slot.
 SETTLED_DISPATCH_RUNS = ("completed", "blocked", "failed", "invalid", "cancelled")
 
@@ -80,9 +80,30 @@ def pick_specialist(session: Session, wid: str, owner: AgentProfileRow,
     ))
 
 
+def resolve_dispatch_agents(session, wid, task, owner_required, specialist_required):
+    """Use the same capability routing at admission and again at claim."""
+    if task.owner_agent_id:
+        owner = session.get(AgentProfileRow, task.owner_agent_id, populate_existing=True)
+        if not owner or owner.workspace_id != wid or not capabilities_match(owner, owner_required):
+            return None, None, "OWNER_CAPABILITY_MISMATCH"
+    else:
+        available = [agent for agent in session.scalars(select(AgentProfileRow).where(
+            AgentProfileRow.workspace_id == wid, AgentProfileRow.enabled.is_(True),
+        ).execution_options(populate_existing=True)) if capabilities_match(agent, owner_required)]
+        if not available:
+            return None, None, "NO_CAPABLE_OWNER"
+        owner = min(available, key=lambda agent: (agent.name.casefold(), agent.id))
+    specialist = pick_specialist(session, wid, owner, specialist_required)
+    if not specialist:
+        return None, None, "NO_CAPABLE_SPECIALIST"
+    return owner, specialist, None
+
+
 def process_one(factory: sessionmaker) -> bool:
     """Claim and dispatch one intent atomically; no model call in this transaction."""
     with factory.begin() as session:
+        if not lock_local_dispatch_claim(session):
+            return False
         dispatch = session.scalar(
             select(TaskDispatchRow).where(
                 TaskDispatchRow.state == "queued",
@@ -110,6 +131,9 @@ def process_one(factory: sessionmaker) -> bool:
         except HTTPException:
             return block("TASK_PLAN_NOT_APPROVED")
 
+        workspace = session.get(WorkspaceRow, dispatch.workspace_id, populate_existing=True)
+        if not workspace or workspace.archived_at is not None:
+            return block("WORKSPACE_DISPATCH_NOT_ALLOWED")
         if mission.state not in {"approved", "review_ready", "reviewed"}:
             return block("MISSION_DISPATCH_NOT_ALLOWED")
 
@@ -126,6 +150,10 @@ def process_one(factory: sessionmaker) -> bool:
         if (dispatch.contract_revision != (contract.revision if contract else None) or
                 dispatch.contract_sha256 != (contract.contract_sha256 if contract else None)):
             return block("DISPATCH_CONTRACT_CHANGED")
+        # This actorless dispatcher cannot issue or refresh a Project executor
+        # pin. Recheck even if a Project link appeared after intent admission.
+        if delegation_projects(session, task):
+            return block("PROJECT_DISPATCH_AUTHORITY_REQUIRED")
         if task.attempts >= MAX_ATTEMPTS:
             return block("TASK_ATTEMPTS_EXHAUSTED")
         if pending_dependencies(session, task):
@@ -143,22 +171,11 @@ def process_one(factory: sessionmaker) -> bool:
                 return block("DISPATCH_CAPABILITY_SCOPE_CHANGED")
         except (HTTPException, TypeError, ValueError, AttributeError):
             return block("DISPATCH_CAPABILITY_SCOPE_INVALID")
-        if task.owner_agent_id:
-            owner = session.get(AgentProfileRow, task.owner_agent_id)
-            if not owner or owner.workspace_id != dispatch.workspace_id or not capabilities_match(owner, owner_required):
-                return block("OWNER_CAPABILITY_MISMATCH")
-        else:
-            available = [agent for agent in session.scalars(select(AgentProfileRow).where(
-                AgentProfileRow.workspace_id == dispatch.workspace_id,
-                AgentProfileRow.enabled.is_(True),
-            )) if capabilities_match(agent, owner_required)]
-            if not available:
-                return block("NO_CAPABLE_OWNER")
-            owner = min(available, key=lambda agent: (agent.name.casefold(), agent.id))
-
-        specialist = pick_specialist(session, dispatch.workspace_id, owner, specialist_required)
-        if not specialist:
-            return block("NO_CAPABLE_SPECIALIST")
+        owner, specialist, blocker = resolve_dispatch_agents(
+            session, dispatch.workspace_id, task, owner_required, specialist_required,
+        )
+        if blocker:
+            return block(blocker)
 
         # The Task ID is server-generated; a stable short hash gives one dispatch key.
         request_key = "dispatch-" + hashlib.sha256(
