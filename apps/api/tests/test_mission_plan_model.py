@@ -1,5 +1,6 @@
 """Exercise the priced Mission queue through separate model and planner workers."""
 import os
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -10,7 +11,7 @@ from sqlalchemy.exc import ProgrammingError
 
 from agentic_company.chat_model_worker import ChatModelWorker
 from agentic_company.conversation_context import ConversationAuthoritySettings
-from agentic_company.db import MissionPlanModelRunRow, ModelBudgetReservationRow, ModelRunRow, make_session_factory
+from agentic_company.db import MissionPlanModelRunRow, ModelBudgetReservationRow, ModelRunCallRow, ModelRunRow, make_session_factory
 from agentic_company.main import create_app
 from agentic_company.mission_graph import PlanDraft, PlanTask
 from agentic_company.mission_worker import claim_job, finalize_job, process_one, recover_expired
@@ -18,6 +19,7 @@ from agentic_company.project_scope_models import ProjectBudgetRow
 from agentic_company.provider_egress import ProviderEgressError
 
 from test_chat_dispatch import result
+from test_context_manifest import canonical_bytes
 from test_model_connections import master_key  # noqa: F401
 from test_model_runs import setup
 from test_project_execution import enroll
@@ -159,9 +161,12 @@ def test_budgeted_mission_under_separate_postgres_roles(monkeypatch, master_key)
     monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
     with TestClient(create_app(api_url)) as client:
         _, agent, model, path = configure(client)
-        assert client.post(path + "/plan", json=confirmation_for(client, path, agent)).status_code == 202
+        started = client.post(path + "/plan", json=confirmation_for(client, path, agent))
+        assert started.status_code == 202
+        sent = []
 
-        def send(*_, **__):
+        def send(_url, _key, payload, **_):
+            sent.append(payload)
             reply = result(model["model_id"], input_tokens=180, output_tokens=120)
             reply["choices"][0]["message"]["content"] = plan().model_dump_json()
             return reply
@@ -171,6 +176,17 @@ def test_budgeted_mission_under_separate_postgres_roles(monkeypatch, master_key)
         planner_engine, planner_factory = make_session_factory(planner_url, expected_role="agentic_company_planner_worker")
         try:
             assert worker.run_once()
+            mission_id = path.rsplit("/", 1)[-1]
+            from agentic_company.call_context import checked_call_context
+            with client.app.state.security.factory() as session:
+                plan_run = session.scalar(select(MissionPlanModelRunRow).filter_by(mission_id=mission_id))
+                run = session.get(ModelRunRow, plan_run.run_id)
+                call = session.get(ModelRunCallRow, (run.id, 1))
+                manifest = checked_call_context(run, call)
+                [payload] = sent
+                assert manifest.kind == "planning"
+                assert manifest.payload_sha256 == sha256(canonical_bytes(payload)).hexdigest()
+                assert manifest.messages_sha256 == sha256(canonical_bytes(payload["messages"])).hexdigest()
             with planner_factory() as session:
                 with pytest.raises(ProgrammingError):
                     session.execute(text("SELECT response_text FROM conversation_turns LIMIT 1"))

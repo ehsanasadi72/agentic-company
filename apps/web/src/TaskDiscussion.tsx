@@ -131,8 +131,12 @@ export default function TaskDiscussion({ workspaceId, taskId, artifacts = [] }: 
       heading.current?.focus();
     } catch (cause) {
       if (!mounted.current || context !== readContextVersion()) return;
-      if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) {
+      if (cause instanceof ApiError && [401, 403].includes(cause.status)) {
         setPage(null); setDenied(true); changeDraft(blank());
+      } else if (cause instanceof ApiError && cause.status === 404) {
+        // An unavailable attachment or comment does not imply lost Task access.
+        await refresh();
+        if (!mounted.current || context !== readContextVersion()) return;
       }
       setNotice(cause instanceof Error ? cause.message : 'Comment was not saved.');
       // Do not automatically retry a mutation whose outcome is unknown.

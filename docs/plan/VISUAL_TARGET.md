@@ -78,3 +78,18 @@ The Home empty-state fixture clears the scoped synthetic missions, review queue,
 
 
 The command-menu browser scenario injects a synthetic foreign-workspace Project into the read fixture and verifies it never appears in search. It then changes the fixture principal to a read-only viewer and verifies Create task, Settings and Review decisions are absent; restoring editor capabilities restores the permitted action set. No command in the menu bypasses the route's own server authorization.
+
+## December 6 Work comparison
+
+The accepted prototype was byte-identical to `a91815fffd0259341eccabc9c007e3706dfc2cb8` under `docs/design/prototype/`. The production Work captures use the built frontend at `fceed996f64184d9e4ba035a55cee7cd3ed26ef7`. Both sides show Sample studio, Preview service release, Community workshop and the same focal work items. The prototype contains six illustrative rows. The production API fixture contains three scoped records with separate authority and workflow state, so the portfolio comparison does not imply identical state or row counts. [Capture hashes and exact checks](../acceptance/assets/fnd05-20261206/report.json)
+
+| Check | Reference | Production |
+| --- | --- | --- |
+| Desktop 1366x768 | [Work capture](../acceptance/assets/fnd05-20261206/reference-work-1366.png) | [Work capture](../acceptance/assets/fnd05-20261206/production-work-1366.png) |
+| Mobile 390x900 | [Work capture](../acceptance/assets/fnd05-20261206/reference-work-390.png) | [Work capture](../acceptance/assets/fnd05-20261206/production-work-390.png) |
+| Mobile 320x900 | [Work capture](../acceptance/assets/fnd05-20261206/reference-work-320.png) | [Work capture](../acceptance/assets/fnd05-20261206/production-work-320.png) |
+| Chromium page zoom at 200% | [Work capture](../acceptance/assets/fnd05-20261206/reference-work-actual-200.png) | [Work capture](../acceptance/assets/fnd05-20261206/production-work-actual-200.png) |
+
+Both Work surfaces kept the focal row visible without whole-page horizontal overflow at the three widths and at Chromium's actual 200% page zoom. Keyboard Enter and Escape opened and dismissed the prototype's task dialog. Enter switched between production's My tasks and All tasks quick views. The 130-check read-only production matrix additionally exercised both themes, the Board view, the Home-to-Assistant draft handoff, the command menu, and empty, partial-failure and access-failure views on the same starting revision.
+
+The shell rail, breadcrumb, palette, and Work quick-view and list hierarchy carry across both designs. Production moves category tabs into its navigation strip and adds scoped cross-object search, a refresh control and a summary for the current result. The first mobile row begins lower as a result. Production preserves the owner and review state on mobile, while the reference omits the owner column there. Review states and counts reflect each fixture's actual records. These differences remain available for the owner's visual decision. The visual owner was asked to review the paired Work captures. The full same-fixture review and human approval remain open.

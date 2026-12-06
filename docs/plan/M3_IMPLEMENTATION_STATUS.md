@@ -4,7 +4,7 @@ M3 contains 19 canonical cards. The implementation and acceptance ledgers remain
 
 | Card | Production implementation | Remaining |
 | --- | --- | --- |
-| ORG-04 | Invitation table and migration 0105, exact OIDC issuer/subject binding, finite single-use token, create/list/revoke/accept routes, current admin and atomic audit/membership transitions | API-unit, API-scope and PostgreSQL evidence |
+| ORG-04 | Invitation table and migration 0105, exact OIDC issuer/subject binding, finite single-use token, create/list/revoke/accept routes, current admin and atomic audit/membership transitions | Accepted API-unit, API-scope and restricted PostgreSQL |
 | ORG-05 | Existing Workspace Administration invitation create/copy/revoke/history and standalone authenticated fragment landing; local mode explanation and session/permission handling | UX-17/UX-21 broader journeys and required evidence |
 
 No email matching, external notification or identity-provider mutation is performed. Direct member grants supersede target invitations; issuer demotion/revocation permanently invalidates pending invitations. A used token cannot be accepted again. Secret recovery is deliberately unsupported: refresh history, revoke an unwanted pending invitation and explicitly create another. The share link places the token in a fragment; the recipient's landing keeps it only in tab memory, allows sign-in in a separate tab and requires explicit acceptance. The API requires the exact target identity, not merely possession of the link. Existing local access is unchanged.
@@ -85,3 +85,8 @@ KNW-03 now links exact authorized document results to their Mission/Task documen
 ## 2026-12-03 — Ranked Knowledge pagination (PR #58)
 
 Source commit `045bbe5f2bc2ef735d273a0c1a10f76040800140`; [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58). KNW-03 now pages the existing exact-first, lexical and conceptual ranked result set in Work search without expanding model-context or independent search limits. Each page contains at most 20 current verified citations. The cursor is bound to the workspace, actor, query, result kind and exact source claim; revoked, changed or unavailable anchors require refresh. The existing 1,000 candidate-chunk ceiling remains; no global totals, frozen snapshot or unrestricted search is claimed. Task, Knowledge and document cursors are independent. No new schema or authority is introduced. KNW-03 remains in_progress; no acceptance or milestone completion is claimed. Remaining identity, integration and UX work is unchanged.
+
+
+## December 6 parallel validation
+
+ORG-02 and ORG-04 passed their scoped API and restricted PostgreSQL gates. The acceptance covers discussion ownership, current Project authority, idempotency, append-only role permissions and invitation identity, expiry, revocation and races. The browser check also preserved a valid draft after an attachment error and confirmed its successful persistence on desktop and mobile. [Exact acceptance](../acceptance/parallel-20261206.md)
