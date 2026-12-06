@@ -114,6 +114,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=8m
     environment:
+      AGENTIC_COMPANY_SECURITY_MODE: local
       DATABASE_URL: postgresql+psycopg://agentic_company:agentic_company_dev_only@db:5432/agentic_company
     depends_on:
       api:
