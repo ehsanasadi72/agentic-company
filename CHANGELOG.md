@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — M2 exact tool context and continuation (PR #107)
+
+- Bind native bundle tool reads and replay to the exact recorded provider proposal, deterministic call identity and linked completed receipt.
+- Preserve prior provider message framing and verify ordered assistant/tool pairs before the next send fence; withhold unverifiable historical context without changing stored digests.
+- Fix paused-parent read-only authority revalidation after Turn relink, reject expanded continuation authority and correct trailing not-sent sequence handling.
+- Record parallel Codex regression/acceptance and independent Foundation/Identity assignment. Four M2 cards remain in progress; no new migration, tests, build, deployment or acceptance by the development owner.
+
 ## Unreleased — Local installation and release validation
 
 - Register the full schema for Alembic, standalone readiness and the read-only integrity audit.

@@ -146,3 +146,5 @@ Keep public repository-authored text English, preserve user-authored runtime lan
 Licensed under [Apache-2.0](LICENSE).
 
 Development-only card coverage, excluding the two acceptance gates: M6 **17/17**, M7 **11/11**. This measures cards with source or explicit scope/decision records, not finished functionality. Unimplemented functionality remains listed in the phase status and Codex handoffs; no acceptance gate is closed.
+
+Current development assignment: [PR #107](https://github.com/ehsanasadi72/agentic-company/pull/107) and [parallel Codex work](docs/plan/CODEX_PARALLEL_20261206.md). Counts unchanged; new source is not covered by the preceding CI run.
