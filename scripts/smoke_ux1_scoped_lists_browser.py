@@ -120,8 +120,10 @@ def run(base_url: str, workspace_id: str, chrome: str, output: Path | None = Non
                     scope.get_by_role("button", name=refresh_label, exact=True).first.click()
                     scope.get_by_text("No memories saved yet", exact=True).wait_for()
                     assert len(pending_details) == 1
-                    pending_details.pop().fulfill(json={**memory, "content": "Delayed synthetic memory detail"})
-                    page.wait_for_load_state("networkidle")
+                    with page.expect_response(detail_path) as delayed_response:
+                        pending_details.pop().fulfill(json={**memory, "content": "Delayed synthetic memory detail"})
+                    assert delayed_response.value.finished() is None
+                    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                     assert scope.get_by_text(memory["content"], exact=True).count() == 0
                     assert scope.get_by_text("Delayed synthetic memory detail", exact=True).count() == 0
                     assert scope.get_by_role("alert").count() == 0 and not writes and not errors and not unexpected

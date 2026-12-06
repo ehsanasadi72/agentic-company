@@ -156,7 +156,7 @@ export default function MemoryPanel({workspaceId}:{workspaceId:string}) {
     {preview&&<div role="status"><p>Reference preview only. This text was not sent to a model.</p><pre>{preview.items[0].text}</pre></div>}
     {error&&<p role="alert">{error}</p>}
     <MemoryStudioPanel key={workspaceId+':'+studioEpoch} workspaceId={workspaceId} onOpen={id=>void open(id)} onSaved={id=>{searchTicket.current++;previewTicket.current++;setHits(null);setPreview(null);void load();void open(id);}}/>
-    <div className="memory-toolbar"><div><h3>Saved memories</h3><p>Current notes you can read in this workspace.</p></div><div><ActionButton permission="edit" type="button" className="memory-new-button" aria-expanded={creating} onClick={()=>setCreating(value=>!value)}>{creating?'Cancel':'＋ New memory'}</ActionButton><button type="button" disabled={loading} onClick={()=>void load()}>Refresh</button></div></div>
+    <div className="memory-toolbar"><div><h3>Saved memories</h3><p>Current notes you can read in this workspace.</p></div><div><ActionButton permission="edit" type="button" className="memory-new-button" aria-expanded={creating} onClick={()=>setCreating(value=>!value)}>{creating?'Cancel':'＋ New memory'}</ActionButton><button type="button" disabled={loading} onClick={()=>{clearRelatedMemory();void load();}}>Refresh</button></div></div>
     {creating&&<div className="memory-create"><h3>New memory</h3>
       <ActionForm permission="edit" onSubmit={event=>{event.preventDefault();void create();}}>
         <label>Type<select value={kind} disabled={attemptedCreate} onChange={event=>setKind(event.target.value as MemoryNoteKind)}>
