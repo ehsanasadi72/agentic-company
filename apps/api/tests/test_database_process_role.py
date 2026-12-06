@@ -75,9 +75,8 @@ class PrivilegeCursor:
                 (table == "native_decisions" and permission in {"UPDATE", "DELETE"})
             ):
                 return ((table, permission) in self.extra,)
-            if self.role in {"agentic_company_advisory_worker", "agentic_company_interactions"} and table in {
-                "project_mission_links", "project_task_links",
-            }:
+            if (self.role in {"agentic_company_advisory_worker", "agentic_company_interactions",
+                              "agentic_company_dispatcher"} and table in {"project_mission_links", "project_task_links"}):
                 return ((table, permission) in self.extra,)
             if (self.role in {"agentic_company_dispatcher", "agentic_company_interactions",
                              "agentic_company_advisory_worker"} and table == "mission_contract_revisions"
@@ -312,6 +311,18 @@ def test_planner_role_reads_only_the_settled_plan_projection():
 def test_task_coordinator_roles_reject_model_read_and_approval_write(role):
     check_process_role_privileges(PrivilegeCursor(role), role)
     for extra in (("model_connections", "SELECT"), ("mission_approvals", "UPDATE")):
+        with pytest.raises(RuntimeError, match="privileges"):
+            check_process_role_privileges(PrivilegeCursor(role, extra={extra}), role)
+
+
+@pytest.mark.parametrize(("table", "identifier"), [
+    ("project_mission_links", "mission_id"), ("project_task_links", "task_id"),
+])
+def test_dispatcher_requires_only_project_link_identity_columns(table, identifier):
+    role = "agentic_company_dispatcher"
+    with pytest.raises(RuntimeError, match="privileges"):
+        check_process_role_privileges(PrivilegeCursor(role, denied={(table, identifier)}), role)
+    for extra in ((table, "SELECT"), (table, "UPDATE"), (table, "created_at")):
         with pytest.raises(RuntimeError, match="privileges"):
             check_process_role_privileges(PrivilegeCursor(role, extra={extra}), role)
 
