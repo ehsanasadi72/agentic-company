@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — Bounded advisory ready-wave admission (PR #113)
+
+- Atomically queue one or two explicitly confirmed, versioned Local Tasks against the current approved Mission contract and plan; reuse the existing advisory dispatcher and finite slot ceiling.
+- Serialize SQLite dispatch claims and deny archived Workspace or changed Project scope before claim. Grant only Project-link metadata to the restricted dispatcher.
+- Keep native typed/OIDC execution, automatic successor admission and acceptance open. See [Codex handoff](docs/plan/CODEX_M2_READY_WAVE_HANDOFF_20261206.md).
+
 ## 2026-12-06 — Parallel foundation, identity and native Run validation (PR #110)
 
 - Accept the typed configuration and authority contracts, exact native context provenance, scoped Task discussion and OIDC invitations on recorded plan, API and restricted PostgreSQL evidence.

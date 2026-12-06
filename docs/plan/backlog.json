@@ -3431,7 +3431,11 @@
       "write_paths": [
         "apps/api/agentic_company/task_dispatcher.py",
         "apps/api/agentic_company/mission_task_worker.py",
-        "apps/api/tests/test_task_dispatcher.py"
+        "apps/api/tests/test_task_dispatcher.py",
+        "apps/api/agentic_company/mission_tasks.py",
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "scripts/db_role_grants.sql"
       ],
       "new_paths": [
         "apps/api/agentic_company/mission_execution_policy.py",
@@ -3445,7 +3449,11 @@
         "file:apps/api/tests/test_mission_scheduling.py",
         "file:apps/api/tests/test_task_dispatcher.py",
         "native-dispatch",
-        "task-graph-locking"
+        "task-graph-locking",
+        "file:apps/api/agentic_company/mission_tasks.py",
+        "file:apps/api/agentic_company/authorized_routes.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:scripts/db_role_grants.sql"
       ],
       "steps": [
         "Integrate with existing explicit dispatch and exact approved-plan checks; do not create a parallel DAG.",
