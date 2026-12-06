@@ -4,7 +4,8 @@ import os
 
 from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import select
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
 
 from agentic_company.db import SkillRevisionRow
 from agentic_company.main import create_app
@@ -87,19 +88,29 @@ def test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_re
     assert [entry["active"] for entry in updated] == [True, False]
 
 
-def test_skill_corrupted_legacy_revision_cannot_appear_as_usable(tmp_path):
-    with TestClient(create_app(f"sqlite:///{tmp_path / 'skill.db'}")) as client:
-        wid = client.post("/api/workspaces", json={"name": "Skill fixture", "blueprint_id": "blank"}).json()["id"]
-        root = f"/api/workspaces/{wid}"
-        skills = root + "/skills"
-        first = propose(client, skills).json()
-        assert evaluate(client, skills, first).status_code == 200
-        assert activate(client, skills, first).status_code == 200
-        with client.app.state.security.factory.begin() as session:
+def test_skill_corrupted_legacy_revision_cannot_appear_as_usable(workspace_api):
+    client, factory, (root, _) = workspace_api
+    wid = root.rsplit("/", 1)[-1]
+    skills = root + "/skills"
+    first = propose(client, skills).json()
+    assert evaluate(client, skills, first).status_code == 200
+    assert activate(client, skills, first).status_code == 200
+
+    owner = os.getenv("AGENTIC_COMPANY_TEST_QA_OWNER_URL")
+    if os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL"):
+        assert owner
+    engine = create_engine(owner) if owner else factory.kw["bind"]
+    try:
+        # Simulate damaged historical storage, then read via the restricted API.
+        with Session(engine) as session, session.begin():
             row = session.scalar(select(SkillRevisionRow).filter_by(id=first["id"], workspace_id=wid))
             row.content_sha256 = "0" * 64
-        history = client.get(f"{root}/version-control/skills/{first['slug']}/revisions").json()["items"]
-        assert history == [{"revision_number": 1, "available": False,
-                            "evaluation_state": "schema_valid", "active": False}]
-        failure = activate(client, skills, {**first, "content_sha256": "0" * 64}, generation=1)
-        assert failure.status_code == 409, failure.text
+    finally:
+        if owner:
+            engine.dispose()
+
+    history = client.get(f"{root}/version-control/skills/{first['slug']}/revisions").json()["items"]
+    assert history == [{"revision_number": 1, "available": False,
+                        "evaluation_state": "schema_valid", "active": False}]
+    failure = activate(client, skills, {**first, "content_sha256": "0" * 64}, generation=1)
+    assert failure.status_code == 409, failure.text
