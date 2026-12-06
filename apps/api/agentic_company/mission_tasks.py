@@ -27,7 +27,7 @@ from agentic_company.db import (
 )
 from agentic_company.mission_graph import PlanDraft
 from agentic_company.mission_execution_policy import (DISPATCH_MISSION_STATES, ReviewedDispatchWave,
-                                                       queue_reviewed_wave)
+                                                       local_wave_candidate, queue_reviewed_wave)
 from agentic_company.model_budget_units import CODEX_CREDIT
 from agentic_company.model_run_calls import call_evidence, call_rows
 from agentic_company.project_advisory import pin_advisory_project
@@ -572,6 +572,8 @@ def task_out(session: Session, task: MissionTaskRow, *, actor: str | None = None
         "owner_agent_id": task.owner_agent_id, "state": task.state,
         "readiness": readiness, "attempts": task.attempts,
         "attempt_limit": MAX_ATTEMPTS, "version": task.version,
+        "local_wave_candidate": local_wave_candidate(session, task, actor=actor,
+            dependency_blocked=bool(blockers), has_consultation=link is not None),
         "prerequisite_ids": prerequisites,
         "waiting_for_ids": waiting,
         "dependency_blockers": blockers,

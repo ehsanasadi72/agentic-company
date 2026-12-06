@@ -222,3 +222,5 @@ CTX-01 passed the current deterministic context gates for native text, image, pl
 ## 2026-12-06 — Reviewed bounded advisory dispatch wave (DEL-04)
 
 Added a Local, non-Project reviewed atomic wave admission using the existing task queue and two-slot ceiling. The shared admission rejects human-owner replacement and stale plan/contract or archived Workspace. Current Task readiness and actorless typed dependency restrictions are preserved. No new schema or authority. See [Codex handoff](CODEX_M2_DEL04_WAVE_HANDOFF_20261206.md). Secured policy, automatic Task-native dispatch and full acceptance remain open. No accepted-card change.
+
+The reviewed wave now has a Local Work list UI using exact server-derived candidate hints and pinned Task versions; the operator explicitly reviews capabilities before queueing. It never submits automatically and clears stale scope on invalidation. Broader secured/native scheduling remains open.

@@ -55,3 +55,9 @@
 .task-delegated-work ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .task-delegated-work li { display: grid; gap: 3px; }
 .task-delegated-work small { color: var(--muted); }
+
+.mission-wave{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--ux-line,#40506d);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.mission-wave h4{margin:0;font-size:13px}.mission-wave p{margin:0;font-size:12px;line-height:1.55;color:var(--ux-muted)}
+.mission-wave :is(fieldset){display:grid;gap:7px;min-width:0;border:1px solid var(--ux-line,#40506d);padding:8px;margin:0;border-radius:6px}
+.mission-wave legend{font-size:12px;color:var(--ux-muted)}.mission-wave .mission-wave-check{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.mission-wave .mission-wave-check input{width:auto;flex:none;margin-top:2px}.mission-wave .mission-wave-check span{min-width:0;overflow-wrap:anywhere}

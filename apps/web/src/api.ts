@@ -593,6 +593,8 @@ export type MissionTask = {
   owner_issue?: TaskOwnerIssue | null;
   id: string; workspace_id: string; mission_id: string; plan_sha256: string;
   task_key: string; title: string; expected_result: string;
+  contract_revision?: number | null; contract_sha256?: string | null;
+  local_wave_candidate?: boolean;
   required_capabilities: string[];
   owner_agent_id: string | null;
   state: 'pending' | 'active' | 'review_ready' | 'reviewed' | 'needs_changes';

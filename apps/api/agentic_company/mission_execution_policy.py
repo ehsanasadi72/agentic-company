@@ -99,3 +99,28 @@ def queue_reviewed_wave(session, wid: str, mid: str, payload: ReviewedDispatchWa
         "max_active_dispatches": MAX_ACTIVE_DISPATCHES,
         "dispatches": rows,
     }
+
+def local_wave_candidate(session, task, *, actor: str | None, dependency_blocked: bool,
+                         has_consultation: bool) -> bool:
+    """Bounded UI hint only; the transaction rechecks every admission fact."""
+    from agentic_company.db import TaskDispatchRow, WorkspaceRow
+    from agentic_company.mission_tasks import (
+        MAX_ATTEMPTS, approved_mission, delegation_projects, require_task_contract,
+    )
+
+    if (actor != "local-operator" or not task.mission_id or task.state != "pending" or
+            task.owner_principal_id is not None or task.attempts >= MAX_ATTEMPTS or
+            dependency_blocked or has_consultation):
+        return False
+    try:
+        workspace = session.get(WorkspaceRow, task.workspace_id)
+        if workspace is None or workspace.archived_at is not None:
+            return False
+        mission, plan_sha = approved_mission(session, task.workspace_id, task.mission_id)
+        if mission.state not in DISPATCH_MISSION_STATES or task.plan_sha256 != plan_sha:
+            return False
+        require_task_contract(session, task, plan_sha)
+        return (not delegation_projects(session, task) and
+                session.get(TaskDispatchRow, task.id) is None)
+    except HTTPException:
+        return False

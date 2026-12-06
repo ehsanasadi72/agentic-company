@@ -14,6 +14,7 @@ import TaskDependencyMap from './TaskDependencyMap';
 import TaskTags from './TaskTags';
 import TaskWorkReports, { WorkReportAttachment } from './TaskWorkReports';
 import MissionDocuments from './MissionDocuments';
+import MissionDispatchWave from './MissionDispatchWave';
 import { SkillImprovementDraft } from './SkillImprovements';
 
 type Props = { workspaceId: string; missionId: string; taskId?: string; navigate: (path: string) => void };
@@ -176,6 +177,9 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
       </ActionForm></details>}
       {!taskId && !loading && !error && tasks.length > 0 && <TaskDependencyMap
         workspaceId={workspaceId} missionId={missionId} tasks={tasks} agents={agents} navigate={navigate}/>}
+      {!taskId && !loading && access?.mode === 'local' && access.edit && <MissionDispatchWave
+        key={workspaceId + ':' + missionId} workspaceId={workspaceId} missionId={missionId}
+        tasks={tasks} agents={enabled} busy={busy} onAct={act}/>}
       <div className="mission-task-cards">
         {rows.map(task => {
           const selectedOwner = ownerChoice[task.id] ?? '';
