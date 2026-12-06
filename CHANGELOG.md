@@ -5,6 +5,7 @@
 - Accept the typed configuration and authority contracts, exact native context provenance, scoped Task discussion and OIDC invitations on recorded plan, API and restricted PostgreSQL evidence.
 - Keep valid discussion drafts when a linked attachment becomes unavailable. Share the Workspace membership fence with compatible scoped writes, and verify comment revisions, Project revocation and invitation races.
 - Validate exact sequential and resumed provider payloads with deterministic responses. Record the SQLite allowance race and paused reduced-allowance readiness defect for the M2 production owner.
+- Verify the PR #111 repairs on both storage engines, including concurrent finite allowance, text-only continuation, reduced reservations in both cost units, idempotent resume and fail-closed revoked or unknown parent history. TOOL-01 passes its scoped gates.
 - Update the disposable restore rehearsal for the exact-backup review fence and verify revocation of a restored invitation. Refresh the [acceptance record](docs/acceptance/parallel-20261206.md), paired Work screenshots and both ledgers.
 
 ## 2026-12-06 — M2 native Task document attachment and reviewed delegation returns (PR #109)

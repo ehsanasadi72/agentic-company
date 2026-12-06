@@ -62,4 +62,4 @@ Codex may add focused test sources and execute the exact [PR #109 acceptance mat
 
 ## Acceptance checkpoint after PR #109
 
-The [parallel validation record](../acceptance/parallel-20261206.md) binds the executed tests and states to the reviewed candidate. M2 production ownership remains unchanged. The SQLite tool-allowance race and the exhausted-grant continuation case are with the owner of the reserved implementation. FND-05 awaits the outstanding human visual decision.
+The [parallel validation record](../acceptance/parallel-20261206.md) binds the executed tests and states to the reviewed candidate. M2 production ownership remains unchanged. PR #111 repaired the SQLite tool-allowance race and the exhausted-grant continuation. The combined validation passed both regressions and accepted TOOL-01. RUN-03 and RUN-06 retain their predecessor gates. FND-05 awaits the outstanding human visual decision.

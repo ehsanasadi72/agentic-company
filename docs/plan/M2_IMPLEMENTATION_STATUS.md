@@ -64,7 +64,7 @@ The implementation source and ledger were merged into `develop` through [PR #53]
 
 ## Current ledger and next implementation
 
-M2 has three accepted cards, RUN-01, DEL-01 and CTX-01. The [program ledger](PROGRAM_ROADMAP.md) tracks the remaining cards. TOOL-01 and RUN-02/RUN-03 have private conversation runtime paths. CTX-01 records per-call provenance for native chat, planning and consultation. Broader typed delegation, document and QA attachment, and the integrated request-to-output recovery journey retain their separate gates.
+M2 has four accepted cards, RUN-01, DEL-01, CTX-01 and TOOL-01. The [program ledger](PROGRAM_ROADMAP.md) tracks the remaining cards. TOOL-01 and RUN-02/RUN-03 have private conversation runtime paths. CTX-01 records per-call provenance for native chat, planning and consultation. Broader typed delegation, document and QA attachment, and the integrated request-to-output recovery journey retain their separate gates.
 
 
 Native read runtime integration: [PR #38](https://github.com/ehsanasadi72/agentic-company/pull/38) contains the private conversation TOOL-01/RUN-02/RUN-03 runtime and migration 0104. Acceptance remains pending.
@@ -217,4 +217,4 @@ Remaining: automatic Task-origin native admission, typed automatic dispatch, act
 
 ## December 6 parallel validation
 
-CTX-01 passed the current deterministic context gates for native text, image, planning, Task consultation, sequential tools and a resumed child. TOOL-01 and RUN-03 have a remaining SQLite allowance concurrency defect. PostgreSQL's corresponding finite-allowance case passed. RUN-03 also waits for RUN-02. RUN-06 standard pause positions passed, with a remaining reduced-allowance readiness defect and unaccepted RUN-05. See the [case mapping and handoff](../acceptance/parallel-20261206.md).
+CTX-01 passed the current deterministic context gates for native text, image, planning, Task consultation, sequential tools and a resumed child. PR #111 fixed the SQLite allowance race and reduced-allowance resume. The repaired cases passed on SQLite and restricted PostgreSQL, including cursor history, a text-only child, both cost units, concurrent replay and unknown or revoked parent denial. TOOL-01 passed. RUN-03 awaits RUN-02 and RUN-06 awaits RUN-05 and the remaining cross-scope checkpoint cases. See the [case mapping and handoff](../acceptance/parallel-20261206.md).
