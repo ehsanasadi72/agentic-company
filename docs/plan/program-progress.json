@@ -2227,7 +2227,7 @@
       "commit": null,
       "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
       "evidence": [],
-      "notes": "Partial: bounded advisory dispatch wave with graph-lock recheck; unknown outcomes retain slots. Reviewed native waves, resource locks, durable recovery and Codex acceptance remain open."
+      "notes": "Partial: bounded advisory dispatch wave with graph-lock recheck; unknown outcomes retain slots. Reviewed native waves, resource locks, durable recovery and Codex acceptance remain open.\nPR #113: explicit Local-only atomic bounded advisory ready-wave admission under exact approved plan/contract and Task versions; existing dispatcher claims with capability routing, active ceiling, SQLite serialization, archive and Project fences, column-limited Project-link metadata. Native/typed/OIDC waves, successor scheduling, resource locks, recovery and acceptance remain open."
     },
     "A-09": {
       "status": "in_progress",

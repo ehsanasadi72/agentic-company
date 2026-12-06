@@ -1897,6 +1897,11 @@ None.
 - `apps/api/agentic_company/mission_task_worker.py`
 - `apps/api/tests/test_task_dispatcher.py`
 
+- `apps/api/agentic_company/mission_tasks.py`
+- `apps/api/agentic_company/authorized_routes.py`
+- `apps/api/agentic_company/db_role_policy.py`
+- `scripts/db_role_grants.sql`
+
 #### Proposed new paths
 
 - `apps/api/agentic_company/mission_execution_policy.py` (proposed)
@@ -1912,6 +1917,11 @@ None.
 - `file:apps/api/tests/test_task_dispatcher.py`
 - `native-dispatch`
 - `task-graph-locking`
+
+- `file:apps/api/agentic_company/mission_tasks.py`
+- `file:apps/api/agentic_company/authorized_routes.py`
+- `file:apps/api/agentic_company/db_role_policy.py`
+- `file:scripts/db_role_grants.sql`
 
 #### Implementation steps
 
