@@ -11734,13 +11734,851 @@
       "notes": "Existing selected-reference and exact call manifests retained. New bounded advisory Task context packet binds plan, contract, attempt, Project, capability and prerequisite proof identities to the exact handoff. Current-source checks; legacy no-packet history retained. Typed/native context work and acceptance pending."
     },
     "DEL-01": {
-      "status": "in_progress",
-      "branch": "feat/m2-del-01-work-outputs",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/37",
-      "commit": "62034b1857da3aa5c226bb41ad31dd50106dc997",
+      "status": "done",
+      "branch": "test/del01-work-output-acceptance",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/103",
+      "commit": "bd86b7810ab512d3715d5248622d0cf768d9bc23",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Implemented C4 legacy output collection for six existing record families, scoped cursor, byte/receipt integrity, exact work/evidence links, private research source reauthorization and native Run output reference. No new persisted revisions or storage. Production source deliverables implemented; code has not been executed or validated. Test fixtures, required API-unit/API-scope evidence and generated plan views remain Codex-owned. DEL-02/API-03 remain separate implementation cards."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "del01-codex-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "bd86b7810ab512d3715d5248622d0cf768d9bc23",
+          "source_tree": "e0fef41a59edc6bc713f9fd9ba7ac9f11e0cc80c",
+          "tested_commit": "bd86b7810ab512d3715d5248622d0cf768d9bc23",
+          "tested_tree": "e0fef41a59edc6bc713f9fd9ba7ac9f11e0cc80c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bd86b7810ab512d3715d5248622d0cf768d9bc23"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "del01-unit-sqlite",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_reviewer",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_work_outputs.py::test_report_reference_paginates_and_rechecks_download_integrity",
+            "apps/api/tests/test_work_outputs.py::test_reviewed_patch_and_static_qa_use_exact_legacy_sources",
+            "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[workspace]",
+            "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[project]",
+            "apps/api/tests/test_work_outputs.py::test_private_conversation_scope_does_not_invent_outputs",
+            "apps/api/tests/test_work_outputs.py::test_functional_qa_output_rechecks_the_current_trusted_recipe",
+            "apps/api/tests/test_task_work_reports.py::test_work_report_is_visible_without_completing_task_or_releasing_dependencies",
+            "apps/api/tests/test_task_work_reports.py::test_work_report_requires_current_scope_and_verified_shared_content",
+            "apps/api/tests/test_task_delivery.py::test_task_development_needs_exact_consent_and_unique_mission_scope",
+            "apps/api/tests/test_task_delivery.py::test_human_approved_agent_patch_flows_into_static_qa_but_no_done",
+            "apps/api/tests/test_qa_worker.py::test_qa_is_not_available_before_a_real_execution",
+            "apps/api/tests/test_qa_worker.py::test_canonical_qa_runs_once_and_remains_blocked_without_functional_tests",
+            "apps/api/tests/test_qa_worker.py::test_qa_detects_file_changed_after_executor_and_preserves_history",
+            "apps/api/tests/test_qa_worker.py::test_qa_rejects_symlink_to_outside_workspace",
+            "apps/api/tests/test_qa_worker.py::test_qa_rejects_tampered_canonical_evidence",
+            "apps/api/tests/test_qa_worker.py::test_qa_crash_is_fenced_requires_explicit_retry",
+            "apps/api/tests/test_qa_worker.py::test_qa_source_scoping_prevents_other_workspaces",
+            "apps/api/tests/test_qa_worker.py::test_model_patch_evidence_cannot_be_mislabeled_manual_qa",
+            "apps/api/tests/test_task_qa_bridge.py::test_task_qa_requires_explicit_opt_in_trusted_pin_and_human_review",
+            "apps/api/tests/test_task_qa_bridge.py::test_tampered_static_evidence_and_authority_cannot_queue",
+            "apps/api/tests/test_task_qa_bridge.py::test_static_failure_cannot_be_mislabeled_as_functional_qa",
+            "apps/api/tests/test_task_qa_flow.py::test_queue_idempotent_exact_artifact",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[execution_state-queued]",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[execution_state-failed]",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[static_qa_state-not_run]",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[static_qa_state-failed]",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[task_state-pending]",
+            "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[task_state-reviewed]",
+            "apps/api/tests/test_task_qa_flow.py::test_trusted_operator_test_recipe_pin_required",
+            "apps/api/tests/test_task_qa_flow.py::test_queue_wrong_authority_generation_does_not_reuse_job",
+            "apps/api/tests/test_task_qa_flow.py::test_claim_lease_no_key_leaked_in_summary",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[a]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[bad1]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[None]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[0]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[1]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[59]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[1801]",
+            "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[False]",
+            "apps/api/tests/test_task_qa_flow.py::test_signed_pass_is_evidence_ready_not_task_done",
+            "apps/api/tests/test_task_qa_flow.py::test_signed_failure_is_persisted_and_not_review_accepted",
+            "apps/api/tests/test_task_qa_flow.py::test_tampered_signer_blocked_and_no_receipt_mutated",
+            "apps/api/tests/test_task_qa_flow.py::test_foreign_or_expired_lease_refused",
+            "apps/api/tests/test_task_qa_flow.py::test_changed_source_after_claim_blocks_old_receipt",
+            "apps/api/tests/test_task_qa_flow.py::test_expired_lease_reclaim_and_block_after_attempt_limit",
+            "apps/api/tests/test_task_qa_flow.py::test_independent_review_keeps_task_unfinished",
+            "apps/api/tests/test_task_qa_flow.py::test_review_requires_human_identity_note_version_and_no_replay_change",
+            "apps/api/tests/test_task_qa_flow.py::test_no_review_without_real_qa_receipt",
+            "apps/api/tests/test_task_qa_flow.py::test_new_code_generation_requires_human_rework_and_is_bounded",
+            "apps/api/tests/test_task_qa_flow.py::test_second_generation_requires_first_rework_review",
+            "apps/api/tests/test_task_qa_flow.py::test_rework_review_keeps_actual_passing_test_result",
+            "apps/api/tests/test_task_qa_flow.py::test_claim_distinct_queued_jobs_without_leasing_the_whole_queue",
+            "apps/api/tests/test_task_qa_flow.py::test_lease_submission_rejects_static_qa_revocation",
+            "apps/api/tests/test_task_qa_flow.py::test_lease_submission_rejects_revoked_operator_recipe",
+            "apps/api/tests/test_task_qa_flow.py::test_returned_lease_cannot_replay_after_verified_submission",
+            "apps/api/tests/test_task_qa_flow.py::test_tampered_counters_cannot_be_verified_with_valid_signer",
+            "apps/api/tests/test_task_qa_flow.py::test_infrastructure_failure_is_not_a_fake_functional_test_failure",
+            "apps/api/tests/test_task_qa_flow.py::test_broken_harness_with_zero_assertion_failures_is_not_task_failed",
+            "apps/api/tests/test_task_qa_flow.py::test_invalid_canonical_source_hash_rejected_before_queue",
+            "apps/api/tests/test_task_qa_flow.py::test_invalid_operator_pins_rejected_before_lease",
+            "apps/api/tests/test_research_briefs.py::test_research_export_quotes_only_the_recorded_source_and_rechecks_revocation",
+            "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+            "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+            "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+            "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+            "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+            "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+            "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+            "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_report_reference_paginates_and_rechecks_download_integrity",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_reviewed_patch_and_static_qa_use_exact_legacy_sources",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[project]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_private_conversation_scope_does_not_invent_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_functional_qa_output_rechecks_the_current_trusted_recipe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_work_reports.py::test_work_report_is_visible_without_completing_task_or_releasing_dependencies",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_work_reports.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_work_reports.py::test_work_report_requires_current_scope_and_verified_shared_content",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_work_reports.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_delivery.py::test_task_development_needs_exact_consent_and_unique_mission_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_delivery.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_delivery.py::test_human_approved_agent_patch_flows_into_static_qa_but_no_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_delivery.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_is_not_available_before_a_real_execution",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_canonical_qa_runs_once_and_remains_blocked_without_functional_tests",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_detects_file_changed_after_executor_and_preserves_history",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_rejects_symlink_to_outside_workspace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_rejects_tampered_canonical_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_crash_is_fenced_requires_explicit_retry",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_qa_source_scoping_prevents_other_workspaces",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_qa_worker.py::test_model_patch_evidence_cannot_be_mislabeled_manual_qa",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_qa_worker.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_bridge.py::test_task_qa_requires_explicit_opt_in_trusted_pin_and_human_review",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_bridge.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_bridge.py::test_tampered_static_evidence_and_authority_cannot_queue",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_bridge.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_bridge.py::test_static_failure_cannot_be_mislabeled_as_functional_qa",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_bridge.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_queue_idempotent_exact_artifact",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[execution_state-queued]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[execution_state-failed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[static_qa_state-not_run]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[static_qa_state-failed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[task_state-pending]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_qa_requires_applied_execution_and_true_static_qa[task_state-reviewed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_trusted_operator_test_recipe_pin_required",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_queue_wrong_authority_generation_does_not_reuse_job",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_claim_lease_no_key_leaked_in_summary",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[a]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[bad1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_runner_id[None]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[59]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[1801]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_reject_invalid_lease_period[False]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_signed_pass_is_evidence_ready_not_task_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_signed_failure_is_persisted_and_not_review_accepted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_tampered_signer_blocked_and_no_receipt_mutated",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_foreign_or_expired_lease_refused",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_changed_source_after_claim_blocks_old_receipt",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_expired_lease_reclaim_and_block_after_attempt_limit",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_independent_review_keeps_task_unfinished",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_review_requires_human_identity_note_version_and_no_replay_change",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_no_review_without_real_qa_receipt",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_new_code_generation_requires_human_rework_and_is_bounded",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_second_generation_requires_first_rework_review",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_rework_review_keeps_actual_passing_test_result",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_claim_distinct_queued_jobs_without_leasing_the_whole_queue",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_lease_submission_rejects_static_qa_revocation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_lease_submission_rejects_revoked_operator_recipe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_returned_lease_cannot_replay_after_verified_submission",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_tampered_counters_cannot_be_verified_with_valid_signer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_infrastructure_failure_is_not_a_fake_functional_test_failure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_broken_harness_with_zero_assertion_failures_is_not_task_failed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_invalid_canonical_source_hash_rejected_before_queue",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_qa_flow.py::test_invalid_operator_pins_rejected_before_lease",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_qa_flow.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_research_briefs.py::test_research_export_quotes_only_the_recorded_source_and_rechecks_revocation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_research_briefs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_legacy_run_keeps_inspection_and_empty_history_without_invented_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_cost_keeps_credit_units_and_unknown_actual_amount",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_durable_event_cursor_and_call_reference_remain_stable_for_unknown_result",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_native_events_follow_actual_admission_claim_and_unknown_transitions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[queued-None-False-controls0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-None-False-controls1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-False-controls2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[dispatching-1-True-controls3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[completed-1-False-controls4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[unknown-1-False-controls5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_controls_follow_existing_send_fence_and_current_role[cancelled-None-False-controls6]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_private_owner_workspace_and_project_revocation_guard_both_reads",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_scoped_input_references_and_safe_reason_never_copy_arbitrary_payload",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_run_projection.py::test_projection_reads_do_not_write_and_foreign_rows_are_not_adapted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_run_projection.py"
+              ]
+            }
+          ],
+          "executed": 76,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -rA apps/api/tests/test_work_outputs.py apps/api/tests/test_task_work_reports.py apps/api/tests/test_task_delivery.py apps/api/tests/test_qa_worker.py apps/api/tests/test_task_qa_bridge.py apps/api/tests/test_task_qa_flow.py apps/api/tests/test_research_briefs.py apps/api/tests/test_native_run_projection.py",
+          "artifact": "docs/acceptance/m2-work-outputs.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "del01-codex-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "bd86b7810ab512d3715d5248622d0cf768d9bc23",
+          "source_tree": "e0fef41a59edc6bc713f9fd9ba7ac9f11e0cc80c",
+          "tested_commit": "bd86b7810ab512d3715d5248622d0cf768d9bc23",
+          "tested_tree": "e0fef41a59edc6bc713f9fd9ba7ac9f11e0cc80c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/bd86b7810ab512d3715d5248622d0cf768d9bc23"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "del01-scope-sqlite",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_reviewer",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_work_outputs.py::test_report_reference_paginates_and_rechecks_download_integrity",
+            "apps/api/tests/test_work_outputs.py::test_reviewed_patch_and_static_qa_use_exact_legacy_sources",
+            "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[workspace]",
+            "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[project]",
+            "apps/api/tests/test_work_outputs.py::test_private_conversation_scope_does_not_invent_outputs",
+            "apps/api/tests/test_work_outputs.py::test_functional_qa_output_rechecks_the_current_trusted_recipe",
+            "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+            "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+            "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_report_reference_paginates_and_rechecks_download_integrity",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_reviewed_patch_and_static_qa_use_exact_legacy_sources",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[workspace]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_cited_research_output_matches_run_and_rechecks_authority[project]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_private_conversation_scope_does_not_invent_outputs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_work_outputs.py::test_functional_qa_output_rechecks_the_current_trusted_recipe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_work_outputs.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_workspace_routes_enforce_registered_denials_for_every_member_role",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_native_run_surfaces_reauthorize_owner_project_and_reconnect_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_scope_matrix.py::test_shared_artifact_revocation_invalidates_current_citation_download_and_export",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_scope_matrix.py"
+              ]
+            }
+          ],
+          "executed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -rA apps/api/tests/test_work_outputs.py apps/api/tests/test_native_scope_matrix.py",
+          "artifact": "docs/acceptance/m2-work-outputs.md"
+        }
+      ],
+      "notes": "Original production implementation is retained in PR #37. Codex verified legacy output consistency, exact reviewed versions, visibility, byte and receipt integrity, unavailable source handling and read compatibility. The isolated two-domain QA rehearsal passed separately. Durable documents, broader native delivery and release gates are separate."
     },
     "GATE-02": {
       "status": "not_started",
