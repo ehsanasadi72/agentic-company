@@ -64,3 +64,7 @@ Documentation and ledger are part of the same PR. No test/build/deploy status ha
 ## 2026-12-06 — [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108)
 
 Restore now revokes transient authority and disables service grants before supported server startup. Exact-backup private review marker requires explicit offline review acknowledgement. Historical manual memberships, unknown effects and current keys remain operator review responsibilities. Signed archive download preserves detached envelope. Migration 0138 adds scoped routine output constraints. See [source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex handoff](CODEX_PR108_HANDOFF.md). No new acceptance.
+
+## 2026-12-06 — Scoped native model quota follow-up
+
+Added per-Agent (16) and per-Project (32) outstanding native model reservation ceilings within the existing Workspace limit (64), exact replay and settlement behavior, read-only readiness blockers and aggregate operations diagnostics. See [Codex handoff](CODEX_SCOPED_QUOTA_COVERAGE_HANDOFF_20261206.md). The defaults are installation policy choices; no actual resource tuning or runtime validation has occurred. General resource quotas and multi-worker fairness remain open. No new acceptance is claimed.
