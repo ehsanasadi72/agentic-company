@@ -1,0 +1,40 @@
+name: Checkpoint evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/checkpoint-evidence.yml'
+      - 'docs/acceptance/m2-checkpoint-20261206/hosted.py'
+      - 'docs/acceptance/m2-checkpoint-20261206/fixtures/**'
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    if: github.head_ref == 'codex/m2-checkpoint-validation-20261206' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        source:
+          - 0ef9934dd7acb22d64ab78d2839b4c839901c499
+          - 73bb845240e1d27a56d43eeb8ca80b8da251d8f2
+        storage: [sqlite, postgres]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: evidence
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.source }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/api[dev]'
+        working-directory: source
+      - run: python ../evidence/docs/acceptance/m2-checkpoint-20261206/hosted.py "${{ matrix.storage }}"
+        working-directory: source
+
