@@ -66,3 +66,7 @@ The development owner addressed the two defects reproduced in [PR #110](https://
 ## M2 successor scheduling follow-up — 2026-12-06
 
 The source owner added exact Local-only planned advisory dispatch with bounded selected Tasks, wait-until-reviewed prerequisite scheduling, pre-claim cancellation and security-profile fencing, extending PR #113. See [source changelog and Codex validation](CODEX_M2_SUCCESSOR_DISPATCH_HANDOFF_20261206.md). Full native Task admission, typed/OIDC execution, resource locks and acceptance remain open. No new accepted-card or development-coverage count is claimed. Shared ledgers are reserved by the concurrent validation branches.
+
+## M2 SQLite budget settlement follow-up — 2026-12-06
+
+The production source owner addressed the intermittent `BUDGET_CHANGED` reported by Codex PR #117 with a SQLite writer fence before budget snapshots and terminal Run/Turn persistence; PostgreSQL row-lock behavior and exact settlement checks are preserved. See [source changelog and validation assignment](CODEX_M2_SQLITE_BUDGET_HANDOFF_20261206.md). The repair remains unverified until Codex reruns the actual race. Shared ledgers are reserved by parallel validation; no accepted-card count changes in this source-only pass.

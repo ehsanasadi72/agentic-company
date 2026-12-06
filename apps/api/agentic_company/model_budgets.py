@@ -1,8 +1,9 @@
 """Transaction-bound reservation primitives; no billing estimates or inference.
 
 Callers own the session transaction and must commit or roll it back together with
-run state. PostgreSQL row locks serialize operations within one workspace. Unknown
-provider outcomes retain their reservation until trusted reconciliation. A returned
+run state. PostgreSQL row locks serialize operations within one workspace; SQLite
+takes a writer lock before reading budget versions. Unknown provider outcomes
+retain their reservation until trusted reconciliation. A returned
 existing reservation is not permission to execute or retry a provider request;
 the run state machine must separately enforce single dispatch and unknown outcomes.
 """
@@ -36,9 +37,32 @@ def _run_id(value: str) -> str:
         raise ModelBudgetError("INVALID_RUN_ID") from None
 
 
+def _select_locked_budget(session: Session, model, key: dict):
+    """Serialize the budget snapshot with its later CAS and settlement.
+
+    SQLite ignores FOR UPDATE, and a SELECT in its legacy transaction mode
+    may not even start a database transaction. A scoped no-op UPDATE acquires
+    the database writer lock before reading the current counters/version.
+    Keep the lock in the caller's transaction through the reservation, Run
+    state and receipt commit. It never advances the budget version or charges
+    funds. Busy/stale-snapshot errors must roll back, not reuse old counters.
+    PostgreSQL continues using its original scoped row lock.
+    """
+    if session.get_bind().dialect.name == "sqlite":
+        session.execute(update(model).filter_by(**key)
+                        .values(version=model.version)
+                        .execution_options(synchronize_session=False))
+    return session.scalar(select(model).filter_by(**key)
+                          .with_for_update().execution_options(populate_existing=True))
+
+
+def lock_workspace_budget(session: Session, workspace_id: str) -> ModelBudgetRow | None:
+    """Take the Workspace budget fence before any dependent Run/Turn locks."""
+    return _select_locked_budget(session, ModelBudgetRow, {"workspace_id": workspace_id})
+
+
 def _lock_budget(session: Session, model, key: dict):
-    row = session.scalar(select(model).filter_by(**key)
-                         .with_for_update().execution_options(populate_existing=True))
+    row = _select_locked_budget(session, model, key)
     if not row:
         raise ModelBudgetError("PROJECT_BUDGET_NOT_CONFIGURED" if model == ProjectBudgetRow else "BUDGET_NOT_CONFIGURED")
     return row
