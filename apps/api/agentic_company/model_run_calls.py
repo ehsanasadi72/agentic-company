@@ -1,6 +1,7 @@
 """Bounded send fences and provider-reported usage shared by chat and advice."""
 from datetime import datetime, timezone
 import hashlib
+import json
 import re
 from uuid import NAMESPACE_URL, uuid5
 
@@ -88,6 +89,19 @@ def finish_model_call(session, run, sequence, usage=None):
         row.input_tokens, row.output_tokens = usage
     row.state = "not_sent" if usage is None else "recorded"
     row.finished_at = datetime.now(timezone.utc)
+
+
+def tool_proposal_digest(tool_key: str, arguments: dict) -> str:
+    """Canonical identity of the validated provider proposal, without storing arguments."""
+    if not isinstance(tool_key, str) or not isinstance(arguments, dict):
+        raise ModelCallError("TOOL_PROPOSAL_INVALID")
+    try:
+        raw = json.dumps({"tool_key": tool_key, "arguments": arguments},
+                         ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                         allow_nan=False).encode("utf-8")
+    except (ValueError, TypeError, UnicodeError):
+        raise ModelCallError("TOOL_PROPOSAL_INVALID") from None
+    return hashlib.sha256(raw).hexdigest()
 
 
 def record_model_tool_proposal(session: Session, workspace_id: str, run_id: str, sequence: int,

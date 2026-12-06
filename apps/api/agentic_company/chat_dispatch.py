@@ -4,7 +4,6 @@ This service does not create runs or establish token bounds. A committed claim
 is never replayed, including after a process crash or an ambiguous response.
 """
 from dataclasses import dataclass, replace
-import hashlib
 import json
 import time
 from typing import Callable
@@ -18,7 +17,8 @@ from agentic_company.conversation_context import ConversationContextError
 from agentic_company.db import ConversationRow, ConversationTurnRow, ModelRunRow
 from agentic_company.grounded_response import GroundedResponse, parse_grounded_response
 from agentic_company.model_run_calls import (ModelCallError, record_model_tool_invocation,
-                                             record_model_tool_proposal, run_call_limit, start_model_call)
+                                             record_model_tool_proposal, run_call_limit, start_model_call,
+                                             tool_proposal_digest)
 from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
 from agentic_company.native_decisions import (
     NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
@@ -223,10 +223,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             proposal = parse_read_tool_proposal(response, config.model_id,
                                                 response_model_id=config.response_model_id, tool_key=tool_key,
                                                 allowed_tool_keys=offered_keys if bundle_policy is not None else None)
-            proposal_sha256 = hashlib.sha256(json.dumps(
-                {"tool_key": proposal.tool_key, "arguments": proposal.arguments},
-                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-            ).encode("utf-8")).hexdigest()
+            proposal_sha256 = tool_proposal_digest(proposal.tool_key, proposal.arguments)
             with factory.begin() as session:
                 record_partial_model_usage(session, workspace_id, run_id,
                     proposal.input_tokens, proposal.output_tokens, sequence=sending_call)

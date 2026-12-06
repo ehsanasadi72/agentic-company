@@ -7,6 +7,7 @@ that a provider received or executed that payload.
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -100,6 +101,99 @@ class CallContextManifest(BaseModel):
         return _canonical(payload)
 
 
+def _linked_tool_inputs(session, run, sequence):
+    """Return exact ordered preceding call fences and pins, not arbitrary Run receipts."""
+    from agentic_company.model_run_calls import call_rows
+
+    previous = [call for call in call_rows(session, run) if call.sequence < sequence]
+    if [call.sequence for call in previous] != list(range(1, sequence)):
+        raise ValueError("Missing prior call fence")
+    result = []
+    for call in previous:
+        if (call.state != "recorded" or not call.tool_invocation_id or
+                not isinstance(call.tool_call_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", call.tool_call_id) or
+                not isinstance(call.tool_proposal_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", call.tool_proposal_sha256)):
+            raise ValueError("Prior tool proposal or receipt is not linked")
+        receipt = session.scalar(select(ToolInvocationRow).where(
+            ToolInvocationRow.id == call.tool_invocation_id,
+            ToolInvocationRow.workspace_id == run.workspace_id,
+            ToolInvocationRow.run_id == run.id,
+            ToolInvocationRow.request_key == str(uuid5(NAMESPACE_URL, f"{run.id}:{call.tool_call_id}")),
+        ).execution_options(populate_existing=True))
+        if (not receipt or receipt.state != "completed" or receipt.tool_key != call.tool_key or
+                not isinstance(receipt.result_json, str) or
+                _text_hash(receipt.result_json) != receipt.result_sha256):
+            raise ValueError("Tool context is not backed by its exact linked receipt")
+        pin = ToolContextPin(
+            receipt_id=UUID(receipt.id), grant_id=UUID(receipt.grant_id),
+            tool_key=receipt.tool_key, request_sha256=receipt.request_sha256,
+            result_sha256=receipt.result_sha256,
+            result_utf8_bytes=len(receipt.result_json.encode("utf-8")),
+        )
+        result.append((call, receipt, pin))
+    if len({item[2].receipt_id for item in result}) != len(result):
+        raise ValueError("Repeated tool receipt")
+    return result
+
+
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate tool argument key")
+        result[key] = value
+    return result
+
+
+def _verified_tool_messages(session, run, sequence, messages):
+    from agentic_company.model_run_calls import tool_proposal_digest
+    from agentic_company.tool_registry import READ_TOOL_INPUTS, function_name
+
+    linked = _linked_tool_inputs(session, run, sequence)
+    suffix_length = 2 * len(linked)
+    prefix_end = len(messages) - suffix_length
+    if prefix_end < 1:
+        raise ValueError("Missing original context")
+    if any(not isinstance(item, dict) for item in messages):
+        raise ValueError("Invalid message")
+    if any(item.get("role") == "tool" or item.get("tool_calls") or item.get("function_call")
+           for item in messages[:prefix_end]):
+        raise ValueError("Unexpected tool context outside the ordered continuation")
+    pins = []
+    for index, (call, receipt, pin) in enumerate(linked):
+        # The next payload extends the exact previous text framing. A matching
+        # receipt alone must not permit replacing the original admitted inputs.
+        prior_manifest = checked_call_context(run, call)
+        if (prior_manifest is None or
+                prior_manifest.messages_sha256 != _hash(_canonical(messages[:prefix_end + 2 * index]))):
+            raise ValueError("Prior provider message framing differs")
+        assistant, tool = messages[prefix_end + 2 * index:prefix_end + 2 * index + 2]
+        proposals = assistant.get("tool_calls")
+        if (set(assistant) != {"role", "content", "tool_calls"} or
+                assistant["role"] != "assistant" or assistant["content"] is not None or
+                not isinstance(proposals, list) or len(proposals) != 1 or
+                not isinstance(proposals[0], dict)):
+            raise ValueError("Missing exact assistant tool proposal")
+        proposal = proposals[0]
+        function = proposal.get("function")
+        if (set(proposal) != {"id", "type", "function"} or proposal["id"] != call.tool_call_id or
+                proposal["type"] != "function" or not isinstance(function, dict) or
+                set(function) != {"name", "arguments"} or call.tool_key not in READ_TOOL_INPUTS or
+                function["name"] != function_name(call.tool_key) or
+                not isinstance(function["arguments"], str) or len(function["arguments"].encode("utf-8")) > 8192):
+            raise ValueError("Tool proposal identity differs")
+        arguments = json.loads(function["arguments"], object_pairs_hook=_unique_pairs)
+        normalized = READ_TOOL_INPUTS[call.tool_key].model_validate(arguments).model_dump(mode="json")
+        if (function["arguments"] != _canonical(normalized).decode("utf-8") or
+                tool_proposal_digest(call.tool_key, normalized) != call.tool_proposal_sha256):
+            raise ValueError("Tool proposal arguments differ from recorded fence")
+        if (set(tool) != {"role", "tool_call_id", "content"} or tool["role"] != "tool" or
+                tool["tool_call_id"] != call.tool_call_id or tool["content"] != receipt.result_json):
+            raise ValueError("Tool result differs from linked receipt")
+        pins.append(pin)
+    return tuple(pins)
+
+
 def capture_call_context(session, run, sequence, payload, kind):
     """Use only the server-built payload and recorded tool receipts."""
     from agentic_company.model_run_calls import run_call_limit
@@ -120,39 +214,14 @@ def capture_call_context(session, run, sequence, payload, kind):
     resume_from_run_id = UUID(run.resume_from_run_id) if run.resume_from_run_id else None
     resume_checkpoint_sha256 = run.resume_checkpoint_sha256
     if resume_from_run_id is not None:
-        from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
-        parent = session.get(ModelRunRow, str(resume_from_run_id))
-        if parent is None:
-            raise ValueError("Resume parent unavailable")
+        from agentic_company.native_continuations import ResumeBoundaryError, resume_context_message
         try:
-            checkpoint = build_resume_checkpoint(session, parent)
+            expected_resume = resume_context_message(session, run)
         except ResumeBoundaryError:
             raise ValueError("Resume checkpoint is no longer current") from None
-        if checkpoint.sha256 != resume_checkpoint_sha256:
-            raise ValueError("Resume checkpoint changed")
-    tool_inputs = []
-    for item in messages:
-        if not isinstance(item, dict):
-            raise ValueError("Invalid message")
-        if item.get("role") != "tool":
-            continue
-        call_id = item.get("tool_call_id")
-        if not isinstance(call_id, str) or not 1 <= len(call_id) <= 80:
-            raise ValueError("Invalid tool call identity")
-        request_key = str(uuid5(NAMESPACE_URL, run.id + ":" + call_id))
-        receipt = session.scalar(select(ToolInvocationRow).where(
-            ToolInvocationRow.workspace_id == run.workspace_id,
-            ToolInvocationRow.run_id == run.id, ToolInvocationRow.request_key == request_key,
-        ))
-        content = item.get("content")
-        if (not receipt or receipt.state != "completed" or not isinstance(content, str) or
-                content != receipt.result_json or _text_hash(content) != receipt.result_sha256):
-            raise ValueError("Tool context is not backed by its exact receipt")
-        tool_inputs.append(ToolContextPin(
-            receipt_id=UUID(receipt.id), grant_id=UUID(receipt.grant_id),
-            tool_key=receipt.tool_key, request_sha256=receipt.request_sha256,
-            result_sha256=receipt.result_sha256, result_utf8_bytes=len(content.encode("utf-8")),
-        ))
+        if sum(item == expected_resume for item in messages) != 1:
+            raise ValueError("Exact continuation checkpoint is missing from the sent context")
+    tool_inputs = _verified_tool_messages(session, run, sequence, messages)
     manifest = CallContextManifest(
         workspace_id=UUID(run.workspace_id), run_id=UUID(run.id), agent_id=UUID(run.agent_id),
         sequence=sequence, kind=kind, payload_sha256=_hash(raw),
@@ -216,6 +285,9 @@ def _current_tool_inputs(session, run, manifest, project_id):
     from agentic_company.run_capabilities import validate_pinned_capabilities
     from agentic_company.tool_invocation import _read_receipt_is_current
 
+    linked = _linked_tool_inputs(session, run, manifest.sequence)
+    if tuple(item[2] for item in linked) != manifest.tool_inputs:
+        return False
     policy = checked_native_work_policy(run)
     grants = {}
     if policy is not None:
@@ -232,6 +304,7 @@ def _current_tool_inputs(session, run, manifest, project_id):
         if (not receipt or receipt.workspace_id != run.workspace_id or receipt.run_id != run.id or
                 receipt.grant_id != grant.id or receipt.tool_key != item.tool_key or
                 receipt.request_sha256 != item.request_sha256 or receipt.result_sha256 != item.result_sha256 or
+                not isinstance(receipt.result_json, str) or
                 len(receipt.result_json.encode("utf-8")) != item.result_utf8_bytes or
                 not _read_receipt_is_current(session, run.workspace_id, grant.id, receipt, project_id)):
             return False
@@ -250,7 +323,9 @@ def authorized_call_contexts(session, run, calls, initial_context):
         from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
         parent = session.get(ModelRunRow, run.resume_from_run_id)
         try:
-            checkpoint = build_resume_checkpoint(session, parent) if parent else None
+            checkpoint = build_resume_checkpoint(session, parent) if (
+                parent and parent.workspace_id == run.workspace_id and parent.agent_id == run.agent_id
+            ) else None
         except ResumeBoundaryError:
             checkpoint = None
         if checkpoint is None or checkpoint.sha256 != run.resume_checkpoint_sha256:

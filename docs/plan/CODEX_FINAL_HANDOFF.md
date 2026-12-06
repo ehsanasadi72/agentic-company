@@ -59,3 +59,7 @@ For every delivery, commit code/test/documentation fixes and update the relevant
 ## Starting snapshot
 
 The handoff follows 148/171 cards with source work or earlier accepted evidence, including 2/2 M9 source-bearing cards; accepted completion is 8/171, not 148/171. M2–M8 retain documented functional implementation gaps. All final gates remain open. No tests, builds, live requests or deployments were run by the development owner for PR #95.
+
+## Current parallel assignment — 2026-12-06
+
+The owner has requested concurrent production development and Codex validation. [CODEX_PARALLEL_20261206.md](CODEX_PARALLEL_20261206.md) is the scoped current assignment. ChatGPT's merged M2 source change is PR #107; Codex owns test-source/acceptance for that change and the separately assigned ready Foundation and Identity work. Do not overlap production edits, bypass dependencies or rewrite existing evidence. Coordinate shared ledger, schema and route files before merging.

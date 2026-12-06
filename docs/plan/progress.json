@@ -11985,9 +11985,9 @@
     },
     "CTX-01": {
       "status": "in_progress",
-      "branch": "test/ctx01-manifest-verification",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/106",
-      "commit": "db9853b7dc31fea76101aeb5aa35f54d2920dda2",
+      "branch": "fix/m2-exact-tool-context-continuation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/107",
+      "commit": "358953ef090a7a1d1ae7798be5e100ec470ee900",
       "local_reason": null,
       "evidence": [
         {
@@ -12745,7 +12745,7 @@
           }
         }
       ],
-      "notes": "Original call context and advisory context packet work from PRs #40 and #56 remains. Native text chat now shares worker framing with inspection and retains authorized first-call historical digests. API, scope and restricted PostgreSQL cases cover this slice. Planning, exact Task consultation, multimodal, resumed and subsequent tool-fed call evidence remain open."
+      "notes": "Original call context and advisory context packet work from PRs #40 and #56 remains. Native text chat now shares worker framing with inspection and retains authorized first-call historical digests. API, scope and restricted PostgreSQL cases cover this slice. Planning, exact Task consultation, multimodal, resumed and subsequent tool-fed call evidence remain open.\nPR #107: Ordered continuation framing now binds each assistant proposal and tool result to the corresponding preceding recorded call, immutable first/prior message digest, exact normalized argument hash and linked receipt. Resumed payload must contain the current verified checkpoint. Historical manifest bytes are unchanged; missing/invalid linkage withholds context. Remaining planning, consultation, multimodal, resumed and subsequent-call executed evidence stays open."
     },
     "DEL-01": {
       "status": "done",
@@ -17478,12 +17478,12 @@
     },
     "TOOL-01": {
       "status": "in_progress",
-      "branch": "feat/m2-native-read-runtime",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
-      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "branch": "fix/m2-exact-tool-context-continuation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/107",
+      "commit": "358953ef090a7a1d1ae7798be5e100ec470ee900",
       "local_reason": null,
       "evidence": [],
-      "notes": "Production resolver integrated with native admission, server-owned persisted policy, sequential dispatch and exact receipt replay. Finite Knowledge scope and live authority rechecked; new tool receipt requires a recorded provider call. Legacy single-grant path retained. Acceptance and test-source work pending."
+      "notes": "Production resolver integrated with native admission, server-owned persisted policy, sequential dispatch and exact receipt replay. Finite Knowledge scope and live authority rechecked; new tool receipt requires a recorded provider call. Legacy single-grant path retained. Acceptance and test-source work pending.\nPR #107: Bundle read authorization now requires the exact recorded proposal digest, deterministic request key and selected pinned tool; replay requires its linked completed receipt. Reject changed arguments, wrong proposal/receipt identity and stop intent. Existing legacy direct single-grant contract is not expanded. Codex regression and acceptance remain open."
     },
     "UX-08": {
       "status": "in_progress",
@@ -17604,12 +17604,12 @@
     },
     "RUN-03": {
       "status": "in_progress",
-      "branch": "feat/m2-native-read-runtime",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/38",
-      "commit": "19b9a6942eed0ac33cd360c0c97f1c87fa8baf37",
+      "branch": "fix/m2-exact-tool-context-continuation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/107",
+      "commit": "358953ef090a7a1d1ae7798be5e100ec470ee900",
       "local_reason": null,
       "evidence": [],
-      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending."
+      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence."
     },
     "RUN-04": {
       "status": "in_progress",
@@ -17631,12 +17631,12 @@
     },
     "RUN-06": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-document-workflow",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
-      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "branch": "fix/m2-exact-tool-context-continuation",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/107",
+      "commit": "358953ef090a7a1d1ae7798be5e100ec470ee900",
       "local_reason": null,
       "evidence": [],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open."
     },
     "RUN-07": {
       "status": "in_progress",
