@@ -730,6 +730,13 @@ class Deployment:
         # A partial restore must remain blocked, not accidentally start writers.
         path = marker_path(self.root, self.project)
         write_private(path, json.dumps(marker, sort_keys=True) + "\n")
+        with path.open("rb") as marker_file:
+            os.fsync(marker_file.fileno())
+        descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
         with (directory / "database.dump").open("rb") as source:
             self.compose("exec", "-T", "db", "pg_restore", "--exit-on-error", "--single-transaction", "--no-owner", "--no-acl",
                          "-U", "agentic_company", "-d", "agentic_company", stdin=source)

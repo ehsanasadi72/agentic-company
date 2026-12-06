@@ -158,6 +158,8 @@ def _view(session, request, wid, rid, oid):
     routine = _routine(session, wid, rid)
     actor = request_principal(request)
     role = _role(session, request, wid, actor)
+    if role not in ROLES["read"]:
+        raise HTTPException(403, "Current Workspace permission required")
     security = request.app.state.security
     workspace = session.get(WorkspaceRow, wid, populate_existing=True)
     active = bool(workspace and workspace.archived_at is None)

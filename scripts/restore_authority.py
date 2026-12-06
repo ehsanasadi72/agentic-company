@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import stat
 
@@ -75,13 +76,14 @@ def marker_digest(value):
 def read_marker(root, project):
     path = marker_path(root, project)
     try:
-        info = path.lstat()
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
         return None
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-            or info.st_mode & 0o077 or not 1 <= info.st_size <= 8192):
-        raise ValueError("Restore review marker is not a private regular file")
-    with path.open("rb") as stream:
+    with os.fdopen(descriptor, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or info.st_uid != os.geteuid() or info.st_mode & 0o077 or not 1 <= info.st_size <= 8192):
+            raise ValueError("Restore review marker is not a private regular file")
         raw = stream.read(8193)
     if len(raw) > 8192:
         raise ValueError("Restore review marker exceeds its bound")
