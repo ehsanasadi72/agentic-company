@@ -90,4 +90,3 @@ def test_inflight_final_or_unknown_is_never_replayed(bundle,outcome):
         else:
             assert row.state == "unknown" and turn.response_text is None
             assert budget.reserved_microusd > 0
-

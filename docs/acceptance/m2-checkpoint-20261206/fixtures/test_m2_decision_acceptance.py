@@ -68,4 +68,3 @@ def test_input_origin_and_repeat_limit(bundle):
         else:
             assert turn["blocked_reason"] == "NATIVE_DECISION_REPEAT_LIMIT"
             assert not turn["response_available"] and not turn.get("decision")
-

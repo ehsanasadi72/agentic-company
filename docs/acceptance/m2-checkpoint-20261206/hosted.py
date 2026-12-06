@@ -83,4 +83,3 @@ with restricted() if backend=="postgres" else nullcontext(base) as env:
     if sha==COMBINED:
         ok=run("checkpoint","run_capabilities.py::test_resume_preserves_tool_receipt_and_historical_parent run_capabilities.py::test_resume_denies_revoked_or_indeterminate_parent run_capabilities.py::test_resume_counts_a_pending_proposal_without_charging_a_read m2_checkpoint_acceptance.py m2_lineage_admission.py::test_worker_denies_changed_lineage_before_transport m2_lineage_admission.py::test_admission_denial_has_no_child_or_second_reservation",env) and ok
 sys.exit(0 if ok else 1)
-

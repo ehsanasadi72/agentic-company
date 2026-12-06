@@ -31,5 +31,8 @@ def test_wrong_answer_key_cannot_change_retrieved_documents(tmp_path):
     assert baseline["status"] == "PASS"
     assert baseline["dataset_sha256"] != changed["dataset_sha256"]
     assert baseline["corpus_sha256"] == changed["corpus_sha256"]
-    assert [r["observed"] for r in baseline["cases"]] == [r["observed"] for r in changed["cases"]]
+    # Independent databases assign different source UUIDs to equal-ranked hits.
+    for original, altered in zip(baseline["cases"], changed["cases"], strict=True):
+        assert original["case_id"] == altered["case_id"]
+        assert sorted(original["observed"]) == sorted(altered["observed"])
     assert changed["exact_match_rate"] < baseline["exact_match_rate"]

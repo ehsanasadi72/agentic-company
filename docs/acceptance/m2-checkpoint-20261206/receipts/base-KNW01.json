@@ -20,22 +20,22 @@
   ],
   "cases": [
     {
-      "node": ".py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+      "node": "scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
       "outcome": "passed",
       "seconds": 29.36
     },
     {
-      "node": ".py::test_benchmark_detects_a_wrong_expected_source",
+      "node": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
       "outcome": "passed",
       "seconds": 6.197
     },
     {
-      "node": ".py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+      "node": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
       "outcome": "passed",
       "seconds": 5.734
     },
     {
-      "node": ".py::test_local_corpus_reader_rejects_final_symlink",
+      "node": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
       "outcome": "passed",
       "seconds": 0.002
     },

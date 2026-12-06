@@ -42,4 +42,3 @@ def test_only_current_profile_backfilled_and_unsafe_downgrade_refused(tmp_path,m
         assert history() == rows
     finally:
         engine.dispose()
-

@@ -228,4 +228,3 @@ def test_legacy_reconfirmed_child_has_its_own_reservation(bundle, record_propert
         for key,value in (("parent_ceiling_microusd",reviewed),("settled_parent_microusd",budget.spent_microusd),
                           ("reserved_child_microusd",budget.reserved_microusd)):
             record_property(key,value)
-

@@ -153,3 +153,44 @@ def test_retention_inventory_is_read_only_and_owner_scoped(bundle):
         assert all(key not in result.text for key in ids)
     with client.app.state.security.factory() as s:
         assert [s.get(ManagedArtifactRow,key).content for key in ids] == [b"own",b"another",b"separate"]
+
+
+def test_template_application_and_upgrade_keep_original_agent_snapshots(bundle):
+    from sqlalchemy import text
+    from test_organization import prepare_team_upgrade
+
+    client = bundle["client"]
+    org, templates, _first, team, new = prepare_team_upgrade(client)
+    lead = team["agent_ids"]["lead"]
+    history = org + "/agents/" + lead + "/revisions"
+    original = client.get(history + "/1").json()
+    assert original["reason"] == "template_created" and original["current"]
+    apply = templates + "/" + new["id"] + "/apply"
+    request = {"upgrade_team_id": team["team_id"]}
+    preview = client.post(apply, json={**request, "dry_run": True}).json()
+    confirmed = {**request, "expected_plan_sha256": preview["plan_sha256"]}
+    upgraded = client.post(apply, json=confirmed)
+    assert upgraded.status_code == 200 and upgraded.json()["agent_ids"]["lead"] == lead
+    assert client.post(apply, json=confirmed).json() == upgraded.json()
+    assert client.get(history + "/1").json() == {**original, "current": False}
+    newest = client.get(history + "/2").json()
+    assert newest["reason"] == "template_upgrade" and newest["definition"]["role"] == "Support lead"
+    helper = upgraded.json()["agent_ids"]["helper"]
+    assert client.get(org + "/agents/" + helper + "/revisions/1").json()["reason"] == "template_created"
+    with client.app.state.security.factory() as session:
+        if session.bind.dialect.name == "postgresql":
+            for privilege, expected in [("SELECT", True), ("INSERT", True), ("UPDATE", False), ("DELETE", False)]:
+                assert session.scalar(text("select has_table_privilege(current_user, 'agent_profile_revisions', :p)"),
+                                      {"p": privilege}) is expected
+
+
+def test_invalid_agent_history_codec_refuses_noncanonical_unscoped_or_oversized_bytes():
+    from agentic_company.agent_revision_codec import profile_snapshot, verified_snapshot
+
+    raw, digest = profile_snapshot("workspace", "agent", 1, "Cafe\u0301", "Research", "[]", "[]", None, True)
+    assert verified_snapshot(raw, digest, "workspace", "agent", 1)["definition"]["name"] == "Caf\u00e9"
+    for payload, scope, revision in [(raw, "other", 1), (raw, "workspace", 2),
+                                     (raw + " ", "workspace", 1), ('{"definition":{},"definition":{}}', "workspace", 1),
+                                     ("x" * 65537, "workspace", 1)]:
+        with pytest.raises(ValueError):
+            verified_snapshot(payload, digest, scope, "agent", revision)

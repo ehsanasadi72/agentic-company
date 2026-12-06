@@ -33,7 +33,11 @@
     {
       "node": "apps/api/tests/test_plan_revisions.py::test_approval_and_revision_cannot_both_commit[postgres]",
       "outcome": "skipped",
-      "seconds": 0.001
+      "seconds": 0.001,
+      "locations": [
+        "apps/api/tests/test_plan_revisions.py:87"
+      ],
+      "summary": "Disposable PostgreSQL URL file not supplied"
     },
     {
       "node": "apps/api/tests/test_plan_revisions.py::test_revision_failure_keeps_old_plan_and_never_approves_it",

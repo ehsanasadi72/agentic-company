@@ -234,97 +234,97 @@
       "seconds": 0.0
     },
     {
-      "node": ".py::test_key_preflight_checks_content_owner_mode_and_links",
+      "node": "scripts/tests/test_provider_master_key_check.py::test_key_preflight_checks_content_owner_mode_and_links",
       "outcome": "passed",
       "seconds": 0.001
     },
     {
-      "node": ".py::test_compose_overlay_exposes_key_only_to_api_and_chat_worker",
+      "node": "scripts/tests/test_provider_master_key_check.py::test_compose_overlay_exposes_key_only_to_api_and_chat_worker",
       "outcome": "passed",
       "seconds": 0.015
     },
     {
-      "node": ".py::test_single_column_primary_key_references_have_executed_audit_coverage",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_single_column_primary_key_references_have_executed_audit_coverage",
       "outcome": "passed",
       "seconds": 3.586
     },
     {
-      "node": ".py::test_empty_current_schema_passes_and_mismatches_are_counted",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_empty_current_schema_passes_and_mismatches_are_counted",
       "outcome": "passed",
       "seconds": 7.775
     },
     {
-      "node": ".py::test_missing_requested_workspace_is_counted_as_a_target_claim",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_missing_requested_workspace_is_counted_as_a_target_claim",
       "outcome": "passed",
       "seconds": 3.635
     },
     {
-      "node": ".py::test_qa_receipt_payload_audit_checks_identity_and_canonical_bytes",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_qa_receipt_payload_audit_checks_identity_and_canonical_bytes",
       "outcome": "passed",
       "seconds": 9.483
     },
     {
-      "node": ".py::test_missing_tables_are_not_called_clean",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_missing_tables_are_not_called_clean",
       "outcome": "passed",
       "seconds": 0.234
     },
     {
-      "node": ".py::test_duplicate_audit_counts_groups_without_returning_keys",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_duplicate_audit_counts_groups_without_returning_keys",
       "outcome": "passed",
       "seconds": 0.03
     },
     {
-      "node": ".py::test_task_return_audit_detects_parent_task_scope_mismatch",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_task_return_audit_detects_parent_task_scope_mismatch",
       "outcome": "passed",
       "seconds": 6.587
     },
     {
-      "node": ".py::test_task_dependency_audit_detects_cross_mission_link_in_same_workspace",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_task_dependency_audit_detects_cross_mission_link_in_same_workspace",
       "outcome": "passed",
       "seconds": 6.157
     },
     {
-      "node": ".py::test_history_audit_rejects_nonnull_mission_claim_on_standalone_task_but_accepts_absent_claim",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_history_audit_rejects_nonnull_mission_claim_on_standalone_task_but_accepts_absent_claim",
       "outcome": "passed",
       "seconds": 8.018
     },
     {
-      "node": ".py::test_work_report_audit_detects_wrong_plan_and_foreign_attachment",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_work_report_audit_detects_wrong_plan_and_foreign_attachment",
       "outcome": "passed",
       "seconds": 5.471
     },
     {
-      "node": ".py::test_goal_and_project_links_detect_cross_workspace_and_orphan_without_data_leak",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_goal_and_project_links_detect_cross_workspace_and_orphan_without_data_leak",
       "outcome": "passed",
       "seconds": 5.16
     },
     {
-      "node": ".py::test_run_grant_unknown_close_and_qa_receipt_scope_are_audited",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_run_grant_unknown_close_and_qa_receipt_scope_are_audited",
       "outcome": "passed",
       "seconds": 0.251
     },
     {
-      "node": ".py::test_static_qa_audit_checks_mission_and_worktree_against_the_execution",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_static_qa_audit_checks_mission_and_worktree_against_the_execution",
       "outcome": "passed",
       "seconds": 0.021
     },
     {
-      "node": ".py::test_collaboration_audit_checks_optional_parent_mission_and_actor",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_collaboration_audit_checks_optional_parent_mission_and_actor",
       "outcome": "passed",
       "seconds": 0.017
     },
     {
-      "node": ".py::test_active_skill_audit_checks_slug_and_allows_inactive_pointer",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_active_skill_audit_checks_slug_and_allows_inactive_pointer",
       "outcome": "passed",
       "seconds": 0.018
     },
     {
-      "node": ".py::test_qa_receipt_audit_detects_wrong_scope_and_review_binding",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_qa_receipt_audit_detects_wrong_scope_and_review_binding",
       "outcome": "passed",
       "seconds": 0.023
     },
     {
-      "node": ".py::test_composite_scope_checks_match_the_entire_key",
+      "node": "scripts/tests/test_data_integrity_audit.py::test_composite_scope_checks_match_the_entire_key",
       "outcome": "passed",
       "seconds": 0.006
     }

@@ -3118,10 +3118,10 @@
       "notes": "Implementation mapping is complete in VISUAL_TARGET.md, including exact production source ownership and current correction notes. The Home 320px textarea has a source-level 62px pre-paint/resize fix; Work Board, navigation, component sheet and command-menu implementations are mapped. Same-fixture reference/production review, keyboard/zoom and human visual acceptance remain open for Codex/user; do not mark accepted from source inspection.\nCodex review and validation: The intercepted production build passed 130 browser checks in five widths and both themes. The same-fixture human visual assessment remains open. See docs/acceptance/m9-integration-evidence.md.\nParallel validation 2026-12-06: Recorded the source-bound Work comparison, keyboard and zoom, and requested human review. Full same-fixture visual parity and owner review remain pending.\nOwner decision 2026-12-06: provisional visual-target approval granted to unblock implementation; final product-wide UI/UX approval not granted. Mobile search hierarchy and later owner screenshot-led refinement tracked in https://github.com/ehsanasadi72/agentic-company/issues/114. Codex must reconcile existing required gates; no new test results or automatic acceptance.\nThe owner approved the current Work layout in the paired desktop and mobile captures. The exact integrated production build passed 130 browser checks, and supplementary Work checks passed for loading, populated, error with stale data and confirmed empty after retry. The closure applies to the visual target and the reviewed Work layout."
     },
     "GATE-00": {
-      "status": "not_started",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": null,
-      "commit": null,
+      "status": "done",
+      "branch": "codex/m2-checkpoint-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/117",
+      "commit": "0ef9934dd7acb22d64ab78d2839b4c839901c499",
       "local_reason": null,
       "evidence": [
         {
@@ -3234,9 +3234,752 @@
           "not_run": 0,
           "command": "python -m mkdocs build --strict --site-dir <disposable-site> && python3 scripts/check_public_language.py && make check PYTHON=/usr/bin/python3.12",
           "artifact": "docs/acceptance/m9-integration-evidence.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "gate-00-0ef9934-plan",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "0ef9934dd7acb22d64ab78d2839b4c839901c499",
+          "source_tree": "a8f3516ac73438a3986f0d894df29e79d01d5c04",
+          "tested_commit": "0ef9934dd7acb22d64ab78d2839b4c839901c499",
+          "tested_tree": "a8f3516ac73438a3986f0d894df29e79d01d5c04",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/0ef9934dd7acb22d64ab78d2839b4c839901c499"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "gate-00-integrated",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "milestone-146114639103:program_plan",
+            "milestone-146114639103:implementation_plan",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+            "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_additional_ledger_cannot_override_core",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_complete_inventory_and_status",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_cycle",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_done_without_evidence_fails_closed",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_duplicate_assignment",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_missing_assignment",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_ready_respects_dependencies",
+            "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_unknown_dependency",
+            "milestone-146114639103:foundation-plan:::test_manifest_pins_approved_tests_and_dataset",
+            "milestone-146114639103:foundation-plan:::test_evaluation_cannot_promote_live_cases_and_records_fixture_failure",
+            "milestone-146114639103:foundation-plan:::test_platform_all_skipped_fixture_is_explicit",
+            "milestone-146114639103:foundation-plan:::test_unapproved_node_and_duplicate_case_are_rejected",
+            "milestone-146114639103:foundation-plan:::test_report_is_private_and_cannot_overwrite",
+            "milestone-146114639103:foundation-plan:tests.test_schema_bootstrap::test_only_api_bootstraps_development_schema"
+          ],
+          "checks": [
+            {
+              "id": "milestone-146114639103:program_plan",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:implementation_plan",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_additional_ledger_cannot_override_core",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_complete_inventory_and_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_cycle",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_done_without_evidence_fails_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_duplicate_assignment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_missing_assignment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_ready_respects_dependencies",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:.ProgramPlanTests::test_unknown_dependency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:::test_manifest_pins_approved_tests_and_dataset",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:::test_evaluation_cannot_promote_live_cases_and_records_fixture_failure",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:::test_platform_all_skipped_fixture_is_explicit",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:::test_unapproved_node_and_duplicate_case_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:::test_report_is_private_and_cannot_overwrite",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-plan:tests.test_schema_bootstrap::test_only_api_bootstraps_development_schema",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/backlog.json",
+                "docs/plan/evidence-schema.json",
+                "scripts/implementation_plan.py",
+                "scripts/program_plan.py"
+              ]
+            }
+          ],
+          "executed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Per-command arguments, source and results in docs/acceptance/m2-checkpoint-20261206/receipts. Each selected check starts with its receipt filename.",
+          "artifact": "docs/acceptance/m2-checkpoint-20261206/README.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "gate-00-0ef9934-docs",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "0ef9934dd7acb22d64ab78d2839b4c839901c499",
+          "source_tree": "a8f3516ac73438a3986f0d894df29e79d01d5c04",
+          "tested_commit": "0ef9934dd7acb22d64ab78d2839b4c839901c499",
+          "tested_tree": "a8f3516ac73438a3986f0d894df29e79d01d5c04",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/0ef9934dd7acb22d64ab78d2839b4c839901c499"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "gate-00-integrated",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "milestone-146114639103:strict-docs",
+            "milestone-146114639103:public-language",
+            "milestone-146114639103:whitespace",
+            "milestone-146114639103:foundation-contracts:evidence.docs.acceptance.m2-checkpoint-20261206.fixtures.test_foundation_acceptance::test_core_predecessors_have_accepted_gates_and_exact_commits",
+            "milestone-146114639103:foundation-contracts:evidence.docs.acceptance.m2-checkpoint-20261206.fixtures.test_foundation_acceptance::test_pinned_design_and_complete_authority_contract_map"
+          ],
+          "checks": [
+            {
+              "id": "milestone-146114639103:strict-docs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/VISUAL_TARGET.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/VISUAL_TARGET.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:whitespace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/VISUAL_TARGET.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-contracts:evidence.docs.acceptance.m2-checkpoint-20261206.fixtures.test_foundation_acceptance::test_core_predecessors_have_accepted_gates_and_exact_commits",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/VISUAL_TARGET.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "milestone-146114639103:foundation-contracts:evidence.docs.acceptance.m2-checkpoint-20261206.fixtures.test_foundation_acceptance::test_pinned_design_and_complete_authority_contract_map",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/CONTRACT_MAP.md",
+                "docs/plan/ACTION_PATHS.md",
+                "docs/plan/BASELINE_DELTA.md",
+                "docs/plan/VISUAL_TARGET.md",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Per-command arguments, source and results in docs/acceptance/m2-checkpoint-20261206/receipts. Each selected check starts with its receipt filename.",
+          "artifact": "docs/acceptance/m2-checkpoint-20261206/README.md"
         }
       ],
-      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance.\nCodex integration pass: Ran the plan and documentation checks. Broader baseline acceptance remains open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance.\nCodex integration pass: Ran the plan and documentation checks. Broader baseline acceptance remains open. See docs/acceptance/m9-integration-evidence.md.\nExact integrated plan, schema, evaluator, nine-contract and source inventory checks passed. Strict docs build, public-language and whitespace checks passed. All prerequisite receipts and eight owner-reviewed Work capture hashes verified. Human scope stays as recorded on FND-05."
     },
     "QA-01": {
       "status": "done",
@@ -21443,13 +22186,243 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "KNW-01": {
-      "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "status": "done",
+      "branch": "codex/m2-checkpoint-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/117",
+      "commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Retrieval benchmark v2 fixture and runner cover exact identifiers, paraphrases, multiple sources, revocation and stale citation replay; authorized hits only. No benchmark was executed; quality improvements and evidence remain open."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "knw-01-a221f2e-api-unit",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "tested_commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "tested_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-01-integrated",
+            "roles": [
+              "synthetic_scoped_members"
+            ]
+          },
+          "selected_checks": [
+            "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+            "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
+            "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+            "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
+            "base-knowledge-controls-recheck:docs/acceptance/m2-checkpoint-20261206/fixtures/test_knowledge_mechanics.py::test_no_executed_query_cannot_pass",
+            "base-knowledge-controls-recheck:docs/acceptance/m2-checkpoint-20261206/fixtures/test_knowledge_mechanics.py::test_wrong_answer_key_cannot_change_retrieved_documents"
+          ],
+          "checks": [
+            {
+              "id": "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            },
+            {
+              "id": "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            },
+            {
+              "id": "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            },
+            {
+              "id": "base-KNW01:scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            },
+            {
+              "id": "base-knowledge-controls-recheck:docs/acceptance/m2-checkpoint-20261206/fixtures/test_knowledge_mechanics.py::test_no_executed_query_cannot_pass",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            },
+            {
+              "id": "base-knowledge-controls-recheck:docs/acceptance/m2-checkpoint-20261206/fixtures/test_knowledge_mechanics.py::test_wrong_answer_key_cannot_change_retrieved_documents",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/knowledge_benchmark.py",
+                "scripts/evaluations/knowledge_retrieval_v2.json"
+              ]
+            }
+          ],
+          "executed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Per-command arguments, source and results in docs/acceptance/m2-checkpoint-20261206/receipts. Each selected check starts with its receipt filename.",
+          "artifact": "docs/acceptance/m2-checkpoint-20261206/README.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "knw-01-a221f2e-api-scope",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "tested_commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "tested_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-01-integrated",
+            "roles": [
+              "synthetic_scoped_members"
+            ]
+          },
+          "selected_checks": [
+            "base-KNW01:apps/api/tests/test_knowledge_citations.py::test_citation_verifies_exact_current_quote_and_rejects_stale_or_false",
+            "base-KNW01:apps/api/tests/test_knowledge_citations.py::test_citation_acl_and_corrupt_revision",
+            "retrieval-benchmark:v1",
+            "retrieval-benchmark:v2-first",
+            "retrieval-benchmark:v2-second"
+          ],
+          "checks": [
+            {
+              "id": "base-KNW01:apps/api/tests/test_knowledge_citations.py::test_citation_verifies_exact_current_quote_and_rejects_stale_or_false",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/knowledge_search.py",
+                "scripts/knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "base-KNW01:apps/api/tests/test_knowledge_citations.py::test_citation_acl_and_corrupt_revision",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/knowledge_search.py",
+                "scripts/knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "retrieval-benchmark:v1",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/knowledge_search.py",
+                "scripts/knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "retrieval-benchmark:v2-first",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/knowledge_search.py",
+                "scripts/knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "retrieval-benchmark:v2-second",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/knowledge_search.py",
+                "scripts/knowledge_benchmark.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Per-command arguments, source and results in docs/acceptance/m2-checkpoint-20261206/receipts. Each selected check starts with its receipt filename.",
+          "artifact": "docs/acceptance/m2-checkpoint-20261206/README.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "knw-01-a221f2e-docs",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "source_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "tested_commit": "a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9",
+          "tested_tree": "3ed007baf54b24c07a39ec5b2f05f027dc86ac5a",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/a221f2e8b33d71bd89ed8f66eada140bcf5b3ac9"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-01-integrated",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "milestone-146114639410:strict-docs",
+            "milestone-146114639410:public-language"
+          ],
+          "checks": [
+            {
+              "id": "milestone-146114639410:strict-docs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/M3_IMPLEMENTATION_STATUS.md",
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "milestone-146114639410:public-language",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/plan/M3_IMPLEMENTATION_STATUS.md",
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "Per-command arguments, source and results in docs/acceptance/m2-checkpoint-20261206/receipts. Each selected check starts with its receipt filename.",
+          "artifact": "docs/acceptance/m2-checkpoint-20261206/README.md"
+        }
+      ],
+      "notes": "Retrieval benchmark v2 fixture and runner cover exact identifiers, paraphrases, multiple sources, revocation and stale citation replay; authorized hits only. No benchmark was executed; quality improvements and evidence remain open.\nFixed corpus and query hashes, actor-specific citation denials, wrong expected answer and empty workload controls, authorized citation accuracy, timings and independently seeded repeat scores retained in docs/acceptance/m2-checkpoint-20261206/receipts/retrieval-benchmark.json. Result membership is evaluated at k=5. Equal-score UUID tie ordering varied across fresh installations."
     },
     "KNW-02": {
       "status": "in_progress",

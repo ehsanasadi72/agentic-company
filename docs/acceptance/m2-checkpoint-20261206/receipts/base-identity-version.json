@@ -22,12 +22,12 @@
   ],
   "cases": [
     {
-      "node": ".py::test_browser_profile_scope_is_declared_and_assigned",
+      "node": "scripts/tests/test_keycloak_fixture.py::test_browser_profile_scope_is_declared_and_assigned",
       "outcome": "passed",
       "seconds": 0.001
     },
     {
-      "node": ".py::test_api_scope_maps_audience_and_authenticated_subject_in_access_token",
+      "node": "scripts/tests/test_keycloak_fixture.py::test_api_scope_maps_audience_and_authenticated_subject_in_access_token",
       "outcome": "passed",
       "seconds": 0.0
     },
