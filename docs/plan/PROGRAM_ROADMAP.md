@@ -83,17 +83,18 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M0 — Foundation | 14 | 12 | 2 | 0 | 0 | 100.0% | 85.7% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
-| M2 — Verified Execution | 36 | 6 | 29 | 1 | 0 | 97.2% | 16.7% |
-| M3 — Team & Identity | 19 | 5 | 12 | 2 | 0 | 89.5% | 26.3% |
+| M2 — Verified Execution | 36 | 7 | 28 | 1 | 0 | 97.2% | 19.4% |
+| M3 — Team & Identity | 19 | 6 | 11 | 2 | 0 | 89.5% | 31.6% |
 | M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
-| M5 — Workspace GitOps | 18 | 2 | 14 | 0 | 2 | 88.9% | 11.1% |
+| M5 — Workspace GitOps | 18 | 3 | 13 | 0 | 2 | 88.9% | 16.7% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 32 | 123 | 12 | 4 | 90.6% | 18.7% |
+| **Total** | 171 | 35 | 120 | 12 | 4 | 90.6% | 20.5% |
 
-- Accepted completion on the candidate: **32/171 (18.7%)**. Development coverage: **155/171 (90.6%)**.
+- Accepted completion on the candidate: **35/171 (20.5%)**. Development coverage: **155/171 (90.6%)**.
+- Accepted RUN-07, E-IDN-02 and E-VER-03. Both databases passed the three-scope quota matrix, native Task rework and authority checks, and scoped model, identity and revision validation. [Integrated checkpoint](../acceptance/final-integrated-20261206.md).
 - Accepted KNW-02, RUN-02 and RUN-03. Verified bounded import, exact reviewed admission, delegated leaf authority, ordered native read receipts, and accounting on both database engines. RUN-04 through RUN-06 remain open. A-03 has a separate input eligibility issue. [Lifecycle evidence](../acceptance/native-lifecycle-20261206.md).
 - Accepted GATE-00, A-02, KNW-01, E-IDN-01, E-VER-01 and E-VER-02 in the scoped validation pass. [Native gates and parallel acceptance](../acceptance/native-gates-20261206.md).
 - Parallel validation accepted E-FND-02, E-FND-03, CTX-01, TOOL-01, ORG-02 and ORG-04. The PR #111 regressions passed on SQLite and PostgreSQL. FND-05 accepted the current Work layout after the owner approved the comparison and the required checks passed. [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) retains mobile and broader design follow-up. RUN-06 retains its predecessor gates. [Exact acceptance and owner handoff](../acceptance/parallel-20261206.md).

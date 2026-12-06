@@ -26,3 +26,9 @@ No tests, builds, migration execution, provider requests, deployment or new acce
 ## Scoped verification follow-up
 
 Native Run and Task regressions passed on the reconciled `713d5d9` tree with SQLite and restricted PostgreSQL. The Agent's last-slot contention, exact replay, settlement release and aggregate projection passed in both environments. Project and Workspace quota acceptance remains open. The source-start reporter produced 154/154 eligible cards, while canonical acceptance was 32/171. [Exact verification](../acceptance/native-lifecycle-20261206.md).
+
+## Verification checkpoint
+
+The six scope/unit pairs passed on file-backed SQLite and PostgreSQL with restricted
+roles. See the [actual acceptance evidence](../acceptance/final-integrated-20261206.md).
+The broader OPS-07 card remains open for its predecessor and resource gates.
