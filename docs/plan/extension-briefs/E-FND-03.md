@@ -4,9 +4,9 @@ Status: security architecture brief. This document describes the current authori
 
 ## Principal and identity model
 
-- A human principal is derived from the verified issuer/subject pair; callers never choose their principal ID. Browser sessions persist only token hashes and are scoped to the verified identity.
+- An OIDC human principal is derived from the verified issuer and subject. Browser sessions store token hashes scoped to verified identity. Local mode uses the reserved `local-operator` identity and labels Local confirmations separately from OIDC human review.
 - Workspace membership is a live grant (WorkspaceMemberRow) with one of viewer, editor, reviewer or admin. Route authorization is explicit in authorized_routes.py; an unknown route is denied.
-- Platform administration is distinct from workspace membership. Service workers use separate database roles/credentials and do not inherit browser authority.
+- Platform administration is distinct from Workspace membership. Managed browser access is a bounded viewer projection of verified observations. Service grants use separate authentication and audience, and workers use restricted database roles. Neither grants browser authority.
 - Agent profile, Agent instruction, Skill text, model output and external payload are not principals and never grant permission.
 
 ## Effective authority is an intersection
@@ -26,12 +26,14 @@ A lower-level workspace, department, project or mission policy may only narrow t
 
 | Concern | Current authoritative code |
 | --- | --- |
-| Verified identity, session, CSRF, membership role, route deny and audit | security.py, security_models.py, authorized_routes.py, oidc.py |
+| Verified identity, session, CSRF, membership role, route deny and audit | `security.py`, `security_models.py`, `authorized_routes.py`, `oidc.py`. Managed access, service identity and logout fences use migrations `0115_managed_identity`, `0116_service_identity` and `0117_provider_logout`. |
 | Project membership, executor, checkout and conversation/run scope | project_scope.py |
 | Model profile, price/capacity, workspace/project budget and reservation | model_runtime_config.py, model_budgets.py, chat_admission.py, action_readiness.py |
 | Agent tool grants, invocation, current read receipts and revocation | tool_models.py, tool_invocation.py, chat_tool_grant.py |
 | Protected external effects and current-target/approval recheck | external_operations.py |
-| Human review for mission, patch, QA and delivery | mission_review.py, mission_delivery.py, task_qa_gate.py, task review services |
+| Exact human decision for Mission, patch, QA and document output | `mission_contracts.py`, `mission_delivery.py`, `mission_patch_api.py`, `task_qa_bridge.py`, `task_qa_gate.py`, and `mission_documents.py` |
+| Protected configuration change and release candidate selection | `config_changes.py` and `config_releases.py` verify current authority and exact target, proposal and review pins. Candidate selection and runtime activation remain distinct. |
+| Routine output and restored authority | `routine_outputs.py` binds independent review to the exact output and current owner publication consent. `scripts/restore_authority.py` and `scripts/deploy.py` fence supported startup until offline operator review of restored authority. They do not prove continuous identity-provider synchronization. |
 | Secret boundary | Provider credentials are encrypted/handled by model connection services; session tokens are hashed; secrets never enter config exports, logs, diffs or versioned manifests. |
 
 ## Protocol ingress and egress
@@ -45,9 +47,9 @@ A lower-level workspace, department, project or mission policy may only narrow t
 ## Required negative tests
 
 - Unknown route and unknown role deny by default.
-- Viewer cannot mutate; editor cannot perform reviewer/admin-only actions; reviewer cannot manage members or secrets.
+- Viewer cannot perform business edits. Personal attention preferences and read receipts have explicit read-policy routes. Editor cannot perform reviewer or administrator actions. Reviewer cannot manage members or secrets.
 - A project/mission resource ID from another workspace is indistinguishable from not found.
-- Revocation or membership removal invalidates an otherwise valid stale approval/session on the next action.
+- Observed revocation or direct membership removal is enforced at the next applicable live authority check. Managed browser grants depend on verified observations and bounded expiry. The system cannot infer an identity-provider change before it receives a verified signal.
 - A lower-level policy cannot add an action, widen scope, raise budget/step limits or relax a mandatory review.
 - A model/agent/Skill/external tool payload that says "allow" has no authority effect.
 - Rollback restores a non-secret configuration only; it cannot restore revoked grants, credentials, approvals, external effects or costs.

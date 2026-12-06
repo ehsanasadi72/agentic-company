@@ -1,8 +1,8 @@
 # E-FND-02 — Typed resource, revision and workspace commit contract
 
-Status: design contract for the native workspace repository. No production Git bridge, merge request service or release activation is implied.
+Status: target contract and current native repository mapping. The supported offline Git bridge, protected change reviews, and validation-channel selection have separate acceptance paths. Runtime activation remains a separate capability.
 
-## Canonical types
+## Target canonical types
 
 All references are workspace-scoped and schema-versioned. Identifiers are opaque; paths are logical, normalized relative paths, never filesystem paths supplied by a caller.
 
@@ -19,7 +19,7 @@ All references are workspace-scoped and schema-versioned. Identifiers are opaque
 | PipelineRun | candidate_commit_id, config_digest, check_ids, result, started_at, finished_at | Each check is passed, failed, skipped or unknown; missing/skipped required checks never become success. |
 | WorkspaceRelease | workspace_id, release_id, commit_id, lock_digest, manifest_digest, state | Release points to an exact reviewed commit and dependency lock. Activation/rollback is a separate authorized operation. |
 
-## Canonical digest
+## Target canonical digest
 
 1. Serialize a typed object as UTF-8 JSON with deterministic key ordering and compact separators.
 2. Normalize strings to Unicode NFC; normalize logical paths to POSIX separators and reject absolute paths, dot/dot-dot, duplicate normalized paths and control characters.
@@ -33,7 +33,7 @@ All references are workspace-scoped and schema-versioned. Identifiers are opaque
 - Reads re-check current principal, membership, resource visibility and revocation. A historical reference does not preserve old access.
 - Ref mutations require expected_generation; stale updates return conflict and preserve both candidates.
 - Commit history is immutable. Reverting creates a new commit; it does not delete history or restore revoked grants, credentials, approvals, effects or costs.
-- Legacy resources with no immutable revision remain unversioned until an explicit reviewed snapshot is created. Do not invent a historical revision or claim reproducibility.
+- Legacy resources without an immutable revision remain unversioned until the owning service captures a verifiable current snapshot. Older Runs without a configuration pin have no recorded pin or reproducibility claim.
 - Unknown schema versions fail closed for activation; read-only metadata may be displayed as unsupported without parsing arbitrary fields.
 
 ## Required golden and negative fixtures
@@ -43,6 +43,17 @@ All references are workspace-scoped and schema-versioned. Identifiers are opaque
 - Reject: cross-workspace resource/revision, duplicate normalized path, absolute/traversal path, unknown required schema, malformed digest, secret-bearing field.
 - Reject: stale branch generation, changed merge target, changed candidate diff and dependency lock mismatch.
 - Compatibility: legacy unversioned resources remain visible as unversioned but cannot be activated as a reproducible release.
+
+## Implemented v1 contracts
+
+| Boundary | Authoritative format and source |
+| --- | --- |
+| Resource and revision | `config_repository.py` validates a flat seven-field RevisionRef with Workspace scope, kind, stable resource ID, revision ID and number, schema version and content SHA-256. Current adapters cover Agent, Skill, Routine and Blueprint. Resolution checks the exact selected revision and its source under current access. Agent history starts with the actual current profile captured by migration `0119_agent_profile_revisions` or later by the admission owner. |
+| Tree and dependency lock | `config_repository.py` generates unique logical paths and stores canonical path/revision entries, an exact dependency lock and resource dependency relations. Current v1 entries have no generic mode or lock timestamp. Canonical serialization sorts object keys, preserves sequence order and uses compact UTF-8. Where needed, the owning schema normalizes specific text fields before hashing. |
+| Commit and branch | `0120_config_repository` adds immutable commits, compare-and-swap branch generations and ref events. The commit digest covers the commit identity, Workspace, ordered parents, tree digest, author and message. Creation time remains metadata. |
+| Protected change | `config_changes.py` and `0121_config_changes` bind the reviewed proposal to its exact source, candidate and target generation. Review is an authorization check separate from canonical serialization. Wider pipeline execution retains its own acceptance. |
+| Release and provenance | `config_releases.py`, `config_run_pins.py` and `0123_config_releases` record immutable candidates, Sandbox/Staging selection and exact per-Run Agent/Skill provenance. Current source revalidates historical content hashes without substituting the latest pointers. Channel selection does not activate runtime or grant access. |
+| Offline Git bridge | The [offline bridge](../CONFIG_GIT_BRIDGE.md) verifies a bounded Git object proof before native preview or unprotected-branch import. The verifier compares canonical manifest bytes in its raw object boundary. Broader parser and activation guarantees retain separate acceptance. |
 
 ## Ownership and gate
 
