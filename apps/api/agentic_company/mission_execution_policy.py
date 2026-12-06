@@ -182,7 +182,8 @@ def _queue_dispatch_intents(factory, wid, mid, payload, request, *, deferred):
     Each Task has one durable dispatch row. An exact repeated wave returns
     existing rows, including settled rows, without a new attempt. A mixture
     of old and new intents is not a replay and must be submitted separately.
-    Deferred plans persist only the exact, explicitly selected Tasks. No\n    automatic admission of unselected Tasks or new authority is implied.
+    Deferred plans persist only the exact, explicitly selected Tasks. No
+    automatic admission of unselected Tasks or new authority is implied.
     """
     from agentic_company.mission_documents import _require_write_authority
     from agentic_company.mission_tasks import (

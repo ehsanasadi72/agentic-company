@@ -1,6 +1,9 @@
 # Identity testing overlay; use after compose.staging.yml on a private host.
 # This does not provision public ingress, TLS or a production sandbox.
 services:
+  task-dispatcher:
+    environment:
+      AGENTIC_COMPANY_SECURITY_MODE: oidc
   task-coordinator:
     environment:
       AGENTIC_COMPANY_SECURITY_MODE: oidc

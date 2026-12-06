@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session, aliased, sessionmaker
 
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
-    MissionRow, MissionTaskConsultationRow, MissionTaskDependencyRow, MissionTaskRow, OrganizationRelationRow,
+    MissionApprovalRow, MissionRow, MissionTaskConsultationRow, MissionTaskDependencyRow, MissionTaskRow,
+    OrganizationRelationRow,
     TaskDispatchRow, WorkspaceRow, make_session_factory,
 )
 from agentic_company.mission_execution_policy import (
@@ -125,11 +126,29 @@ def claimable_dispatches(*, secured: bool):
                          dependency.task_id == TaskDispatchRow.task_id,
                          prerequisite.state.notin_(("reviewed", "cancelled")))
                   .correlate(TaskDispatchRow).exists())
-    current_task = (select(task.id).where(
-        task.id == TaskDispatchRow.task_id, task.workspace_id == TaskDispatchRow.workspace_id,
-        task.mission_id == TaskDispatchRow.mission_id, task.state == "pending",
-        task.version == TaskDispatchRow.expected_version,
-    ).correlate(TaskDispatchRow).exists())
+    bad_dependency = (select(dependency.task_id)
+                      .outerjoin(prerequisite, and_(
+                          prerequisite.id == dependency.prerequisite_id,
+                          prerequisite.workspace_id == dependency.workspace_id,
+                          prerequisite.mission_id == dependency.mission_id,
+                      ))
+                      .where(dependency.workspace_id == TaskDispatchRow.workspace_id,
+                             dependency.mission_id == TaskDispatchRow.mission_id,
+                             dependency.task_id == TaskDispatchRow.task_id,
+                             or_(prerequisite.id.is_(None), prerequisite.state == "cancelled"))
+                      .correlate(TaskDispatchRow).exists())
+    approval = aliased(MissionApprovalRow)
+    current_task = (select(task.id)
+                    .join(approval, and_(approval.mission_id == task.mission_id,
+                                         approval.workspace_id == task.workspace_id,
+                                         approval.plan_sha256 == task.plan_sha256))
+                    .where(task.id == TaskDispatchRow.task_id,
+                           task.workspace_id == TaskDispatchRow.workspace_id,
+                           task.mission_id == TaskDispatchRow.mission_id,
+                           task.state == "pending", task.version == TaskDispatchRow.expected_version,
+                           task.contract_revision == TaskDispatchRow.contract_revision,
+                           task.contract_sha256 == TaskDispatchRow.contract_sha256)
+                    .correlate(TaskDispatchRow).exists())
     current_mission = (select(mission.id).where(
         mission.id == TaskDispatchRow.mission_id,
         mission.workspace_id == TaskDispatchRow.workspace_id,
@@ -138,7 +157,7 @@ def claimable_dispatches(*, secured: bool):
     current_workspace = (select(workspace.id).where(
         workspace.id == TaskDispatchRow.workspace_id, workspace.archived_at.is_(None),
     ).correlate(TaskDispatchRow).exists())
-    planned_ready = or_(~unfinished, ~current_task, ~current_mission, ~current_workspace)
+    planned_ready = or_(~unfinished, bad_dependency, ~current_task, ~current_mission, ~current_workspace)
     if secured:
         # A profile change revokes Local-only planned execution.
         planned_ready = TaskDispatchRow.state == PLANNED_DISPATCH_STATE
@@ -283,7 +302,7 @@ def main() -> None:
     engine, factory = make_session_factory(url, expected_role=os.getenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE"))
     LOG.info("Task dispatcher ready: explicit advisory-only requests")
     try:
-        mode = os.getenv("AGENTIC_COMPANY_SECURITY_MODE", "local")
+        mode = os.getenv("AGENTIC_COMPANY_SECURITY_MODE", "oidc")
         if mode not in {"local", "oidc"}:
             raise RuntimeError("Task dispatcher security mode is invalid")
         while True:
