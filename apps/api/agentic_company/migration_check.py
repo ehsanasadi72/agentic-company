@@ -43,6 +43,10 @@ SCOPE_FOREIGN_KEYS = (
     ("registry_skill_imports", ("workspace_id", "package_id"), "registry_skill_packages", ("workspace_id", "id")),
     ("registry_skill_imports", ("workspace_id", "slug", "revision_id"), "skill_revisions", ("workspace_id", "slug", "id")),
     ("identity_managed_memberships", ("workspace_id", "policy_version"), "identity_policy_revisions", ("workspace_id", "version")),
+    ("routine_output_candidates", ("workspace_id", "run_id"), "routine_run_admissions", ("workspace_id", "run_id")),
+    ("routine_output_candidates", ("workspace_id", "turn_id"), "routine_run_admissions", ("workspace_id", "turn_id")),
+    ("routine_output_decisions", ("workspace_id", "occurrence_id"), "routine_output_candidates", ("workspace_id", "occurrence_id")),
+    ("routine_output_decisions", ("workspace_id", "artifact_id"), "managed_artifacts", ("workspace_id", "id")),
 )
 SCOPE_UNIQUES = (
     ("model_budget_reservations", ("workspace_id", "run_id")),

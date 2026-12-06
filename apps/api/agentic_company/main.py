@@ -363,6 +363,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_occurrence_routes(app, factory)
     from agentic_company.routine_admission import register_routine_admission_routes
     register_routine_admission_routes(app, factory)
+    from agentic_company.routine_outputs import register_routine_output_routes
+    register_routine_output_routes(app, factory)
     from agentic_company.m6_openapi import register_openapi_routes
     register_openapi_routes(app, factory)
     from agentic_company.interop_provenance import register_interop_provenance_routes

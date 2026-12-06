@@ -65,10 +65,11 @@ def _occurrence(session, wid, rid, oid):
     return row
 
 
-def _current(session, security, occurrence):
+def _current(session, security, occurrence, *, lock=True):
     from agentic_company.routine_event_ingress import _authorize_review
     wid = occurrence.workspace_id
-    lock_routine_state(session, wid, occurrence.routine_id)
+    if lock:
+        lock_routine_state(session, wid, occurrence.routine_id)
     workspace = session.get(WorkspaceRow, wid, populate_existing=True)
     row = _routine(session, wid, occurrence.routine_id)
     version, value, definition = _version(session, row, row.latest_version)
@@ -142,7 +143,7 @@ def routine_turn_bound(session, wid, turn_id):
         RoutineRunAdmissionRow.workspace_id == wid, RoutineRunAdmissionRow.turn_id == turn_id)) is not None
 
 
-def require_routine_run_current(session, settings, run, turn, conversation):
+def require_routine_run_current(session, settings, run, turn, conversation, *, lock=True):
     """Live native dispatch fence, including the pre-send transaction.
 
     Role changes, pause, archive and changed version stop a not-yet-sent
@@ -159,7 +160,7 @@ def require_routine_run_current(session, settings, run, turn, conversation):
         return
     try:
         occurrence = _occurrence(session, run.workspace_id, binding.routine_id, binding.occurrence_id)
-        row, definition, pins = _current(session, _security(settings), occurrence)
+        row, definition, pins = _current(session, _security(settings), occurrence, lock=lock)
         skills = prompt_skills_for_agent(session, run.workspace_id, run.agent_id, "conversation")
         live_skill_sha = hashlib.sha256((skills.pin if skills.revisions else "").encode("utf-8")).hexdigest()
         message = session.get(ConversationMessageRow, turn.message_id, populate_existing=True)

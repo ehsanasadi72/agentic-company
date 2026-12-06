@@ -26,7 +26,7 @@ REVOKE UPDATE ON TABLE mcp_review_app_sessions FROM agentic_company_api;
 GRANT UPDATE (initialized) ON TABLE mcp_review_app_sessions TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE conversation_compactions, skill_improvement_changes FROM agentic_company_api;
 GRANT SELECT ON TABLE conversation_compactions TO agentic_company_model_worker;
-REVOKE UPDATE, DELETE ON TABLE routine_run_admissions FROM agentic_company_api;
+REVOKE UPDATE, DELETE ON TABLE routine_run_admissions, routine_output_candidates, routine_output_decisions FROM agentic_company_api;
 GRANT SELECT ON TABLE routines, routine_versions, routine_events, routine_occurrences, routine_run_admissions TO agentic_company_model_worker;
 GRANT UPDATE (generation, latest_version, state) ON TABLE routines TO agentic_company_api;
 REVOKE UPDATE, DELETE ON TABLE identity_service_grants FROM agentic_company_api;

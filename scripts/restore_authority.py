@@ -25,9 +25,9 @@ TABLES = {
         "SET revoked_at = floor(extract(epoch FROM clock_timestamp()))::bigint "
         "WHERE accepted_at IS NULL AND revoked_at IS NULL"
     ),
-    "identity_managed_memberships": (None, "DELETE FROM public.identity_managed_memberships"),
+    "identity_managed_memberships": (115, "DELETE FROM public.identity_managed_memberships"),
     "identity_service_grants": (
-        None, "UPDATE public.identity_service_grants SET enabled = false, version = version + 1 WHERE enabled"
+        116, "UPDATE public.identity_service_grants SET enabled = false, version = version + 1 WHERE enabled"
     ),
     "mcp_review_app_sessions": (131, "DELETE FROM public.mcp_review_app_sessions"),
 }
