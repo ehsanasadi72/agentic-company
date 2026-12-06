@@ -26,10 +26,12 @@ def test_read_harness_is_versioned_and_cannot_expand_confirmed_authority(bundle)
     assert policy["version"] == 1 and policy["review"] == "operator_confirmed_quote"
     assert policy["max_delegations"] == 0 and policy["effect"] == "read"
     assert caps["model_call_limit"] == policy["max_model_calls"] == 2
+    digests = {caps["quote_sha256"]}
     for name in ("research", "engineering", "high_assurance"):
         alternate = quote(name, output_tokens=128)
         assert alternate["ready"], alternate
-        assert alternate["capability_bundle"]["quote_sha256"] != caps["quote_sha256"]
+        digests.add(alternate["capability_bundle"]["quote_sha256"])
+    assert len(digests) == 4
     assert quote("fast", output_tokens=257)["ready"] is False
     assert client.get(bundle["readiness"], params={"harness_profile": "fast"}).status_code == 422
 

@@ -46,10 +46,17 @@ def test_work_search_rechecks_exact_document_and_project_scope(native_task):
     assert {row["id"] for row in results["tasks"]} == {task["id"]}
     assert "internal-synthetic-marker" not in initial.text
     assert any(hit["source_id"] == knowledge["id"] for hit in results["knowledge"])
+    ordinary = client.get(root + "/knowledge/search", params={"q": "Investigate"})
+    assert ordinary.status_code == 200 and any(
+        hit["source_id"] == knowledge["id"] for hit in ordinary.json()["items"]), ordinary.text
     assert len(results["documents"]) == 1
     item = results["documents"][0]
     assert item["id"] == document["id"] and item["revision"] == document["revision"]
     assert item["content_sha256"] == document["content_sha256"]
+    preview_path = f"{documents}/{item['id']}/preview"
+    pins = {"revision": item["revision"], "sha256": item["content_sha256"]}
+    visible = client.get(preview_path, params=pins)
+    assert visible.status_code == 200 and visible.json()["content"] == "A recorded answer", visible.text
     assert client.get(search, params={"q": "x" * 121}).status_code == 422
     assert client.get(search, params={"q": "Investigate", "tasks_after": "0"*64 + ":" + task["id"]}).status_code == 422
 
@@ -63,8 +70,7 @@ def test_work_search_rechecks_exact_document_and_project_scope(native_task):
     assert revoked.status_code == 200, revoked.text
     result = client.get(search, params={"q": "Investigate"}).json()
     assert result["tasks"] == result["documents"] == []
-    preview = client.get(f"{documents}/{item['id']}/preview", params={
-        "revision": item["revision"], "sha256": item["content_sha256"]})
+    preview = client.get(preview_path, params=pins)
     assert preview.status_code in {403, 404, 409} and "A recorded answer" not in preview.text
     removed = client.delete(sources + "/" + knowledge["id"], params={"expected_version": 1})
     assert removed.status_code == 204, removed.text
