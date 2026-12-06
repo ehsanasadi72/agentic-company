@@ -25558,7 +25558,7 @@
       "status": "done",
       "branch": "test/dependency-ready-validation-20261206",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/132",
-      "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+      "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
       "local_reason": null,
       "evidence": [
         {
@@ -25567,13 +25567,13 @@
           "gate": "api-unit",
           "status": "PASS",
           "evidence_class": "unit_fixture",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -25626,13 +25626,13 @@
           "gate": "api-scope",
           "status": "PASS",
           "evidence_class": "unit_fixture",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -25685,13 +25685,13 @@
           "gate": "postgres",
           "status": "PASS",
           "evidence_class": "real_service",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",

@@ -2486,7 +2486,7 @@
       "status": "done",
       "branch": "test/dependency-ready-validation-20261206",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/132",
-      "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+      "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
       "local_reason": null,
       "evidence": [
         {
@@ -2495,13 +2495,13 @@
           "gate": "api-unit",
           "status": "PASS",
           "evidence_class": "unit_fixture",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -2512,15 +2512,16 @@
             ]
           },
           "selected_checks": [
-            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[allowed]",
             "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_rejects_a_model_without_the_tool_capability",
+            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[unoffered_read]",
             "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
             "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
             "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options"
           ],
           "checks": [
             {
-              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[allowed]",
               "status": "PASS",
               "executed": true,
               "source_paths": [
@@ -2533,6 +2534,18 @@
             },
             {
               "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_rejects_a_model_without_the_tool_capability",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_read_harness_acceptance.py",
+                "apps/api/agentic_company/harness_profiles.py",
+                "apps/api/agentic_company/native_work_policy.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[unoffered_read]",
               "status": "PASS",
               "executed": true,
               "source_paths": [
@@ -2580,12 +2593,12 @@
               ]
             }
           ],
-          "executed": 5,
+          "executed": 6,
           "failed": 0,
           "skipped": 0,
           "not_run": 0,
           "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
-          "reason": "Accepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send, and incompatible model/price, changed profiles, unreviewed claims, excess cost and cross-Project authority fail closed."
+          "reason": "Accepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send with tool choice disabled, and incompatible model/price, changed profiles, unoffered model tool proposals, excess cost and cross-Project authority fail closed."
         },
         {
           "schema_version": 1,
@@ -2593,13 +2606,13 @@
           "gate": "api-scope",
           "status": "PASS",
           "evidence_class": "real_service",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -2611,7 +2624,8 @@
             ]
           },
           "selected_checks": [
-            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[allowed]",
+            "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[unoffered_read]",
             "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_rejects_a_model_without_the_tool_capability",
             "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
             "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
@@ -2619,7 +2633,19 @@
           ],
           "checks": [
             {
-              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[allowed]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_read_harness_acceptance.py",
+                "apps/api/agentic_company/harness_profiles.py",
+                "apps/api/agentic_company/native_work_policy.py",
+                "apps/api/agentic_company/conversation_start.py",
+                "apps/api/agentic_company/run_capabilities.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_read_harness_acceptance.py::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority[unoffered_read]",
               "status": "PASS",
               "executed": true,
               "source_paths": [
@@ -2679,12 +2705,12 @@
               ]
             }
           ],
-          "executed": 5,
+          "executed": 6,
           "failed": 0,
           "skipped": 0,
           "not_run": 0,
           "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
-          "reason": "Accepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send, and incompatible model/price, changed profiles, unreviewed claims, excess cost and cross-Project authority fail closed.",
+          "reason": "Accepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send with tool choice disabled, and incompatible model/price, changed profiles, unoffered model tool proposals, excess cost and cross-Project authority fail closed.",
           "service": {
             "kind": "postgres",
             "transport": "real_service",
@@ -2695,7 +2721,7 @@
           }
         }
       ],
-      "notes": "Version-1 Fast, Research, Engineering and High-assurance read harness profiles in the existing explicit native bundle quote/admission/dispatch path. Pin immutable tool allow-set and model-call/context/output ceilings in the capability manifest, cap calls without widening grants, retain price/budget/role/review checks, reject incompatible resume. UI selector and native input-reference projection. Unprofiled historical manifest serialization retained. Profile scope is read bundles only; wider Task/mission execution integration and acceptance remain open.\nAccepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send, and incompatible model/price, changed profiles, unreviewed claims, excess cost and cross-Project authority fail closed. See docs/acceptance/dependency-ready-20261206.md and PR #132."
+      "notes": "Version-1 Fast, Research, Engineering and High-assurance read harness profiles in the existing explicit native bundle quote/admission/dispatch path. Pin immutable tool allow-set and model-call/context/output ceilings in the capability manifest, cap calls without widening grants, retain price/budget/role/review checks, reject incompatible resume. UI selector and native input-reference projection. Unprofiled historical manifest serialization retained. Profile scope is read bundles only; wider Task/mission execution integration and acceptance remain open.\nAccepted version-1 bounded read harnesses. Confirmed each profile binds a distinct quote, the Fast profile permits one scoped read and a final send with tool choice disabled, and incompatible model/price, changed profiles, unoffered model tool proposals, excess cost and cross-Project authority fail closed. See docs/acceptance/dependency-ready-20261206.md and PR #132."
     },
     "E-IDN-01": {
       "status": "done",
@@ -4146,7 +4172,7 @@
       "status": "done",
       "branch": "test/dependency-ready-validation-20261206",
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/132",
-      "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+      "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
       "local_reason": null,
       "evidence": [
         {
@@ -4197,13 +4223,13 @@
           "gate": "api-unit",
           "status": "PASS",
           "evidence_class": "unit_fixture",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -4232,7 +4258,7 @@
           "skipped": 0,
           "not_run": 0,
           "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
-          "reason": "Accepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and private references leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content."
+          "reason": "Accepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and unsupported private-artifact reference kinds leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content."
         },
         {
           "schema_version": 1,
@@ -4240,13 +4266,13 @@
           "gate": "api-scope",
           "status": "PASS",
           "evidence_class": "real_service",
-          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
-          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
-          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "source_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
+          "tested_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+          "tested_tree": "486388ee3facf8e3e1279d70168e364470ebe725",
           "source_binding": {
             "kind": "exact_commit",
-            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/94a2bd047e4e85a403c54c3bbd034da09b6c7931"
           },
           "environment": {
             "kind": "disposable",
@@ -4276,7 +4302,7 @@
           "skipped": 0,
           "not_run": 0,
           "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
-          "reason": "Accepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and private references leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content.",
+          "reason": "Accepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and unsupported private-artifact reference kinds leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content.",
           "service": {
             "kind": "postgres",
             "transport": "real_service",
@@ -4287,7 +4313,7 @@
           }
         }
       ],
-      "notes": "Agent/Skill-only native repository: explicit initialization, full typed tree and exact Skill dependencies, canonical hashes, immutable commits/ref events, workspace-scoped refs, branch CAS and actor/request-bound replay. More resource adapters remain separate; Codex acceptance pending.\nPR #126 fixes UTC replay. Exact ref response/history, one head movement and Agent/Skill tree pass on both engines. E-VER-03 remains prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nAccepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and private references leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content. See docs/acceptance/dependency-ready-20261206.md and PR #132."
+      "notes": "Agent/Skill-only native repository: explicit initialization, full typed tree and exact Skill dependencies, canonical hashes, immutable commits/ref events, workspace-scoped refs, branch CAS and actor/request-bound replay. More resource adapters remain separate; Codex acceptance pending.\nPR #126 fixes UTC replay. Exact ref response/history, one head movement and Agent/Skill tree pass on both engines. E-VER-03 remains prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nAccepted Agent plus Skill atomic commit and typed dependency lock. Incomplete, foreign and unsupported private-artifact reference kinds leave history unchanged. Concurrent commits move one branch once, stale branch confirmation fails, and exact replay preserves the event, timestamp and content. See docs/acceptance/dependency-ready-20261206.md and PR #132."
     },
     "E-VER-08": {
       "status": "in_progress",

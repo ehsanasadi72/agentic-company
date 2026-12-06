@@ -1,6 +1,6 @@
 {
-  "source_commit": "180b2abc4b69e6f387ca0490a94f63875fff2854",
-  "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+  "source_commit": "94a2bd047e4e85a403c54c3bbd034da09b6c7931",
+  "tree": "486388ee3facf8e3e1279d70168e364470ebe725",
   "image": "public.ecr.aws/docker/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
   "schema_revision": "0140_task_native_admissions",
   "checks": [
@@ -89,10 +89,24 @@
     },
     {
       "id": "populated-native-admission-downgrade-refusal",
-      "status": "PASS"
+      "status": "PASS",
+      "installed_revision_after": "0140_task_native_admissions",
+      "expected_downgrade_exit": "nonzero",
+      "before": [
+        {
+          "attempt": 1,
+          "quote_sha256": "fd638ebeaf23ec2355f2eb4ca191a840d0ad2b29a39d78524606676b6c85bacf"
+        }
+      ],
+      "after": [
+        {
+          "attempt": 1,
+          "quote_sha256": "fd638ebeaf23ec2355f2eb4ca191a840d0ad2b29a39d78524606676b6c85bacf"
+        }
+      ]
     }
   ],
-  "junit_sha256": "f28d17b429695ac6ff03e19fc27a67d6a55ba3ccaa9178324131c7e1e20ea2c4",
+  "junit_sha256": "6e21b591a820fbcaf29ec4b77c84d9b2b79dba2f54deaca4bd3ff2779e380d56",
   "fixture_selected": 1,
   "fixture_passed": 1,
   "failed": 0,
