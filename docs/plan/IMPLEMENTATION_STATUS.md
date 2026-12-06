@@ -25,7 +25,7 @@ This document intentionally separates implementation completion from the canonic
 | Deliverable | Implementation state | Acceptance still pending |
 | --- | --- | --- |
 | API-01, UX-01 | Complete in the accepted baseline | Existing recorded evidence remains authoritative |
-| API-02 | Complete: bounded Work summary across Home/Work/Team; actor-private run aggregation; Project filter applied before run aggregation; explicit partial-scan semantics | API-unit, API-scope and PostgreSQL repeatable-read evidence |
+| API-02 | Accepted: bounded Work summary with live scoped Run counts and explicit partial-scan semantics | [API-unit, API-scope and restricted PostgreSQL results](../acceptance/m1-work-summary.md) |
 | UX-02 | Complete: semantic light/dark tokens, shared primitives and expanded component-state sheet | Web/browser, contrast, keyboard, zoom and same-fixture visual evidence |
 | UX-03 | Complete: readable/compact shell, route-preserving areas, identity-scoped workspace recents and drawer close on workspace switch | Browser route, Back/new-tab, identity and mobile focus evidence |
 | UX-04 | Complete: scoped command menu, live capability filtering and archived-workspace action suppression | Browser keyboard/focus, permission-change and foreign-project evidence |

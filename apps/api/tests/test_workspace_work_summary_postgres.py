@@ -9,18 +9,21 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 
 from agentic_company.db import MissionTaskRow
 from agentic_company.main import create_app
 from agentic_company.workspace_work_summary import prepare_summary_snapshot
 
 
-@pytest.mark.skipif(not os.getenv("AGENTIC_COMPANY_TEST_DB_URL"),
+@pytest.mark.skipif(not (os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL") or os.getenv("AGENTIC_COMPANY_TEST_DB_URL")),
                     reason="Disposable PostgreSQL URL is required")
 def test_work_summary_uses_one_repeatable_read_snapshot(monkeypatch):
-    monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "true")
-    url = os.environ["AGENTIC_COMPANY_TEST_DB_URL"]
+    api_url = os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL")
+    monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false" if api_url else "true")
+    if api_url:
+        monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
+    url = api_url or os.environ["AGENTIC_COMPANY_TEST_DB_URL"]
     with TestClient(create_app(url)) as client:
         wid = client.post("/api/workspaces", json={
             "name": "PostgreSQL snapshot", "blueprint_id": "blank",
@@ -37,6 +40,8 @@ def test_work_summary_uses_one_repeatable_read_snapshot(monkeypatch):
         reader = factory()
         try:
             prepare_summary_snapshot(reader)
+            if api_url:
+                assert reader.scalar(text("SELECT current_user")) == "agentic_company_api"
             first_state = reader.scalar(select(MissionTaskRow.state).where(
                 MissionTaskRow.workspace_id == wid, MissionTaskRow.id == task_id,
             ))

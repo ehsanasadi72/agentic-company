@@ -6025,13 +6025,272 @@
       "notes": "Finite C5 action-readiness route reuses current pure admission and exact family predicates. Private/Project scope, keyless manual save, no-write snapshots, stale-start rejection, active prompt Skills, no-store and redacted scoped remedies are verified. Root and independent source review resolved false-ready and over-restrictive task predicates; final root54cases passed. No migration/new execution authority."
     },
     "API-02": {
-      "status": "in_progress",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
-      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
+      "status": "done",
+      "branch": "fix/api02-current-summary-scope",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/104",
+      "commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Implementation complete: bounded filtered Work summaries feed Home, Work and Team; actor-private run counts are explicit; a Project filter now joins ProjectConversationRow before model-run aggregation so other-Project runs for the same Agent are excluded. Partial scans remain explicit. API-unit, API-scope and PostgreSQL repeatable-read evidence are Codex-owned and pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "api02-codex-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "source_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "tested_commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "tested_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd3e80ff3414bb4e16de6ac54d161efab9bc1912"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "api02-unit-snapshot",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+            "apps/api/tests/test_workspace_work_summary.py::test_bounded_summary_is_not_a_workspace_total",
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_uses_existing_workspace_authorization",
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_rechecks_current_workspace_role_for_project_runs",
+            "apps/api/tests/test_workspace_work_summary.py::test_projection_precedence_matches_current_work_board",
+            "apps/api/tests/test_task_inbox.py::test_attention_read_is_private_and_resets_for_a_new_cue",
+            "apps/api/tests/test_task_inbox.py::test_inbox_paginates_both_task_kinds_and_rejects_cross_workspace_cursor",
+            "apps/api/tests/test_task_inbox.py::test_task_tag_editor_permissions",
+            "apps/api/tests/test_task_inbox.py::test_work_and_task_detail_follow_current_repair_assignment_and_plan"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_bounded_summary_is_not_a_workspace_total",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_uses_existing_workspace_authorization",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_rechecks_current_workspace_role_for_project_runs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_projection_precedence_matches_current_work_board",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_inbox.py::test_attention_read_is_private_and_resets_for_a_new_cue",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_inbox.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_inbox.py::test_inbox_paginates_both_task_kinds_and_rejects_cross_workspace_cursor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_inbox.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_inbox.py::test_task_tag_editor_permissions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_inbox.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_inbox.py::test_work_and_task_detail_follow_current_repair_assignment_and_plan",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_inbox.py"
+              ]
+            }
+          ],
+          "executed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -rA apps/api/tests/test_workspace_work_summary.py apps/api/tests/test_task_inbox.py",
+          "artifact": "docs/acceptance/m1-work-summary.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "api02-codex-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "source_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "tested_commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "tested_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd3e80ff3414bb4e16de6ac54d161efab9bc1912"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "api02-scope-snapshot",
+            "roles": [
+              "local_operator",
+              "workspace_editor",
+              "workspace_viewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+            "apps/api/tests/test_workspace_work_summary.py::test_bounded_summary_is_not_a_workspace_total",
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_uses_existing_workspace_authorization",
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_rechecks_current_workspace_role_for_project_runs",
+            "apps/api/tests/test_workspace_work_summary.py::test_projection_precedence_matches_current_work_board"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_bounded_summary_is_not_a_workspace_total",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_uses_existing_workspace_authorization",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_rechecks_current_workspace_role_for_project_runs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_projection_precedence_matches_current_work_board",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            }
+          ],
+          "executed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -rA apps/api/tests/test_workspace_work_summary.py",
+          "artifact": "docs/acceptance/m1-work-summary.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "api02-codex-pg-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "source_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "tested_commit": "cd3e80ff3414bb4e16de6ac54d161efab9bc1912",
+          "tested_tree": "7655e05137f903f56ae90b2ef89bf741162594bd",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/cd3e80ff3414bb4e16de6ac54d161efab9bc1912"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "api02-pg-snapshot",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+            "apps/api/tests/test_workspace_work_summary_postgres.py::test_work_summary_uses_one_repeatable_read_snapshot"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_work_summary_postgres.py::test_work_summary_uses_one_repeatable_read_snapshot",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_work_summary_postgres.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "command": "python -m pytest -q -rA apps/api/tests/test_workspace_work_summary.py::test_summary_matches_filtered_work_and_preserves_recorded_outcomes apps/api/tests/test_workspace_work_summary_postgres.py",
+          "artifact": "docs/acceptance/m1-work-summary.md",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "api02-disposable-postgres17",
+            "configuration_sha256": "ed15004726357a573e4730b9ccce7b581f1d2cf84b81b48bc6457cc1bf9fe2b8",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0137_signed_skill_packages",
+            "image_digests": [
+              "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
+            ]
+          }
+        }
+      ],
+      "notes": "Original production summary from PR #34. Scoped regression verifies first-page/list classification, bounded totals, unknown and idle outcomes, current Project and Workspace authorization, no stale heartbeat inference, and repeatable read on restricted PostgreSQL. Integrated M1 visual/usability acceptance is separate."
     },
     "GATE-01": {
       "status": "not_started",

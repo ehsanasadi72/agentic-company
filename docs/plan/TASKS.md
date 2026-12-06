@@ -26,7 +26,7 @@ A suggestion is not a started task. Completion requires recorded evidence for ev
 | [GATE-00](tasks-P0.md#gate-00) | Verify implementation baseline and contract evidence | P0 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [QA-01](tasks-P0.md#qa-01), [FND-01](tasks-P0.md#fnd-01), [FND-04](tasks-P0.md#fnd-04), [FND-03](tasks-P0.md#fnd-03), [FND-05](tasks-P0.md#fnd-05) |
 | [QA-01](tasks-P0.md#qa-01) | Make fixture evaluation skip-aware and candidate gates complete | P0 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |
 | [API-01](tasks-P1.md#api-01) | Project action-specific readiness from existing preflight services | P1 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |
-| [API-02](tasks-P1.md#api-02) | Return truthful scoped Agent and work summaries | P1 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02), [API-01](tasks-P1.md#api-01) |
+| [API-02](tasks-P1.md#api-02) | Return truthful scoped Agent and work summaries | P1 | P0 | done | [FND-02](tasks-P0.md#fnd-02), [API-01](tasks-P1.md#api-01) |
 | [GATE-01](tasks-P1.md#gate-01) | Verify usability of current native capabilities | P1 | P0 | not_started | [FND-02](tasks-P0.md#fnd-02), [GATE-00](tasks-P0.md#gate-00), [UX-01](tasks-P1.md#ux-01), [UX-02](tasks-P1.md#ux-02), [UX-03](tasks-P1.md#ux-03), [UX-04](tasks-P1.md#ux-04), [UX-05](tasks-P1.md#ux-05), [UX-06](tasks-P1.md#ux-06), [UX-07](tasks-P1.md#ux-07), [UX-09](tasks-P1.md#ux-09), [API-01](tasks-P1.md#api-01), [API-02](tasks-P1.md#api-02) |
 | [UX-01](tasks-P1.md#ux-01) | Capture production journey baseline | P1 | P0 | done | [FND-02](tasks-P0.md#fnd-02) |
 | [UX-02](tasks-P1.md#ux-02) | Migrate semantic tokens and shared primitives | P1 | P0 | in_progress | [FND-02](tasks-P0.md#fnd-02), [UX-01](tasks-P1.md#ux-01), [FND-05](tasks-P0.md#fnd-05) |
