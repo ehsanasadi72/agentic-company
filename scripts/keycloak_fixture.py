@@ -50,6 +50,10 @@ def realm_fixture(public_url, secret):
                 "protocolMapper": "oidc-audience-mapper",
                 "config": {"included.client.audience": audience,
                            "access.token.claim": "true", "id.token.claim": "false"},
+            }, {
+                "name": "authenticated-subject", "protocol": "openid-connect",
+                "protocolMapper": "oidc-sub-mapper",
+                "config": {"access.token.claim": "true"},
             }],
         }, {
             "name": "fixture-groups", "protocol": "openid-connect",

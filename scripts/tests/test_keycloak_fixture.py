@@ -13,3 +13,13 @@ def test_browser_profile_scope_is_declared_and_assigned():
     assert "profile" in browser["defaultClientScopes"]
     assert browser["attributes"]["pkce.code.challenge.method"] == "S256"
     assert browser["redirectUris"] == [public_url + "/api/auth/callback"]
+
+
+def test_api_scope_maps_audience_and_authenticated_subject_in_access_token():
+    fixture = realm_fixture("https://agentic-company.example", "synthetic fixture secret")
+    api_scope = next(scope for scope in fixture["clientScopes"] if scope["name"] == "agentic-company-api")
+    mappers = {mapper["protocolMapper"]: mapper["config"] for mapper in api_scope["protocolMappers"]}
+
+    assert mappers["oidc-sub-mapper"]["access.token.claim"] == "true"
+    assert mappers["oidc-audience-mapper"]["included.client.audience"] == "agentic-company-api"
+    assert mappers["oidc-audience-mapper"]["id.token.claim"] == "false"
