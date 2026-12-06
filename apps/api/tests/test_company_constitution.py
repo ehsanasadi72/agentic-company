@@ -1,4 +1,6 @@
 """The company constitution can only intersect and narrow trusted authority."""
+from hashlib import sha256
+
 import pytest
 
 from agentic_company.authorized_routes import WORKSPACE_ROUTE_POLICY
@@ -9,7 +11,10 @@ from agentic_company.company_constitution import (
     evaluate_policy,
     intersect_policy_layers,
 )
+from agentic_company.db import MissionApprovalRow, MissionRow
+from agentic_company.mission_graph import PlanDraft
 from agentic_company.security import allowed
+from test_security import grant, secured, signing_key, workspace  # noqa: F401
 
 
 def layer(level, *, allow=None, deny=(), scopes=(), limits=(), approvals=(), version="test/v1"):
@@ -125,3 +130,36 @@ def test_workspace_route_authorization_uses_platform_and_live_role_intersection(
     assert not allowed("editor", "POST", "/api/workspaces/{workspace_id}/missions/{mission_id}/approve")
     assert not allowed("admin", "POST", "/api/workspaces/{workspace_id}/unknown")
     assert not allowed(None, "GET", "/api/workspaces/{workspace_id}/work-inbox")
+
+
+def test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope(secured):
+    client, app, token, _ = secured
+    wid = workspace(client, token)
+    reviewer_id = grant(client, token, wid, "policy-reviewer", "reviewer")
+    owner_headers = {"Authorization": "Bearer " + token()}
+    old_bearer = {"Authorization": "Bearer " + token("policy-reviewer")}
+    missions = f"/api/workspaces/{wid}/missions"
+    created = client.post(missions, headers=owner_headers, json={
+        "objective": "Review the proposed scope for testing a research deliverable",
+    })
+    assert created.status_code == 201, created.text
+    mid = created.json()["id"]
+    source = PlanDraft(summary="Prepare an independently reviewable result.", steps=["Inspect evidence"],
+                       acceptance_criteria=["Link the reviewed evidence"]).model_dump_json()
+    changed = PlanDraft(summary="Prepare an independently reviewable result.", steps=["Change the scope"],
+                        acceptance_criteria=["Link the reviewed evidence"]).model_dump_json()
+    with app.state.security.factory.begin() as session:
+        mission = session.get(MissionRow, mid)
+        mission.state = "proposed"
+        mission.proposal_json = changed
+    route = f"{missions}/{mid}/approve"
+    body = {"expected_plan_sha256": sha256(source.encode()).hexdigest()}
+    stale = client.post(route, json=body, headers=old_bearer)
+    assert stale.status_code == 409, stale.text
+    assert client.delete(f"/api/workspaces/{wid}/members/{reviewer_id}", headers=owner_headers).status_code == 204
+    with app.state.security.factory.begin() as session:
+        session.get(MissionRow, mid).proposal_json = source
+    denied = client.post(route, json=body, headers=old_bearer)
+    assert denied.status_code == 403, denied.text
+    with app.state.security.factory() as session:
+        assert session.get(MissionApprovalRow, mid) is None

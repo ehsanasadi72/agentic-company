@@ -1,0 +1,467 @@
+{
+  "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+  "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+  "environment": "File-backed SQLite with deterministic provider transport",
+  "reported": 57,
+  "subtests": 0,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_work_policy.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_work_policy.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_work_policy.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_work_policy.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_resume_quote_cannot_be_used_for_another_turn_or_workspace",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_stop_boundaries.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[parent-call-manifest]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_decision_pause_and_continuation_revisions_round_trip",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[other-turn-parent]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[plain]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[missing-input]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[unknown-output]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[duplicate-fields]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[sensitive-field]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_decisions.py::test_repeated_typed_question_is_bounded_in_a_single_conversation",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_decisions.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_task_document_returns.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_task_document_returns.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_child_allow_set_cannot_widen_platform_actions",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_deny_union_overrides_every_allow_set",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_child_scope_cannot_widen_or_cross_workspace",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_conflicting_scope_layers_fail_closed",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_numeric_limits_take_the_most_restrictive_value",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_mandatory_approvals_are_unioned_and_cannot_be_removed",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_policy_layer_rejects_unknown_schema_and_bad_limits",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_layers_must_be_parent_to_child",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_policy_requires_one_platform_root_and_unique_hierarchy_levels",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_policy_without_explicit_parent_allow_set_fails_closed",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_workspace_route_authorization_uses_platform_and_live_role_intersection",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_task_document_returns.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_company_constitution.py::test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_company_constitution.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_task_document_returns.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[private-result-denied_hit_count]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_versioned_retrieval_corpus_reports_reproducible_authorized_scores",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[stale-revision-stale_hit_count]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_empty_benchmark_cannot_report_success",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    },
+    {
+      "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[wrong-quote-invalid_citation_count]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "scripts/tests/test_knowledge_benchmark.py"
+      ]
+    }
+  ]
+}

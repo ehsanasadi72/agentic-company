@@ -63,3 +63,7 @@ Codex may add focused test sources and execute the exact [PR #109 acceptance mat
 ## Acceptance checkpoint after PR #109
 
 The [parallel validation record](../acceptance/parallel-20261206.md) binds the executed tests and states to the reviewed candidate. M2 production ownership remains unchanged. PR #111 repaired the SQLite tool-allowance race and the exhausted-grant continuation. The combined validation passed both regressions and accepted TOOL-01. RUN-03 and RUN-06 retain their predecessor gates. FND-05 now records the owner's acceptance of the current desktop and mobile Work layout.
+
+## Native gate and dependency-ready checkpoint
+
+Read the [scoped execution record](../acceptance/native-gates-20261206.md) for accepted evidence and open RUN/Task document defects. Production ownership remains with the implementation owner. Draft PR #123 retains the failing regression assertions and should only be integrated with the coordinated fixes.
