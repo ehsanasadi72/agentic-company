@@ -138,6 +138,7 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 
 - `apps/api/agentic_company/organization.py`
 - `apps/api/agentic_company/task_inbox.py`
+- `apps/api/tests/test_workspace_work_summary_postgres.py`
 
 #### Proposed new paths
 
@@ -150,6 +151,7 @@ Generated from [backlog.json](backlog.json). See the [task index](TASKS.md) and 
 - `file:apps/api/agentic_company/task_inbox.py`
 - `file:apps/api/agentic_company/workspace_work_summary.py`
 - `file:apps/api/tests/test_workspace_work_summary.py`
+- `file:apps/api/tests/test_workspace_work_summary_postgres.py`
 - `task-readiness-contract`
 - `work-summary-contract`
 

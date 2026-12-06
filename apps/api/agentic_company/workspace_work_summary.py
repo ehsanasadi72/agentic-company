@@ -1,10 +1,11 @@
 """Scoped, bounded business-work counts; never infer running agents from task state."""
 from collections import Counter
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
-from agentic_company.db import AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow
-from agentic_company.project_scope_models import ProjectConversationRow
+from agentic_company.db import AgentProfileRow, ConversationRow, ConversationTurnRow, ModelRunRow, ProjectRow
+from agentic_company.project_scope_models import ProjectConversationRow, ProjectExecutorRow, ProjectRunRow
+from agentic_company.security_models import WorkspaceMemberRow
 
 COLUMNS = ("todo", "progress", "review", "attention", "outcomes")
 PLAN_ATTENTION = {"earlier_plan", "plan_review", "attempts_exhausted"}
@@ -88,10 +89,34 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
             AgentProfileRow.workspace_id == wid, AgentProfileRow.id.in_(agent_counts),
         )).all())
         if actor_principal_id:
+            scope = ProjectConversationRow
+            binding = ProjectRunRow
+            executor = ProjectExecutorRow
+            project_access = select(executor.project_id).join(ProjectRow, and_(
+                ProjectRow.workspace_id == executor.workspace_id,
+                ProjectRow.id == executor.project_id,
+                ProjectRow.status == "active",
+            )).where(
+                executor.workspace_id == wid,
+                executor.project_id == scope.project_id,
+                executor.principal_id == actor_principal_id,
+                executor.enabled.is_(True),
+                binding.workspace_id == wid,
+                binding.conversation_id == scope.conversation_id,
+                binding.executor_version == executor.version,
+            )
+            if actor_principal_id != "local-operator":
+                project_access = project_access.where(select(WorkspaceMemberRow.principal_id).where(
+                    WorkspaceMemberRow.workspace_id == wid,
+                    WorkspaceMemberRow.principal_id == actor_principal_id,
+                    WorkspaceMemberRow.role.in_(("editor", "reviewer", "admin")),
+                ).exists())
             run_query = (
                 select(ModelRunRow.agent_id, ModelRunRow.state, func.count(ModelRunRow.id))
                 .join(ConversationTurnRow, ConversationTurnRow.run_id == ModelRunRow.id)
                 .join(ConversationRow, ConversationRow.id == ConversationTurnRow.conversation_id)
+                .outerjoin(scope, scope.conversation_id == ConversationRow.id)
+                .outerjoin(binding, binding.run_id == ModelRunRow.id)
                 .where(
                     ModelRunRow.workspace_id == wid,
                     ConversationTurnRow.workspace_id == wid,
@@ -99,20 +124,17 @@ def summarize_work(session, wid, rows, readiness, waits, assignments, qa, *,
                     ConversationRow.owner_principal_id == actor_principal_id,
                     ConversationRow.agent_id == ModelRunRow.agent_id,
                     ModelRunRow.agent_id.in_(agent_counts),
+                    or_(
+                        and_(scope.conversation_id.is_(None), binding.run_id.is_(None)),
+                        and_(scope.workspace_id == wid, project_access.correlate(scope, binding).exists()),
+                    ),
                 )
             )
             # Project-filtered work must not expose the same Agent's runs from
             # another project. Private conversation ownership is still required.
             project_id = filters.get("project_id")
             if project_id:
-                run_query = run_query.join(
-                    ProjectConversationRow,
-                    (ProjectConversationRow.workspace_id == ConversationRow.workspace_id)
-                    & (ProjectConversationRow.conversation_id == ConversationRow.id),
-                ).where(
-                    ProjectConversationRow.workspace_id == wid,
-                    ProjectConversationRow.project_id == project_id,
-                )
+                run_query = run_query.where(scope.project_id == project_id)
             run_rows = session.execute(
                 run_query.group_by(ModelRunRow.agent_id, ModelRunRow.state)
             ).all()
