@@ -43,6 +43,10 @@ BEGIN
        AND t.owner_agent_id = b.agent_id AND (t.owner_principal_id IS NULL OR t.owner_principal_id = b.actor)
        AND t.plan_sha256 = b.plan_sha256 AND t.contract_revision = b.contract_revision
        AND t.contract_sha256 = b.contract_sha256
+       AND EXISTS (SELECT 1 FROM public.mission_task_events e
+           WHERE e.workspace_id = b.workspace_id AND e.mission_id = b.mission_id AND e.task_id = b.task_id
+             AND e.event_kind IN ('started','advisory_dispatched') AND e.to_state = 'active'
+             AND e.version <= b.task_version)
        AND encode(sha256(convert_to(
               encode(sha256(convert_to(t.task_key, 'UTF8')), 'hex') ||
               encode(sha256(convert_to(t.title, 'UTF8')), 'hex') ||

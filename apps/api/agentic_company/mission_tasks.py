@@ -542,7 +542,7 @@ def event(session: Session, task: MissionTaskRow, kind: str, old_state: str | No
         workspace_id=task.workspace_id, mission_id=task.mission_id,
         task_id=task.id, from_state=old_state, to_state=task.state,
         version=task.version, event_kind=kind, evidence_sha256=task.evidence_sha256,
-        review_feedback=task.review_note if kind in {"advisory_review", "consultation_rework"} else None,
+        review_feedback=task.review_note if kind in {"advisory_review", "consultation_rework", "native_rework"} else None,
     ))
 
 

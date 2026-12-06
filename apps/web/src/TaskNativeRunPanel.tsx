@@ -144,7 +144,7 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
   return <section className="task-evidence-index" aria-label="Native Task execution">
     <h4>Native Task execution</h4>
     <p>One explicitly confirmed text Run for the assigned Agent. No tools, external changes, QA approval or release.</p>
-    {status === undefined ? <p role="status">Reading the saved native Run…</p> : status ? <>
+    {status === undefined ? <p role="status">{error ? 'Native Run status unavailable. Refresh before continuing.' : 'Reading the saved native Run…'}</p> : status ? <>
       <dl>
         <div><dt>Run</dt><dd>{status.state} · Attempt {status.task_attempt} · Task v{status.task_version}</dd></div>
         <div><dt>Reservation</dt><dd>{status.reservation_amount} millionths of {status.budget_unit} · {status.settlement_state}</dd></div>
@@ -155,7 +155,12 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
       {status.state === 'unknown' && <p role="status">Reconcile the unknown outcome before admitting new work.</p>}
     </> : <p>No native Run recorded for your Task access.</p>}
     <div className="mission-task-actions">
-      <button type="button" disabled={busy} onClick={() => { void load(); }}>Refresh native Run</button>
+      <button type="button" disabled={busy} onClick={() => {
+        void (async () => {
+          try { await refreshTask(); await load(); }
+          catch (cause) { if (accessRef.current && identityRef.current === identity) setError(cause instanceof Error ? cause.message : 'Refresh failed'); }
+        })();
+      }}>Refresh Task and native Run</button>
     </div>
     {canQuote && !draft && !uncertain && access.edit && <>
       <label>Maximum output tokens <input type="number" min={1} max={2048} step={1} value={outputTokens}
