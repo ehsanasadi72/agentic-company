@@ -9,8 +9,9 @@ import json
 from uuid import UUID, uuid4
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
-from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunRow
-from agentic_company.model_budgets import (MAX_MICROUSD, require_project_reservation, reservation_matches,
+from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
+from agentic_company.model_budgets import (MAX_MICROUSD, lock_workspace_budget,
+                                    require_project_reservation, reservation_matches,
                                     reserve_model_budget, settle_model_budget)
 from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, USD, budget_unit
 from agentic_company.model_run_calls import CALL_PROTOCOL, MAX_MODEL_CALLS, call_rows, finish_model_call, run_call_limit
@@ -141,7 +142,7 @@ def claim_model_dispatch(session: Session, workspace_id: str, run_id: str, *, tr
         raise ModelRunError("RUN_NOT_FOUND")
     if run.state != "queued":
         return False
-    budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     # Cancellation or another claim may have committed while the budget lock was awaited.
     session.refresh(run)
     if run.state != "queued":
@@ -211,8 +212,7 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
         raise ModelRunError("PRE_SEND_REASON_INVALID")
     session.expire_all()
     run_id = _uuid(run_id)
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     run = session.scalar(select(ModelRunRow).where(
         ModelRunRow.id == run_id, ModelRunRow.workspace_id == workspace_id).with_for_update())
     if not budget or not run:
@@ -251,6 +251,10 @@ def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reas
         raise ModelRunError("CANCEL_REASON_INVALID")
     session.expire_all()
     run_id = _uuid(run_id)
+    # A SQLite stop request must serialize with terminal persistence too.
+    # Preserve PostgreSQL's existing Run-row locking and lock order.
+    if session.get_bind().dialect.name == "sqlite":
+        lock_workspace_budget(session, workspace_id)
     run = session.get(ModelRunRow, run_id)
     if run is None or run.workspace_id != workspace_id:
         raise ModelRunError("RUN_NOT_FOUND")
@@ -302,7 +306,7 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     run = session.get(ModelRunRow, run_id)
     if not run or run.workspace_id != workspace_id:
         raise ModelRunError("RUN_NOT_FOUND")
-    budget = session.scalar(select(ModelBudgetRow).where(ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
     if reason not in {"RUN_CANCELLED", "RUN_PAUSED"}:
