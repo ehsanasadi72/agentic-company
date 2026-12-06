@@ -317,6 +317,18 @@ def test_task_coordinator_roles_reject_model_read_and_approval_write(role):
             check_process_role_privileges(PrivilegeCursor(role, extra={extra}), role)
 
 
+@pytest.mark.parametrize(("table", "identifier"), [
+    ("project_mission_links", "mission_id"), ("project_task_links", "task_id"),
+])
+def test_dispatcher_requires_only_project_link_identity_columns(table, identifier):
+    role = "agentic_company_dispatcher"
+    with pytest.raises(RuntimeError, match="privileges"):
+        check_process_role_privileges(PrivilegeCursor(role, denied={(table, identifier)}), role)
+    for extra in ((table, "SELECT"), (table, "UPDATE"), (table, "created_at")):
+        with pytest.raises(RuntimeError, match="privileges"):
+            check_process_role_privileges(PrivilegeCursor(role, extra={extra}), role)
+
+
 @pytest.mark.parametrize("role", tuple(MODEL_WORKFLOW_ROLES))
 def test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write(role):
     check_process_role_privileges(PrivilegeCursor(role), role)

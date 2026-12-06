@@ -53,3 +53,7 @@ Codex must execute the required plan and documentation checks against the exact 
 ## Codex integration follow-up — 2026-12-05
 
 The original observations above describe their historical checkpoints. See the [current integration record](m9-integration-evidence.md) for executed catalog, strict documentation and public-language checks. The final gate remains open.
+
+## 2026-12-06 integrated validation
+
+The evidence PR proposes GATE-00 acceptance against merged develop at `0ef9934dd7acb22d64ab78d2839b4c839901c499`. All six prerequisite records satisfied their required gates. The nine contract mappings, inspected service paths, baseline identities and eight owner-reviewed Work capture hashes passed the foundation fixture. Both catalog validators, the skip-aware evaluator tests, strict documentation build, public-language scan and whitespace checks passed in that checkout. [Executed results](m2-checkpoint-20261206/receipts/milestone-146114639103.json) · [Program report](m2-checkpoint-20261206/README.md)
