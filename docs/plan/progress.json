@@ -23310,7 +23310,7 @@
           "reason": "Saved typed missing-input reason and exact withheld-result behavior."
         }
       ],
-      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nIssue #131 independently reproduces on both engines. Typed input_required has a conversation-only origin and Native Task status advertises a response digest even though attachment returns 409. Task input/version binding and the correct Work projection remain source-owned. See docs/acceptance/dependency-ready-20261206.md and PR #132."
     },
     "RUN-05": {
       "status": "in_progress",
@@ -25555,13 +25555,200 @@
       "notes": "Version-checked file replacement through queued import, bounded per-owner/workspace capacity, atomic revision/index publication, failed replacement preserves prior source. Migration 0113; concurrency and failure evidence pending.\n2026-12-06 acceptance verifies durable bounded import, independent capacity ceilings, cancelled and expired claims, actual worker restart, preserved original revisions, revocation and derived context exclusion. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "KNW-03": {
-      "status": "in_progress",
-      "branch": "feat/knw-03-knowledge-search-pagination",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/58",
-      "commit": "045bbe5f2bc2ef735d273a0c1a10f76040800140",
+      "status": "done",
+      "branch": "test/dependency-ready-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/132",
+      "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open.\nPR #57: Extend scoped document discovery with exact Mission/Task document deep links from Work search and scope-first document listing. Broader discovery and visual journey remain open.\nPR #58: Implement bounded ranked Knowledge pages in federated Work search, independent current cursor state and live exact citation reauthorization. Existing standalone search limits and scope are unchanged. No global/exhaustive corpus search or new acceptance evidence; Codex API-unit/API-scope/PostgreSQL/browser validation remains pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "knw-03-ready-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-03-ready",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+            "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
+          "reason": "Accepted scoped federated search for current Task, Knowledge and document identities. Bounded Task pages, wrong scope and changed query cursors, hidden private contents, revoked sources and stale Project-bound output, and independent Knowledge search were verified."
+        },
+        {
+          "schema_version": 1,
+          "id": "knw-03-ready-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-03-ready",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+            "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
+          "reason": "Accepted scoped federated search for current Task, Knowledge and document identities. Bounded Task pages, wrong scope and changed query cursors, hidden private contents, revoked sources and stale Project-bound output, and independent Knowledge search were verified."
+        },
+        {
+          "schema_version": 1,
+          "id": "knw-03-ready-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "source_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+          "tested_tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/dae8724c8fbcec6f9ce0df876be34bec18928232"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "knw-03-ready",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+            "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_rechecks_exact_document_and_project_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_workspace_search.py::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_workspace_search.py",
+                "apps/api/agentic_company/work_search.py",
+                "apps/api/agentic_company/mission_documents.py",
+                "apps/api/agentic_company/knowledge_citations.py",
+                "apps/api/agentic_company/project_scope.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/dependency-ready-20261206/checks.json",
+          "reason": "Accepted scoped federated search for current Task, Knowledge and document identities. Bounded Task pages, wrong scope and changed query cursors, hidden private contents, revoked sources and stale Project-bound output, and independent Knowledge search were verified.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-ready",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        }
+      ],
+      "notes": "Scope-filtered Work Task and delivered-document search before candidate limits; query/actor/workspace/category-bound cursors; independent pages; bounded Knowledge results and explicit partial status. Exhaustive Knowledge discovery and full navigation acceptance remain open.\nPR #57: Extend scoped document discovery with exact Mission/Task document deep links from Work search and scope-first document listing. Broader discovery and visual journey remain open.\nPR #58: Implement bounded ranked Knowledge pages in federated Work search, independent current cursor state and live exact citation reauthorization. Existing standalone search limits and scope are unchanged. No global/exhaustive corpus search or new acceptance evidence; Codex API-unit/API-scope/PostgreSQL/browser validation remains pending.\nAccepted scoped federated search for current Task, Knowledge and document identities. Bounded Task pages, wrong scope and changed query cursors, hidden private contents, revoked sources and stale Project-bound output, and independent Knowledge search were verified. See docs/acceptance/dependency-ready-20261206.md and PR #132."
     },
     "ORG-02": {
       "status": "done",
@@ -30038,7 +30225,7 @@
       "commit": "8b27dbbfa499c9dafeefa20a2f180455f66e2d50",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending.\nFresh required migration head and selected populated upgrade/downgrade receipts passed SQLite/PostgreSQL. Full supported production upgrade history and all critical negative checks remain open. See docs/acceptance/native-gates-20261206.md.\nRestricted PostgreSQL retains both exact reviewed return generations after refusing a populated 0139 downgrade. All thirteen database role profiles were verified for typed return table privileges. General supported-history evidence remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n0140 exact schema and constraints preserved prior Workspace/document data. Empty downgrade succeeded and default PUBLIC function access was denied. Preserve the earlier populated 0139 guard and check data-bearing 0140 downgrade and broader supported histories before closing. See docs/acceptance/final-integrated-20261206.md and PR #130."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending.\nFresh required migration head and selected populated upgrade/downgrade receipts passed SQLite/PostgreSQL. Full supported production upgrade history and all critical negative checks remain open. See docs/acceptance/native-gates-20261206.md.\nRestricted PostgreSQL retains both exact reviewed return generations after refusing a populated 0139 downgrade. All thirteen database role profiles were verified for typed return table privileges. General supported-history evidence remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n0140 exact schema and constraints preserved prior Workspace/document data. Empty downgrade succeeded and default PUBLIC function access was denied. Preserve the earlier populated 0139 guard and check data-bearing 0140 downgrade and broader supported histories before closing. See docs/acceptance/final-integrated-20261206.md and PR #130.\nPopulated 0140 downgrade refused on actual disposable PostgreSQL 17 with one exact admitted Task; installed revision and quote digest remained intact. All thirteen restricted logins matched exact table and checker function privileges. General supported histories and integrated upgrade acceptance remain open. See docs/acceptance/dependency-ready-20261206.md and PR #132."
     },
     "QA-07": {
       "status": "in_progress",

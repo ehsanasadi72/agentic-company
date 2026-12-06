@@ -1,0 +1,100 @@
+{
+  "source_commit": "180b2abc4b69e6f387ca0490a94f63875fff2854",
+  "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+  "image": "public.ecr.aws/docker/library/postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "schema_revision": "0140_task_native_admissions",
+  "checks": [
+    {
+      "id": "native-admission-privileges/agentic_company_api",
+      "status": "PASS",
+      "granted": [
+        "SELECT",
+        "INSERT"
+      ],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_model_worker",
+      "status": "PASS",
+      "granted": [
+        "SELECT"
+      ],
+      "can_check_current_admission": true
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_executor",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_git_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_qa_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_snapshot_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_dispatcher",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_task_coordinator",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_task_delivery",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_interactions",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_planner_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_advisory_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "native-admission-privileges/agentic_company_patch_model_worker",
+      "status": "PASS",
+      "granted": [],
+      "can_check_current_admission": false
+    },
+    {
+      "id": "populated-native-admission-downgrade-refusal",
+      "status": "PASS"
+    }
+  ],
+  "junit_sha256": "f28d17b429695ac6ff03e19fc27a67d6a55ba3ccaa9178324131c7e1e20ea2c4",
+  "fixture_selected": 1,
+  "fixture_passed": 1,
+  "failed": 0,
+  "skipped": 0
+}

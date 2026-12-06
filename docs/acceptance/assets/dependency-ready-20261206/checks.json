@@ -1,0 +1,333 @@
+{
+  "focused-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "Initial harness and ref check",
+    "counts": {
+      "PASS": 2
+    },
+    "checks": [
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "68b72586be676e3814d48833677c1b0699233bea02d45bb1020f8b4081520b76"
+  },
+  "focused-expanded-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "First model-selection fixture expected an envelope for the provider list",
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 2
+    },
+    "checks": [
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "FAILURE"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "56efd03c4c81f8fa31f29c71252c35a954bd5a42e868fe44a5b31f71c20486c4"
+  },
+  "focused-next-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "Work search fixture used the citation field rather than source-creation identity",
+    "counts": {
+      "FAILURE": 1,
+      "PASS": 3
+    },
+    "checks": [
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "FAILURE"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "caf8a9fd9dcb9922131d4a934af6b5476a7043c6b97a83fe5c5037ab32483b8a"
+  },
+  "work-search-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "The fixture expected the old output to survive a new Project link",
+    "counts": {
+      "FAILURE": 1
+    },
+    "checks": [
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "a94b07f04f61b3f93c9d2d858c5c73e350316c77724e5e2639c158258362346f"
+  },
+  "focused-final-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "The fixture also tried to add pagination Tasks after an exact Mission contract",
+    "counts": {
+      "FAILURE": 2,
+      "PASS": 3
+    },
+    "checks": [
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "FAILURE"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+        "status": "FAILURE"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "683e99d84877bcab6e61896793f778103b983a65a960c12269506fc909ed8e6c"
+  },
+  "focused-corrected-sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "trial local fixture",
+    "scope": "Corrected five current API scenarios before committing fixtures",
+    "counts": {
+      "PASS": 5
+    },
+    "checks": [
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "6079b84f869ff786e1b6d61311b181caff154923aeadf8799c2cdd8a6e21912c"
+  },
+  "focused-exact-sqlite": {
+    "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+    "tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+    "database": "SQLite",
+    "scope": "New scope and native policy path",
+    "counts": {
+      "PASS": 11
+    },
+    "checks": [
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_project_revocation_blocks_queued_bundle_before_transport",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_reviewed_quote_is_stale_after_price_increase",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "d0be6294eb9fabfa175db3816babefb7d5fb17dc7b2ca5cbc5236debe7927162"
+  },
+  "focused-exact-postgres": {
+    "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+    "tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+    "database": "restricted PostgreSQL",
+    "scope": "Same scenarios with actual limited API and model roles",
+    "counts": {
+      "PASS": 11
+    },
+    "checks": [
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_is_versioned_and_cannot_expand_confirmed_authority",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_read_harness_acceptance::test_read_harness_rejects_a_model_without_the_tool_capability",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_rechecks_exact_document_and_project_scope",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_workspace_search::test_work_search_cursor_uses_current_workspace_query_and_visible_anchor",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_config_repository_replay::test_atomic_agent_and_skill_commit_and_branch_compare_and_swap",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_project_revocation_blocks_queued_bundle_before_transport",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_reviewed_quote_is_stale_after_price_increase",
+        "status": "PASS"
+      },
+      {
+        "id": "tests.test_native_work_policy::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+        "status": "PASS"
+      }
+    ],
+    "local_raw_junit_sha256": "c1456f276b35c22acf055260fcba8491e5538884040a448ee3d7c2d29e48b5ea"
+  },
+  "task-input-status.sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "SQLite",
+    "scope": "Issue #131, identical tree at the tested PR #130 head",
+    "counts": {
+      "FAILURE": 1
+    },
+    "checks": [
+      {
+        "id": ".local.remaining-validation.test_task_input_status::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+        "status": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "2c183fd5c372e9132d3a6ec3713fee9f228cfe4ee3fa37bcef567c07d9d11858"
+  },
+  "task-input-status.postgres": {
+    "tested_commit": "dae8724c8fbcec6f9ce0df876be34bec18928232",
+    "tree": "d1a57a2af99902b80035ca9faf7ea57326e23ad3",
+    "database": "restricted PostgreSQL",
+    "scope": "Issue #131, retained external failing fixture",
+    "counts": {
+      "FAILURE": 1
+    },
+    "checks": [
+      {
+        "id": ".local.remaining-validation.test_task_input_status::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+        "status": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "e7446c5d25eafcc9b0698418d9eda1e5abde068a52eb74c506c20abd8910a961"
+  },
+  "contract-reference.sqlite": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "SQLite",
+    "scope": "Issue #127, identical tree at the tested PR #130 head",
+    "counts": {
+      "FAILURE": 1
+    },
+    "checks": [
+      {
+        "id": "docs.acceptance.assets.lifecycle-20261206.test_contract_reference_eligibility::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "8be0979e39932af40098c089c28fcdc952f03e7c7d296d98b32a60ea972935d1"
+  },
+  "contract-reference.postgres": {
+    "tested_commit": "988d12fee59fe2f12eb2b5e6ef0497fca8f80540",
+    "tree": "49c846230f9b94cccd09d221c47b6fce1f6d44bc",
+    "database": "restricted PostgreSQL",
+    "scope": "Issue #127, identical tree at the tested PR #130 head",
+    "counts": {
+      "FAILURE": 1
+    },
+    "checks": [
+      {
+        "id": "docs.acceptance.assets.lifecycle-20261206.test_contract_reference_eligibility::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "FAILURE"
+      }
+    ],
+    "local_raw_junit_sha256": "3af5b3d1305c32b9fcf855edfcc09b7aafc14d39041d3b55d124f6d1bbb5b245"
+  }
+}
