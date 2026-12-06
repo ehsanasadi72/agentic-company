@@ -59,8 +59,8 @@ class NativeWorkPolicy(BaseModel):
     output_token_bound: StrictInt = Field(gt=0, le=10_000_000)
     reservation_unit: BudgetUnit
     reservation_amount: StrictInt = Field(gt=0)
-    model_call_limit: StrictInt = Field(ge=2, le=MAX_MODEL_CALLS)
-    max_tool_calls: StrictInt = Field(ge=1, le=MAX_MODEL_CALLS - 1)
+    model_call_limit: StrictInt = Field(ge=1, le=MAX_MODEL_CALLS)
+    max_tool_calls: StrictInt = Field(ge=0, le=MAX_MODEL_CALLS - 1)
     max_wall_seconds: StrictInt = Field(ge=15, le=605)
     expires_at: datetime
     max_concurrent_calls: Literal[1] = 1
@@ -70,6 +70,7 @@ class NativeWorkPolicy(BaseModel):
     @model_validator(mode="after")
     def consistent(self):
         if (not self.manifest.capabilities or self.model_call_limit != self.manifest.model_call_limit or
+                (self.model_call_limit == 1 and self.manifest.resume_checkpoint_sha256 is None) or
                 self.max_tool_calls != self.model_call_limit - 1 or
                 self.expires_at.tzinfo is None or
                 self.expires_at != min(pin.expires_at for pin in self.manifest.capabilities) or
@@ -151,6 +152,8 @@ def checked_native_work_policy(run, *, turn=None, require_current=False):
                 policy.model_call_limit != run_call_limit(run) or
                 policy.reservation_unit != budget_unit(run.budget_microcredits) or
                 policy.reservation_amount != (run.budget_microcredits if run.budget_microcredits is not None else run.budget_microusd) or
+                (policy.manifest.resume_checkpoint_sha256 is not None and
+                 (not run.resume_from_run_id or policy.manifest.resume_checkpoint_sha256 != run.resume_checkpoint_sha256)) or
                 run.tool_grant_id != str(policy.manifest.capabilities[0].grant_id) or
                 run.reference_claims_json is not None or run.attachment_manifest_sha256 is not None):
             raise ValueError()

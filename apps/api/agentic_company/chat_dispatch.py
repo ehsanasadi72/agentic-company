@@ -127,7 +127,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             bundle_policy = checked_native_work_policy(run, turn=turn, require_current=True)
             if bundle_policy is not None:
                 offered_keys = eligible_tool_keys(session, run, bundle_policy.manifest, require_initial=True)
-                if not offered_keys:
+                if not offered_keys and not (run.resume_from_run_id and call_limit == 1):
                     raise ModelRunError("TOOL_BUNDLE_EXHAUSTED")
                 grant_ids = {pin.tool_key: str(pin.grant_id) for pin in bundle_policy.manifest.capabilities}
             elif tool_grant_id:
@@ -161,7 +161,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                        "max_completion_tokens": per_call_output, "stream": False}
             if config.reasoning_effort != "none":
                 payload["reasoning_effort"] = config.reasoning_effort
-            if bundle_policy is not None or tool_key:
+            if offered_keys or tool_key:
                 payload["tools"] = [function_schema(key) for key in offered_keys] if bundle_policy is not None else [function_schema(tool_key)]
                 payload["tool_choice"] = "auto"
                 payload["parallel_tool_calls"] = False
@@ -326,8 +326,12 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 else:
                     next_tool = "auto" if next_call < call_limit and grant.used_calls < grant.max_calls else "none"
                 payload = {**payload, "messages": messages, "tool_choice": next_tool}
-                if bundle_policy is not None and next_tool == "auto":
-                    payload["tools"] = [function_schema(key) for key in offered_keys]
+                if bundle_policy is not None and (next_tool == "auto" or run.resume_from_run_id):
+                    if offered_keys:
+                        payload["tools"] = [function_schema(key) for key in offered_keys]
+                    else:
+                        for field in ("tools", "tool_choice", "parallel_tool_calls"):
+                            payload.pop(field, None)
                 start_model_call(session, workspace_id, run_id, next_call,
                                  context_payload=payload, context_kind=context_kind)
             sending_call, response_received = next_call, False
@@ -383,6 +387,16 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                                                          json.dumps(usage_steps, separators=(",", ":")),
                                                          project_id=project_id):
                     withheld = "TOOL_SOURCE_INVALID"
+            if withheld is None:
+                run = session.get(ModelRunRow, run_id)
+                if run and run.resume_from_run_id:
+                    try:
+                        reauthorize_and_build_chat_transcript(session, settings, actor,
+                            workspace_id, conversation_id, message_id)
+                        resume_context_message(session, run, project_id=project_id)
+                    except (ResumeBoundaryError, ModelRunError, ConversationContextError,
+                            ChatTranscriptError, ProjectScopeError):
+                        withheld = "TOOL_SOURCE_INVALID"
             if native_decision_invalid and withheld is None:
                 withheld = "NATIVE_DECISION_INVALID"
             response_text = (

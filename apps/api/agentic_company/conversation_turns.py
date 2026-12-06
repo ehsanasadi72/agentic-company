@@ -23,8 +23,8 @@ from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
 from agentic_company.knowledge_search import KnowledgeSearchError
 from agentic_company.chat_tool_grant import require_active_chat_grant
-from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_run_capabilities
-from agentic_company.native_work_policy import native_quote_sha256, skill_pin_digest
+from agentic_company.run_capabilities import MAX_CAPABILITIES, resolve_turn_capabilities
+from agentic_company.native_work_policy import checked_native_work_policy, native_quote_sha256, skill_pin_digest
 from agentic_company.harness_profiles import HarnessName
 from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
@@ -128,6 +128,10 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                             "setup_blocker": "AGENT_TEST_SCOPE_CHANGED"}
             security=request.app.state.security
             role=security.role(workspace_id,request.state.principal) if security.enabled else 'admin'
+            turn = session.get(ConversationTurnRow, str(turn_id)) if turn_id is not None else None
+            if turn_id is not None and (not turn or turn.workspace_id != workspace_id or
+                                        turn.conversation_id != conversation_id):
+                raise HTTPException(404, 'Conversation turn not found')
             admission=None
             capabilities = None
             project_blocker = {}
@@ -137,7 +141,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     grant = require_active_chat_grant(session, workspace_id, conv.agent_id, str(tool_grant_id)) if tool_grant_id else None
                     scope, _ = validate_project_conversation(session, workspace_id, conv.id, owner, grant=grant)
                     if tool_grant_ids is not None:
-                        capabilities = resolve_run_capabilities(session, workspace_id, conv.agent_id,
+                        capabilities = resolve_turn_capabilities(session, turn, workspace_id, conv.agent_id,
                             conv.id, owner, [str(item) for item in tool_grant_ids], lock=False,
                             harness_name=harness_profile)
                     admission=admission_for_agent(session,workspace_id,conv.agent_id,
@@ -149,7 +153,7 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 except ModelRunError as error:
                     if error.code.startswith("PROJECT_BUDGET_"):
                         project_blocker = {'project_blocker': error.code}
-                    elif error.code.startswith(("TOOL_BUNDLE_", "HARNESS_")):
+                    elif error.code.startswith(("TOOL_BUNDLE_", "HARNESS_", "RESUME_", "NATIVE_POLICY_")):
                         setup_blocker = {'setup_blocker': error.code}
                     elif error.code in {'BUDGET_EXCEEDED', 'BUDGET_NOT_CONFIGURED', 'CAPACITY_NOT_CONFIGURED',
                                          'PRICE_NOT_CONFIGURED', 'OUTPUT_LIMIT_INVALID', 'TOOL_GRANT_UNAVAILABLE'}:
@@ -169,10 +173,6 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                     pass
             context_summary = {}
             if turn_id is not None:
-                turn = session.get(ConversationTurnRow, str(turn_id))
-                if (not turn or turn.workspace_id != workspace_id or
-                        turn.conversation_id != conversation_id):
-                    raise HTTPException(404, 'Conversation turn not found')
                 resume_ready = turn.state == 'blocked' and turn.blocked_reason == 'RUN_PAUSED'
                 if admission:
                     try:
@@ -219,6 +219,20 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 if admission and context_summary.get('history_state') == 'available' and (not turn.run_id or resume_ready):
                     try:
                         skills = prompt_skills_for_agent(session, workspace_id, conv.agent_id, "conversation")
+                        if capabilities.resume_checkpoint_sha256 is not None:
+                            parent = session.get(ModelRunRow, turn.run_id, populate_existing=True)
+                            prior = checked_native_work_policy(parent, turn=turn) if parent else None
+                            steps = admission.model_call_limit
+                            if (prior is None or prior.context_sha256 != context_summary['context_sha256'] or
+                                    prior.config_sha256 != admission.config_sha256 or
+                                    str(prior.price_revision_id) != admission.price_revision_id or
+                                    str(prior.capacity_revision_id) != admission.capacity_revision_id or
+                                    prior.prompt_skill_pins_sha256 != skill_pin_digest(skills.pin if skills.revisions else None) or
+                                    prior.reservation_unit != admission.currency or
+                                    admission.input_token_bound != prior.input_token_bound // prior.model_call_limit * steps or
+                                    admission.output_token_bound != prior.output_token_bound // prior.model_call_limit * steps or
+                                    admission.reservation_amount != max(1, prior.reservation_amount // prior.model_call_limit * steps)):
+                                raise ModelRunError("RESUME_REVIEW_REQUIRED")
                         quote_sha = native_quote_sha256(capabilities, turn.id, context_summary['context_sha256'],
                             admission.config_sha256, admission.price_revision_id, admission.capacity_revision_id,
                             admission.input_token_bound, admission.output_token_bound, admission.currency,
