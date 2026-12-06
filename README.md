@@ -6,23 +6,24 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 
 | Milestone | Total | Done | In progress | Not started | Untracked | Development coverage* | Accepted |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M0 — Foundation | 14 | 10 | 3 | 1 | 0 | 92.9% | 71.4% |
+| M0 — Foundation | 14 | 12 | 2 | 0 | 0 | 100.0% | 85.7% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
 | M2 — Verified Execution | 36 | 4 | 31 | 1 | 0 | 97.2% | 11.1% |
-| M3 — Team & Identity | 19 | 2 | 15 | 2 | 0 | 89.5% | 10.5% |
+| M3 — Team & Identity | 19 | 4 | 13 | 2 | 0 | 89.5% | 21.1% |
 | M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
-| M5 — Workspace GitOps | 18 | 0 | 16 | 0 | 2 | 88.9% | 0.0% |
+| M5 — Workspace GitOps | 18 | 2 | 14 | 0 | 2 | 88.9% | 11.1% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 23 | 131 | 13 | 4 | 90.1% | 13.5% |
+| **Total** | 171 | 29 | 126 | 12 | 4 | 90.6% | 17.0% |
 
-- Accepted completion: **23/171 (13.5%)**. Development coverage: **154/171 (90.1%)**. [Current program ledger](docs/plan/PROGRAM_ROADMAP.md).
+- Accepted completion: **29/171 (17.0%)**. Development coverage: **155/171 (90.6%)**. [Current program ledger](docs/plan/PROGRAM_ROADMAP.md).
+- Accepted GATE-00, A-02, KNW-01, E-IDN-01, E-VER-01 and E-VER-02 in the scoped validation pass. [Native gates and parallel acceptance](docs/acceptance/native-gates-20261206.md).
 - Parallel validation accepted E-FND-02, E-FND-03, CTX-01, TOOL-01, ORG-02 and ORG-04. The PR #111 regressions passed on SQLite and PostgreSQL. FND-05 accepted the current Work layout after the owner approved the comparison and the required checks passed. [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) retains mobile and broader design follow-up. RUN-03 and RUN-06 retain predecessor gates. [Exact acceptance and owner handoff](docs/acceptance/parallel-20261206.md).
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](docs/plan/CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](docs/plan/M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
 - M8: **20/23** cards started or accepted (87.0%). The scoped process-role, private recovery, authorization and disposable Keycloak checks passed. Resource controls, further recovery scenarios and production-specific evidence remain open. [M8 status](docs/plan/M8_IMPLEMENTATION_STATUS.md).
-- M0/M1 have scoped acceptance records for the mission evidence contract, resource ownership and Work summaries. Both integrated foundation and workspace gates remain open. [Implementation status](docs/plan/IMPLEMENTATION_STATUS.md).
+- M0/M1 have scoped acceptance records for the mission evidence contract, resource ownership and Work summaries. The core foundation gate is accepted. The integrated Workspace and ecosystem foundation gates remain open. [Implementation status](docs/plan/IMPLEMENTATION_STATUS.md).
 - M2: **35/36** cards started or accepted (97.2%). Scoped references for existing reports, patches, research and QA passed DEL-01. Typed delegation and the integrated native delivery journey remain open. [Work-output acceptance](docs/acceptance/m2-work-outputs.md).
 - [PR #113](https://github.com/ehsanasadi72/agentic-company/pull/113) adds a bounded, explicitly confirmed Local advisory ready-wave endpoint and claim fences (DEL-04/A-07). Native execution, typed/OIDC waves and acceptance remain open. [Codex handoff](docs/plan/CODEX_M2_READY_WAVE_HANDOFF_20261206.md).
 - M3: **17/19** cards started. [PR #58](https://github.com/ehsanasadi72/agentic-company/pull/58) adds independent Knowledge result pagination to Work search, reusing the existing bounded ranking with live exact-citation and scope revalidation; PR #57 adds exact document navigation. Privileged managed roles, active directory refresh, queued/workload revocation, actual credential issuance and remaining UX remain open.
@@ -130,7 +131,7 @@ python3 scripts/program_plan.py next --limit 8
 python3 scripts/implementation_plan.py validate
 ```
 
-Priority: continue M2 execution implementation after the native read runtime slice; keep M0/M1 and M2 acceptance evidence separate from production code. See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md). M0/M1 implementation is recorded separately from acceptance; M2 coding is still underway. GATE-00/GATE-01 remain not started until exact source-bound evidence is recorded. Do not count code presence or a merge as acceptance.
+Priority: continue M2 execution implementation after the native read runtime slice; keep M0/M1 and M2 acceptance evidence separate from production code. See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md). M0/M1 implementation is recorded separately from acceptance; M2 coding is still underway. GATE-00 is accepted. GATE-01 remains open pending its integrated Workspace evidence. Do not count code presence or a merge as acceptance.
 
 ## Documentation and development
 

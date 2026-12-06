@@ -20,7 +20,7 @@ from agentic_company.db import (
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.conversations import principal, valid_text
 from agentic_company.managed_artifacts import verified_content, visible_artifact
-from agentic_company.project_scope import ProjectScopeError, require_project_member, visible_project_scope
+from agentic_company.project_scope import ProjectScopeError, require_project_member, validate_project_run, visible_project_scope
 from agentic_company.project_scope_models import ProjectConversationRow, ProjectExecutorRow
 
 
@@ -711,7 +711,6 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 linked = turn.id
             if not linked:
                 raise HTTPException(409, "Native response is not linked to this Mission")
-            from agentic_company.project_scope import ProjectScopeError, validate_project_run
             try:
                 validate_project_run(session, workspace_id, run.id, conversation.id, actor)
             except ProjectScopeError:

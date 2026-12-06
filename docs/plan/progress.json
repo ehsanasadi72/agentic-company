@@ -3118,10 +3118,10 @@
       "notes": "Implementation mapping is complete in VISUAL_TARGET.md, including exact production source ownership and current correction notes. The Home 320px textarea has a source-level 62px pre-paint/resize fix; Work Board, navigation, component sheet and command-menu implementations are mapped. Same-fixture reference/production review, keyboard/zoom and human visual acceptance remain open for Codex/user; do not mark accepted from source inspection.\nCodex review and validation: The intercepted production build passed 130 browser checks in five widths and both themes. The same-fixture human visual assessment remains open. See docs/acceptance/m9-integration-evidence.md.\nParallel validation 2026-12-06: Recorded the source-bound Work comparison, keyboard and zoom, and requested human review. Full same-fixture visual parity and owner review remain pending.\nOwner decision 2026-12-06: provisional visual-target approval granted to unblock implementation; final product-wide UI/UX approval not granted. Mobile search hierarchy and later owner screenshot-led refinement tracked in https://github.com/ehsanasadi72/agentic-company/issues/114. Codex must reconcile existing required gates; no new test results or automatic acceptance.\nThe owner approved the current Work layout in the paired desktop and mobile captures. The exact integrated production build passed 130 browser checks, and supplementary Work checks passed for loading, populated, error with stale data and confirmed empty after retry. The closure applies to the visual target and the reviewed Work layout."
     },
     "GATE-00": {
-      "status": "not_started",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": null,
-      "commit": null,
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
       "evidence": [
         {
@@ -3234,9 +3234,502 @@
           "not_run": 0,
           "command": "python -m mkdocs build --strict --site-dir <disposable-site> && python3 scripts/check_public_language.py && make check PYTHON=/usr/bin/python3.12",
           "artifact": "docs/acceptance/m9-integration-evidence.md"
+        },
+        {
+          "schema_version": 1,
+          "id": "foundation-refresh-plan-20261206",
+          "gate": "plan",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "foundation-refresh",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Core catalog and evidence validator",
+            "Unified program and evidence validator",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+            "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_additional_ledger_cannot_override_core",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_complete_inventory_and_status",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_cycle",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_done_without_evidence_fails_closed",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_duplicate_assignment",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_missing_assignment",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_ready_respects_dependencies",
+            "scripts/tests/test_program_plan.py::ProgramPlanTests::test_unknown_dependency"
+          ],
+          "checks": [
+            {
+              "id": "Core catalog and evidence validator",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/implementation_plan.py",
+                "docs/plan/progress.json"
+              ]
+            },
+            {
+              "id": "Unified program and evidence validator",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/program_plan.py",
+                "docs/plan/program-progress.json"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_all_skipped_or_unexecuted_pass_does_not_complete",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_created_proposed_file_is_valid_after_task_has_started",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_needs_commit_pr_or_local_reason_and_every_gate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_done_requires_completed_predecessors_and_traceable_evidence",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_ids_and_invalid_enums_contracts_gates_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_duplicate_json_object_keys_fail_instead_of_overwriting_progress",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_latest_gate_evidence_controls_completion_and_commit_must_match",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_missing_dependency_and_cycles_are_diagnosed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_proposed_new_and_existing_paths_are_distinct_and_safe",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_ready_selection_honors_dependencies_and_both_active_and_batch_locks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_render_is_deterministic_complete_and_does_not_edit_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_required_arrays_and_locks_reject_malformed_values_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_show_limits_prompt_to_selected_card_and_supports_json",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_option_works_before_or_after_validate",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_source_index_supplements_real_files_but_does_not_hide_bad_paths",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_unknown_progress_task_and_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::ImplementationPlanTests::test_valid_card_and_unrecorded_tasks_are_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_a_failed_independent_review_cannot_be_hidden_by_passing_fixture_checks",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_actual_case_outcomes_control_counts_and_overall_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_applicable_source_can_bind_explicit_changes_between_real_checkouts",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_evidence_binds_the_exact_screenshot_and_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_browser_requires_artifact_coverage_and_matching_environment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_duplicate_receipt_ids_cannot_hide_a_contradictory_observation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_exact_commit_and_pr_merge_tree_identity_are_not_interchangeable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_human_review_is_distinct_and_references_the_capture_actually_reviewed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_live_model_cannot_be_replaced_by_fixture_or_connectivity_metadata",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_malformed_nested_evidence_and_non_json_counts_fail_without_crashing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_missing_selected_case_and_duplicate_case_status_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_mixed_partial_and_blocked_receipts_remain_truthful_but_not_done",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_partial_mirror_uses_verified_files_without_a_fictional_checkout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_published_schema_and_example_receipts_match_runtime_contract",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_real_service_gates_require_the_real_service_and_role_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_shared_artifact_reference_cannot_claim_two_capture_identities",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unit_or_source_evidence_cannot_be_promoted_to_other_gate_classes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_implementation_plan.py::EvidenceContractTests::test_unsafe_public_references_are_rejected_without_opening_them",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_implementation_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_additional_ledger_cannot_override_core",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_complete_inventory_and_status",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_cycle",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_done_without_evidence_fails_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_duplicate_assignment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_missing_assignment",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_ready_respects_dependencies",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_program_plan.py::ProgramPlanTests::test_unknown_dependency",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_program_plan.py"
+              ]
+            }
+          ],
+          "executed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/plan-auth.json",
+          "reason": "Both plan validators and 43 individually identified plan tests passed. Their invocation also recorded four passing subtests.",
+          "command": "python3 scripts/implementation_plan.py validate && python3 scripts/program_plan.py validate && python3 -m pytest -q scripts/tests/test_implementation_plan.py scripts/tests/test_program_plan.py"
+        },
+        {
+          "schema_version": 1,
+          "id": "foundation-refresh-docs-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "foundation-refresh",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Strict documentation build",
+            "English-only tracked text and reachable commit verification"
+          ],
+          "checks": [
+            {
+              "id": "Strict documentation build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml"
+              ]
+            },
+            {
+              "id": "English-only tracked text and reachable commit verification",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/check_public_language.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/native-gates-20261206.md",
+          "reason": "Strict documentation and repository language checks ran on the same clean candidate.",
+          "command": "python3 -m mkdocs build --strict && python3 scripts/check_public_language.py"
         }
       ],
-      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance.\nCodex integration pass: Ran the plan and documentation checks. Broader baseline acceptance remains open. See docs/acceptance/m9-integration-evidence.md."
+      "notes": "No additional product code is owned by this gate. M0 implementation and contract documentation are complete on the code-completion candidate, including the mandatory platform root allow-set in the Company Constitution. Gate remains not_started pending Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance.\nCodex integration pass: Ran the plan and documentation checks. Broader baseline acceptance remains open. See docs/acceptance/m9-integration-evidence.md.\nThe exact candidate validated both ledgers and strict documentation after FND-05 owner acceptance. This closes the baseline and contract gate. See docs/acceptance/native-gates-20261206.md."
     },
     "QA-01": {
       "status": "done",
@@ -12645,8 +13138,78 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
       "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending.\nPR #57: Document review workflow now includes exact revision and content preview, current write authority at transaction boundary, actor/visibility-bound creation replay, review-version-bound decision replay and a browser review/history surface. Codex API-unit/API-scope/PostgreSQL/browser evidence pending.\nPR #109: Reviewed-document return and dependency checks revalidate the exact current independent reviewer, revision/hash, attachment provenance and live shared scope; parent advisory review rechecks transaction-local write authority. Original review lifecycle remains separate. Current PostgreSQL and API/browser acceptance pending. Source only; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "pr109-api-03-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-api-03",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        }
+      ],
+      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending.\nPR #57: Document review workflow now includes exact revision and content preview, current write authority at transaction boundary, actor/visibility-bound creation replay, review-version-bound decision replay and a browser review/history surface. Codex API-unit/API-scope/PostgreSQL/browser evidence pending.\nPR #109: Reviewed-document return and dependency checks revalidate the exact current independent reviewer, revision/hash, attachment provenance and live shared scope; parent advisory review rechecks transaction-local write authority. Original review lifecycle remains separate. Current PostgreSQL and API/browser acceptance pending. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "CTX-01": {
       "status": "done",
@@ -18629,8 +19192,120 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/50",
       "commit": "ec0ca681dcfc002c1c5b9f9fc3b975b0a410b947",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Production correction: migration 0104 now preserves and restores the SQLite mission_plan_model_outcomes view around the model_runs batch rebuild; PostgreSQL keeps the direct ALTER path. Company Constitution now reports the explicit parent allow-set contract. Empty/populated migration, downgrade and API-unit evidence remain Codex-owned and pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "bounded-native-policy-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "bounded-native-policy",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+            "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+            "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+            "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_project_revocation_blocks_queued_bundle_before_transport",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_reviewed_quote_is_stale_after_price_increase",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Read-only policy carries the exact reviewed quote, scope and spend."
+        },
+        {
+          "schema_version": 1,
+          "id": "bounded-native-policy-blocked-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "FAIL",
+          "evidence_class": "unit_fixture",
+          "commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "source_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "tested_commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "tested_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "bounded-native-policy-blocked",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_work_policy.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/blockers-sqlite.json",
+          "reason": "This failing regression is retained in draft PR #123. No acceptance or safe fallback is inferred."
+        }
+      ],
+      "notes": "Production correction: migration 0104 now preserves and restores the SQLite mission_plan_model_outcomes view around the model_runs batch rebuild; PostgreSQL keeps the direct ALTER path. Company Constitution now reports the explicit parent allow-set contract. Empty/populated migration, downgrade and API-unit evidence remain Codex-owned and pending.\nScoped SQLite and restricted PostgreSQL fixtures passed finite continuation, revoked Project and changed price. Concurrent first admission remains unaccepted under issue #121. See docs/acceptance/native-gates-20261206.md."
     },
     "TOOL-01": {
       "status": "done",
@@ -19688,8 +20363,78 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
       "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending.\nPR #109: Task document source discovery/preview and explicit versioned attachment; parent Relations document selection, exact SHA/size inspection, confirmation, idempotent retry, exact deep link and current permission/scope invalidation. Generic formats and full visual acceptance remain open. Source only; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "pr109-ux-15-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-ux-15",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending.\nPR #109: Task document source discovery/preview and explicit versioned attachment; parent Relations document selection, exact SHA/size inspection, confirmation, idempotent retry, exact deep link and current permission/scope invalidation. Generic formats and full visual acceptance remain open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "UX-16": {
       "status": "in_progress",
@@ -19706,8 +20451,120 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
       "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "pr109-del-02-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-del-02",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        },
+        {
+          "schema_version": 1,
+          "id": "pr109-delivery-blocked-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "FAIL",
+          "evidence_class": "unit_fixture",
+          "commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "source_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "tested_commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "tested_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-delivery-blocked",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_stale_identity[changes1-409]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_stale_identity[changes1-409]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/blockers-sqlite.json",
+          "reason": "This failing regression is retained in draft PR #123. No acceptance or safe fallback is inferred."
+        }
+      ],
+      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "DEL-03": {
       "status": "in_progress",
@@ -19715,8 +20572,78 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
       "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "pr109-del-03-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-del-03",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        }
+      ],
+      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "DEL-04": {
       "status": "in_progress",
@@ -19733,8 +20660,78 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
       "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending. PR #59 adds exact delivered Task consultation admission and bounded recursive descendant receipt revalidation; narrow interaction-worker metadata grants and startup policy. Typed-document return and native authorization remain open; Codex acceptance pending.\nPR #109: API-only immutable reviewed-document return variant with exact accepted recipient, parent/child attempt and contract, current independent review, shared document/source identity, scoped request/generation uniqueness, and receipt SHA. Migration 0139, role/schema fences, current parent review and Relations UI; stale typed receipts may be reissued only under fresh authority. Parent can inspect the exact returned document. Automatic model consumption and mixed typed/advisory worker continuation are not implemented. Source only; Codex acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "pr109-del-05-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "pr109-del-05",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+            "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-422]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_document_returns.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        }
+      ],
+      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending. PR #59 adds exact delivered Task consultation admission and bounded recursive descendant receipt revalidation; narrow interaction-worker metadata grants and startup policy. Typed-document return and native authorization remain open; Codex acceptance pending.\nPR #109: API-only immutable reviewed-document return variant with exact accepted recipient, parent/child attempt and contract, current independent review, shared document/source identity, scoped request/generation uniqueness, and receipt SHA. Migration 0139, role/schema fences, current parent review and Relations UI; stale typed receipts may be reissued only under fresh authority. Parent can inspect the exact returned document. Automatic model consumption and mixed typed/advisory worker continuation are not implemented. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "DEL-06": {
       "status": "in_progress",
@@ -20755,9 +21752,60 @@
               "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
             ]
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "native-shared-grant-settlement-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "native-shared-grant-settlement",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_run_capabilities.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-postgres.json",
+          "reason": "Both reservations settled, exactly one allowed read was charged, and the workspace spent six fixture microdollars with zero reserved.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-native-shared-grant-settlement",
+            "configuration_sha256": "f50dd8d3651ffe120dcd1044eedfdc432b4ebd15830870e49335c45de668c077",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0139_task_document_returns"
+          }
         }
       ],
-      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence.\nParallel validation 2026-12-06: Exact multi-tool and legacy cases passed. Restricted PostgreSQL kept one receipt with competing consumers. SQLite produced two completed receipts against one charged allowance. The production owner must correct the shared admission/receipt boundary. RUN-02 is also unaccepted.\nPR #111 follow-up: SQLite and PostgreSQL preserved one completed receipt and one charged allowance in concurrent independent Runs. The original failing observations remain in history. RUN-02 remains unaccepted."
+      "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence.\nParallel validation 2026-12-06: Exact multi-tool and legacy cases passed. Restricted PostgreSQL kept one receipt with competing consumers. SQLite produced two completed receipts against one charged allowance. The production owner must correct the shared admission/receipt boundary. RUN-02 is also unaccepted.\nPR #111 follow-up: SQLite and PostgreSQL preserved one completed receipt and one charged allowance in concurrent independent Runs. The original failing observations remain in history. RUN-02 remains unaccepted.\nOn PR #119 code, six independent SQLite contention repetitions and one restricted PostgreSQL run reconciled the exact reservations and one allowance. RUN-02 is still unaccepted. See docs/acceptance/native-gates-20261206.md."
     },
     "RUN-04": {
       "status": "in_progress",
@@ -20765,8 +21813,96 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": "95340a16348d50db5461f6fe53ae9d9ef1984c31",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "typed-native-decisions-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "typed-native-decisions",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[plain]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[missing-input]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[unknown-output]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[duplicate-fields]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[sensitive-field]",
+            "apps/api/tests/test_native_decisions.py::test_repeated_typed_question_is_bounded_in_a_single_conversation"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[plain]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[missing-input]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[unknown-output]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[duplicate-fields]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[sensitive-field]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_repeated_typed_question_is_bounded_in_a_single_conversation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            }
+          ],
+          "executed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Saved typed missing-input reason and exact withheld-result behavior."
+        }
+      ],
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md."
     },
     "RUN-05": {
       "status": "in_progress",
@@ -20774,8 +21910,210 @@
       "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
       "commit": null,
       "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
-      "evidence": [],
-      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "native-stop-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "native-stop",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            }
+          ],
+          "executed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Stop fences and deterministic abrupt worker exits."
+        },
+        {
+          "schema_version": 1,
+          "id": "native-model-recovery-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "native-model-recovery",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/recovery-postgres.json",
+          "reason": "Abrupt exits before call, before commit, and after commit were recovered under restricted roles.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-native-model-recovery",
+            "configuration_sha256": "f50dd8d3651ffe120dcd1044eedfdc432b4ebd15830870e49335c45de668c077",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0139_task_document_returns"
+          }
+        }
+      ],
+      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "RUN-06": {
       "status": "in_progress",
@@ -21384,9 +22722,129 @@
               "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
             ]
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "resume-current-boundary-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "source_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "tested_commit": "097a50eb7277393fc0da3ec88630f333a3d3ddbd",
+          "tested_tree": "4cefe7c7fa800b875095a68bf0647adab872cf26",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/097a50eb7277393fc0da3ec88630f333a3d3ddbd"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "resume-current-boundary",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_continuations.py::test_resume_quote_cannot_be_used_for_another_turn_or_workspace",
+            "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[parent-call-manifest]",
+            "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[other-turn-parent]",
+            "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_resume_quote_cannot_be_used_for_another_turn_or_workspace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[parent-call-manifest]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[other-turn-parent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_price_change_after_pause_cannot_increase_reserved_allowance",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            }
+          ],
+          "executed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
+          "reason": "Negative scope, stored call proof and changed price checks."
+        },
+        {
+          "schema_version": 1,
+          "id": "resume-current-boundary-blocked-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "FAIL",
+          "evidence_class": "unit_fixture",
+          "commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "source_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "tested_commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+          "tested_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "resume-current-boundary-blocked",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[checkpoint-digest]",
+            "apps/api/tests/test_native_continuations.py::test_paused_before_first_send_resumes_once_and_stays_with_its_turn"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[checkpoint-digest]",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_continuations.py::test_paused_before_first_send_resumes_once_and_stays_with_its_turn",
+              "status": "FAIL",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_continuations.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 2,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/blockers-sqlite.json",
+          "reason": "This failing regression is retained in draft PR #123. No acceptance or safe fallback is inferred."
         }
       ],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md."
     },
     "RUN-07": {
       "status": "in_progress",
@@ -21443,13 +22901,384 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
     },
     "KNW-01": {
-      "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Retrieval benchmark v2 fixture and runner cover exact identifiers, paraphrases, multiple sources, revocation and stale citation replay; authorized hits only. No benchmark was executed; quality improvements and evidence remain open."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "retrieval-benchmark-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "retrieval-benchmark",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+            "scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
+            "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+            "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
+            "scripts/tests/test_knowledge_benchmark.py::test_versioned_retrieval_corpus_reports_reproducible_authorized_scores",
+            "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[private-result-denied_hit_count]",
+            "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[stale-revision-stale_hit_count]",
+            "scripts/tests/test_knowledge_benchmark.py::test_empty_benchmark_cannot_report_success",
+            "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[wrong-quote-invalid_citation_count]"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_fixed_lexical_dataset_covers_scope_revision_revoke_and_no_answer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_detects_a_wrong_expected_source",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_measurement_uses_real_file_hashes_and_workspace_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_local_corpus_reader_rejects_final_symlink",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_versioned_retrieval_corpus_reports_reproducible_authorized_scores",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[private-result-denied_hit_count]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[stale-revision-stale_hit_count]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_empty_benchmark_cannot_report_success",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_knowledge_benchmark.py::test_benchmark_rejects_relevant_but_unverifiable_hits[wrong-quote-invalid_citation_count]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_knowledge_benchmark.py"
+              ]
+            }
+          ],
+          "executed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "The bounded synthetic corpus catches stale, private and corrupt citations."
+        },
+        {
+          "schema_version": 1,
+          "id": "retrieval-benchmark-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "retrieval-benchmark",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_knowledge_citations.py::test_citation_verifies_exact_current_quote_and_rejects_stale_or_false",
+            "apps/api/tests/test_knowledge_search.py::test_exact_search_normalizes_unicode_and_tracks_revision_and_revoke",
+            "apps/api/tests/test_knowledge_search.py::test_exact_identifier_query_does_not_cite_longer_sku_or_version",
+            "apps/api/tests/test_knowledge_citations.py::test_citation_acl_and_corrupt_revision",
+            "apps/api/tests/test_knowledge_search.py::test_synthetic_search_fixture_citations_follow_current_revision",
+            "apps/api/tests/test_knowledge_search.py::test_exact_phrase_with_identifier_does_not_cite_embedded_identifier",
+            "apps/api/tests/test_knowledge_search.py::test_search_refuses_revision_with_broken_content_digest",
+            "apps/api/tests/test_knowledge_search.py::test_search_scope_applies_before_reading_private_content",
+            "apps/api/tests/test_knowledge_search.py::test_multi_term_fallback_is_scoped_and_cites_current_text",
+            "apps/api/tests/test_knowledge_search.py::test_synonym_fallback_uses_visible_original_text_for_citations",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_ignores_question_words_without_guessing",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_prefers_named_topic_over_generic_body_terms",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_does_not_guess_changed_sku_or_version",
+            "apps/api/tests/test_knowledge_search.py::test_mixed_numeric_identifier_keeps_hyphenated_topic_as_context",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_requires_exact_identifier_and_cites_its_local_context",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_schema_field_queries_unanchored",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_cites_two_terms_across_adjacent_lines",
+            "apps/api/tests/test_knowledge_search.py::test_synonym_queries_match_plural_forms",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_cites_bounded_distant_terms_without_joining_unrelated_sections",
+            "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_private_and_workspace_scopes"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_knowledge_citations.py::test_citation_verifies_exact_current_quote_and_rejects_stale_or_false",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_citations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_exact_search_normalizes_unicode_and_tracks_revision_and_revoke",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_exact_identifier_query_does_not_cite_longer_sku_or_version",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_citations.py::test_citation_acl_and_corrupt_revision",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_citations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_synthetic_search_fixture_citations_follow_current_revision",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_exact_phrase_with_identifier_does_not_cite_embedded_identifier",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_search_refuses_revision_with_broken_content_digest",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_search_scope_applies_before_reading_private_content",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_multi_term_fallback_is_scoped_and_cites_current_text",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_synonym_fallback_uses_visible_original_text_for_citations",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_ignores_question_words_without_guessing",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_prefers_named_topic_over_generic_body_terms",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_does_not_guess_changed_sku_or_version",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_mixed_numeric_identifier_keeps_hyphenated_topic_as_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_requires_exact_identifier_and_cites_its_local_context",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_schema_field_queries_unanchored",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_cites_two_terms_across_adjacent_lines",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_synonym_queries_match_plural_forms",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_cites_bounded_distant_terms_without_joining_unrelated_sections",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_private_and_workspace_scopes",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_knowledge_search.py"
+              ]
+            }
+          ],
+          "executed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Authorized reads, revision freshness and exact quote validation passed."
+        },
+        {
+          "schema_version": 1,
+          "id": "retrieval-benchmark-docs-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "retrieval-benchmark",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "Strict retrieval documentation build"
+          ],
+          "checks": [
+            {
+              "id": "Strict retrieval documentation build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "mkdocs.yml"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/native-gates-20261206.md",
+          "reason": "The strict documentation build completed without broken links.",
+          "command": "python3 -m mkdocs build --strict"
+        }
+      ],
+      "notes": "Retrieval benchmark v2 fixture and runner cover exact identifiers, paraphrases, multiple sources, revocation and stale citation replay; authorized hits only. No benchmark was executed; quality improvements and evidence remain open.\nAccepted the fixed lexical and retrieval-v2 suite with repeated identical mechanics, verified scope/citations and deliberate failing fixture coverage. See docs/acceptance/native-gates-20261206.md."
     },
     "KNW-02": {
       "status": "in_progress",
@@ -22167,7 +23996,7 @@
       "commit": "3fbe96f7819a8c0e204fb151f79070645a998263",
       "local_reason": null,
       "evidence": [],
-      "notes": "Reservation ownership and state checks at native send fence, bounded usage shape and settlement against reserved amount. Full dispatch inventory and concurrency evidence pending. Development checkpoint only. No acceptance claimed."
+      "notes": "Reservation ownership and state checks at native send fence, bounded usage shape and settlement against reserved amount. Full dispatch inventory and concurrency evidence pending. Development checkpoint only. No acceptance claimed.\nCurrent restricted budget accounting passed the native contention regression. Full live-model admission inventory and commercial provider evidence remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "OPS-02": {
       "status": "in_progress",
@@ -22176,7 +24005,7 @@
       "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Versioned replace/disable/enable operational procedure, explicit unknown-outcome handling and current dispatch revalidation mapped to existing connection contract. Disposable lifecycle tests and provider rehearsal pending. Development checkpoint only. No acceptance claimed."
+      "notes": "Versioned replace/disable/enable operational procedure, explicit unknown-outcome handling and current dispatch revalidation mapped to existing connection contract. Disposable lifecycle tests and provider rehearsal pending. Development checkpoint only. No acceptance claimed.\nVersioned pricing, revocation and stop tests exercised the local authority boundary. Live credential replacement and its unknown outcome remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "OPS-03": {
       "status": "in_progress",
@@ -22194,7 +24023,7 @@
       "commit": "e5e2f12174e3f9000691c3aaecd1b50f0eed3188",
       "local_reason": null,
       "evidence": [],
-      "notes": "Scoped DB-role and OIDC secret maintenance runbook; keeps owner credential private and defines interruption/rollback. Disposable rehearsals pending. Development checkpoint only. No acceptance claimed."
+      "notes": "Scoped DB-role and OIDC secret maintenance runbook; keeps owner credential private and defines interruption/rollback. Disposable rehearsals pending. Development checkpoint only. No acceptance claimed.\nDisposable role restore and real isolated Keycloak signing-key rotation passed. Full DB password and OIDC client-secret rotation plus interrupted apply remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "OPS-08": {
       "status": "in_progress",
@@ -25944,7 +27773,7 @@
       "commit": "8b27dbbfa499c9dafeefa20a2f180455f66e2d50",
       "local_reason": null,
       "evidence": [],
-      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending."
+      "notes": "Explicit critical PostgreSQL scope foreign-key/unique/index/nullability readiness checks and restored-state inspection. Supported-version upgrade, data-preservation and negative tests pending. Development checkpoint only. No acceptance claimed.\nCodex integration pass: 130 isolated PostgreSQL scope cases passed. The restored synthetic database matched 149 tables and passed 737 data integrity checks. See docs/acceptance/m9-integration-evidence.md.\nPR #108: Migration 0138 adds immutable routine output candidates and decisions, explicit scoped FKs, and API-only insert/read privileges. Schema readiness checks the new scope links; guarded downgrade. Source changes only; new acceptance remains pending.\nFresh required migration head and selected populated upgrade/downgrade receipts passed SQLite/PostgreSQL. Full supported production upgrade history and all critical negative checks remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "QA-07": {
       "status": "in_progress",
@@ -26375,7 +28204,7 @@
           }
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex exercised actual child-process exit across three model Run boundaries on SQLite and restricted PostgreSQL. Exact test counts and Docker recovery, image, reply, call and budget evidence are in docs/acceptance/m8-native-recovery.md. Tool cancellation, resume revocation and packaged model-worker ownership remain open."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex exercised actual child-process exit across three model Run boundaries on SQLite and restricted PostgreSQL. Exact test counts and Docker recovery, image, reply, call and budget evidence are in docs/acceptance/m8-native-recovery.md. Tool cancellation, resume revocation and packaged model-worker ownership remain open.\nAll three actual worker-process termination points passed on restricted PostgreSQL and on SQLite. Cross-scope resume finalization and external-effect recovery still block acceptance. See docs/acceptance/native-gates-20261206.md."
     },
     "REL-01": {
       "status": "not_started",
@@ -26402,7 +28231,7 @@
       "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Native Run/attempt/model/tool trace inspection and opt-in redacted HTTP observations. Cross-process request propagation and broader trace integration remain incomplete. Development checkpoint only. No acceptance claimed."
+      "notes": "Native Run/attempt/model/tool trace inspection and opt-in redacted HTTP observations. Cross-process request propagation and broader trace integration remain incomplete. Development checkpoint only. No acceptance claimed.\nNative call-context, stop state and exact receipt linkage passed in fixtures. End-to-end collector-independent trace propagation remains open. See docs/acceptance/native-gates-20261206.md."
     },
     "OPS-06": {
       "status": "in_progress",
@@ -26429,7 +28258,7 @@
       "commit": "c53507e3c21a8326de289bdc155296ad66efbdc5",
       "local_reason": null,
       "evidence": [],
-      "notes": "Owner-scoped count/byte retention preview and conservative retention policy. Reference-safe bounded cleanup/export expansion remains open; physical purge disabled. Development checkpoint only. No acceptance claimed."
+      "notes": "Owner-scoped count/byte retention preview and conservative retention policy. Reference-safe bounded cleanup/export expansion remains open; physical purge disabled. Development checkpoint only. No acceptance claimed.\nScoped recovery was verified. Reference-safe cleanup and export expansion remain development work. See docs/acceptance/native-gates-20261206.md."
     },
     "OPS-10": {
       "status": "in_progress",
@@ -26597,7 +28426,7 @@
           }
         }
       ],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex recorded two server capacity runs and two browser throttle settings. The Team change eliminates reads for collapsed readiness panels. Supported-host load and resource envelopes, native queue behavior and agreed recovery thresholds remain open. See docs/acceptance/CAPACITY.md."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex recorded two server capacity runs and two browser throttle settings. The Team change eliminates reads for collapsed readiness panels. Supported-host load and resource envelopes, native queue behavior and agreed recovery thresholds remain open. See docs/acceptance/CAPACITY.md.\nHosted private-server capacity and backup/restore passed on the merged foundation candidate. Supported-host load, native worker saturation and agreed thresholds remain open. See docs/acceptance/native-gates-20261206.md."
     },
     "GATE-06": {
       "status": "not_started",

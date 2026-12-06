@@ -70,3 +70,7 @@ The source owner added exact Local-only planned advisory dispatch with bounded s
 ## M2 SQLite budget settlement follow-up — 2026-12-06
 
 The production source owner addressed the intermittent `BUDGET_CHANGED` reported by Codex PR #117 with a SQLite writer fence before budget snapshots and terminal Run/Turn persistence; PostgreSQL row-lock behavior and exact settlement checks are preserved. See [source changelog and validation assignment](CODEX_M2_SQLITE_BUDGET_HANDOFF_20261206.md). The repair remains unverified until Codex reruns the actual race. Shared ledgers are reserved by parallel validation; no accepted-card count changes in this source-only pass.
+
+## M2 native lifecycle and contract fixes — 2026-12-06
+
+Integrated PR #112 lineage source and repaired the three Codex-reported blockers #120, #121 and #124: stale attachment rejection, exact covered Mission contract approval, contended first admission, verified no-call pause and specific invalid-checkpoint withholding. Source-only; no new acceptance or coverage count. See [production changelog and validation handoff](CODEX_M2_NATIVE_LIFECYCLE_HANDOFF_20261206.md). The draft regression branch #123 remains Codex-owned. Full native delegation, Task-bound execution, remaining authority and predecessor gates remain open.

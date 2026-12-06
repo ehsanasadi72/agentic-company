@@ -1,0 +1,616 @@
+{
+  "commit": "d28088bd3e1fd0f5b31ac40ae0a6d4bced1606fb",
+  "source_tree": "1d06ed80365838d32040a326c6daf391bad305f4",
+  "repetitions": [
+    {
+      "schema": "agentic-company-knowledge-benchmark-report-v1",
+      "dataset_version": "knowledge_retrieval_v2.0",
+      "dataset_sha256": "2e617bfba55ff2c413ce9defbb94de94bd437c4aebd6886a59d8f5b6e0957c38",
+      "execution_kind": "synthetic_fixture",
+      "corpus_sha256": "e1d6ddf4e081f4ac8771b7cda30d8c9029849e87a9aeb16f30ede834b190d003",
+      "status": "PASS",
+      "query_count": 11,
+      "executed_count": 14,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "retrieval_only": true,
+      "denied_hit_count": 0,
+      "stale_hit_count": 0,
+      "invalid_citation_count": 0,
+      "query_latency_ms": {
+        "mean": 4.517,
+        "max": 13.069
+      },
+      "pinned_citation_rejections": [
+        {
+          "phase": "changed_revision",
+          "key": "sku_exact",
+          "actor": "viewer",
+          "expected_status": 409,
+          "observed_status": 409,
+          "passed": true
+        },
+        {
+          "phase": "revoked_source",
+          "key": "handbook_b",
+          "actor": "viewer",
+          "expected_status": 404,
+          "observed_status": 404,
+          "passed": true
+        },
+        {
+          "phase": "revoked_source",
+          "key": "private_handbook",
+          "actor": "owner",
+          "expected_status": 404,
+          "observed_status": 404,
+          "passed": true
+        }
+      ],
+      "exact_match_rate": 1.0,
+      "precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "cases": [
+        {
+          "phase": "baseline",
+          "case_id": "exact-identifier",
+          "query": "SKU-42",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "sku_exact"
+          ],
+          "observed": [
+            "sku_exact"
+          ],
+          "authorized_verified": [
+            "sku_exact"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 12.505,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "multi-source-authorized",
+          "query": "release handbook",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "handbook_a",
+            "handbook_b"
+          ],
+          "observed": [
+            "handbook_b",
+            "handbook_a"
+          ],
+          "authorized_verified": [
+            "handbook_b",
+            "handbook_a"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.99,
+          "returned_hits": 2,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "private-owner",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "owner",
+          "expected": [
+            "private_handbook"
+          ],
+          "observed": [
+            "private_handbook"
+          ],
+          "authorized_verified": [
+            "private_handbook"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 3.31,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "private-denial",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.605,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "paraphrase",
+          "query": "budget approval",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "budget"
+          ],
+          "observed": [
+            "budget"
+          ],
+          "authorized_verified": [
+            "budget"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 13.069,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "separate-tenant",
+          "query": "release handbook",
+          "workspace": "beta",
+          "actor": "viewer",
+          "expected": [
+            "beta_handbook"
+          ],
+          "observed": [
+            "beta_handbook"
+          ],
+          "authorized_verified": [
+            "beta_handbook"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 3.001,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "unanswerable",
+          "query": "SKU-42",
+          "workspace": "beta",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.934,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "changed_revision",
+          "case_id": "old-identifier",
+          "query": "SKU-42",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.589,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "changed_revision",
+          "case_id": "new-identifier",
+          "query": "SKU-99",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "sku_exact"
+          ],
+          "observed": [
+            "sku_exact"
+          ],
+          "authorized_verified": [
+            "sku_exact"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.596,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "revoked_source",
+          "case_id": "remaining-authorized-source",
+          "query": "release handbook",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "handbook_a"
+          ],
+          "observed": [
+            "handbook_a"
+          ],
+          "authorized_verified": [
+            "handbook_a"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.666,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "revoked_source",
+          "case_id": "revoked-owner",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "owner",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.417,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        }
+      ]
+    },
+    {
+      "schema": "agentic-company-knowledge-benchmark-report-v1",
+      "dataset_version": "knowledge_retrieval_v2.0",
+      "dataset_sha256": "2e617bfba55ff2c413ce9defbb94de94bd437c4aebd6886a59d8f5b6e0957c38",
+      "execution_kind": "synthetic_fixture",
+      "corpus_sha256": "e1d6ddf4e081f4ac8771b7cda30d8c9029849e87a9aeb16f30ede834b190d003",
+      "status": "PASS",
+      "query_count": 11,
+      "executed_count": 14,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "retrieval_only": true,
+      "denied_hit_count": 0,
+      "stale_hit_count": 0,
+      "invalid_citation_count": 0,
+      "query_latency_ms": {
+        "mean": 3.487,
+        "max": 15.37
+      },
+      "pinned_citation_rejections": [
+        {
+          "phase": "changed_revision",
+          "key": "sku_exact",
+          "actor": "viewer",
+          "expected_status": 409,
+          "observed_status": 409,
+          "passed": true
+        },
+        {
+          "phase": "revoked_source",
+          "key": "handbook_b",
+          "actor": "viewer",
+          "expected_status": 404,
+          "observed_status": 404,
+          "passed": true
+        },
+        {
+          "phase": "revoked_source",
+          "key": "private_handbook",
+          "actor": "owner",
+          "expected_status": 404,
+          "observed_status": 404,
+          "passed": true
+        }
+      ],
+      "exact_match_rate": 1.0,
+      "precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "cases": [
+        {
+          "phase": "baseline",
+          "case_id": "exact-identifier",
+          "query": "SKU-42",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "sku_exact"
+          ],
+          "observed": [
+            "sku_exact"
+          ],
+          "authorized_verified": [
+            "sku_exact"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 15.37,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "multi-source-authorized",
+          "query": "release handbook",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "handbook_a",
+            "handbook_b"
+          ],
+          "observed": [
+            "handbook_a",
+            "handbook_b"
+          ],
+          "authorized_verified": [
+            "handbook_a",
+            "handbook_b"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.203,
+          "returned_hits": 2,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "private-owner",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "owner",
+          "expected": [
+            "private_handbook"
+          ],
+          "observed": [
+            "private_handbook"
+          ],
+          "authorized_verified": [
+            "private_handbook"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.336,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "private-denial",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.038,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "paraphrase",
+          "query": "budget approval",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "budget"
+          ],
+          "observed": [
+            "budget"
+          ],
+          "authorized_verified": [
+            "budget"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 6.754,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "separate-tenant",
+          "query": "release handbook",
+          "workspace": "beta",
+          "actor": "viewer",
+          "expected": [
+            "beta_handbook"
+          ],
+          "observed": [
+            "beta_handbook"
+          ],
+          "authorized_verified": [
+            "beta_handbook"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.03,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "baseline",
+          "case_id": "unanswerable",
+          "query": "SKU-42",
+          "workspace": "beta",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.166,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "changed_revision",
+          "case_id": "old-identifier",
+          "query": "SKU-42",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.527,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "changed_revision",
+          "case_id": "new-identifier",
+          "query": "SKU-99",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "sku_exact"
+          ],
+          "observed": [
+            "sku_exact"
+          ],
+          "authorized_verified": [
+            "sku_exact"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 2.511,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "revoked_source",
+          "case_id": "remaining-authorized-source",
+          "query": "release handbook",
+          "workspace": "alpha",
+          "actor": "viewer",
+          "expected": [
+            "handbook_a"
+          ],
+          "observed": [
+            "handbook_a"
+          ],
+          "authorized_verified": [
+            "handbook_a"
+          ],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.935,
+          "returned_hits": 1,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        },
+        {
+          "phase": "revoked_source",
+          "case_id": "revoked-owner",
+          "query": "private-only",
+          "workspace": "alpha",
+          "actor": "owner",
+          "expected": [],
+          "observed": [],
+          "authorized_verified": [],
+          "exact": true,
+          "quotes_valid": true,
+          "denied_hits": 0,
+          "stale_hits": 0,
+          "invalid_citations": 0,
+          "query_latency_ms": 1.491,
+          "returned_hits": 0,
+          "precision_at_5": 1.0,
+          "recall_at_5": 1.0
+        }
+      ]
+    }
+  ]
+}

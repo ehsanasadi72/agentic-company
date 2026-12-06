@@ -557,13 +557,206 @@
       "notes": "Original contract from PR #34. Independent source review confirms stable measurable criteria, exact approvals, explicit authority precedence and fail-closed evidence semantics. Plan/docs gates passed; runtime enforcement remains under later assurance cards."
     },
     "A-02": {
-      "status": "in_progress",
-      "branch": "feat/m0-m1-code-completion",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/34",
-      "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Implementation complete: typed v1 policy intersection, immutable policy sets, mandatory explicit platform root allow-set, fail-closed scope/approval/limit composition, live Workspace-role authorization and live Project-executor checks. API-unit/API-scope evidence remains Codex-owned."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "constitution-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "constitution",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_company_constitution.py::test_child_allow_set_cannot_widen_platform_actions",
+            "apps/api/tests/test_company_constitution.py::test_policy_requires_one_platform_root_and_unique_hierarchy_levels",
+            "apps/api/tests/test_company_constitution.py::test_deny_union_overrides_every_allow_set",
+            "apps/api/tests/test_company_constitution.py::test_child_scope_cannot_widen_or_cross_workspace",
+            "apps/api/tests/test_company_constitution.py::test_conflicting_scope_layers_fail_closed",
+            "apps/api/tests/test_company_constitution.py::test_numeric_limits_take_the_most_restrictive_value",
+            "apps/api/tests/test_company_constitution.py::test_policy_without_explicit_parent_allow_set_fails_closed",
+            "apps/api/tests/test_company_constitution.py::test_workspace_route_authorization_uses_platform_and_live_role_intersection",
+            "apps/api/tests/test_company_constitution.py::test_mandatory_approvals_are_unioned_and_cannot_be_removed",
+            "apps/api/tests/test_company_constitution.py::test_policy_layer_rejects_unknown_schema_and_bad_limits",
+            "apps/api/tests/test_company_constitution.py::test_layers_must_be_parent_to_child",
+            "apps/api/tests/test_company_constitution.py::test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_child_allow_set_cannot_widen_platform_actions",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_policy_requires_one_platform_root_and_unique_hierarchy_levels",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_deny_union_overrides_every_allow_set",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_child_scope_cannot_widen_or_cross_workspace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_conflicting_scope_layers_fail_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_numeric_limits_take_the_most_restrictive_value",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_policy_without_explicit_parent_allow_set_fails_closed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_workspace_route_authorization_uses_platform_and_live_role_intersection",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_mandatory_approvals_are_unioned_and_cannot_be_removed",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_policy_layer_rejects_unknown_schema_and_bad_limits",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_layers_must_be_parent_to_child",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            }
+          ],
+          "executed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Typed hierarchy and route policy test suite."
+        },
+        {
+          "schema_version": 1,
+          "id": "constitution-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "constitution",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_company_constitution.py::test_workspace_route_authorization_uses_platform_and_live_role_intersection",
+            "apps/api/tests/test_company_constitution.py::test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_workspace_route_authorization_uses_platform_and_live_role_intersection",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_company_constitution.py::test_changed_plan_and_revoked_reviewer_cannot_reuse_old_scope",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_company_constitution.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Authenticated approval denial persists after plan rollback; effective live scope cannot be widened."
+        }
+      ],
+      "notes": "Implementation complete: typed v1 policy intersection, immutable policy sets, mandatory explicit platform root allow-set, fail-closed scope/approval/limit composition, live Workspace-role authorization and live Project-executor checks. API-unit/API-scope evidence remains Codex-owned.\nAccepted the trusted static v1 constitution. Conflict precedence, necessary approvals, rejected stale plan and revoked reviewer after identical plan replay passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-FND-01": {
       "status": "done",
@@ -2248,13 +2441,644 @@
       "notes": "Version-1 Fast, Research, Engineering and High-assurance read harness profiles in the existing explicit native bundle quote/admission/dispatch path. Pin immutable tool allow-set and model-call/context/output ceilings in the capability manifest, cap calls without widening grants, retain price/budget/role/review checks, reject incompatible resume. UI selector and native input-reference projection. Unprofiled historical manifest serialization retained. Profile scope is read bundles only; wider Task/mission execution integration and acceptance remain open."
     },
     "E-IDN-01": {
-      "status": "in_progress",
-      "branch": "feat/m3-team-identity",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/55",
-      "commit": "9ba11361e6144f37f18d5c189cc4c4a642cad8b8",
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Optional isolated Keycloak fixture generator, compose and compatibility matrix. Requires explicitly selected digest and real OIDC evidence; no fixture was launched."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "keycloak-0139-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "synthetic_oidc_members",
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "pinned_keycloak_https_issuer",
+            "real_authorization_code_s256",
+            "secure_browser_session",
+            "callback_reuse_denied",
+            "real_id_token_rejected_by_api_audience",
+            "browser_csrf_denied",
+            "group_claims_do_not_grant_membership",
+            "viewer_editor_reviewer_role_visibility",
+            "open_tab_membership_revocation",
+            "one_browser_session_revoked",
+            "app_logout_blocks_session_replay",
+            "provider_sso_persists_after_app_logout",
+            "different_realm_bearer_denied",
+            "real_rotated_signing_key_accepted",
+            "persisted_session_expiry_denies_next_request",
+            "cold_discovery_outage_denies_new_login"
+          ],
+          "checks": [
+            {
+              "id": "pinned_keycloak_https_issuer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_authorization_code_s256",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "secure_browser_session",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "callback_reuse_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_id_token_rejected_by_api_audience",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "browser_csrf_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "group_claims_do_not_grant_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "viewer_editor_reviewer_role_visibility",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "open_tab_membership_revocation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "one_browser_session_revoked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "app_logout_blocks_session_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "provider_sso_persists_after_app_logout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "different_realm_bearer_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_rotated_signing_key_accepted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "persisted_session_expiry_denies_next_request",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "cold_discovery_outage_denies_new_login",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            }
+          ],
+          "executed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+          "service": {
+            "kind": "oidc",
+            "transport": "real_service",
+            "instance_id": "disposable-keycloak-0139",
+            "configuration_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c",
+            "role_context": "secured_roles",
+            "schema_revision": "0139_task_document_returns"
+          },
+          "reason": "Sixteen actual HTTPS Keycloak checks passed on the current migrated disposable candidate."
+        },
+        {
+          "schema_version": 1,
+          "id": "keycloak-0139-container-20261206",
+          "gate": "docker",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "synthetic_oidc_members",
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "pinned_keycloak_https_issuer",
+            "real_rotated_signing_key_accepted",
+            "cold_discovery_outage_denies_new_login"
+          ],
+          "checks": [
+            {
+              "id": "pinned_keycloak_https_issuer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_rotated_signing_key_accepted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "cold_discovery_outage_denies_new_login",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "disposable-keycloak-0139",
+            "configuration_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c",
+            "role_context": "secured_roles",
+            "schema_revision": "0139_task_document_returns",
+            "image_digests": [
+              "sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3"
+            ]
+          },
+          "reason": "Sixteen actual HTTPS Keycloak checks passed on the current migrated disposable candidate."
+        },
+        {
+          "schema_version": 1,
+          "id": "keycloak-0139-synthetic-viewer-workspaces-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "granted synthetic viewer"
+            ]
+          },
+          "selected_checks": [
+            "group_claims_do_not_grant_membership",
+            "viewer_editor_reviewer_role_visibility"
+          ],
+          "checks": [
+            {
+              "id": "group_claims_do_not_grant_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            },
+            {
+              "id": "viewer_editor_reviewer_role_visibility",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+          "browser": {
+            "route": "/",
+            "entry_route": "/",
+            "fixture_id": "codex-keycloak-https",
+            "role": "granted synthetic viewer",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "seeded"
+          },
+          "artifacts": [
+            {
+              "id": "browser-screenshot",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-gates-20261206/synthetic-viewer-workspaces.png",
+              "sha256": "c236c7ffaff83f625a3ecd7da1cca548656102105a59b5503e586a063940eeb0",
+              "commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "source_binding_sha256": "322d03b0abd7c1f58bd23d078f6062747ba2df0db61bbd7dea4e8f764eb7fe44",
+              "check_ids": [
+                "viewer_editor_reviewer_role_visibility"
+              ],
+              "browser": {
+                "route": "/",
+                "entry_route": "/",
+                "fixture_id": "codex-keycloak-https",
+                "role": "granted synthetic viewer",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "seeded"
+              }
+            },
+            {
+              "id": "browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+              "sha256": "b1228fa249331e13f580b0de77aa68bb0880cdd6c05b978ef20dec7e4b619715",
+              "commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "source_binding_sha256": "322d03b0abd7c1f58bd23d078f6062747ba2df0db61bbd7dea4e8f764eb7fe44",
+              "check_ids": [
+                "group_claims_do_not_grant_membership",
+                "viewer_editor_reviewer_role_visibility"
+              ]
+            }
+          ],
+          "reason": "Sixteen actual HTTPS Keycloak checks passed on the current migrated disposable candidate."
+        },
+        {
+          "schema_version": 1,
+          "id": "keycloak-0139-revoked-browser-session-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "revoked synthetic browser session"
+            ]
+          },
+          "selected_checks": [
+            "one_browser_session_revoked",
+            "app_logout_blocks_session_replay"
+          ],
+          "checks": [
+            {
+              "id": "one_browser_session_revoked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            },
+            {
+              "id": "app_logout_blocks_session_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+          "browser": {
+            "route": "/",
+            "entry_route": "/",
+            "fixture_id": "codex-keycloak-https",
+            "role": "revoked synthetic browser session",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "seeded"
+          },
+          "artifacts": [
+            {
+              "id": "browser-screenshot",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/native-gates-20261206/revoked-browser-session.png",
+              "sha256": "24d63aa6506a76ccfb7c4f70236f84ef682d73c1cf36abf44b64b1676166e8ce",
+              "commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "source_binding_sha256": "322d03b0abd7c1f58bd23d078f6062747ba2df0db61bbd7dea4e8f764eb7fe44",
+              "check_ids": [
+                "one_browser_session_revoked"
+              ],
+              "browser": {
+                "route": "/",
+                "entry_route": "/",
+                "fixture_id": "codex-keycloak-https",
+                "role": "revoked synthetic browser session",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "seeded"
+              }
+            },
+            {
+              "id": "browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/native-gates-20261206/identity-0139.json",
+              "sha256": "b1228fa249331e13f580b0de77aa68bb0880cdd6c05b978ef20dec7e4b619715",
+              "commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+              "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+              "source_binding_sha256": "322d03b0abd7c1f58bd23d078f6062747ba2df0db61bbd7dea4e8f764eb7fe44",
+              "check_ids": [
+                "one_browser_session_revoked",
+                "app_logout_blocks_session_replay"
+              ]
+            }
+          ],
+          "reason": "Sixteen actual HTTPS Keycloak checks passed on the current migrated disposable candidate."
+        },
+        {
+          "schema_version": 1,
+          "id": "keycloak-0139-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "keycloak-0139",
+            "roles": [
+              "synthetic_oidc_members"
+            ]
+          },
+          "selected_checks": [
+            "scripts/tests/test_keycloak_fixture.py::test_browser_profile_scope_is_declared_and_assigned",
+            "scripts/tests/test_keycloak_fixture.py::test_api_scope_maps_audience_and_authenticated_subject_in_access_token",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes0]",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes1]",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes2]",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes3]",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes4]",
+            "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes5]",
+            "apps/api/tests/test_security.py::test_missing_required_claim_and_wrong_algorithm_are_rejected"
+          ],
+          "checks": [
+            {
+              "id": "scripts/tests/test_keycloak_fixture.py::test_browser_profile_scope_is_declared_and_assigned",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "scripts/tests/test_keycloak_fixture.py::test_api_scope_maps_audience_and_authenticated_subject_in_access_token",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "scripts/tests/test_keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_invalid_signed_tokens_are_rejected[changes5]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_security.py::test_missing_required_claim_and_wrong_algorithm_are_rejected",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_security.py"
+              ]
+            }
+          ],
+          "executed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/plan-auth.json",
+          "reason": "Pinned browser/client token scope and invalid issuer, audience and claim handling passed."
+        }
+      ],
+      "notes": "Optional isolated Keycloak fixture generator, compose and compatibility matrix. Requires explicitly selected digest and real OIDC evidence; no fixture was launched.\nAccepted the optional isolated Keycloak fixture. HTTPS browser login and logout, exact audience/scope, verified signing-key rotation and current restricted API behavior passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-IDN-02": {
       "status": "in_progress",
@@ -2284,22 +3108,499 @@
       "notes": "Separate optional service audience, signed service marker and exact client/subject; 300-second max token lifetime; explicit expiring versioned read grant, replay-safe administration/revocation, resource-scoped metadata endpoints, audited reads, current issuer/audience/scope revalidation and non-issuing credential-intent authority. No downstream token minting/exchange or native Worker execution integration."
     },
     "E-VER-01": {
-      "status": "in_progress",
-      "branch": "feat/m5-native-resource-history",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
-      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Migration 0119 backfills only actual current Agent profiles (no invented prior versions or author); API creation, optimistic edits and template create/upgrade capture profile snapshots in the same transaction. Read verifies canonical scoped digest. Local out-of-band profiles without a snapshot are explicit and captured on first edit. Excludes model credentials, live binding/grant/Knowledge policy and runtime state. API-unit/API-scope/PostgreSQL evidence pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "agent-history-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "agent-history",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation",
+            "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_gate_migrations.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Archived Agent profile snapshots preserve only actual generations."
+        },
+        {
+          "schema_version": 1,
+          "id": "agent-history-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "agent-history",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Concurrent generation check and cross-Workspace denial."
+        },
+        {
+          "schema_version": 1,
+          "id": "agent-history-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "agent-history",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+            "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_gate_migrations.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-postgres.json",
+          "reason": "Restricted API and an isolated schema owner exercised concurrent edit, backfill, and protected downgrade.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-agent-history",
+            "configuration_sha256": "f50dd8d3651ffe120dcd1044eedfdc432b4ebd15830870e49335c45de668c077",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0139_task_document_returns"
+          }
+        }
+      ],
+      "notes": "Migration 0119 backfills only actual current Agent profiles (no invented prior versions or author); API creation, optimistic edits and template create/upgrade capture profile snapshots in the same transaction. Read verifies canonical scoped digest. Local out-of-band profiles without a snapshot are explicit and captured on first edit. Excludes model credentials, live binding/grant/Knowledge policy and runtime state. API-unit/API-scope/PostgreSQL evidence pending.\nAccepted the immutable Agent history slice. One CAS winner, exact original definition, scope denial and a populated generation-three 0119 backfill including a guarded downgrade passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-VER-02": {
-      "status": "in_progress",
-      "branch": "feat/m5-native-resource-history",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/60",
-      "commit": "69baa60af83e3bc8d4f40da6ae0d3dc173b2dbda",
+      "status": "done",
+      "branch": "test/m2-gate-validation-20261206",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/122",
+      "commit": "5708a9e73750b59d10943275768174869dc973b0",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Common typed reference and bounded history projection reuse existing SkillRevisionRow and activation pointers; reject corrupt or rejected exact comparisons and distinguish inactive historical guidance from execution authority. No duplicate storage or changes to activation authority. Codex evidence pending."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "skill-history-api-unit-20261206",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "skill-history",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_skills.py::test_skill_revision_requires_eval_and_exact_human_action",
+            "apps/api/tests/test_skills.py::test_versions_immutable_rollback_explicit_cas_and_deactivation",
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+            "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra0]",
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+            "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra1]",
+            "apps/api/tests/test_skills.py::test_unactivated_skill_is_not_silently_used",
+            "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra2]",
+            "apps/api/tests/test_skills.py::test_active_skill_integrity_failure_blocks_worker",
+            "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra3]",
+            "apps/api/tests/test_skills.py::test_activated_skill_requires_untampered_manifest",
+            "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra4]",
+            "apps/api/tests/test_skills.py::test_runtime_keeps_skill_guidance_in_lower_trust_user_message",
+            "apps/api/tests/test_skills.py::test_cross_workspace_revision_is_not_activatable",
+            "apps/api/tests/test_skills.py::test_active_skill_is_pinned_to_real_advisory_context_and_trace",
+            "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[before_send]",
+            "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[after_send]",
+            "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[wire_drift]",
+            "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[current]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_skills.py::test_skill_revision_requires_eval_and_exact_human_action",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_versions_immutable_rollback_explicit_cas_and_deactivation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_unactivated_skill_is_not_silently_used",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_active_skill_integrity_failure_blocks_worker",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_activated_skill_requires_untampered_manifest",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra4]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_runtime_keeps_skill_guidance_in_lower_trust_user_message",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_cross_workspace_revision_is_not_activatable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_active_skill_is_pinned_to_real_advisory_context_and_trace",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[before_send]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[after_send]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[wire_drift]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[current]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            }
+          ],
+          "executed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Existing selection, activation and retirement remain compatible with typed Skill history."
+        },
+        {
+          "schema_version": 1,
+          "id": "skill-history-api-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "skill-history",
+            "roles": [
+              "synthetic_local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+            "apps/api/tests/test_skills.py::test_cross_workspace_revision_is_not_activatable"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_skills.py::test_cross_workspace_revision_is_not_activatable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_skills.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-sqlite.json",
+          "reason": "Foreign and corrupt references are unavailable."
+        },
+        {
+          "schema_version": 1,
+          "id": "skill-history-postgres-20261206",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "tested_commit": "5708a9e73750b59d10943275768174869dc973b0",
+          "tested_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/5708a9e73750b59d10943275768174869dc973b0"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "skill-history",
+            "roles": [
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+            "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_resource_revision_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/native-gates-20261206/ready-postgres.json",
+          "reason": "Current references and invalid historical data handled by the restricted API.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-skill-history",
+            "configuration_sha256": "f50dd8d3651ffe120dcd1044eedfdc432b4ebd15830870e49335c45de668c077",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0139_task_document_returns"
+          }
+        }
+      ],
+      "notes": "Common typed reference and bounded history projection reuse existing SkillRevisionRow and activation pointers; reject corrupt or rejected exact comparisons and distinguish inactive historical guidance from execution authority. No duplicate storage or changes to activation authority. Codex evidence pending.\nAccepted the bounded typed Skill revision adapter. Current legacy activation, exact prior revision, corrupted stored hash denial and foreign reference rejection passed. See docs/acceptance/native-gates-20261206.md."
     },
     "E-VER-03": {
       "status": "in_progress",

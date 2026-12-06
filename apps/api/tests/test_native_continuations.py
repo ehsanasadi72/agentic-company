@@ -35,6 +35,24 @@ def paused_with_read(bundle):
     return parent
 
 
+def test_resume_quote_cannot_be_used_for_another_turn_or_workspace(bundle):
+    client, path, grants = bundle["client"], bundle["path"], bundle["grants"]
+    parent = paused_with_read(bundle)
+    body = admission(bundle, grants)
+    _, other_turns, other_turn, _ = prepared_turn(client, bundle["wid"], bundle["agent"])
+    response = client.post(f"{other_turns}/{other_turn['id']}/start", json=body)
+    assert response.status_code == 409, response.text
+    created_workspace = client.post("/api/workspaces", json={"name": "Separate tenant", "blueprint_id": "blank"})
+    assert created_workspace.status_code == 201, created_workspace.text
+    across = path.replace(bundle["wid"], created_workspace.json()["id"])
+    denied = client.post(across + "/start", json=body)
+    assert denied.status_code == 404, denied.text
+
+    with bundle["factory"]() as session:
+        assert session.query(ModelRunRow).filter_by(resume_from_run_id=parent).count() == 0
+
+
+
 def test_paused_before_first_send_resumes_once_and_stays_with_its_turn(bundle):
     client, path, grants = bundle["client"], bundle["path"], bundle["grants"]
     parent = queue(bundle, grants)

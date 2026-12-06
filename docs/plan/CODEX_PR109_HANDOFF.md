@@ -26,3 +26,7 @@ Continue the existing lanes in [parallel assignment](CODEX_PARALLEL_20261206.md)
 ## Remaining production boundaries
 
 This is human-selected attachment and human-authorized document return, not automatic native Task admission or automatic model consumption of child documents. Typed actorless dispatch, mixed typed/advisory worker continuation, native ready-wave scheduling, full Workbench and delivery/recovery integration remain open. No Task state is completed by recording a document return, no functional QA or external publication is inferred. All five affected cards remain in progress. Do not mark the entire card or milestone accepted if any required scope is still missing.
+
+## Integrated validation follow-up
+
+The [native gate record](../acceptance/native-gates-20261206.md#reproduced-defects-for-the-production-owner) identifies the successful Local preview, attachment and return paths and the stale Task-version failure. Issue #120 owns the coordinated correction. The five cards remain in progress until their full card-specific evidence is complete.

@@ -1,0 +1,35 @@
+{
+  "commit": "5708a9e73750b59d10943275768174869dc973b0",
+  "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+  "environment": "Disposable PostgreSQL 17 with current restricted login roles and deterministic provider transport",
+  "reported": 3,
+  "subtests": 0,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_recovery_faults.py"
+      ]
+    }
+  ]
+}

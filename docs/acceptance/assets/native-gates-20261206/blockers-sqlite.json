@@ -1,0 +1,43 @@
+{
+  "commit": "f1473b7aa3c8513c5d9d9c2c327e1263f21dd6e6",
+  "source_tree": "e0199779c420138e8be575898a9d78d9e3f49e06",
+  "environment": "File-backed SQLite with deterministic provider transport",
+  "reported": 4,
+  "subtests": 0,
+  "failed": 4,
+  "skipped": 0,
+  "cases": [
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_worker_withholds_continuation_when_committed_boundary_is_invalid[checkpoint-digest]",
+      "status": "FAIL",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_work_policy.py::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+      "status": "FAIL",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_work_policy.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_stale_identity[changes1-409]",
+      "status": "FAIL",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_task_document_returns.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_continuations.py::test_paused_before_first_send_resumes_once_and_stays_with_its_turn",
+      "status": "FAIL",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_continuations.py"
+      ]
+    }
+  ]
+}

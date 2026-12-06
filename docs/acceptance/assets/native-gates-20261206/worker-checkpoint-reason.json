@@ -1,0 +1,13 @@
+{
+  "commit": "98e541b55c0129102ed635135048a9c508f52b6c",
+  "source_tree": "56ad915fa1d7e6540f34313b7670f316145e93ac",
+  "test": "apps/api/tests/test_native_continuations.py::test_worker_reports_changed_checkpoint_as_requiring_review",
+  "status": "FAIL",
+  "worker_observations": {
+    "run": "cancelled",
+    "provider_calls": 0,
+    "reserved_microusd": 0,
+    "public_reason": "RUN_CANCELLED",
+    "expected_reason": "RESUME_REVIEW_REQUIRED"
+  }
+}

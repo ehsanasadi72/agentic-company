@@ -12,7 +12,9 @@ from sqlalchemy import event, select
 from agentic_company import chat_dispatch
 from agentic_company.call_context import capture_call_context, checked_call_context
 from agentic_company.chat_dispatch import dispatch_reserved_chat_run
-from agentic_company.db import ModelBudgetRow, ModelRunCallRow, ModelRunRow, make_session_factory
+from agentic_company.db import (
+    ConversationTurnRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow, ModelRunRow, make_session_factory,
+)
 from agentic_company.main import create_app
 from agentic_company.model_run_calls import run_call_limit
 from agentic_company.native_work_policy import checked_native_work_policy
@@ -352,6 +354,8 @@ def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
     client = bundle["client"]
     search = bundle["issue"]("knowledge.search", calls=1)
     ids = (search, bundle["grants"][1])
+    with bundle["factory"]() as session:
+        baseline_version = session.get(ModelBudgetRow, bundle["wid"]).version
     first = queue(bundle, ids)
     conversation, turns, turn, _ = prepared_turn(client, bundle["wid"], bundle["agent"])
     other = {**bundle, "turn": turn["id"], "path": f"{turns}/{turn['id']}",
@@ -367,10 +371,24 @@ def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
         return answer(bundle["model"])
 
     outcomes = parallel(lambda: dispatch(bundle, first, send), lambda: dispatch(other, second, send))
-    assert any(outcome.state == "completed" for outcome in outcomes), [outcome.state for outcome in outcomes]
+    assert sorted(outcome.state for outcome in outcomes) == ["blocked", "completed"]
     with bundle["factory"]() as session:
         assert session.get(ToolGrantRow, search).used_calls == 1
         assert session.query(ToolInvocationRow).filter_by(grant_id=search).count() == 1
+        reservations = session.scalars(select(ModelBudgetReservationRow).filter_by(
+            workspace_id=bundle["wid"])).all()
+        assert {row.run_id for row in reservations} == {first, second}
+        assert all(row.state == "settled" for row in reservations)
+        # Each of the three known calls charges one microdollar per token direction
+        # under the fixture's rate and per-direction rounding rule.
+        assert sorted(row.actual_microusd for row in reservations) == [2, 4]
+        budget = session.get(ModelBudgetRow, bundle["wid"])
+        assert (budget.spent_microusd, budget.reserved_microusd, budget.version) == (6, 0, baseline_version + 4)
+        for outcome, fixture in zip(outcomes, (bundle, other), strict=True):
+            assert session.get(ModelRunRow, outcome.run_id).state == "completed"
+            turn = session.get(ConversationTurnRow, fixture["turn"])
+            assert turn.state == "completed"
+            assert bool(turn.response_text) == (outcome.state == "completed")
 
 
 

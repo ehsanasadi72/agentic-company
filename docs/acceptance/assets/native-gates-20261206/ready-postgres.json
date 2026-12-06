@@ -1,0 +1,75 @@
+{
+  "commit": "5708a9e73750b59d10943275768174869dc973b0",
+  "source_tree": "d68e3535ef043c90a9e4fb0d9e7ccaf0f0a584d2",
+  "environment": "Disposable PostgreSQL 17 with current restricted login roles and deterministic provider transport",
+  "reported": 8,
+  "subtests": 0,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_agent_revision_history_preserves_original_and_has_one_cas_winner",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_history_reuses_actually_activated_revision_and_rejects_foreign_refs",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_resource_revision_acceptance.py::test_skill_corrupted_legacy_revision_cannot_appear_as_usable",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_resource_revision_acceptance.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_work_policy_preserves_populated_schema_and_queryable_outcome_view",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_decision_pause_and_continuation_revisions_round_trip",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_document_return_upgrade_preserves_existing_workspace_and_exact_constraints",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_native_gate_migrations.py::test_agent_history_backfills_only_actual_current_generation",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_native_gate_migrations.py"
+      ]
+    },
+    {
+      "id": "apps/api/tests/test_run_capabilities.py::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+      "status": "PASS",
+      "executed": true,
+      "source_paths": [
+        "apps/api/tests/test_run_capabilities.py"
+      ]
+    }
+  ]
+}

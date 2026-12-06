@@ -8,8 +8,9 @@ from agentic_company.chat_transcript import ChatTranscript, reauthorize_and_buil
 from agentic_company.context_preview import ContextSelection
 from agentic_company.conversation_runs import link_queued_run
 from agentic_company.db import (AgentProfileRow, AssistantRepairIntentRow, ConversationMessageRow, ConversationRow,
-                                ConversationTurnRow, ModelBudgetRow, ModelCapacityRevisionRow, ModelRunRow)
+                                ConversationTurnRow, ModelCapacityRevisionRow, ModelRunRow)
 from agentic_company.agent_test_policy import AGENT_TEST_PROMPT, AGENT_TEST_MAX_OUTPUT_TOKENS
+from agentic_company.model_budgets import lock_workspace_budget
 from agentic_company.model_capacity import confirmed_capacity
 from agentic_company.model_prices import confirmed_price
 from agentic_company.model_run_calls import run_call_limit
@@ -25,7 +26,7 @@ from agentic_company.run_capabilities import resolve_turn_capabilities, validate
 from agentic_company.native_work_policy import checked_native_work_policy, make_native_work_policy
 from agentic_company.harness_profiles import HarnessName
 from agentic_company.native_continuations import (ResumeBoundaryError, build_resume_checkpoint,
-                                                   resume_context_message, same_resume_budget)
+                                                   resume_context_message, same_resume_budget, verify_resume_boundary)
 
 def assistant_followup_matches(session: Session, turn: ConversationTurnRow,
                                followup: tuple[str, bool] | None) -> bool:
@@ -62,8 +63,7 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
     session.expire_all()
     # The budget row is the serialization point shared with claim/cancel/settle.
     # Take it before the turn and membership locks to avoid an inverse lock order.
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("BUDGET_NOT_CONFIGURED")
     turn = session.scalar(select(ConversationTurnRow).where(
@@ -222,7 +222,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         run.resume_from_run_id = resume_parent.id
         run.resume_checkpoint_sha256 = resume_checkpoint_sha256
         try:
-            resume_context_message(session, run, project_id=scope.project_id if scope else None)
+            resume_context_message(session, run, project_id=scope.project_id if scope else None,
+                                   allow_pending_link=True)
         except ResumeBoundaryError:
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
     from agentic_company.config_run_pins import record_admission_pin
@@ -251,8 +252,7 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
     if session.new or session.dirty or session.deleted:
         raise ModelRunError("CLAIM_REQUIRES_CLEAN_SESSION")
     session.expire_all()
-    budget = session.scalar(select(ModelBudgetRow).where(
-        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
+    budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
     run = session.scalar(select(ModelRunRow).where(
@@ -288,14 +288,23 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
     from agentic_company.routine_admission import require_routine_run_current
     require_routine_run_current(session, settings, run, turn, conversation)
-    policy = checked_native_work_policy(run, turn=turn, require_current=True)
-    if policy is not None:
-        validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
-        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id)
-    else:
-        grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
-        scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
-                                     grant=grant)
+    try:
+        policy = checked_native_work_policy(run, turn=turn, require_current=True)
+        if policy is not None:
+            validate_pinned_capabilities(session, run, policy.manifest, require_initial=True)
+            scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id)
+        else:
+            grant = require_active_chat_grant(session, workspace_id, run.agent_id, run.tool_grant_id) if run.tool_grant_id else None
+            scope = validate_project_run(session, workspace_id, run_id, conversation.id, conversation.owner_principal_id,
+                                         grant=grant)
+        if run.resume_from_run_id:
+            verify_resume_boundary(session, run, project_id=scope.project_id if scope else None)
+    except ResumeBoundaryError:
+        raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+    except ModelRunError:
+        if run.resume_from_run_id:
+            raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
+        raise
     preview = checked_preview(session, workspace_id, conversation.owner_principal_id,
         run.reference_claims_json, run.reference_preview_sha256, agent_id=run.agent_id,
         project_id=scope.project_id if scope else None)
