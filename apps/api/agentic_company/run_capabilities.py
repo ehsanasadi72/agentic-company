@@ -231,7 +231,9 @@ def same_capability_authority(left: RunCapabilityManifest, right: RunCapabilityM
             pin.pop("remaining_calls")
         return value
 
-    return identity(left) == identity(right)
+    return (identity(left) == identity(right) and
+            all(after.remaining_calls <= before.remaining_calls
+                for before, after in zip(left.capabilities, right.capabilities, strict=True)))
 
 
 def _historical_parent_turn(session, run, manifest):
@@ -378,7 +380,8 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
         ToolInvocationRow.request_key == request_key))
     if prior is not None:
         if (prior.run_id != run.id or prior.grant_id != chosen.id or
-                prior.tool_key != selected.tool_key or fence.tool_invocation_id != prior.id):
+                prior.tool_key != selected.tool_key or prior.state != "completed" or
+                fence.tool_invocation_id != prior.id):
             raise ModelRunError("TOOL_REQUEST_CONFLICT")
         return chosen
     if (len(calls) != sum(counts.values()) + 1 or

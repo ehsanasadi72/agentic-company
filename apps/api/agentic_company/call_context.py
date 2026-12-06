@@ -161,6 +161,12 @@ def _verified_tool_messages(session, run, sequence, messages):
         raise ValueError("Unexpected tool context outside the ordered continuation")
     pins = []
     for index, (call, receipt, pin) in enumerate(linked):
+        # The next payload extends the exact previous text framing. A matching
+        # receipt alone must not permit replacing the original admitted inputs.
+        prior_manifest = checked_call_context(run, call)
+        if (prior_manifest is None or
+                prior_manifest.messages_sha256 != _hash(_canonical(messages[:prefix_end + 2 * index]))):
+            raise ValueError("Prior provider message framing differs")
         assistant, tool = messages[prefix_end + 2 * index:prefix_end + 2 * index + 2]
         proposals = assistant.get("tool_calls")
         if (set(assistant) != {"role", "content", "tool_calls"} or
