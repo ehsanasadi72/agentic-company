@@ -14,9 +14,10 @@ This document intentionally separates implementation completion from the canonic
 | --- | --- | --- |
 | FND-01 through FND-04, QA-01 | Complete in the accepted baseline | Existing recorded evidence remains authoritative |
 | FND-05 visual-target mapping | Complete: target-to-production source map and discrepancy checklist are recorded in [VISUAL_TARGET.md](VISUAL_TARGET.md) | Same-fixture reference/production comparison, keyboard/zoom review and human visual acceptance |
-| A-01 mission contract | Complete: stable requirement/criterion/decision/assumption/change vocabulary and fail-closed evidence semantics | Plan/docs validation and exact receipt |
+| A-01 mission contract | Accepted: stable requirement and criterion identity, authority precedence and fail-closed evidence semantics | [Plan and documentation receipts](../acceptance/m0-foundation-contracts.md) |
 | A-02 company constitution | Complete: typed policy intersection, immutable policy sets, mandatory platform root allow-set, live Workspace role and Project executor enforcement | API-unit and API-scope evidence |
-| E-FND-01 through E-FND-04 | Complete: resource ownership, typed version-control contracts, security boundary and Version Control/Agent Studio journeys specified | Plan/docs review and FND-05 dependent visual review |
+| E-FND-01 | Accepted: authoritative resource owners, actual revision semantics and migration lineage | [Plan and documentation receipts](../acceptance/m0-foundation-contracts.md) |
+| E-FND-02 through E-FND-04 | Typed version-control contracts, security boundary and Version Control/Agent Studio journeys specified | Plan/docs review and FND-05 dependent visual review |
 | E-GATE-00 | Complete: extension scope, ownership, dependency and exit contract documented | Plan/docs evidence and dependency acceptance |
 | GATE-00 | No additional product code is owned by this gate | Codex API-unit/API-scope/plan evidence and FND-05 visual acceptance |
 
