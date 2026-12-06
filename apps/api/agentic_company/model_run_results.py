@@ -114,7 +114,7 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
                               grounding: GroundedResponse | None = None,
                               decision: NativeDecision | None = None,
                               withheld: Literal["REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
-                                                "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"] | None = None,
+                                                "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT", "TASK_NATIVE_CHANGED"] | None = None,
                               usage_steps: tuple[tuple[int, int], ...] | None = None,
                               received_call: int | None = None) -> ModelRunRow:
     """Settle a known provider result and its linked turn in one DB transaction.
@@ -136,10 +136,10 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
         except UnicodeError:
             raise ModelRunError("RESULT_INVALID") from None
     elif (withheld not in {"REFERENCE_INVALID", "TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID",
-                                  "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT"} or response_text is not None or
+                                  "NATIVE_DECISION_INVALID", "NATIVE_DECISION_REPEAT_LIMIT", "TASK_NATIVE_CHANGED"} or response_text is not None or
           (withheld == "REFERENCE_INVALID" and grounding != GroundedResponse("", "unverified", "[]")) or
           (withheld in {"TOOL_SOURCE_INVALID", "PROJECT_SCOPE_INVALID", "NATIVE_DECISION_INVALID",
-                        "NATIVE_DECISION_REPEAT_LIMIT"} and grounding is not None)):
+                        "NATIVE_DECISION_REPEAT_LIMIT", "TASK_NATIVE_CHANGED"} and grounding is not None)):
         raise ModelRunError("RESULT_INVALID")
     if decision is not None and (withheld is not None or grounding is not None or
                                  response_text != decision.display_text):

@@ -216,7 +216,7 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     if (blocked_reason not in {"PROVIDER_NOT_SENT", "REFERENCE_INVALID", "PROJECT_SCOPE_INVALID", "RUN_CANCELLED",
                                "RUN_PAUSED", "ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
-                               "NATIVE_DECISION_CONTEXT_TOO_LARGE", "RESUME_REVIEW_REQUIRED"} or
+                               "NATIVE_DECISION_CONTEXT_TOO_LARGE", "RESUME_REVIEW_REQUIRED", "TASK_NATIVE_CHANGED"} or
             terminal_state not in {"cancelled", "paused"} or
             (blocked_reason == "RUN_PAUSED") != (terminal_state == "paused")):
         raise ModelRunError("PRE_SEND_REASON_INVALID")
@@ -319,15 +319,18 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
     budget = lock_workspace_budget(session, workspace_id)
     if not budget:
         raise ModelRunError("RESERVATION_UNAVAILABLE")
-    if reason not in {"RUN_CANCELLED", "RUN_PAUSED", "RESUME_REVIEW_REQUIRED"}:
+    if reason not in {"RUN_CANCELLED", "RUN_PAUSED", "RESUME_REVIEW_REQUIRED", "TASK_NATIVE_CHANGED"}:
         raise ModelRunError("CANCEL_REASON_INVALID")
     session.refresh(run)
-    if reason == "RESUME_REVIEW_REQUIRED":
-        if project_scope_revoked or not run.resume_from_run_id:
+    from agentic_company.task_native_admission import task_native_run_bound
+    task_native = task_native_run_bound(session, workspace_id, run_id)
+    if reason in {"RESUME_REVIEW_REQUIRED", "TASK_NATIVE_CHANGED"}:
+        if project_scope_revoked or (reason == "RESUME_REVIEW_REQUIRED" and not run.resume_from_run_id) or (
+                reason == "TASK_NATIVE_CHANGED" and not task_native):
             raise ModelRunError("CANCEL_REASON_INVALID")
         if run.state != "queued":
             return False
-    if run.resume_from_run_id and run.state == "queued":
+    if (run.resume_from_run_id or task_native) and run.state == "queued":
         # Only an exact, unclaimed child with its own still-reserved
         # budget can be terminally withheld. Apply this guard to generic
         # worker recovery and cancellation too; neither may bypass it.
@@ -342,7 +345,7 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
             ConversationTurnRow.run_id == run_id,
             ConversationTurnRow.state == "queued",
         ).with_for_update().execution_options(populate_existing=True))
-        if (not run.resume_from_run_id or run.dispatch_protocol is not None or run.version != 1 or
+        if (run.dispatch_protocol is not None or run.version != 1 or
                 call_rows(session, run) or run.usage_steps_json is not None or
                 run.input_tokens_used is not None or run.output_tokens_used is not None or
                 session.scalar(select(ToolInvocationRow.id).where(
@@ -351,7 +354,7 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
                 ).limit(1)) is not None or
                 not turn or turn.request_key != run.request_key or
                 not reservation_matches(run, reservation) or reservation.state != "reserved"):
-            raise ModelRunError("RESUME_RELEASE_UNPROVED")
+            raise ModelRunError("TASK_RELEASE_UNPROVED" if task_native else "RESUME_RELEASE_UNPROVED")
     if project_scope_revoked:
         reason = "PROJECT_SCOPE_INVALID"
     terminal_state = "paused" if reason == "RUN_PAUSED" else "cancelled"

@@ -174,6 +174,8 @@ def _task_delivery_pin(session, task, turn, run, actor, *, attached_version=None
     from agentic_company.project_scope import require_project_executor, validate_project_run
     from agentic_company.native_decisions import parse_persisted_decision
 
+    from agentic_company.task_native_admission import task_native_attachment_pin
+    native_admission = task_native_attachment_pin(session, task, turn, run, actor)
     start = _task_attempt_start(session, task)
     if (start is None or turn.workspace_id != task.workspace_id or run.workspace_id != task.workspace_id or
             turn.run_id != run.id or turn.state != "completed" or turn.blocked_reason or
@@ -213,6 +215,7 @@ def _task_delivery_pin(session, task, turn, run, actor, *, attached_version=None
         "plan_sha256": task.plan_sha256, "contract_revision": task.contract_revision,
         "contract_sha256": task.contract_sha256, "project_ids": sorted(projects),
         "run_id": run.id, "turn_id": turn.id,
+        **({"native_admission": native_admission} if native_admission is not None else {}),
     }
 
 
@@ -220,7 +223,9 @@ def _task_source_pin(session, task, turn, run, actor, *, expected_version=None):
     """Preserve origin-linked documents; new delivery requires explicit version consent."""
     digest = _hash(turn.response_text.encode("utf-8"))
     if expected_version is None:
-        if task.origin_turn_id == turn.id and task.origin_response_sha256 == digest:
+        from agentic_company.task_native_admission import task_native_run_bound
+        if task.origin_turn_id == turn.id and task.origin_response_sha256 == digest and not (
+                task_native_run_bound(session, task.workspace_id, run.id)):
             return None
         return _task_delivery_pin(session, task, turn, run, actor)
     if task.version != expected_version:
@@ -709,6 +714,9 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 elif task.origin_turn_id != turn.id or task.origin_response_sha256 != payload.expected_response_sha256:
                     raise HTTPException(409, "Task output requires the exact origin or confirmed active attempt")
                 linked = turn.id
+            from agentic_company.task_native_admission import task_native_run_bound
+            if task_native_run_bound(session, workspace_id, run.id) and not delivery_pin:
+                raise HTTPException(409, "Task-native response requires its exact confirmed Task attempt")
             if not linked:
                 raise HTTPException(409, "Native response is not linked to this Mission")
             try:

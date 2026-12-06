@@ -84,6 +84,22 @@ def task_native_conversation_bound(session, wid, cid):
     return _binding_for_conversation(session, wid, cid) is not None
 
 
+def task_native_run_bound(session, wid, rid):
+    row = session.get(TaskNativeAdmissionRow, rid, populate_existing=True)
+    return bool(row and row.workspace_id == wid)
+
+
+def task_native_run_inspection(session, run, actor):
+    row = session.get(TaskNativeAdmissionRow, run.id, populate_existing=True)
+    if row is None or row.workspace_id != run.workspace_id or row.actor != actor:
+        return None
+    return {"mission_id": row.mission_id, "task_id": row.task_id, "task_attempt": row.task_attempt,
+            "task_version": row.task_version, "parent_task_id": row.parent_task_id,
+            "plan_sha256": row.plan_sha256, "contract_revision": row.contract_revision,
+            "contract_sha256": row.contract_sha256, "quote_sha256": row.quote_sha256,
+            "prompt_sha256": row.prompt_sha256, "delivery_verified": False}
+
+
 def _parent_scope(session, task, actor):
     from agentic_company.mission_tasks import agent_or_409, delegation_depth, delegation_projects, require_task_contract
 
@@ -356,7 +372,7 @@ def require_task_native_run_current(session, settings, run, turn, conversation, 
     row = _binding_for_conversation(session, run.workspace_id, conversation.id)
     if row is None:
         if session.get(TaskNativeAdmissionRow, run.id) is not None:
-            raise ModelRunError("TASK_NATIVE_SCOPE_CHANGED")
+            raise ModelRunError("TASK_NATIVE_CHANGED")
         return False
     try:
         if (row.run_id != run.id or row.turn_id != turn.id or row.security_mode != settings.mode or
@@ -386,7 +402,7 @@ def require_task_native_run_current(session, settings, run, turn, conversation, 
                 raise ValueError()
         return True
     except (HTTPException, ValueError, TypeError, KeyError, UnicodeError, AttributeError):
-        raise ModelRunError("TASK_NATIVE_SCOPE_CHANGED") from None
+        raise ModelRunError("TASK_NATIVE_CHANGED") from None
 
 
 def task_native_attachment_pin(session, task, turn, run, actor):

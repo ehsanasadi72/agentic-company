@@ -25,6 +25,7 @@ from agentic_company.native_run_projection import model_run_scope, model_run_vie
 from agentic_company.security import allowed
 from agentic_company.run_history import authorized_lineage, attempt_view, attempt_events
 from agentic_company.telemetry import run_trace
+from agentic_company.task_native_admission import task_native_run_inspection
 
 
 def _private_run(session, workspace_id: str, conversation_id: str, turn_id: str, owner: str):
@@ -159,6 +160,7 @@ def register_run_inspection_routes(app: FastAPI, factory: sessionmaker) -> None:
                 'usage_steps': json.loads(run.usage_steps_json) if run.usage_steps_json else [],
                 'prompt_skills': json.loads(run.prompt_skill_pins_json) if run.prompt_skill_pins_json else None,
                 'configuration_pin': inspect_admission_pin(session, run),
+                'native_task_admission': task_native_run_inspection(session, run, owner),
                 # Explicit human-associated jobs, not model tool invocations.
                 'workbench_jobs_href': f'/api/workspaces/{workspace_id}/conversations/{conversation_id}/turns/{turn_id}/run/workbench-jobs',
                 'reservation': None if reservation is None else {
