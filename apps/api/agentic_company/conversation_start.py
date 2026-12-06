@@ -5,8 +5,8 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select, update
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import sessionmaker
 
 from agentic_company.assistant_images import DEFAULT_IMAGE_OUTPUT_TOKENS, quote_assistant_images
@@ -18,9 +18,9 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.conversation_turns import view
 from agentic_company.conversations import principal
 from agentic_company.context_preview import ContextSelection
-from agentic_company.db import ConversationRow, ConversationTurnRow, ModelBudgetRow, ModelRunRow
+from agentic_company.db import ConversationRow, ConversationTurnRow, ModelCapacityRevisionRow, ModelPriceRevisionRow, ModelRunRow
 from agentic_company.mission_coordination import can_approve_repair
-from agentic_company.model_budgets import ModelBudgetError
+from agentic_company.model_budgets import ModelBudgetError, lock_workspace_budget
 from agentic_company.model_budget_units import BudgetUnit, budget_unit
 from agentic_company.model_run_calls import run_call_limit
 from agentic_company.model_runs import ModelRunError
@@ -118,33 +118,25 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     conversation.owner_principal_id != actor or not turn or
                     turn.workspace_id != workspace_id or turn.conversation_id != cid):
                 raise HTTPException(404, "Conversation turn not found")
-            if (turn.state == "blocked" and turn.blocked_reason == "RUN_PAUSED" and
-                    payload.tool_grant_ids is not None):
-                # Serialize repeated continuation admissions before re-reading the
-                # Turn. PostgreSQL follows preparation's budget -> Turn order;
-                # SQLite needs a real write lock rather than FOR UPDATE.
-                if session.get_bind().dialect.name == "sqlite":
-                    try:
-                        session.execute(update(ConversationTurnRow).where(
-                            ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,
-                            ConversationTurnRow.conversation_id == cid,
-                        ).values(request_key=ConversationTurnRow.request_key)
-                         .execution_options(synchronize_session=False))
-                    except OperationalError as error:
-                        if (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
-                            raise HTTPException(409, "Continuation admission is busy; repeat the same request") from None
-                        raise
-                    session.refresh(turn)
-                else:
-                    budget = session.scalar(select(ModelBudgetRow).where(
-                        ModelBudgetRow.workspace_id == workspace_id).with_for_update())
-                    if not budget:
-                        raise HTTPException(409, "Model budget is unavailable")
-                    session.refresh(turn, with_for_update=True)
-                session.refresh(conversation)
-                if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
-                        conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
-                    raise HTTPException(404, "Conversation turn not found")
+            # Serialize every start, including first admission and legacy
+            # resume, before deciding whether this is an exact replay. Use
+            # the same budget -> Turn order as preparation and settlement.
+            try:
+                budget = lock_workspace_budget(session, workspace_id)
+            except OperationalError as error:
+                if session.get_bind().dialect.name == "sqlite" and (getattr(error.orig, "sqlite_errorcode", 0) & 255) in {5, 6}:
+                    raise HTTPException(409, "Admission is busy; repeat the same request") from None
+                raise
+            if budget is None:
+                raise HTTPException(409, "Model budget is unavailable")
+            turn = session.scalar(select(ConversationTurnRow).where(
+                ConversationTurnRow.id == tid, ConversationTurnRow.workspace_id == workspace_id,
+                ConversationTurnRow.conversation_id == cid,
+            ).with_for_update().execution_options(populate_existing=True))
+            conversation = session.get(ConversationRow, cid, populate_existing=True)
+            if (turn is None or conversation is None or conversation.workspace_id != workspace_id or
+                    conversation.owner_principal_id != actor):
+                raise HTTPException(404, "Conversation turn not found")
             from agentic_company.routine_admission import routine_turn_bound
             if routine_turn_bound(session, workspace_id, tid):
                 raise HTTPException(409, "Routine occurrences cannot be replayed or resumed as ordinary chat turns")
@@ -172,6 +164,12 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                     run_snapshot = json.loads(run.config_snapshot_json)
                 except (TypeError, ValueError):
                     raise HTTPException(409, "Queued model selection is unavailable") from None
+                price = session.get(ModelPriceRevisionRow, run.price_revision_id) if run.price_revision_id else None
+                capacity = session.get(ModelCapacityRevisionRow, run.capacity_revision_id) if run.capacity_revision_id else None
+                if (not price or not capacity or price.workspace_id != workspace_id or
+                        capacity.workspace_id != workspace_id or price.revision != payload.expected_price_revision or
+                        capacity.revision != payload.expected_capacity_revision):
+                    raise HTTPException(409, "Price or capacity differs from the admitted request")
                 if (run_snapshot.get("selection_preset", "default") != payload.model_preset or
                         run_snapshot.get("selection_preset_version", 0) != payload.expected_model_preset_version):
                     raise HTTPException(409, "Queued model preset differs from the confirmed selection")
@@ -278,6 +276,10 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
                 if error.code.startswith("PROJECT_BUDGET_"):
                     raise HTTPException(409, "Project budget is missing or has insufficient balance") from None
                 raise HTTPException(409, "Model execution is not ready; refresh setup or conversation") from None
+            except IntegrityError:
+                # The transaction rolls back every partial reservation and link.
+                # A retry must pass the same persisted quote/replay checks.
+                raise HTTPException(409, "Concurrent admission; repeat the same request") from None
             except ProjectScopeError:
                 raise HTTPException(409, "Project execution target, access or tool is unavailable") from None
             except (ModelResolutionError, ModelBudgetError,

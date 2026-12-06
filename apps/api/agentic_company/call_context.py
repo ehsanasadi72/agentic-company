@@ -320,15 +320,10 @@ def authorized_call_contexts(session, run, calls, initial_context):
     current = initial_context.get("state") == "current"
     project_id = initial_context.get("scope", {}).get("project_id")
     if current and run.resume_from_run_id:
-        from agentic_company.native_continuations import ResumeBoundaryError, build_resume_checkpoint
-        parent = session.get(ModelRunRow, run.resume_from_run_id)
+        from agentic_company.native_continuations import ResumeBoundaryError, verify_resume_boundary
         try:
-            checkpoint = build_resume_checkpoint(session, parent) if (
-                parent and parent.workspace_id == run.workspace_id and parent.agent_id == run.agent_id
-            ) else None
+            verify_resume_boundary(session, run, project_id=project_id)
         except ResumeBoundaryError:
-            checkpoint = None
-        if checkpoint is None or checkpoint.sha256 != run.resume_checkpoint_sha256:
             current = False
     for call in calls:
         if call.workspace_id != run.workspace_id or call.run_id != run.id:
