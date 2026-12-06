@@ -388,13 +388,16 @@ def test_pdf_child_bounds_resources_before_parser_failure(monkeypatch):
     monkeypatch.setattr(pdf_text_child, "sys", streams)
     monkeypatch.setattr(pdf_text_child.resource, "setrlimit", lambda key, value: limits.append((key, value)))
 
+    observed = []
+
     def fail_within_budget(*_args, **_kwargs):
-        assert limits == [
-            (pdf_text_child.resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024)),
-            (pdf_text_child.resource.RLIMIT_CPU, (5, 5)),
-        ]
+        observed.extend(limits)
         raise MemoryError("Synthetic resource exhaustion")
 
     monkeypatch.setattr(pypdf, "PdfReader", fail_within_budget)
     assert pdf_text_child.main() == 2
+    assert observed == [
+        (pdf_text_child.resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024)),
+        (pdf_text_child.resource.RLIMIT_CPU, (5, 5)),
+    ]
     assert stdout.getvalue() == b""
