@@ -15,6 +15,7 @@
 - Block Local schema upgrades while application writers are active and require a clean checkout for exact PostgreSQL CI receipts.
 - Fence server migration and recovery while writers are active, refresh the pinned Web builder, and verify restricted-role backup and restore in isolated CI.
 - Make Escape close the command palette and return focus to its visible opener. Update the recovery fixture to exercise current navigation, draft, work and Mission states.
+- Load Agent readiness on profile expansion and record measured Team and isolated server capacity.
 - Rehearse private-server backup and restore with isolated PostgreSQL roles and retain a sanitized CI receipt. Refresh the pinned Node builder and fence maintenance against active application writers.
 
 ## M9 — Release preparation and final Codex handoff (PR #95)

@@ -12,6 +12,15 @@ import TeamTemplateUpgrade from './TeamTemplateUpgrade';
 import {AgentWorkSummary, WorkSummaryBody} from './ui/WorkSummary';
 import {workSummaryScopeLabel} from './workInboxPresentation';
 import './OrganizationPanel.css';
+
+function AgentResponseReadiness({workspaceId, agentId}: {workspaceId: string; agentId: string}) {
+    const [expanded, setExpanded] = useState(false);
+    return <details onToggle={event => setExpanded(event.currentTarget.open)}>
+        <summary>Check current response readiness</summary>
+        {expanded && <ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{agent_id: agentId}}/>}
+    </details>;
+}
+
 export default function OrganizationPanel({ workspaceId, navigate }: {
     workspaceId: string;
     navigate: (path: string) => void;
@@ -170,7 +179,7 @@ export default function OrganizationPanel({ workspaceId, navigate }: {
                 } }}>{agent.name}</a></strong><small>{agent.role}</small></span>
               <span className="organization-agent-state">{agent.enabled ? 'Profile enabled' : 'Profile disabled'}</span></div>
             <p dir="auto">{agent.capabilities.length?agent.capabilities.join(" · "):"No capabilities declared"}</p>
-            {agent.enabled&&<details><summary>Check current response readiness</summary><ActionReadiness workspaceId={workspaceId} action="assistant_reply" scope={{agent_id:agent.id}}/></details>}
+            {agent.enabled && <AgentResponseReadiness workspaceId={workspaceId} agentId={agent.id}/>}
             <AgentWorkSummary summary={agentWorkSummary} agentId={agent.id} loading={agentWorkLoading}/>
             <div className="organization-agent-actions">{agent.enabled && <a href={chatPath} onClick={event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                     event.preventDefault();
