@@ -67,13 +67,17 @@ def test_first_start_replay_rejects_mismatched_reviewed_revision(bundle, field):
     accepted = client.post(route, json=body)
     assert accepted.status_code == 202, accepted.text
     run_id = accepted.json()["run_id"]
-    rejected = client.post(route, json={**body, field: body[field] + 1})
-    assert rejected.status_code == 409, rejected.text
-    assert client.post(route, json=body).json()["run_id"] == run_id
-    with bundle["factory"]() as session:
-        assert session.get(ConversationTurnRow, bundle["turn"]).run_id == run_id
-        assert session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).count() == 1
-        assert session.get(ModelRunCallRow, (run_id, 1)) is None
+    try:
+        rejected = client.post(route, json={**body, field: body[field] + 1})
+        assert rejected.status_code == 409, rejected.text
+        assert client.post(route, json=body).json()["run_id"] == run_id
+        with bundle["factory"]() as session:
+            assert session.get(ConversationTurnRow, bundle["turn"]).run_id == run_id
+            assert session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).count() == 1
+            assert session.get(ModelRunCallRow, (run_id, 1)) is None
+    finally:
+        assert client.post(bundle["path"] + "/run/cancel").status_code == 200
+
 
 def test_project_revocation_blocks_queued_bundle_before_transport(bundle):
     client, wid = bundle["client"], bundle["wid"]
@@ -116,6 +120,7 @@ def test_reviewed_quote_is_stale_after_price_increase(bundle):
     with bundle["factory"]() as session:
         assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
     assert client.post(route + "/start", json=refreshed).status_code == 202
+    assert client.post(route + "/run/cancel").status_code == 200
 
 
 def test_finite_policy_rejects_unreviewed_target_and_delegation_options(bundle):
