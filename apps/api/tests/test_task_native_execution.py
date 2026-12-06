@@ -267,13 +267,14 @@ def test_worker_rechecks_task_generation_at_provider_boundaries(native_task, mon
     assert outcome.state == expected_run_state, outcome
     if stage == "before-send":
         assert outcome.reason == "TASK_NATIVE_CHANGED"
-    assert status["turn_state"] == "blocked"
+    assert status["turn_state"] == expected_run_state
     assert status["blocker"] == "TASK_NATIVE_CHANGED" and status["response_sha256"] is None
     assert status["settlement_state"] == "settled"
     assert len(calls) == int(stage == "after-send")
     with factory() as session:
         reservation = session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).one()
         assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
-        assert reservation.actual_microusd == int(stage == "after-send")
+        # Each nonzero input/output component rounds up independently at the fixture price.
+        assert reservation.actual_microusd == (2 if stage == "after-send" else 0)
         recorded = session.query(ModelRunCallRow).filter_by(run_id=run_id, state="recorded").count()
         assert recorded == int(stage == "after-send")
