@@ -23,6 +23,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from uuid import UUID, uuid4
 
 from deploy import DB_ROLE_FILES, Deployment, IMAGE_ID, ROOT, source_revision, validate_backup, write_private
+from restore_authority import marker_digest, read_marker
 
 
 def free_port():
@@ -440,6 +441,10 @@ def acceptance(source, target, directory, *, prebuilt=False, capacity=False):
             {"subject": "ci-capacity", "role": "editor"})
         metrics = capacity_check(source, capacity_workspace, capacity_identity)
         write_private(directory / "capacity.json", json.dumps(metrics, indent=2) + "\n")
+    pending = api(source, "POST", path + "/invitations", 201, admin,
+                  {"request_id": str(uuid4()), "subject": "restore-fixture", "role": "viewer"})
+    assert pending["state"] == "pending"
+    invitation_id = str(UUID(pending["id"]))
     started = time.monotonic()
     snapshot = source.backup(directory / "snapshot")
     backup_seconds = time.monotonic() - started
@@ -453,6 +458,8 @@ def acceptance(source, target, directory, *, prebuilt=False, capacity=False):
     assert sql(target, query) == expected
     assert sql(target, "SELECT count(*) FROM security_sessions") == "0"
     assert sql(target, "SELECT count(*) FROM security_login_flows") == "0"
+    assert sql(target, "SELECT count(*) FROM security_workspace_invitations "
+               f"WHERE id='{invitation_id}' AND revoked_at IS NOT NULL AND accepted_at IS NULL") == "1"
     assert sql(target, "SELECT count(*) FROM knowledge_sources") == "2"
     assert sql(target, "SELECT count(*) FROM knowledge_sources WHERE status='active'") == "1"
     assert sql(target, "SELECT count(*) FROM mission_executions WHERE state='review_ready' AND attempts=1") == "2"
@@ -475,6 +482,18 @@ def acceptance(source, target, directory, *, prebuilt=False, capacity=False):
         assert "empty database" in str(error)
     else:
         raise AssertionError("Restore unexpectedly accepted a populated destination")
+    try:
+        target.up()
+    except ValueError as error:
+        assert "requires explicit offline identity and work review" in str(error)
+    else:
+        raise AssertionError("Startup unexpectedly bypassed the restore review fence")
+    marker = read_marker(target.root, target.project)
+    assert marker and marker["state"] == "awaiting_review"
+    # This acknowledgement is limited to this harness's verified synthetic backup.
+    # An operator must perform the corresponding review for their own installation.
+    target.restore_review("REVIEW_RESTORED_" + marker_digest(marker))
+    assert read_marker(target.root, target.project)["state"] == "reviewed"
     started = time.monotonic()
     target.up()
     target.smoke()
@@ -541,8 +560,8 @@ def recovery_receipt(directory, revision, *, capacity):
         "timings_seconds": {key: timings[key] for key in
                             ("quiesced_backup_seconds", "empty_restore_seconds", "restored_startup_and_smoke_seconds")},
         "checks": ["synthetic_acl", "interrupted_effect_readback", "database_restore", "artifact_bytes",
-                   "reject_nonempty_database", "restored_sessions_invalid", "restored_scope",
-                   "restored_http_smoke"],
+                   "reject_nonempty_database", "restored_sessions_invalid", "restored_invitation_revoked",
+                   "restore_review_fence", "restored_scope", "restored_http_smoke"],
     }
     if capacity:
         report["checks"].extend(("watch_recovery", "expired_planner_claim", "bounded_http_concurrency"))

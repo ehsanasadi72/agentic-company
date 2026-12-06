@@ -24,6 +24,7 @@ from test_knowledge_sources import source
 from test_managed_artifacts import upload
 from test_model_connections import master_key  # noqa: F401
 from test_model_run_results import prepared_turn
+from test_project_execution import enroll
 from test_provider_results import tool_response
 from test_run_references import configured
 from test_tool_grants import grant_body
@@ -51,10 +52,12 @@ def bundle(tmp_path, master_key, monkeypatch):
         allowed_id, denied_id = allowed.json()["id"], denied.json()["id"]
         grant_path = f"{root}/organization/agents/{agent}/tool-grants"
 
-        def issue(tool, *, calls=2, scoped=True, base=grant_path):
+        def issue(tool, *, calls=2, scoped=True, project=None, base=grant_path):
             payload = {**grant_body(calls=calls), "tool_key": tool}
             if scoped:
                 payload["knowledge_scope"] = {"source_ids": [allowed_id]}
+                if project:
+                    payload["knowledge_scope"]["project_id"] = project
             result = client.post(base, json=payload)
             assert result.status_code == 201, result.text
             return result.json()["id"]
@@ -117,7 +120,13 @@ def test_quote_is_ordered_finite_and_scope_checked(bundle):
     assert client.post(start, json={**expected, "tool_grant_ids": [search, search]}).status_code == 422
     assert client.post(start, json={**expected, "expected_capability_sha256": "0" * 64}).status_code == 409
     assert client.post(start, json={**expected, "expected_native_quote_sha256": "0" * 64}).status_code == 409
-    for bad in (bundle["issue"]("knowledge.search"),
+    project, _ = enroll(client, f"/api/workspaces/{bundle['wid']}", "Different project")
+    other_agent = client.post(f"/api/workspaces/{bundle['wid']}/organization/agents",
+                              json={"name": "Other profile", "role": "Research"}).json()["id"]
+    foreign_grant = bundle["issue"]("knowledge.artifact_excerpt", base=bundle["grant_path"].replace(
+        bundle["agent"], other_agent))
+    for bad in (bundle["issue"]("knowledge.search"), foreign_grant,
+                bundle["issue"]("knowledge.artifact_excerpt", project=project),
                 bundle["issue"]("knowledge.artifact_excerpt", scoped=False), str(uuid4())):
         rejected = quote(bundle, (search, bad)).json()
         assert not rejected["ready"] and "capability_bundle" not in rejected
@@ -283,3 +292,29 @@ def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch
     lineage = bundle["client"].get(path + "/history")
     assert lineage.status_code == 200, lineage.text
     assert parent in lineage.text and child in lineage.text
+
+
+
+@pytest.mark.skipif(not os.getenv("AGENTIC_COMPANY_TEST_DB_MODEL_URL"), reason="Restricted PostgreSQL allowance race")
+def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
+    from test_workspace_invitations import parallel
+
+    client = bundle["client"]
+    search = bundle["issue"]("knowledge.search", calls=1)
+    ids = (search, bundle["grants"][1])
+    first = queue(bundle, ids)
+    conversation, turns, turn, _ = prepared_turn(client, bundle["wid"], bundle["agent"])
+    other = {**bundle, "turn": turn["id"], "path": f"{turns}/{turn['id']}",
+             "readiness": f"/api/workspaces/{bundle['wid']}/conversations/{conversation['id']}/readiness"}
+    second = queue(other, ids)
+
+    def send(_url, _key, payload, **_kwargs):
+        if not any(item["role"] == "tool" for item in payload["messages"]):
+            return proposal(bundle)
+        return answer(bundle["model"])
+
+    outcomes = parallel(lambda: dispatch(bundle, first, send), lambda: dispatch(other, second, send))
+    assert any(outcome.state == "completed" for outcome in outcomes), [outcome.state for outcome in outcomes]
+    with bundle["factory"]() as session:
+        assert session.get(ToolGrantRow, search).used_calls == 1
+        assert session.query(ToolInvocationRow).filter_by(grant_id=search).count() == 1
