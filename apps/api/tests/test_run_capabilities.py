@@ -9,10 +9,12 @@ import pytest
 from sqlalchemy import event, select
 
 from agentic_company import chat_dispatch
-from agentic_company.call_context import capture_call_context
+from agentic_company.call_context import capture_call_context, checked_call_context
 from agentic_company.chat_dispatch import dispatch_reserved_chat_run
 from agentic_company.db import ModelBudgetRow, ModelRunCallRow, ModelRunRow, make_session_factory
 from agentic_company.main import create_app
+from agentic_company.model_run_calls import run_call_limit
+from agentic_company.native_work_policy import checked_native_work_policy
 from agentic_company.oidc import SecuritySettings
 from agentic_company.provider_egress import ProviderEgressError
 from agentic_company.tool_invocation import ToolInvocationError, invoke_workspace_read
@@ -28,6 +30,7 @@ from test_project_execution import enroll
 from test_provider_results import tool_response
 from test_run_references import configured
 from test_tool_grants import grant_body
+from test_workspace_invitations import parallel
 
 
 @pytest.fixture
@@ -68,7 +71,7 @@ def bundle(tmp_path, master_key, monkeypatch):
             expected_role="agentic_company_model_worker" if model_url else None)
         try:
             yield {"client": client, "factory": factory, "wid": wid, "agent": agent, "model": model["model_id"],
-                   "turn": turn["id"], "readiness": f"{root}/conversations/{conv['id']}/readiness",
+                   "model_record": model["id"], "turn": turn["id"], "readiness": f"{root}/conversations/{conv['id']}/readiness",
                    "path": f"{turns}/{turn['id']}", "issue": issue, "grants": (search, excerpt),
                    "grant_path": grant_path, "allowed": allowed_id, "excluded": denied_id}
         finally:
@@ -83,7 +86,11 @@ def admission(fixture, ids):
     ready = quote(fixture, ids).json()
     assert ready["ready"], ready
     caps = ready["capability_bundle"]
-    return {**start_body(ready), "tool_grant_ids": ids, "confirm_workspace_read": True,
+    confirmation = (start_body(ready) if "max_reservation_microusd" in ready else {
+        "expected_capacity_revision": ready["capacity_revision"], "expected_price_revision": ready["price_revision"],
+        "confirm_max_reservation_microcredits": ready["max_reservation_microcredits"],
+    })
+    return {**confirmation, "tool_grant_ids": ids, "confirm_workspace_read": True,
             "expected_context_sha256": ready["context_sha256"], "expected_capability_sha256": caps["sha256"],
             "expected_native_quote_sha256": caps["quote_sha256"]}
 
@@ -213,7 +220,26 @@ def test_worker_binds_both_results_to_the_exact_continuation_payload(bundle):
 
 
 @pytest.mark.parametrize("before_next_send", [False, True], ids=["proven-unsent", "after-completed-read"])
-def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch, before_next_send):
+@pytest.mark.parametrize(("remaining", "currency"), [
+    ("both", "usd"), ("second", "usd"), ("text-only", "usd"), ("second", "codex_credit"),
+])
+def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch, before_next_send, remaining, currency):
+    if currency == "codex_credit":
+        client = bundle["client"]
+        base = f"/api/workspaces/{bundle['wid']}/model-connections"
+        provider = client.get(base).json()[0]["id"]
+        pricing = client.put(f"{base}/{provider}/models/{bundle['model_record']}/pricing", json={
+            "expected_revision": 1, "expected_connection_version": 1, "expected_model_version": 1,
+            "input_microcredits_per_million": 5_000_000, "output_microcredits_per_million": 30_000_000})
+        assert pricing.status_code == 200, pricing.text
+        budget = client.put(base + "/budget-policy/current", json={
+            "expected_version": 1, "limit_microcredits": 400_000})
+        assert budget.status_code == 200, budget.text
+    amount_field = "budget_microcredits" if currency == "codex_credit" else "budget_microusd"
+    reserved_field = "reserved_microcredits" if currency == "codex_credit" else "reserved_microusd"
+    if remaining != "both":
+        search = bundle["issue"]("knowledge.search", calls=1)
+        bundle["grants"] = (search, bundle["grants"][1]) if remaining == "second" else (search,)
     parent = queue(bundle, bundle["grants"])
     old_sent, new_sent = [], []
     path = bundle["path"] + "/run"
@@ -253,14 +279,37 @@ def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch
         assert [row.state for row in old_calls] == expected_states
         preserved = [(row.context_manifest_json, row.context_manifest_sha256) for row in old_calls]
         assert session.get(ToolGrantRow, bundle["grants"][0]).used_calls == 1
+        parent_manifest = checked_native_work_policy(root).manifest
+        remaining_sends = run_call_limit(root) - 1
+        per_send = (root.input_token_bound // run_call_limit(root), root.output_token_bound // run_call_limit(root))
+        parent_budget = getattr(root, amount_field)
+        parent_sends = run_call_limit(root)
     path_start = bundle["path"] + "/start"
     body = admission(bundle, bundle["grants"])
-    created = bundle["client"].post(path_start, json=body)
-    assert created.status_code == 202, created.text
+    def start_child():
+        return bundle["client"].post(path_start, json=body)
+
+    created, replay = parallel(start_child, start_child)
+    assert created.status_code == replay.status_code == 202, (created.text, replay.text)
     child = created.json()["run_id"]
-    replay = bundle["client"].post(path_start, json=body)
-    assert replay.status_code == 202 and replay.json()["run_id"] == child, replay.text
-    assert child != parent
+    assert child != parent and replay.json()["run_id"] == child
+    changed = bundle["client"].post(path_start, json={**body, "expected_native_quote_sha256": "0" * 64})
+    assert changed.status_code == 409, changed.text
+    with bundle["factory"]() as session:
+        queued = session.get(ModelRunRow, child)
+        child_manifest = checked_native_work_policy(queued).manifest
+        expected = {"knowledge.search": 1 if remaining == "both" else 0}
+        if remaining != "text-only":
+            expected["knowledge.artifact_excerpt"] = 2
+        assert {pin.tool_key: pin.remaining_calls for pin in child_manifest.capabilities} == expected
+        assert [pin.grant_id for pin in child_manifest.capabilities] == [pin.grant_id for pin in parent_manifest.capabilities]
+        assert child_manifest.resume_checkpoint_sha256 == queued.resume_checkpoint_sha256
+        assert child_manifest.model_call_limit == min(remaining_sends, 1 + sum(expected.values()))
+        amount = getattr(queued, amount_field)
+        expected_amount = parent_budget // parent_sends * child_manifest.model_call_limit
+        assert amount == max(1, expected_amount)
+        assert session.query(ModelRunRow).filter_by(resume_from_run_id=parent).count() == 1
+        assert getattr(session.get(ModelBudgetRow, bundle["wid"]), reserved_field) == amount
 
     def finish(_url, _key, payload, **_kwargs):
         new_sent.append(deepcopy(payload))
@@ -270,19 +319,23 @@ def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch
     assert dispatch(bundle, child, finish).state == "completed"
     assert len(old_sent) == len(expected_states) and len(new_sent) == 1
     assert any("Verified native continuation checkpoint." in item["content"] for item in new_sent[0]["messages"])
+    offered = {schema["function"]["name"] for schema in new_sent[0].get("tools", [])}
+    assert offered == {"both": {"knowledge_search", "knowledge_artifact_excerpt"},
+                       "second": {"knowledge_artifact_excerpt"}, "text-only": set()}[remaining]
     with bundle["factory"]() as session:
         root = session.get(ModelRunRow, parent)
         resumed = session.get(ModelRunRow, child)
         assert resumed.resume_from_run_id == parent and resumed.resume_checkpoint_sha256
         child_call = session.get(ModelRunCallRow, (child, 1))
         assert child_call and child_call.state == "recorded"
-        from agentic_company.call_context import checked_call_context
         manifest = checked_call_context(resumed, child_call)
         assert str(manifest.resume_from_run_id) == parent
         assert manifest.resume_checkpoint_sha256 == resumed.resume_checkpoint_sha256
         assert manifest.payload_sha256 == sha256(canonical_bytes(new_sent[0])).hexdigest()
-        assert (resumed.agent_id, resumed.input_token_bound, resumed.output_token_bound) == (
-            root.agent_id, root.input_token_bound, root.output_token_bound)
+        assert resumed.agent_id == root.agent_id
+        assert (resumed.input_token_bound, resumed.output_token_bound) == tuple(
+            bound * run_call_limit(resumed) for bound in per_send)
+        assert getattr(session.get(ModelBudgetRow, bundle["wid"]), reserved_field) == 0
         assert session.query(ToolInvocationRow).filter_by(run_id=parent).count() == 1
         assert session.query(ToolInvocationRow).filter_by(run_id=child).count() == 0
         assert session.get(ToolGrantRow, bundle["grants"][0]).used_calls == 1
@@ -294,11 +347,7 @@ def test_resume_preserves_tool_receipt_and_historical_parent(bundle, monkeypatch
     assert parent in lineage.text and child in lineage.text
 
 
-
-@pytest.mark.skipif(not os.getenv("AGENTIC_COMPANY_TEST_DB_MODEL_URL"), reason="Restricted PostgreSQL allowance race")
 def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
-    from test_workspace_invitations import parallel
-
     client = bundle["client"]
     search = bundle["issue"]("knowledge.search", calls=1)
     ids = (search, bundle["grants"][1])
@@ -318,3 +367,86 @@ def test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant(bundle):
     with bundle["factory"]() as session:
         assert session.get(ToolGrantRow, search).used_calls == 1
         assert session.query(ToolInvocationRow).filter_by(grant_id=search).count() == 1
+
+
+
+@pytest.mark.parametrize("failure", ["revoked", "unknown"])
+def test_resume_denies_revoked_or_indeterminate_parent(bundle, failure):
+    parent = queue(bundle, bundle["grants"])
+    sent = []
+
+    def interrupted(_url, _key, payload, **_kwargs):
+        sent.append(deepcopy(payload))
+        if len(sent) == 1:
+            return proposal(bundle)
+        paused = bundle["client"].post(bundle["path"] + "/run/pause")
+        assert paused.status_code == 200, paused.text
+        if failure == "unknown":
+            raise ProviderEgressError("PROVIDER_TIMEOUT", outcome_unknown=True)
+        raise ProviderEgressError("PROVIDER_NOT_SENT", outcome_unknown=False)
+
+    dispatch(bundle, parent, interrupted)
+    original = quote(bundle, bundle["grants"]).json()
+    if failure == "revoked":
+        assert original["ready"]
+        body = admission(bundle, bundle["grants"])
+        response = bundle["client"].post(bundle["grant_path"] + f"/{bundle['grants'][0]}/revoke",
+                                         json={"expected_version": 1})
+        assert response.status_code == 200
+        assert bundle["client"].post(bundle["path"] + "/start", json=body).status_code == 409
+    else:
+        assert not original["ready"]
+    assert not quote(bundle, bundle["grants"]).json()["ready"]
+    with bundle["factory"]() as session:
+        root = session.get(ModelRunRow, parent)
+        assert root.state == ("unknown" if failure == "unknown" else "paused")
+        assert session.query(ModelRunRow).filter_by(resume_from_run_id=parent).count() == 0
+        assert session.query(ToolInvocationRow).filter_by(run_id=parent).count() == 1
+    assert len(sent) == 2 and dispatch(bundle, parent, interrupted).state == "not_claimed"
+
+
+def test_resume_counts_a_pending_proposal_without_charging_a_read(bundle, monkeypatch):
+    parent = queue(bundle, bundle["grants"])
+    record = chat_dispatch.record_model_tool_proposal
+
+    def pause_after_proposal(session, *args, **kwargs):
+        result = record(session, *args, **kwargs)
+
+        def pause(_session):
+            response = bundle["client"].post(bundle["path"] + "/run/pause")
+            assert response.status_code == 200, response.text
+
+        event.listen(session, "after_commit", pause, once=True)
+        return result
+
+    with monkeypatch.context() as paused:
+        paused.setattr(chat_dispatch, "record_model_tool_proposal", pause_after_proposal)
+        dispatch(bundle, parent, lambda *_args, **_kwargs: proposal(bundle))
+
+    with bundle["factory"]() as session:
+        root = session.get(ModelRunRow, parent)
+        assert root.state == "paused"
+        call = session.get(ModelRunCallRow, (parent, 1))
+        assert call.state == "recorded" and call.tool_call_id and call.tool_invocation_id is None
+        assert session.query(ToolInvocationRow).filter_by(run_id=parent).count() == 0
+        assert session.get(ToolGrantRow, bundle["grants"][0]).used_calls == 0
+        parent_manifest = checked_native_work_policy(root).manifest
+
+    child = queue(bundle, bundle["grants"])
+    with bundle["factory"]() as session:
+        child_manifest = checked_native_work_policy(session.get(ModelRunRow, child)).manifest
+        assert child_manifest.model_call_limit == parent_manifest.model_call_limit - 1
+        assert child_manifest.capabilities == parent_manifest.capabilities
+
+    observed = []
+
+    def finish(_url, _key, payload, **_kwargs):
+        observed.append(payload)
+        return answer(bundle["model"])
+
+    assert dispatch(bundle, child, finish).state == "completed"
+    assert len(observed) == 1
+    assert all(item["role"] != "tool" for item in observed[0]["messages"])
+    with bundle["factory"]() as session:
+        assert session.query(ToolInvocationRow).filter(ToolInvocationRow.run_id.in_([parent, child])).count() == 0
+        assert session.get(ModelBudgetRow, bundle["wid"]).reserved_microusd == 0
