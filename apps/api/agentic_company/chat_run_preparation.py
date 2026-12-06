@@ -222,7 +222,8 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
         run.resume_from_run_id = resume_parent.id
         run.resume_checkpoint_sha256 = resume_checkpoint_sha256
         try:
-            resume_context_message(session, run, project_id=scope.project_id if scope else None)
+            resume_context_message(session, run, project_id=scope.project_id if scope else None,
+                                   allow_pending_link=True)
         except ResumeBoundaryError:
             raise ModelRunError("RESUME_REVIEW_REQUIRED") from None
     from agentic_company.config_run_pins import record_admission_pin
