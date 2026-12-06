@@ -4,10 +4,13 @@ import os
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import event
 
+from agentic_company import chat_dispatch
 from agentic_company.chat_dispatch import dispatch_reserved_chat_run
 from agentic_company.db import MissionRow, MissionTaskRow, ModelBudgetReservationRow, ModelBudgetRow, ModelRunCallRow
 from agentic_company.oidc import SecuritySettings
+from agentic_company.provider_egress import ProviderEgressError
 from agentic_company.task_native_models import TaskNativeAdmissionRow
 from test_chat_tool_dispatch import answer
 from agentic_company.task_interaction_worker import process_one
@@ -80,7 +83,7 @@ def native_task(tmp_path, master_key, monkeypatch, request):
         close(client, engine)
 
 
-def start_task(client, factory, wid, path, task):
+def start_task(client, factory, wid, path, task, *, prior_admissions=0):
     request = {"expected_task_version": task["version"], "output_tokens": 128}
     before = client.post(path + "/quote", json=request)
     assert before.status_code == 200, before.text
@@ -88,7 +91,7 @@ def start_task(client, factory, wid, path, task):
     assert quote["task_attempt"] == task["attempts"] + 1 and quote["model_call_limit"] == 1
     assert quote["contract_sha256"] == task["contract_sha256"]
     with factory() as session:
-        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 0
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == prior_admissions
         assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
     body = {**request, "request_id": str(uuid4()), "expected_quote_sha256": quote["quote_sha256"],
             "confirm_reservation_amount": quote["reservation_amount"], "budget_unit": quote["budget_unit"],
@@ -176,3 +179,101 @@ def test_delegated_leaf_stays_within_its_reviewed_profile(native_task):
         assert binding.parent_task_id == quote["parent_task_id"] and binding.collaboration_id
         parent = session.get(MissionTaskRow, binding.parent_task_id)
         assert parent.state == "active" and parent.version == binding.parent_task_version
+
+
+def rework_body(task, run_id):
+    return {"expected_task_version": task["version"], "run_id": run_id,
+            "note": "Recheck the evidence with the updated fixture requirements.", "confirm": True}
+
+
+def test_settled_task_rework_requires_a_fresh_exact_admission(native_task):
+    client, factory, models, wid, task_url, task, _, model = native_task
+    path = task_url + "/native-run"
+    first_quote, first = start_task(client, factory, wid, path, task)
+    first_id = first["run_id"]
+    assert dispatch_reserved_chat_run(models, SecuritySettings(), wid, first_id,
+                                      send=lambda *_args, **_kwargs: answer(model)).state == "completed"
+    task_at_review = client.get(task_url).json()
+    body = rework_body(task_at_review, first_id)
+    missing_feedback = client.post(path + "/rework", json={**body, "note": "redo"})
+    assert missing_feedback.status_code == 422, missing_feedback.text
+    result = client.post(path + "/rework", json=body)
+    assert result.status_code == 200 and result.json()["state"] == "needs_changes", result.text
+    assert client.post(path + "/rework", json=body).status_code == 409
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
+        assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
+    current = client.get(task_url).json()
+    second_quote, second = start_task(client, factory, wid, path, current, prior_admissions=1)
+    assert second_quote["quote_sha256"] != first_quote["quote_sha256"]
+    assert second["run_id"] != first_id and second["task_attempt"] == first["task_attempt"] + 1
+    assert dispatch_reserved_chat_run(models, SecuritySettings(), wid, second["run_id"],
+                                      send=lambda *_args, **_kwargs: answer(model)).state == "completed"
+
+
+def test_unknown_native_task_cannot_rework_or_resend(native_task):
+    client, factory, models, wid, task_url, task, _, _ = native_task
+    path = task_url + "/native-run"
+    quote, admitted = start_task(client, factory, wid, path, task)
+    calls = []
+
+    def interrupted(*_args, **_kwargs):
+        calls.append(True)
+        raise ProviderEgressError("PROVIDER_TIMEOUT", outcome_unknown=True)
+
+    run_id = admitted["run_id"]
+    assert dispatch_reserved_chat_run(models, SecuritySettings(), wid, run_id, send=interrupted).state == "unknown"
+    assert dispatch_reserved_chat_run(models, SecuritySettings(), wid, run_id, send=interrupted).state == "not_claimed"
+    current = client.get(task_url).json()
+    rejected = client.post(path + "/rework", json=rework_body(current, run_id))
+    assert rejected.status_code == 409 and "Reconcile" in rejected.text, rejected.text
+    assert client.get(path).json()["state"] == "unknown"
+    assert len(calls) == 1
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
+        assert session.get(ModelBudgetRow, wid).reserved_microusd == quote["reservation_amount"]
+
+
+@pytest.mark.parametrize("stage", ["before-send", "after-send"])
+def test_worker_rechecks_task_generation_at_provider_boundaries(native_task, monkeypatch, stage):
+    client, factory, models, wid, task_url, task, _, model = native_task
+    path = task_url + "/native-run"
+    _, admitted = start_task(client, factory, wid, path, task)
+    run_id = admitted["run_id"]
+    calls = []
+
+    def advance_version():
+        with factory.begin() as session:
+            session.get(MissionTaskRow, task["id"]).version += 1
+
+    if stage == "before-send":
+        original = chat_dispatch.claim_linked_chat_dispatch
+
+        def claim_then_change(session, *args, **kwargs):
+            result = original(session, *args, **kwargs)
+            event.listen(session, "after_commit", lambda _session: advance_version(), once=True)
+            return result
+
+        monkeypatch.setattr(chat_dispatch, "claim_linked_chat_dispatch", claim_then_change)
+
+    def send(*_args, **_kwargs):
+        calls.append(True)
+        advance_version()
+        return answer(model)
+
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, run_id, send=send)
+    status = client.get(path).json()
+    expected_run_state = "completed" if stage == "after-send" else "blocked"
+    assert outcome.state == expected_run_state, outcome
+    if stage == "before-send":
+        assert outcome.reason == "TASK_NATIVE_CHANGED"
+    assert status["turn_state"] == "blocked"
+    assert status["blocker"] == "TASK_NATIVE_CHANGED" and status["response_sha256"] is None
+    assert status["settlement_state"] == "settled"
+    assert len(calls) == int(stage == "after-send")
+    with factory() as session:
+        reservation = session.query(ModelBudgetReservationRow).filter_by(run_id=run_id).one()
+        assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
+        assert reservation.actual_microusd == int(stage == "after-send")
+        recorded = session.query(ModelRunCallRow).filter_by(run_id=run_id, state="recorded").count()
+        assert recorded == int(stage == "after-send")
