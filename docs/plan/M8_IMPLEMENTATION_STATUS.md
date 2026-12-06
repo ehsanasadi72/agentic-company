@@ -33,12 +33,13 @@ QA-02 passed on `2deaf4d36d52b7d0078b8a98737c00302773f88f`. The branch records s
 
 QA-03 passed on `01a2495011ba59442535325e7076019cf40f2a3c`. Both Local and hosted recovery verified a fresh restricted-role server, backup and restore, and bounded capacity. The Local report retains the restored Workspace and artifact fingerprints, recovery timing and exact image IDs. See the [recovery evidence](../acceptance/m8-private-recovery.md).
 
-QA-04 passed at `b9f4c226173eb9c6a72ec0f700cd777382ec0b95`. The integrated evidence includes the complete route-denial inventory, restricted-role replay and peer Project scope, plus browser failure and stale-detail recovery. Current M8 acceptance is 3 of 23 cards. See the [authorization evidence](../acceptance/m8-native-scope.md).
+QA-04 passed at `b9f4c226173eb9c6a72ec0f700cd777382ec0b95`. The integrated evidence includes the complete route-denial inventory, restricted-role replay and peer Project scope, plus browser failure and stale-detail recovery. See the [authorization evidence](../acceptance/m8-native-scope.md).
+
+QA-05 passed on a pinned Keycloak container over trusted HTTPS. The 16 checks include real browser sign-in, API token scope, Workspace roles, signing-key rotation, session expiry and identity outage. Current M8 acceptance is 4 of 23 cards. See the [identity evidence](../acceptance/IDENTITY.md).
 
 ## Open verification-only cards
 
 - GATE-05: integrated dependable private installation, after all prerequisite cards and actual evidence.
-- QA-05: real IdP/browser session lifecycle.
 - QA-07: three model worker exit windows, exact budget and reply readback, and packaged effect recovery were exercised. Resume, tool cancellation and packaged model-worker ownership remain open. See [native interruption evidence](../acceptance/m8-native-recovery.md).
 - QA-08: two bounded server runs and two browser throttle settings were measured. Supported-host and native queue capacity remain open. See [local capacity observations](../acceptance/CAPACITY.md).
 - REL-01: actual native model compatibility and user acceptance.

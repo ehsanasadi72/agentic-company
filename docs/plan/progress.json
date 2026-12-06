@@ -19264,13 +19264,628 @@
       "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nCodex scope matrix covers private Run reads, history, trace, AG-UI reconnect cursors, controls and artifact-derived revocation. Scoped API and browser checks remain distinct.\nBoth matrix cases passed with the restricted API process on fresh PostgreSQL. Four narrow stale-list checks passed on the packaged fixture and captures were retained locally. See docs/acceptance/m8-native-scope.md.\nIndependent review corrections verified at 46dad97. PostgreSQL explicitly checks the restricted API identity, a second same-Workspace Project has an independent valid Run, and retained screenshots use synthetic responses and private permissions. The full route/action inventory and persisted stale-tab recovery after a Workspace switch remain open.\nPR #100 adds 408 registered Workspace method/path combinations and 1,448 central policy denials per database, a separate PostgreSQL replay check, and current 390px failure/empty/delayed Memory evidence. The separate persisted mobile Workspace switch showed no stale Task title and a wrong-Workspace URL returned 404. See docs/acceptance/m8-native-scope.md.\nFinal evidence at b9f4c22 binds the identical API tests and runtime from b6f45e6 and a fresh exact-source narrow browser rehearsal. The native authorization card excludes live IdP acceptance."
     },
     "QA-05": {
-      "status": "not_started",
-      "branch": null,
-      "pr": null,
-      "commit": null,
+      "status": "done",
+      "branch": "fix/qa05-keycloak-browser-scope",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/102",
+      "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
       "local_reason": null,
-      "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work."
+      "evidence": [
+        {
+          "schema_version": 1,
+          "id": "codex-keycloak-scope-20261206",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+          "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/oidc.py",
+                "source_sha256": "98234fb4adafeef035bad969151337ba3fe90ceca6a23aab6a417b0d21e41485",
+                "tested_sha256": "98234fb4adafeef035bad969151337ba3fe90ceca6a23aab6a417b0d21e41485"
+              },
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d",
+                "tested_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d"
+              },
+              {
+                "path": "scripts/keycloak_fixture.py",
+                "source_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c",
+                "tested_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "synthetic_oidc_members",
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "pinned_keycloak_https_issuer",
+            "real_authorization_code_s256",
+            "secure_browser_session",
+            "callback_reuse_denied",
+            "real_id_token_rejected_by_api_audience",
+            "browser_csrf_denied",
+            "group_claims_do_not_grant_membership",
+            "viewer_editor_reviewer_role_visibility",
+            "open_tab_membership_revocation",
+            "one_browser_session_revoked",
+            "app_logout_blocks_session_replay",
+            "provider_sso_persists_after_app_logout",
+            "different_realm_bearer_denied",
+            "real_rotated_signing_key_accepted",
+            "persisted_session_expiry_denies_next_request",
+            "cold_discovery_outage_denies_new_login"
+          ],
+          "checks": [
+            {
+              "id": "pinned_keycloak_https_issuer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_authorization_code_s256",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "secure_browser_session",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "callback_reuse_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_id_token_rejected_by_api_audience",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "browser_csrf_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "group_claims_do_not_grant_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "viewer_editor_reviewer_role_visibility",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "open_tab_membership_revocation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "one_browser_session_revoked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "app_logout_blocks_session_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "provider_sso_persists_after_app_logout",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "different_realm_bearer_denied",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_rotated_signing_key_accepted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "persisted_session_expiry_denies_next_request",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "cold_discovery_outage_denies_new_login",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            }
+          ],
+          "executed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/IDENTITY.md",
+          "service": {
+            "kind": "oidc",
+            "transport": "real_service",
+            "instance_id": "codex-disposable-keycloak-26-8-2",
+            "configuration_sha256": "01187b4445cdd38a953d63e1ef0c022ac09ef4ae4831987f3afbe1a9a7372eec",
+            "role_context": "secured_roles",
+            "schema_revision": "0137_signed_skill_packages"
+          },
+          "reason": "Real issuer, verified HTTPS, actual production browser code, separate restricted PostgreSQL fixture."
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-keycloak-container-20261206",
+          "gate": "docker",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+          "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/oidc.py",
+                "source_sha256": "98234fb4adafeef035bad969151337ba3fe90ceca6a23aab6a417b0d21e41485",
+                "tested_sha256": "98234fb4adafeef035bad969151337ba3fe90ceca6a23aab6a417b0d21e41485"
+              },
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d",
+                "tested_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d"
+              },
+              {
+                "path": "scripts/keycloak_fixture.py",
+                "source_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c",
+                "tested_sha256": "45b2ecda964ba8b6e4b54e90dc5da565905296bd520059bc5ed58694f56f450c"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "synthetic_oidc_members",
+              "agentic_company_api"
+            ]
+          },
+          "selected_checks": [
+            "pinned_keycloak_https_issuer",
+            "real_rotated_signing_key_accepted",
+            "cold_discovery_outage_denies_new_login"
+          ],
+          "checks": [
+            {
+              "id": "pinned_keycloak_https_issuer",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "real_rotated_signing_key_accepted",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            },
+            {
+              "id": "cold_discovery_outage_denies_new_login",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/api/agentic_company/oidc.py",
+                "scripts/keycloak_fixture.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/IDENTITY.md",
+          "service": {
+            "kind": "docker",
+            "transport": "real_service",
+            "instance_id": "codex-disposable-keycloak-26-8-2",
+            "configuration_sha256": "01187b4445cdd38a953d63e1ef0c022ac09ef4ae4831987f3afbe1a9a7372eec",
+            "role_context": "secured_roles",
+            "schema_revision": "0137_signed_skill_packages",
+            "image_digests": [
+              "sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3"
+            ]
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-keycloak-synthetic-viewer-workspaces-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+          "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d",
+                "tested_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d"
+              },
+              {
+                "path": "apps/web/src/App.tsx",
+                "source_sha256": "443e04779a0c5a69ae60de45b522887fb01ab61664784d3fae79c81519ddc5f4",
+                "tested_sha256": "443e04779a0c5a69ae60de45b522887fb01ab61664784d3fae79c81519ddc5f4"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "granted synthetic viewer"
+            ]
+          },
+          "selected_checks": [
+            "group_claims_do_not_grant_membership",
+            "viewer_editor_reviewer_role_visibility"
+          ],
+          "checks": [
+            {
+              "id": "group_claims_do_not_grant_membership",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            },
+            {
+              "id": "viewer_editor_reviewer_role_visibility",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/IDENTITY.md",
+          "browser": {
+            "route": "/",
+            "entry_route": "/",
+            "fixture_id": "codex-keycloak-https",
+            "role": "granted synthetic viewer",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "seeded"
+          },
+          "artifacts": [
+            {
+              "id": "browser-screenshot",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/identity/synthetic-viewer-workspaces.png",
+              "sha256": "c236c7ffaff83f625a3ecd7da1cca548656102105a59b5503e586a063940eeb0",
+              "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+              "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+              "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+              "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+              "source_binding_sha256": "dbca0cc1b95070ea4962f6413666b71a18b8da3999b6e84743d24d03ed898595",
+              "check_ids": [
+                "viewer_editor_reviewer_role_visibility"
+              ],
+              "browser": {
+                "route": "/",
+                "entry_route": "/",
+                "fixture_id": "codex-keycloak-https",
+                "role": "granted synthetic viewer",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "seeded"
+              }
+            },
+            {
+              "id": "browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/identity/report.json",
+              "sha256": "9b76e1b9a070cf5791030e05c56bdfc432c7a163b758b8a0571b3ead2566f07f",
+              "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+              "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+              "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+              "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+              "source_binding_sha256": "dbca0cc1b95070ea4962f6413666b71a18b8da3999b6e84743d24d03ed898595",
+              "check_ids": [
+                "group_claims_do_not_grant_membership",
+                "viewer_editor_reviewer_role_visibility"
+              ]
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-keycloak-revoked-browser-session-20261206",
+          "gate": "browser",
+          "status": "PASS",
+          "evidence_class": "browser_fixture",
+          "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+          "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+          "source_binding": {
+            "kind": "applicable_source",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+            "paths": [
+              {
+                "path": "apps/api/agentic_company/security.py",
+                "source_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d",
+                "tested_sha256": "36dc4f9666281c5498bc0046eac572e548da7cd4d9fc53e904325325bc408a9d"
+              },
+              {
+                "path": "apps/web/src/App.tsx",
+                "source_sha256": "443e04779a0c5a69ae60de45b522887fb01ab61664784d3fae79c81519ddc5f4",
+                "tested_sha256": "443e04779a0c5a69ae60de45b522887fb01ab61664784d3fae79c81519ddc5f4"
+              }
+            ]
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-https",
+            "roles": [
+              "revoked synthetic browser session"
+            ]
+          },
+          "selected_checks": [
+            "one_browser_session_revoked",
+            "app_logout_blocks_session_replay"
+          ],
+          "checks": [
+            {
+              "id": "one_browser_session_revoked",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            },
+            {
+              "id": "app_logout_blocks_session_replay",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/agentic_company/security.py",
+                "apps/web/src/App.tsx"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/IDENTITY.md",
+          "browser": {
+            "route": "/",
+            "entry_route": "/",
+            "fixture_id": "codex-keycloak-https",
+            "role": "revoked synthetic browser session",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "device_scale_factor": 1
+            },
+            "theme": "light",
+            "mode": "seeded"
+          },
+          "artifacts": [
+            {
+              "id": "browser-screenshot",
+              "kind": "screenshot",
+              "reference": "docs/acceptance/assets/identity/revoked-browser-session.png",
+              "sha256": "24d63aa6506a76ccfb7c4f70236f84ef682d73c1cf36abf44b64b1676166e8ce",
+              "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+              "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+              "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+              "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+              "source_binding_sha256": "dbca0cc1b95070ea4962f6413666b71a18b8da3999b6e84743d24d03ed898595",
+              "check_ids": [
+                "one_browser_session_revoked"
+              ],
+              "browser": {
+                "route": "/",
+                "entry_route": "/",
+                "fixture_id": "codex-keycloak-https",
+                "role": "revoked synthetic browser session",
+                "viewport": {
+                  "width": 390,
+                  "height": 844,
+                  "device_scale_factor": 1
+                },
+                "theme": "light",
+                "mode": "seeded"
+              }
+            },
+            {
+              "id": "browser-report",
+              "kind": "report",
+              "reference": "docs/acceptance/assets/identity/report.json",
+              "sha256": "9b76e1b9a070cf5791030e05c56bdfc432c7a163b758b8a0571b3ead2566f07f",
+              "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+              "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+              "tested_commit": "2dbfa2b6acebe2a1d7403b683bae5c0ff50ec535",
+              "tested_tree": "bdb0a7106d5366826fc0b7c9d9cf1929acf4b114",
+              "source_binding_sha256": "dbca0cc1b95070ea4962f6413666b71a18b8da3999b6e84743d24d03ed898595",
+              "check_ids": [
+                "one_browser_session_revoked",
+                "app_logout_blocks_session_replay"
+              ]
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "id": "codex-keycloak-docs-20261206",
+          "gate": "docs",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "source_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "tested_commit": "c2ddbc13d832ee8313b4e01930580310bd819242",
+          "tested_tree": "a181a03e45832d9a246a94b451ca697824980aaf",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c2ddbc13d832ee8313b4e01930580310bd819242"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "codex-keycloak-runbook",
+            "roles": [
+              "not_applicable"
+            ]
+          },
+          "selected_checks": [
+            "strict-identity-site-build"
+          ],
+          "checks": [
+            {
+              "id": "strict-identity-site-build",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "docs/acceptance/IDENTITY.md",
+                "docs/plan/KEYCLOAK_FIXTURE.md"
+              ]
+            }
+          ],
+          "executed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/IDENTITY.md",
+          "command": "python -m mkdocs build --strict --site-dir <isolated-docs-output>"
+        }
+      ],
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nReal disposable Keycloak 26.8.2 and restricted PostgreSQL scope passed 16 observed checks. Evidence includes trusted HTTPS sign-in, emitted group claims, role and browser session revocation, bearer audience and subject validation, rotation, expiry, logout and cold discovery outage. See docs/acceptance/IDENTITY.md."
     },
     "QA-06": {
       "status": "in_progress",
