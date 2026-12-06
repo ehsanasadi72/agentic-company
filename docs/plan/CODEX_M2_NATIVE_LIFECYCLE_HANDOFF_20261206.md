@@ -31,3 +31,7 @@ Preserve the draft test-source PR [#123](https://github.com/ehsanasadi72/agentic
 6. Re-run the PR #119 shared-grant settlement race, existing pause/stop/cancel/concurrency checks and exact source evidence requirements. Record actual commands, SHA/tree, cases, passed/failed/skipped counts and restricted database role identity. Preserve the predecessor acceptance requirements.
 
 The production owner performed source edits and static review only. No test execution, build, migration, CI trigger, deployment or new acceptance is claimed. Shared roadmap, README, CHANGELOG and evidence ledgers must be reconciled by Codex with the parallel acceptance PRs. Keep #120, #121 and #124 open until reproduced gates pass; do not mark RUN-02–RUN-06, DEL-02 or A-03 accepted solely because these defects have source fixes. Native delegated execution, full Task binding and remaining gates are separate implementation work.
+
+## Lifecycle validation follow-up
+
+The originally reported failure cases for #120, #121 and #124 passed on both databases. Native delegated admission and stale Task input binding still gate the RUN cards. Missing input-reference eligibility is a separate defect in issue #127. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).

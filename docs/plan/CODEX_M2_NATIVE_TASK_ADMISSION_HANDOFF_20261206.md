@@ -32,3 +32,7 @@ Use normal API/UI and actual file-backed SQLite plus restricted PostgreSQL. Pres
 This is a bounded implementation slice, not complete M2 or all-phase development. General typed DAG execution, reviewed child outputs as actual model context, mixed evidence, Project-native Task admission, Task-specific resume/input-resolution, broader autonomous scheduling and additional source work in other milestones remain open. No automatic task completion, independent QA acceptance, general multi-agent authority or release is claimed.
 
 The last recorded canonical state at the base was 29/171 accepted (17.0%) and 155/171 started or accepted (90.6%). These are not percentages of completed source implementation. Leave canonical acceptance unchanged until Codex validates and reconciles the exact integrated tree.
+
+## Executed smoke and acceptance follow-up
+
+The integrated `f28c372` test source verified independent and delegated leaf quotes, exact concurrent replay, blocked ordinary pause/start, pre-claim Task-version drift, real restricted worker authority, one-send accounting and exact native attachment. The built Work page passed document/return compatibility. Remaining UI interaction, Task rework, Project scope and typed downstream delivery checks stay open. [Executed evidence](../acceptance/native-lifecycle-20261206.md).

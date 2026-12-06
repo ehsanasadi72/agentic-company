@@ -22,3 +22,7 @@ The existing source-start metric is now available for all M0–M9 via `scripts/p
 5. Record exact candidate SHAs and actual evidence. Keep implementation limitations and acceptance state honest; update the canonical roadmap, README, changelog and ledgers only with independently verified results. Remove verified merged refs using the authorized Git workflow.
 
 No tests, builds, migration execution, provider requests, deployment or new acceptance performed by the source owner.
+
+## Scoped verification follow-up
+
+Native Run and Task regressions passed on the reconciled `713d5d9` tree with SQLite and restricted PostgreSQL. The Agent's last-slot contention, exact replay, settlement release and aggregate projection passed in both environments. Project and Workspace quota acceptance remains open. The source-start reporter produced 154/154 eligible cards, while canonical acceptance was 32/171. [Exact verification](../acceptance/native-lifecycle-20261206.md).

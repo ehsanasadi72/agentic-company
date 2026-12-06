@@ -30,3 +30,7 @@ This is human-selected attachment and human-authorized document return, not auto
 ## Integrated validation follow-up
 
 The [native gate record](../acceptance/native-gates-20261206.md#reproduced-defects-for-the-production-owner) identifies the successful Local preview, attachment and return paths and the stale Task-version failure. Issue #120 owns the coordinated correction. The five cards remain in progress until their full card-specific evidence is complete.
+
+## Lifecycle validation follow-up
+
+A signed independent author and reviewer with persisted workspace membership exercised attachment, typed return, demotion and a new review/return generation on SQLite and restricted PostgreSQL. Native admission, downstream typed consumption and broader card gates remain open. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).

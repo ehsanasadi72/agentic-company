@@ -61,6 +61,8 @@ def run(browser, url, width, height, theme, output):
     records[DOCS] = empty
     records[f"{MISSION_KEY}/tasks/{CHILD}/functional-qa"] = None
     records[f"{MISSION_KEY}/tasks/{CHILD}/develop"] = None
+    for task in (parent, child):
+        records[f"{MISSION_KEY}/tasks/{task['id']}/native-run"] = None
     unexpected = install(page, WORKSPACE, records=records)
     receipt = {"evidence_kind": "reviewed_document", "child_task_id": CHILD, "evidence_ref_id": DOC,
                "evidence_sha256": DIGEST, "document_revision": 1, "review_version": 1,

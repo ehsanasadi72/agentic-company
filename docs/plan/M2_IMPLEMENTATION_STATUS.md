@@ -230,3 +230,9 @@ Integrated PR #112 lineage source and repaired the three Codex-reported blockers
 ### Native Task execution implementation checkpoint (2026-12-06)
 
 Implemented the bounded Task-native text execution profile and exact admission/claim/send/result/attachment fences, migration 0140, owner-scoped status and explicit settled-run rework, plus Task detail controls. See [production scope and Codex validation handoff](CODEX_M2_NATIVE_TASK_ADMISSION_HANDOFF_20261206.md). Full general DAG execution, typed child-result consumption, Project scope and Task-native resume/input-resolution remain open. No new acceptance is asserted; the source owner did not execute tests, builds or deployment.
+
+## Lifecycle validation follow-up
+
+Exact first admission, proven-unsent resume, invalid-checkpoint withholding, stale attachment and covered contract approval passed the scoped regression suites. Full native Task-linked authority and delivery remain open. Issue #127 covers unresolved input eligibility. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).
+
+PR #128 adds an explicitly confirmed leaf profile with exact Task and attempt authority. RUN-02 and RUN-03 are accepted after dual-database verification. RUN-04 through RUN-06 retain their remaining Task and predecessor gates. [Exact acceptance](../acceptance/native-lifecycle-20261206.md).

@@ -1,0 +1,55 @@
+{
+  "browser": "151.0.7922.34",
+  "cases": [
+    {
+      "width": 1366,
+      "height": 768,
+      "theme": "light",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "attach_post": 1,
+      "return_post": 1,
+      "invalid_preview_rejected": true,
+      "exact_deep_link": true
+    }
+  ],
+  "frontend_build_commit": "7d42487d14eec0f4f0c9b955810b4428bec1e922",
+  "frontend_tree": "a2ac7186a07d6276e2b45aa8b308d04cec313d3a",
+  "fixture_commit": "f28c372892a4c3518aeda9308b328c79257c0074",
+  "mode": "intercepted",
+  "screenshot_sha256": {
+    "1366-dark-attachment.png": "5099e00ab94b899c2cbcaf3491258cf0bf1593e691c0660dc0dc83c905855767",
+    "1366-dark-return.png": "01eae87fb3f54ea535e2a89ac098d619221140bfe73fad365063c355952d3ff8",
+    "1366-light-attachment.png": "ff115a82141a30b370f53497d118f4db14c811cfc037aa7d25652bb9368b9d4f",
+    "1366-light-return.png": "93b1b5dc862e198ce66a554cff85ee8f90b5399487abd4a08a73211b544311ae",
+    "390-dark-attachment.png": "b9745ddb74d28dd4987c94587f11a710566867c8b0265a0724a60e6df8c27879",
+    "390-dark-return.png": "a62b3741feb1338af5dff1d7e5c4ba1ddf8efeff615cbb5ddedef81fb1c4eecf",
+    "390-light-attachment.png": "7f441149322849f7d1dd77f8489d1ebbeed508bee1a749e6519aaf5711ff61de",
+    "390-light-return.png": "8dbb2ed053657246a4b0dd2ea48708444b915cb9212915525dd82eb647b73dfe"
+  }
+}

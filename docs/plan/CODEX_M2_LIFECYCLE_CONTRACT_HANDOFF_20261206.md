@@ -21,3 +21,7 @@ Integrate the latest develop before executing the existing #123 and #117 regress
 4. E-VER-05: compare exact JSON timestamps on new/ref replay/history in SQLite and PostgreSQL; preserve one head movement and exact commit/tree hash, exercise conflicting concurrent requests and restore/reload.
 
 Record exact integrated SHA/tree, cases, actual executed counts, failures/skips, commands, role and artifacts in Git. Shared ledgers/README/CHANGELOG remain coordinated with the active Codex evidence branch. No tests, builds, migration, deployment, provider requests or new acceptance performed by the source owner. Do not close #120/#121/#124 or mark E-VER-05 accepted until verified. Remaining native Task admission, Task/version binding on input/resume, typed parent model consumption, native resource/authority scheduling and other milestone source gaps are not claimed complete.
+
+## Lifecycle validation follow-up
+
+The combined checkout passed direct priced/unpriced request-key races, replay revision denial, contradictory-generation cancellation and exact repository UTC replay on both engines. Broader E-VER-05 acceptance depends on E-VER-03; additional contract supersession coverage remains open. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).

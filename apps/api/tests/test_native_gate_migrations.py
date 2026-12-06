@@ -126,6 +126,7 @@ def test_document_return_upgrade_preserves_existing_workspace_and_exact_constrai
         "mission_document_reviews": ("workspace_id", "output_id", "review_version"),
     }
     assert {row["name"] for row in schema.get_check_constraints(table)} == {"ck_task_doc_return_versions"}
+    command.upgrade(config, "head")
     verify_schema(engine)
     command.downgrade(config, "0138_routine_outputs")
     assert not inspect(engine).has_table(table)
