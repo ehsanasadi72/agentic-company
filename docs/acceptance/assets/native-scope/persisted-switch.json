@@ -1,0 +1,13 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "persisted_workspaces": 2,
+  "original_task_read": 200,
+  "wrong_workspace_task_read": 404,
+  "stale_title_after_switch": false,
+  "stale_title_after_wrong_route": false,
+  "browser_writes": 0,
+  "page_errors": 0
+}
