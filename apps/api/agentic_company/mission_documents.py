@@ -1,6 +1,7 @@
 """Immutable native document outputs and exact-revision human review."""
 from __future__ import annotations
 
+from datetime import timezone
 import hashlib
 import json
 from uuid import UUID, uuid4
@@ -13,8 +14,8 @@ from sqlalchemy.orm import sessionmaker
 
 from agentic_company.db import (
     AssistantActionReceiptRow, ConversationRow, ConversationTurnRow,
-    ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskRow, ModelBudgetReservationRow,
-    ModelRunRow, ProjectMissionLinkRow, ProjectRow, ProjectTaskLinkRow,
+    ManagedArtifactRow, MissionApprovalRow, MissionRow, MissionTaskEventRow, MissionTaskRow,
+    ModelBudgetReservationRow, ModelRunRow, NativeDecisionRow, ProjectMissionLinkRow, ProjectRow, ProjectTaskLinkRow,
 )
 from agentic_company.security_models import WorkspaceMemberRow
 from agentic_company.conversations import principal, valid_text
@@ -38,6 +39,8 @@ class DocumentCreate(BaseModel):
     turn_id: UUID
     expected_response_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     task_id: UUID | None = None
+    expected_task_version: int | None = Field(default=None, ge=1)
+    confirm_task_delivery: bool = False
     title: str = Field(min_length=1, max_length=160)
     filename: str = Field(min_length=1, max_length=120)
     format: str = Field(default="markdown", pattern=r"^(markdown|text)$")
@@ -142,6 +145,102 @@ def _require_write_authority(session, request, workspace_id, actor, permission):
         raise HTTPException(403, "Current Workspace permission required")
 
 
+def _utc(value):
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _task_attempt_start(session, task):
+    """Only a durably started human-admitted Task attempt can receive a new attachment."""
+    if (task.state not in {"active", "review_ready", "reviewed"} or not task.owner_agent_id or
+            not task.plan_sha256 or task.attempts < 1):
+        return None
+    return session.scalar(select(MissionTaskEventRow).where(
+        MissionTaskEventRow.workspace_id == task.workspace_id,
+        MissionTaskEventRow.mission_id == task.mission_id,
+        MissionTaskEventRow.task_id == task.id,
+        MissionTaskEventRow.event_kind.in_(("started", "advisory_dispatched")),
+        MissionTaskEventRow.to_state == "active",
+        MissionTaskEventRow.version <= task.version,
+    ).order_by(MissionTaskEventRow.version.desc(), MissionTaskEventRow.id.desc()).limit(1))
+
+
+def _task_delivery_pin(session, task, turn, run, actor, *, attached_version=None):
+    """Bind a human-selected final response to the exact active Task attempt.
+
+    This is explicit attachment of existing work, not evidence that the Task
+    itself admitted the Run. It creates neither a new Run nor an Agent grant.
+    """
+    from agentic_company.mission_tasks import delegation_projects, require_task_contract, agent_or_409
+    from agentic_company.project_scope import require_project_executor, validate_project_run
+    from agentic_company.native_decisions import parse_persisted_decision
+
+    start = _task_attempt_start(session, task)
+    if (start is None or turn.workspace_id != task.workspace_id or run.workspace_id != task.workspace_id or
+            turn.run_id != run.id or turn.state != "completed" or turn.blocked_reason or
+            run.state != "completed" or run.agent_id != task.owner_agent_id or
+            (task.owner_principal_id is not None and task.owner_principal_id != actor) or
+            _utc(turn.created_at) < _utc(start.created_at) or _utc(run.created_at) < _utc(start.created_at)):
+        raise HTTPException(409, "Response is not eligible for the current Task attempt")
+    if attached_version is None:
+        if task.state != "active":
+            raise HTTPException(409, "Start the assigned Task before attaching a response")
+        attached_version = task.version
+    elif (type(attached_version) is not int or
+            not start.version <= attached_version <= task.version):
+        raise HTTPException(409, "Task attachment generation changed")
+    require_task_contract(session, task, task.plan_sha256)
+    agent_or_409(session, task.workspace_id, task.owner_agent_id)
+    projects = delegation_projects(session, task)
+    scope = validate_project_run(session, task.workspace_id, run.id, turn.conversation_id, actor)
+    if len(projects) > 1 or projects != ({scope.project_id} if scope else set()):
+        raise HTTPException(409, "Response Project must match the Task Project")
+    for project_id in projects:
+        require_project_executor(session, task.workspace_id, project_id, actor)
+    decision = session.get(NativeDecisionRow, (task.workspace_id, turn.id), populate_existing=True)
+    if decision is not None:
+        try:
+            parsed = parse_persisted_decision(decision, run, turn)
+        except ValueError:
+            raise HTTPException(409, "Native response decision is invalid") from None
+        if parsed.kind != "final":
+            raise HTTPException(409, "A request for missing input is not a deliverable")
+    return {
+        "schema_version": 1, "kind": "operator_attached_native_response",
+        "workspace_id": task.workspace_id, "mission_id": task.mission_id, "task_id": task.id,
+        "task_version": attached_version, "task_attempt": task.attempts,
+        "attempt_start_event_id": start.id, "attempt_start_version": start.version,
+        "owner_agent_id": task.owner_agent_id, "actor": actor,
+        "plan_sha256": task.plan_sha256, "contract_revision": task.contract_revision,
+        "contract_sha256": task.contract_sha256, "project_ids": sorted(projects),
+        "run_id": run.id, "turn_id": turn.id,
+    }
+
+
+def _task_source_pin(session, task, turn, run, actor, *, expected_version=None):
+    """Preserve origin-linked documents; new delivery requires explicit version consent."""
+    digest = _hash(turn.response_text.encode("utf-8"))
+    if expected_version is None:
+        if task.origin_turn_id == turn.id and task.origin_response_sha256 == digest:
+            return None
+        return _task_delivery_pin(session, task, turn, run, actor)
+    if task.version != expected_version:
+        raise HTTPException(409, "Task version changed; refresh eligible responses")
+    return _task_delivery_pin(session, task, turn, run, actor)
+
+
+def _checked_task_delivery_pin(session, output, turn, run, prior):
+    """Reauthorize the exact historical attachment; a later attempt cannot inherit it."""
+    task = session.get(MissionTaskRow, output.task_id, populate_existing=True)
+    if (not task or task.workspace_id != output.workspace_id or task.mission_id != output.mission_id or
+            task.plan_sha256 != output.task_plan_sha256 or not isinstance(prior, dict)):
+        raise HTTPException(409, "Task source changed")
+    current = _task_delivery_pin(session, task, turn, run, output.created_by,
+                                 attached_version=prior.get("task_version"))
+    if prior != current:
+        raise HTTPException(409, "Task attachment generation changed")
+    return current
+
+
 def _context_snapshot(session, turn: ConversationTurnRow, run: ModelRunRow, actor: str) -> dict:
     from agentic_company.call_context import authorized_call_contexts
     from agentic_company.context_manifest import admitted_context_manifest
@@ -176,23 +275,29 @@ def _current_source_snapshot(session, output: MissionDocumentOutputRow) -> dict 
         ModelBudgetReservationRow.workspace_id == output.workspace_id,
         ModelBudgetReservationRow.run_id == output.run_id,
     )) if run else None
-    if (not turn or not run or not reservation or reservation.state != "settled" or
+    from agentic_company.model_budgets import reservation_matches
+    if (not turn or not run or not reservation_matches(run, reservation) or reservation.state != "settled" or
             not conversation or turn.workspace_id != output.workspace_id or
             run.workspace_id != output.workspace_id or conversation.workspace_id != output.workspace_id or
             turn.run_id != run.id or turn.conversation_id != conversation.id or
             conversation.owner_principal_id != output.created_by or conversation.test_agent_version is not None or
             run.agent_id != conversation.agent_id or run.state != "completed" or
-            turn.state != "completed" or turn.response_text is None):
+            turn.state != "completed" or turn.response_text is None or turn.blocked_reason):
         return None
     try:
         if _hash(turn.response_text.encode("utf-8")) != output.content_sha256:
             return None
         current = _context_snapshot(session, turn, run, output.created_by)
         prior = json.loads(output.source_refs_json)
+        if not isinstance(prior, dict):
+            return None
+        if "task_delivery" in prior:
+            current["task_delivery"] = _checked_task_delivery_pin(
+                session, output, turn, run, prior["task_delivery"])
         if _hash(_canonical(current)) != _hash(_canonical(prior)):
             return None
         return current
-    except (HTTPException, ValueError, TypeError, KeyError, AttributeError):
+    except (HTTPException, ProjectScopeError, ValueError, TypeError, KeyError, AttributeError):
         return None
 
 
@@ -363,10 +468,14 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 task = session.get(MissionTaskRow, str(task_id))
                 if not task or task.workspace_id != workspace_id or task.mission_id != mission_id:
                     raise HTTPException(404, "Task not found")
-                if task.plan_sha256 != approval.plan_sha256 or not task.origin_turn_id:
+                if task.plan_sha256 != approval.plan_sha256:
                     return {"items": [], "partial": False, "blocker": "linked_response_required"}
+                start = _task_attempt_start(session, task) if task.state == "active" else None
+                if not task.origin_turn_id and not start:
+                    return {"items": [], "partial": False, "blocker": "start_task_required"}
             else:
                 task = None
+                start = None
             t, c, run = ConversationTurnRow, ConversationRow, ModelRunRow
             statement = select(t).join(c, and_(c.id == t.conversation_id, c.workspace_id == t.workspace_id)
                 ).join(run, and_(run.id == t.run_id, run.workspace_id == t.workspace_id)
@@ -374,10 +483,26 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     ModelBudgetReservationRow.workspace_id == run.workspace_id)).where(
                     t.workspace_id == workspace_id, c.owner_principal_id == actor,
                     c.test_agent_version.is_(None), run.agent_id == c.agent_id,
-                    t.state == "completed", run.state == "completed",
+                    t.state == "completed", t.blocked_reason == "", run.state == "completed",
                     ModelBudgetReservationRow.state == "settled", t.response_text.is_not(None))
             if task is not None:
-                statement = statement.where(t.id == task.origin_turn_id)
+                from agentic_company.mission_tasks import delegation_projects
+                projects = delegation_projects(session, task)
+                eligible = [t.id == task.origin_turn_id] if task.origin_turn_id else []
+                if start and len(projects) <= 1 and (not task.owner_principal_id or task.owner_principal_id == actor):
+                    source_scope = select(ProjectConversationRow.project_id).where(
+                        ProjectConversationRow.workspace_id == workspace_id,
+                        ProjectConversationRow.conversation_id == t.conversation_id,
+                    ).correlate(t)
+                    project_match = (source_scope.where(
+                        ProjectConversationRow.project_id == next(iter(projects))).exists()
+                        if projects else ~source_scope.exists())
+                    eligible.append(and_(run.agent_id == task.owner_agent_id,
+                                         t.created_at >= start.created_at,
+                                         run.created_at >= start.created_at, project_match))
+                if not eligible:
+                    return {"items": [], "partial": False, "blocker": "linked_response_required"}
+                statement = statement.where(or_(*eligible))
             else:
                 statement = statement.where(select(AssistantActionReceiptRow.turn_id).where(
                     AssistantActionReceiptRow.workspace_id == workspace_id,
@@ -395,17 +520,25 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                     if not 1 <= len(raw) <= MAX_DOCUMENT_BYTES:
                         continue
                     digest = _hash(raw)
-                    if task is not None and digest != task.origin_response_sha256:
-                        continue
+                    delivery_pin = _task_source_pin(session, task, turn, current, actor) if task is not None else None
                     validate_project_run(session, workspace_id, current.id, turn.conversation_id, actor)
                     target = MissionDocumentOutputRow(workspace_id=workspace_id, mission_id=mission_id,
                         task_id=str(task_id) if task_id else None, conversation_id=turn.conversation_id)
                     _require_project_access(session, target, actor)
+                    from agentic_company.model_budgets import reservation_matches
+                    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+                        ModelBudgetReservationRow.workspace_id == workspace_id,
+                        ModelBudgetReservationRow.run_id == current.id,
+                    ))
+                    if not reservation_matches(current, reservation) or reservation.state != "settled":
+                        continue
                     _context_snapshot(session, turn, current, actor)
                     valid_text(turn.response_text)
                     items.append({"turn_id": turn.id, "response_sha256": digest,
                                   "size_bytes": len(raw), "created_at": turn.created_at,
-                                  "preview": turn.response_text[:240]})
+                                  "preview": turn.response_text[:240],
+                                  **({"task_delivery": True, "task_version": delivery_pin["task_version"],
+                                      "task_attempt": delivery_pin["task_attempt"]} if delivery_pin else {})})
                 except (HTTPException, ProjectScopeError, ValueError, UnicodeError, AttributeError):
                     continue
             return {"items": items, "partial": len(rows) > SOURCE_CANDIDATE_LIMIT,
@@ -415,9 +548,12 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
     def preview_document_source(workspace_id: str, mission_id: str, turn_id: UUID,
                                 request: Request, response: Response,
                                 sha256: str = Query(pattern=r"^[0-9a-f]{64}$"),
-                                task_id: UUID | None = None):
+                                task_id: UUID | None = None,
+                                expected_task_version: int | None = Query(default=None, ge=1)):
         actor = principal(request)
         response.headers["Cache-Control"] = "no-store"
+        if expected_task_version is not None and task_id is None:
+            raise HTTPException(422, "Task version requires a Task")
         with factory() as session:
             mission = session.get(MissionRow, mission_id)
             approval = session.get(MissionApprovalRow, mission_id)
@@ -437,8 +573,14 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             if task_id is not None:
                 task = session.get(MissionTaskRow, str(task_id), populate_existing=True)
                 if (not task or task.workspace_id != workspace_id or task.mission_id != mission_id or
-                        task.plan_sha256 != approval.plan_sha256 or task.origin_turn_id != turn.id or
-                        task.origin_response_sha256 != sha256):
+                        task.plan_sha256 != approval.plan_sha256):
+                    raise HTTPException(404, "Response unavailable")
+                if expected_task_version is not None:
+                    try:
+                        _task_source_pin(session, task, turn, run, actor, expected_version=expected_task_version)
+                    except (ProjectScopeError, ValueError):
+                        raise HTTPException(409, "Task response source changed") from None
+                elif task.origin_turn_id != turn.id or task.origin_response_sha256 != sha256:
                     raise HTTPException(404, "Response unavailable")
             elif not session.scalar(select(AssistantActionReceiptRow.turn_id).where(
                     AssistantActionReceiptRow.workspace_id == workspace_id,
@@ -448,7 +590,8 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             reservation = session.scalar(select(ModelBudgetReservationRow).where(
                 ModelBudgetReservationRow.workspace_id == workspace_id,
                 ModelBudgetReservationRow.run_id == run.id))
-            if not reservation or reservation.state != "settled":
+            from agentic_company.model_budgets import reservation_matches
+            if not reservation_matches(run, reservation) or reservation.state != "settled" or turn.blocked_reason:
                 raise HTTPException(409, "Response is not settled")
             from agentic_company.project_scope import validate_project_run
             try:
@@ -469,6 +612,9 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
     @app.post(base, status_code=201)
     def create_document(workspace_id: str, mission_id: str, payload: DocumentCreate, request: Request):
         actor = principal(request)
+        if (payload.confirm_task_delivery != (payload.expected_task_version is not None) or
+                (payload.confirm_task_delivery and payload.task_id is None)):
+            raise HTTPException(422, "Exact Task version and explicit delivery confirmation required")
         if payload.visibility == "workspace" and not payload.confirm_workspace_visibility:
             raise HTTPException(422, "Workspace document visibility requires explicit confirmation")
         if (payload.filename in {".", ".."} or payload.filename != payload.filename.strip() or
@@ -497,7 +643,15 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             ))
             if existing:
                 existing_artifact = visible_artifact(session, workspace_id, existing.artifact_id, actor, owner_only=True)
-                if (existing.created_by != actor or existing_artifact.visibility != payload.visibility or
+                try:
+                    old_pin = json.loads(existing.source_refs_json).get("task_delivery")
+                    if old_pin is not None and not isinstance(old_pin, dict):
+                        raise ValueError()
+                except (ValueError, TypeError, AttributeError):
+                    raise HTTPException(409, "Recorded document source unavailable") from None
+                if (bool(old_pin) != payload.confirm_task_delivery or
+                        (old_pin is not None and old_pin.get("task_version") != payload.expected_task_version) or
+                        existing.created_by != actor or existing_artifact.visibility != payload.visibility or
                         existing.mission_id != mission_id or existing.turn_id != str(payload.turn_id) or
                         existing.content_sha256 != payload.expected_response_sha256 or
                         existing.title != payload.title or existing.filename != payload.filename or
@@ -516,19 +670,20 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 ModelBudgetReservationRow.workspace_id == workspace_id,
                 ModelBudgetReservationRow.run_id == run.id,
             )) if run else None
-            if not turn or turn.state != "completed" or not turn.response_text:
+            if not turn or turn.state != "completed" or turn.blocked_reason or not turn.response_text:
                 raise HTTPException(409, "A completed native response is required")
             try:
                 valid_text(turn.response_text)
                 response_sha256 = _hash(turn.response_text.encode("utf-8"))
             except (ValueError, UnicodeError):
                 raise HTTPException(409, "Native response text is not valid UTF-8") from None
+            from agentic_company.model_budgets import reservation_matches
             if (response_sha256 != payload.expected_response_sha256 or
                     not conversation or conversation.workspace_id != workspace_id or
                     conversation.owner_principal_id != actor or conversation.test_agent_version is not None or
-                    not run or run.workspace_id != workspace_id or
-                    run.state != "completed" or not reservation or reservation.workspace_id != workspace_id or
-                    reservation.state != "settled"):
+                    not run or run.workspace_id != workspace_id or run.agent_id != conversation.agent_id or
+                    run.state != "completed" or not reservation_matches(run, reservation) or
+                    reservation.workspace_id != workspace_id or reservation.state != "settled"):
                 raise HTTPException(409, "A completed, settled native response with the exact hash is required")
             linked = session.scalar(select(AssistantActionReceiptRow.turn_id).where(
                 AssistantActionReceiptRow.workspace_id == workspace_id,
@@ -536,16 +691,23 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
                 AssistantActionReceiptRow.target_id == mission_id,
             ).limit(1))
             task = None
+            delivery_pin = None
             if payload.task_id is not None:
                 task = session.scalar(select(MissionTaskRow).where(
                     MissionTaskRow.id == str(payload.task_id),
                     MissionTaskRow.workspace_id == workspace_id,
                     MissionTaskRow.mission_id == mission_id,
                 ).with_for_update())
-                if (not task or task.plan_sha256 != current_plan_sha or
-                        task.origin_turn_id != turn.id or
-                        task.origin_response_sha256 != payload.expected_response_sha256):
-                    raise HTTPException(409, "Task output must match its exact originating Assistant response")
+                if not task or task.plan_sha256 != current_plan_sha:
+                    raise HTTPException(409, "Task output must match the approved plan")
+                if payload.confirm_task_delivery:
+                    try:
+                        delivery_pin = _task_source_pin(session, task, turn, run, actor,
+                                                       expected_version=payload.expected_task_version)
+                    except (ProjectScopeError, ValueError):
+                        raise HTTPException(409, "Task response source changed") from None
+                elif task.origin_turn_id != turn.id or task.origin_response_sha256 != payload.expected_response_sha256:
+                    raise HTTPException(409, "Task output requires the exact origin or confirmed active attempt")
                 linked = turn.id
             if not linked:
                 raise HTTPException(409, "Native response is not linked to this Mission")
@@ -555,6 +717,10 @@ def register_mission_document_routes(app: FastAPI, factory: sessionmaker) -> Non
             except ProjectScopeError:
                 raise HTTPException(404, "Conversation not found") from None
             source_snapshot = _context_snapshot(session, turn, run, actor)
+            if delivery_pin:
+                source_snapshot["task_delivery"] = delivery_pin
+                if len(_canonical(source_snapshot)) > MAX_SOURCE_REFS_BYTES:
+                    raise HTTPException(409, "Document source manifest exceeds the supported bound")
             raw = turn.response_text.encode("utf-8")
             if len(raw) > MAX_DOCUMENT_BYTES:
                 raise HTTPException(413, "Native document exceeds the supported size")

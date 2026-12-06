@@ -169,3 +169,38 @@ class MissionDocumentReviewRow(Base):
     feedback: Mapped[str] = mapped_column(String(1800), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                  default=lambda: datetime.now(timezone.utc))
+
+
+class TaskDocumentReturnRow(Base):
+    """API-issued immutable reviewed document return; never an advisory or QA receipt."""
+
+    __tablename__ = "mission_task_document_returns"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "collaboration_id", "generation",
+                         name="uq_task_doc_return_generation"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_task_doc_return_request"),
+        ForeignKeyConstraint(
+            ["workspace_id", "mission_id", "parent_task_id", "child_task_id", "collaboration_id"],
+            ["mission_task_interactions.workspace_id", "mission_task_interactions.mission_id",
+             "mission_task_interactions.task_id", "mission_task_interactions.child_task_id",
+             "mission_task_interactions.collaboration_id"], name="fk_task_doc_return_interaction"),
+        ForeignKeyConstraint(["workspace_id", "output_id", "review_version"],
+                             ["mission_document_reviews.workspace_id", "mission_document_reviews.output_id",
+                              "mission_document_reviews.review_version"], name="fk_task_doc_return_review"),
+        CheckConstraint("generation >= 1 AND review_version >= 1", name="ck_task_doc_return_versions"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    mission_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    parent_task_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    child_task_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    collaboration_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
+    output_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    review_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    receipt_json: Mapped[str] = mapped_column(Text, nullable=False)
+    receipt_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                 default=lambda: datetime.now(timezone.utc))

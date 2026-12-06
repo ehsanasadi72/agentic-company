@@ -110,20 +110,27 @@ def _typed_scope(session, task, prerequisite, actor: str) -> bool:
 
 def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: set[str]) -> dict | None:
     """Return only current reviewed output identity, not private document text."""
-    from agentic_company.managed_artifacts import verified_content, visible_artifact
-    from agentic_company.mission_documents import _document_access
+    from agentic_company.managed_artifacts import visible_artifact
+    from agentic_company.mission_documents import _document_access, document_bytes
     from agentic_company.mission_delivery_models import MissionDocumentOutputRow, MissionDocumentReviewRow
     from agentic_company.project_scope import ProjectScopeError, require_project_executor, visible_project_scope
+    from agentic_company.security_models import WorkspaceMemberRow
 
-    if not task.origin_turn_id or not task.origin_response_sha256:
-        return None
     output = session.scalar(select(MissionDocumentOutputRow).where(
         MissionDocumentOutputRow.workspace_id == task.workspace_id,
         MissionDocumentOutputRow.mission_id == task.mission_id,
         MissionDocumentOutputRow.task_id == task.id,
     ).order_by(MissionDocumentOutputRow.revision.desc(), MissionDocumentOutputRow.id).limit(1))
-    if (not output or output.task_plan_sha256 != task.plan_sha256 or
-            output.turn_id != task.origin_turn_id or output.content_sha256 != task.origin_response_sha256):
+    if not output or output.task_plan_sha256 != task.plan_sha256:
+        return None
+    try:
+        recorded = json.loads(output.source_refs_json)
+        if not isinstance(recorded, dict):
+            return None
+        if "task_delivery" not in recorded and (
+                output.turn_id != task.origin_turn_id or output.content_sha256 != task.origin_response_sha256):
+            return None
+    except (ValueError, TypeError):
         return None
     review = session.scalar(select(MissionDocumentReviewRow).where(
         MissionDocumentReviewRow.workspace_id == task.workspace_id,
@@ -134,22 +141,26 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
             review.expected_revision != output.revision or review.artifact_sha256 != output.content_sha256):
         return None
     turn = session.get(ConversationTurnRow, output.turn_id, populate_existing=True)
-    if (not turn or turn.response_text is None or
+    if (not turn or turn.workspace_id != task.workspace_id or turn.response_text is None or
             hashlib.sha256(turn.response_text.encode("utf-8")).hexdigest() != output.content_sha256):
         return None
     try:
         source = visible_project_scope(session, task.workspace_id, output.conversation_id)
         if source is not None and source.project_id not in projects:
             return None
+        if review.reviewer != "local-operator":
+            member = session.get(WorkspaceMemberRow, (task.workspace_id, review.reviewer), populate_existing=True)
+            if not member or member.role not in {"reviewer", "admin"}:
+                return None
         for project_id in projects:
             require_project_executor(session, task.workspace_id, project_id, output.created_by)
+            require_project_executor(session, task.workspace_id, project_id, review.reviewer)
         artifact = visible_artifact(session, task.workspace_id, output.artifact_id, actor)
         # A dependency may be executed by a different Agent; do not convert a
         # private conversation artifact into shared work through a DAG edge.
         if artifact.visibility != "workspace" or artifact.sha256 != output.content_sha256:
             return None
-        if (len(verified_content(artifact)) != output.size_bytes or
-                not _document_access(session, output, actor, artifact=artifact)["available"]):
+        if len(document_bytes(session, output, actor, artifact=artifact)) != output.size_bytes:
             return None
         if not _document_access(session, output, output.created_by, artifact=artifact)["available"]:
             return None
@@ -161,7 +172,7 @@ def reviewed_document(session, task: MissionTaskRow, actor: str, *, projects: se
 
 def dependency_blockers(session, task: MissionTaskRow, dependencies: list[str], *,
                         actor: str | None = None) -> list[dict]:
-    from agentic_company.mission_tasks import advisory_proof
+    from agentic_company.mission_tasks import advisory_proof, task_consultation_delivered
 
     kinds = declared_kinds(session, task)
     blockers = []
@@ -195,7 +206,9 @@ def dependency_blockers(session, task: MissionTaskRow, dependencies: list[str], 
                 request = session.get(CollaborationRequestRow, prerequisite.evidence_ref_id)
                 if (not request or request.workspace_id != task.workspace_id or
                         request.mission_id != task.mission_id or
-                        request.from_agent_id != prerequisite.owner_agent_id):
+                        request.from_agent_id != prerequisite.owner_agent_id or
+                        request.to_agent_id == prerequisite.owner_agent_id or
+                        not task_consultation_delivered(session, prerequisite)):
                     reason = "ADVISORY_EVIDENCE_UNAVAILABLE"
                 else:
                     try:

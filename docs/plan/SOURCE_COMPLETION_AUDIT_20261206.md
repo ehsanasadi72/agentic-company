@@ -52,3 +52,9 @@ Accepted: 16/171 (9.4%). Accepted or in progress: 154/171 (90.1%). Those totals 
 - `ea8eebebb4d1a3bfa0ab87e0cbec224566210ef6`: signature envelope export, current read scope and private marker hardening.
 
 Use [CODEX_PR108_HANDOFF.md](CODEX_PR108_HANDOFF.md) for precise validation assignments. No runtime tests, test-source edits, builds, validators, migrations, CI trigger, deployment, release or new acceptance were performed by the development owner. Do not equate this checkpoint with 100% development.
+
+## PR #109 follow-up — M2
+
+2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
+
+Source commits: `834ec1f35ceb071cb836a673279b1e95dc3d3ace`, `443781e4aa56a5eff4ccd7f7ecf6313e90894639`, `baf919255ea6c85310ba5621514fb9509a109140`, `c5e14ed403063ea1c2b0884ceb6f9b19a2331d01`. The new source is explicit operator attachment/return, not full automatic Task-native execution. Outstanding M2 implementation still includes automatic admission and ready waves, model use of reviewed child outputs, mixed continuation, native Workbench, evidence and recovery. The overall 154/171 started or accepted and 16/171 accepted ledger counts remain unchanged.

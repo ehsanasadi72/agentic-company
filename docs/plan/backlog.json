@@ -1830,7 +1830,9 @@
         "apps/api/agentic_company/authorized_routes.py",
         "apps/api/agentic_company/db.py",
         "apps/api/agentic_company/db_role_policy.py",
-        "apps/api/migrations/versions"
+        "apps/api/migrations/versions",
+        "apps/api/agentic_company/mission_documents.py",
+        "apps/api/agentic_company/task_evidence_policy.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/document_reviews.py",
@@ -1847,7 +1849,10 @@
         "output-reference-contract",
         "file:apps/api/agentic_company/db.py",
         "file:apps/api/agentic_company/db_role_policy.py",
-        "file:apps/api/migrations/versions"
+        "file:apps/api/migrations/versions",
+        "task-evidence-contract",
+        "file:apps/api/agentic_company/mission_documents.py",
+        "file:apps/api/agentic_company/task_evidence_policy.py"
       ],
       "steps": [
         "Use DEL-01/02 actual output identities and freeze additive review storage under C4.",
@@ -3020,7 +3025,9 @@
       "write_paths": [
         "apps/web/src/MissionsPanel.tsx",
         "apps/web/src/TaskWorkReports.tsx",
-        "apps/web/src/api.ts"
+        "apps/web/src/api.ts",
+        "apps/web/src/MissionDocuments.tsx",
+        "apps/web/src/MissionTaskBoard.tsx"
       ],
       "new_paths": [
         "apps/web/src/MissionDeliverables.tsx",
@@ -3037,7 +3044,9 @@
         "file:apps/web/src/api.ts",
         "file:apps/web/src/ui/ArtifactPreview.css",
         "file:apps/web/src/ui/ArtifactPreview.tsx",
-        "web-mission"
+        "web-mission",
+        "file:apps/web/src/MissionDocuments.tsx",
+        "file:apps/web/src/MissionTaskBoard.tsx"
       ],
       "steps": [
         "Bind each preview to authorized artifact ID, revision/hash, kind, creator role and source references.",
@@ -3226,7 +3235,10 @@
         "apps/api/migrations/versions",
         "apps/api/agentic_company/main.py",
         "apps/api/agentic_company/authorized_routes.py",
-        "apps/api/agentic_company/managed_artifacts.py"
+        "apps/api/agentic_company/managed_artifacts.py",
+        "apps/api/agentic_company/mission_documents.py",
+        "apps/web/src/MissionDocuments.tsx",
+        "apps/web/src/api.ts"
       ],
       "new_paths": [
         "apps/api/agentic_company/document_outputs.py",
@@ -3247,7 +3259,12 @@
         "auth-route-registry",
         "file:apps/api/agentic_company/main.py",
         "file:apps/api/agentic_company/authorized_routes.py",
-        "file:apps/api/agentic_company/managed_artifacts.py"
+        "file:apps/api/agentic_company/managed_artifacts.py",
+        "web-mission",
+        "api-client",
+        "file:apps/api/agentic_company/mission_documents.py",
+        "file:apps/web/src/MissionDocuments.tsx",
+        "file:apps/web/src/api.ts"
       ],
       "steps": [
         "Use DEL-01 output references and current storage for one bounded text/Markdown draft type.",
@@ -3324,7 +3341,8 @@
       "write_paths": [
         "apps/api/agentic_company/mission_tasks.py",
         "apps/api/agentic_company/task_work_status.py",
-        "apps/api/tests/test_mission_tasks.py"
+        "apps/api/tests/test_mission_tasks.py",
+        "apps/api/agentic_company/mission_documents.py"
       ],
       "new_paths": [
         "apps/api/agentic_company/task_evidence_policy.py",
@@ -3337,7 +3355,9 @@
         "file:apps/api/tests/test_mission_tasks.py",
         "file:apps/api/tests/test_task_evidence_policy.py",
         "task-evidence-contract",
-        "task-readiness-contract"
+        "task-readiness-contract",
+        "document-review-contract",
+        "file:apps/api/agentic_company/mission_documents.py"
       ],
       "steps": [
         "Freeze evidence kinds and their satisfaction predicates in C4/C8.",
@@ -3499,16 +3519,48 @@
       "write_paths": [
         "apps/api/agentic_company/mission_tasks.py",
         "apps/api/agentic_company/collaboration_worker.py",
-        "apps/api/tests/test_task_interactions.py"
+        "apps/api/tests/test_task_interactions.py",
+        "apps/api/agentic_company/task_interactions.py",
+        "apps/api/agentic_company/mission_delivery_models.py",
+        "apps/api/agentic_company/mission_documents.py",
+        "apps/api/agentic_company/task_evidence_policy.py",
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/api/agentic_company/db_role_policy.py",
+        "apps/api/agentic_company/migration_check.py",
+        "scripts/db_role_grants.sql",
+        "apps/api/migrations/versions",
+        "apps/web/src/MissionTaskBoard.tsx",
+        "apps/web/src/api.ts"
       ],
-      "new_paths": [],
+      "new_paths": [
+        "apps/api/agentic_company/task_document_returns.py",
+        "apps/api/migrations/versions/0139_task_document_returns.py"
+      ],
       "lock_keys": [
         "delegation-return-contract",
         "file:apps/api/agentic_company/collaboration_worker.py",
         "file:apps/api/agentic_company/mission_tasks.py",
         "file:apps/api/tests/test_task_interactions.py",
         "native-dispatch",
-        "task-evidence-contract"
+        "task-evidence-contract",
+        "db-schema",
+        "auth-route-registry",
+        "document-review-contract",
+        "api-client",
+        "web-mission",
+        "file:apps/api/agentic_company/task_interactions.py",
+        "file:apps/api/agentic_company/mission_delivery_models.py",
+        "file:apps/api/agentic_company/mission_documents.py",
+        "file:apps/api/agentic_company/task_evidence_policy.py",
+        "file:apps/api/agentic_company/authorized_routes.py",
+        "file:apps/api/agentic_company/db_role_policy.py",
+        "file:apps/api/agentic_company/migration_check.py",
+        "file:scripts/db_role_grants.sql",
+        "file:apps/api/migrations/versions",
+        "file:apps/web/src/MissionTaskBoard.tsx",
+        "file:apps/web/src/api.ts",
+        "file:apps/api/agentic_company/task_document_returns.py",
+        "file:apps/api/migrations/versions/0139_task_document_returns.py"
       ],
       "steps": [
         "Preserve existing delegation depth, owner and accepted-recipient boundaries.",

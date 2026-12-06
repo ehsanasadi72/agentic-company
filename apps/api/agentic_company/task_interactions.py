@@ -8,11 +8,16 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
+
+from agentic_company.conversations import principal
+from agentic_company.task_document_returns import (
+    DocumentReturnCreate, record_document_return, verified_document_return,
+)
 
 from agentic_company.db import (
     CollaborationRequestRow, MissionOwnerRow, OrganizationRelationRow,
@@ -42,9 +47,10 @@ class TaskInteractionCreate(BaseModel):
     expected_result: str = Field(min_length=10, max_length=800)
 
 
-def interaction_view(session: Session, link: TaskInteractionRow) -> dict:
+def interaction_view(session: Session, link: TaskInteractionRow, *, actor=None) -> dict:
     request = session.get(CollaborationRequestRow, link.collaboration_id)
     receipt = verified_delegation_return(session, link)
+    document_return = verified_document_return(session, link, actor) if receipt is None and actor else None
     return {
         "task_id": link.task_id, "collaboration_id": link.collaboration_id,
         "kind": request.kind if request else None,
@@ -54,7 +60,7 @@ def interaction_view(session: Session, link: TaskInteractionRow) -> dict:
         "error_code": link.error_code,
         "response": request.response if request else None,
         "return_status": (
-            "verified" if receipt else
+            "verified" if receipt or document_return else
             "stale" if link.state == "returned" else
             "awaiting_child_review" if link.state == "child_created" else None
         ),
@@ -66,7 +72,7 @@ def interaction_view(session: Session, link: TaskInteractionRow) -> dict:
             "review_version": receipt.child_review_version,
             "receipt_sha256": receipt.receipt_sha256,
             "release_ready": False,
-        } if receipt else None,
+        } if receipt else document_return,
     }
 
 
@@ -74,7 +80,7 @@ def register_task_interaction_routes(app: FastAPI, factory: sessionmaker) -> Non
     base = "/api/workspaces/{wid}/missions/{mid}/tasks/{tid}/interactions"
 
     @app.get(base)
-    def list_task_interactions(wid: str, mid: str, tid: str):
+    def list_task_interactions(wid: str, mid: str, tid: str, request: Request):
         with factory() as session:
             task_or_404(session, wid, mid, tid)
             links = session.scalars(select(TaskInteractionRow).where(
@@ -82,7 +88,12 @@ def register_task_interaction_routes(app: FastAPI, factory: sessionmaker) -> Non
                 TaskInteractionRow.mission_id == mid,
                 TaskInteractionRow.task_id == tid,
             ).order_by(TaskInteractionRow.created_at, TaskInteractionRow.collaboration_id)).all()
-            return [interaction_view(session, item) for item in links]
+            return [interaction_view(session, item, actor=principal(request)) for item in links]
+
+    @app.post(base + "/{collaboration_id}/document-return", status_code=201)
+    def return_document(wid: str, mid: str, tid: str, collaboration_id: str,
+                        body: DocumentReturnCreate, request: Request):
+        return record_document_return(factory, wid, mid, tid, collaboration_id, body, request)
 
     @app.post(base, status_code=202)
     def create_task_interaction(wid: str, mid: str, tid: str, body: TaskInteractionCreate):

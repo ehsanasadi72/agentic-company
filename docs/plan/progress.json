@@ -11976,12 +11976,12 @@
     },
     "API-03": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-document-workflow",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
-      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "branch": "feat/m2-native-task-document-delivery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
+      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
       "evidence": [],
-      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending.\nPR #57: Document review workflow now includes exact revision and content preview, current write authority at transaction boundary, actor/visibility-bound creation replay, review-version-bound decision replay and a browser review/history surface. Codex API-unit/API-scope/PostgreSQL/browser evidence pending."
+      "notes": "Production implementation added immutable Mission document revisions sourced only from completed, settled native Run responses with exact response hashes and current context/tool receipt reauthorization. Exact revision review history is append-only, binds the artifact SHA, uses optimistic review versions and requires the reviewer role; OIDC authors cannot approve their own output. Direct artifact reads reauthorize the Mission plan, source Run, source owner, Project scope and byte digest. Codex API-unit/API-scope/PostgreSQL and review lifecycle evidence remain pending.\nPR #57: Document review workflow now includes exact revision and content preview, current write authority at transaction boundary, actor/visibility-bound creation replay, review-version-bound decision replay and a browser review/history surface. Codex API-unit/API-scope/PostgreSQL/browser evidence pending.\nPR #109: Reviewed-document return and dependency checks revalidate the exact current independent reviewer, revision/hash, attachment provenance and live shared scope; parent advisory review rechecks transaction-local write authority. Original review lifecycle remains separate. Current PostgreSQL and API/browser acceptance pending. Source only; Codex acceptance pending."
     },
     "CTX-01": {
       "status": "in_progress",
@@ -17532,12 +17532,12 @@
     },
     "UX-15": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-document-workflow",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
-      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "branch": "feat/m2-native-task-document-delivery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
+      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
       "evidence": [],
-      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending."
+      "notes": "Full-target planning card. No implementation completion is inferred from source inspection or separate REC work.\nPR #57: Production Mission and Task document panels now consume native Markdown/text output revisions, with source selection, full exact response inspection, SHA-256 verified preview, visibility consent, download, independent review/history and exact deep links. General image/table/code preview and complete visual journey remain open; Codex browser acceptance pending.\nPR #109: Task document source discovery/preview and explicit versioned attachment; parent Relations document selection, exact SHA/size inspection, confirmation, idempotent retry, exact deep link and current permission/scope invalidation. Generic formats and full visual acceptance remain open. Source only; Codex acceptance pending."
     },
     "UX-16": {
       "status": "in_progress",
@@ -17550,21 +17550,21 @@
     },
     "DEL-02": {
       "status": "in_progress",
-      "branch": "feat/m2-m3-document-workflow",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/57",
-      "commit": "3b8f9d688288b9c0de700dfd3c3daf944ffcdaca",
+      "branch": "feat/m2-native-task-document-delivery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
+      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
       "evidence": [],
-      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending."
+      "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending."
     },
     "DEL-03": {
       "status": "in_progress",
-      "branch": "feat/m2-run-04-native-decisions",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
-      "commit": null,
-      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
+      "branch": "feat/m2-native-task-document-delivery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
+      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
+      "local_reason": null,
       "evidence": [],
-      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open."
+      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending."
     },
     "DEL-04": {
       "status": "in_progress",
@@ -17577,12 +17577,12 @@
     },
     "DEL-05": {
       "status": "in_progress",
-      "branch": "fix/m2-delegation-return-lineage",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/59",
-      "commit": "4bfffa059e72e4490775a68d1e0e1bbec3f2f733",
+      "branch": "feat/m2-native-task-document-delivery",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
+      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
       "local_reason": null,
       "evidence": [],
-      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending. PR #59 adds exact delivered Task consultation admission and bounded recursive descendant receipt revalidation; narrow interaction-worker metadata grants and startup policy. Typed-document return and native authorization remain open; Codex acceptance pending."
+      "notes": "Partial: child creation inherits current approved contract pins and only inheritable Mission Project scope; request and return paths recheck scope, contract, hop depth and exact advisory receipts. Reviewed document delegation and native execution authorization remain open; Codex acceptance pending. PR #59 adds exact delivered Task consultation admission and bounded recursive descendant receipt revalidation; narrow interaction-worker metadata grants and startup policy. Typed-document return and native authorization remain open; Codex acceptance pending.\nPR #109: API-only immutable reviewed-document return variant with exact accepted recipient, parent/child attempt and contract, current independent review, shared document/source identity, scoped request/generation uniqueness, and receipt SHA. Migration 0139, role/schema fences, current parent review and Relations UI; stale typed receipts may be reissued only under fresh authority. Parent can inspect the exact returned document. Automatic model consumption and mixed typed/advisory worker continuation are not implemented. Source only; Codex acceptance pending."
     },
     "DEL-06": {
       "status": "in_progress",
