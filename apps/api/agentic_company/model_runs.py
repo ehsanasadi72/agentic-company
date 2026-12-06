@@ -313,14 +313,16 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
         raise ModelRunError("CANCEL_REASON_INVALID")
     session.refresh(run)
     if reason == "RESUME_REVIEW_REQUIRED":
-        # Claim validation has rolled back. Only an exact, unclaimed child
-        # with its own still-reserved budget can be terminally withheld.
-        from agentic_company.tool_models import ToolInvocationRow
-
-        if project_scope_revoked:
+        if project_scope_revoked or not run.resume_from_run_id:
             raise ModelRunError("CANCEL_REASON_INVALID")
         if run.state != "queued":
             return False
+    if run.resume_from_run_id and run.state == "queued":
+        # Only an exact, unclaimed child with its own still-reserved
+        # budget can be terminally withheld. Apply this guard to generic
+        # worker recovery and cancellation too; neither may bypass it.
+        from agentic_company.tool_models import ToolInvocationRow
+
         reservation = session.scalar(select(ModelBudgetReservationRow).where(
             ModelBudgetReservationRow.workspace_id == workspace_id,
             ModelBudgetReservationRow.run_id == run_id,

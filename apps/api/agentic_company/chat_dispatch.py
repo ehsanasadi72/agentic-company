@@ -185,8 +185,10 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             ProjectScopeError, ModelCallError) as error:
         if getattr(error, "code", None) in {"RUN_PAUSED", "RUN_CANCELLED"}:
             reason = error.code
-        elif getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
-                                             "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"}:
+        elif (getattr(error, "code", None) in {"RESUME_REVIEW_REQUIRED", "RESUME_CHECKPOINT_CHANGED",
+                                               "RESUME_CONTEXT_CHANGED", "RESUME_AUTHORITY_CHANGED"} or
+              (getattr(error, "code", None) in {"NATIVE_POLICY_CHANGED", "NATIVE_POLICY_EXPIRED"} and
+               run is not None and run.resume_from_run_id)):
             reason = "RESUME_REVIEW_REQUIRED"
         elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                              "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
