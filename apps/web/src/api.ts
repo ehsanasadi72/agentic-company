@@ -631,6 +631,22 @@ export type TaskDispatchStatus = {
   consultation_id: string | null; consultation_run_state: string | null;
 };
 
+export type ReviewedDispatchWaveTask = {
+  task_id: string; expected_version: number;
+  owner_capabilities: string[]; specialist_capabilities: string[];
+};
+export type ReviewedDispatchWave = {
+  confirm: true; expected_plan_sha256: string;
+  expected_contract_revision?: number | null; expected_contract_sha256?: string | null;
+  tasks: ReviewedDispatchWaveTask[];
+};
+export type ReviewedDispatchWaveResult = {
+  workspace_id: string; mission_id: string; plan_sha256: string;
+  contract_revision: number | null; contract_sha256: string | null;
+  execution_profile: 'local_advisory_only'; max_active_dispatches: number;
+  dispatches: (TaskDispatchStatus & {created: boolean})[];
+};
+
 export type MissionTaskEvent = {
   event_kind: string; from_state: string | null; to_state: string;
   review_feedback?: string | null;
@@ -1552,6 +1568,10 @@ export const api = {
         owner_capabilities: ownerCaps, specialist_capabilities: specialistCaps,
       }) },
     ),
+  taskDispatchWave: (wid: string, mid: string, body: ReviewedDispatchWave) => request<ReviewedDispatchWaveResult>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/dispatch-wave`,
+    { method: 'POST', body: JSON.stringify(body) },
+  ),
   taskEvents: (wid: string, mid: string, tid: string) => request<MissionTaskEvent[]>(
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/events`),
   taskAssign: (wid: string, mid: string, tid: string, agent_id: string, expected_version: number) =>

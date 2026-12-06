@@ -20,15 +20,16 @@ from sqlalchemy.orm import Session, aliased, sessionmaker
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
     MissionTaskConsultationRow, MissionTaskRow, OrganizationRelationRow,
-    TaskDispatchRow, make_session_factory,
+    TaskDispatchRow, WorkspaceRow, make_session_factory,
 )
 from agentic_company.mission_tasks import (
     MAX_ATTEMPTS, approved_mission, clean_capabilities, latest_consultation, lock_task_graph,
     move, pending_dependencies, require_task_contract,
 )
 
+from agentic_company.mission_execution_policy import DISPATCH_MISSION_STATES, MAX_ACTIVE_DISPATCHES
+
 LOG = logging.getLogger("agentic_company.task_dispatcher")
-MAX_ACTIVE_DISPATCHES = 2
 # An unknown send or missing linked Run continues to occupy its slot.
 SETTLED_DISPATCH_RUNS = ("completed", "blocked", "failed", "invalid", "cancelled")
 
@@ -110,7 +111,10 @@ def process_one(factory: sessionmaker) -> bool:
         except HTTPException:
             return block("TASK_PLAN_NOT_APPROVED")
 
-        if mission.state not in {"approved", "review_ready", "reviewed"}:
+        workspace = session.get(WorkspaceRow, dispatch.workspace_id, populate_existing=True)
+        if workspace is None or workspace.archived_at is not None:
+            return block("WORKSPACE_ARCHIVED")
+        if mission.state not in DISPATCH_MISSION_STATES:
             return block("MISSION_DISPATCH_NOT_ALLOWED")
 
         task = session.get(MissionTaskRow, dispatch.task_id)
@@ -126,6 +130,8 @@ def process_one(factory: sessionmaker) -> bool:
         if (dispatch.contract_revision != (contract.revision if contract else None) or
                 dispatch.contract_sha256 != (contract.contract_sha256 if contract else None)):
             return block("DISPATCH_CONTRACT_CHANGED")
+        if task.owner_principal_id is not None:
+            return block("HUMAN_TASK_OWNER")
         if task.attempts >= MAX_ATTEMPTS:
             return block("TASK_ATTEMPTS_EXHAUSTED")
         if pending_dependencies(session, task):

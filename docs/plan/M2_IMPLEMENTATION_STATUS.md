@@ -218,3 +218,7 @@ Remaining: automatic Task-origin native admission, typed automatic dispatch, act
 ## December 6 parallel validation
 
 CTX-01 passed the current deterministic context gates for native text, image, planning, Task consultation, sequential tools and a resumed child. PR #111 fixed the SQLite allowance race and reduced-allowance resume. The repaired cases passed on SQLite and restricted PostgreSQL, including cursor history, a text-only child, both cost units, concurrent replay and unknown or revoked parent denial. TOOL-01 passed. RUN-03 awaits RUN-02 and RUN-06 awaits RUN-05 and the remaining cross-scope checkpoint cases. See the [case mapping and handoff](../acceptance/parallel-20261206.md).
+
+## 2026-12-06 — Reviewed bounded advisory dispatch wave (DEL-04)
+
+Added a Local, non-Project reviewed atomic wave admission using the existing task queue and two-slot ceiling. The shared admission rejects human-owner replacement and stale plan/contract or archived Workspace. Current Task readiness and actorless typed dependency restrictions are preserved. No new schema or authority. See [Codex handoff](CODEX_M2_DEL04_WAVE_HANDOFF_20261206.md). Secured policy, automatic Task-native dispatch and full acceptance remain open. No accepted-card change.

@@ -26,6 +26,8 @@ from agentic_company.db import (
     ProjectMissionLinkRow, ProjectTaskLinkRow,
 )
 from agentic_company.mission_graph import PlanDraft
+from agentic_company.mission_execution_policy import (DISPATCH_MISSION_STATES, ReviewedDispatchWave,
+                                                       queue_reviewed_wave)
 from agentic_company.model_budget_units import CODEX_CREDIT
 from agentic_company.model_run_calls import call_evidence, call_rows
 from agentic_company.project_advisory import pin_advisory_project
@@ -124,6 +126,64 @@ def dispatch_view(session: Session, row: TaskDispatchRow) -> dict:
         "contract_revision": row.contract_revision,
         "contract_sha256": row.contract_sha256,
     }
+
+
+def queue_task_dispatch(session: Session, mission: MissionRow, plan_sha: str,
+                        task: MissionTaskRow, *, expected_version: int,
+                        owner_capabilities: list[str], specialist_capabilities: list[str]):
+    """Stage or replay one exact advisory dispatch without committing.
+
+    The caller holds the Mission graph lock and owns commit/rollback. This
+    is shared by the existing single-Task route and reviewed wave admission.
+    """
+    if (task.workspace_id != mission.workspace_id or task.mission_id != mission.id or
+            task.plan_sha256 != plan_sha):
+        raise HTTPException(409, "Approved Task plan changed")
+    if task.owner_principal_id is not None:
+        raise HTTPException(409, "Agent dispatch cannot replace a human Task owner")
+    owner_caps = clean_capabilities(owner_capabilities)
+    specialist_caps = clean_capabilities(specialist_capabilities)
+    if (not owner_caps or not specialist_caps or len(owner_caps) > 5 or len(specialist_caps) > 5):
+        raise HTTPException(422, "Bounded dispatch capabilities required")
+    try:
+        planned = json.loads(task.required_capabilities_json)
+        if not isinstance(planned, list) or not all(isinstance(item, str) for item in planned):
+            raise ValueError()
+    except (ValueError, TypeError):
+        raise HTTPException(409, "Invalid approved Task capabilities") from None
+    if not set(planned).issubset(owner_caps):
+        raise HTTPException(409, "Dispatch must include approved plan capabilities")
+    contract = require_task_contract(session, task, plan_sha)
+    revision = contract.revision if contract else None
+    digest = contract.contract_sha256 if contract else None
+    existing = session.get(TaskDispatchRow, task.id, populate_existing=True)
+    if existing is not None:
+        if (existing.workspace_id == task.workspace_id and existing.mission_id == mission.id and
+                existing.expected_version == expected_version and
+                existing.contract_revision == revision and existing.contract_sha256 == digest and
+                existing.owner_capabilities_json == json.dumps(owner_caps) and
+                existing.specialist_capabilities_json == json.dumps(specialist_caps)):
+            return existing, False
+        raise HTTPException(409, "Task dispatch already exists with different scope")
+    workspace = session.get(WorkspaceRow, task.workspace_id, populate_existing=True)
+    if workspace is None or workspace.archived_at is not None:
+        raise HTTPException(409, "Active Workspace required")
+    if task.state != "pending" or task.version != expected_version:
+        raise HTTPException(409, "Approved pending Task version required")
+    if mission.state not in DISPATCH_MISSION_STATES:
+        raise HTTPException(409, "Mission is not accepting new advisory dispatch")
+    if task.attempts >= MAX_ATTEMPTS or pending_dependencies(session, task):
+        raise HTTPException(409, "Task is not ready for bounded dispatch")
+    if latest_consultation(session, task.id):
+        raise HTTPException(409, "Task already has a consultation")
+    row = TaskDispatchRow(
+        task_id=task.id, workspace_id=task.workspace_id, mission_id=mission.id,
+        expected_version=task.version, contract_revision=revision, contract_sha256=digest,
+        owner_capabilities_json=json.dumps(owner_caps),
+        specialist_capabilities_json=json.dumps(specialist_caps), state="queued",
+    )
+    session.add(row)
+    return row, True
 
 
 def utcnow() -> datetime:
@@ -760,50 +820,32 @@ def register_task_routes(app: FastAPI, factory: sessionmaker):
             require_task_contract(session, task, plan_sha)
             return record_work_report(session, task, plan_sha, principal(request), payload)
 
+    @app.post(base + "/dispatch-wave", status_code=202)
+    def queue_dispatch_wave(wid: str, mid: str, payload: ReviewedDispatchWave, request: Request):
+        """Atomically stage a reviewed Local advisory wave, never send a model call."""
+        try:
+            with factory.begin() as session:
+                return queue_reviewed_wave(session, wid, mid, payload,
+                    actor=principal(request), secured=request.app.state.security.enabled)
+        except IntegrityError:
+            raise HTTPException(409, "Concurrent Task dispatch; refresh the reviewed wave") from None
+
     @app.post(base + "/{tid}/dispatch", status_code=202)
     def queue_dispatch(wid: str, mid: str, tid: str, payload: DispatchTask):
         """Queue an explicit DB-only dispatcher; no code/QA/release authority."""
-        with factory() as session:
-            lock_task_graph(session, mid)
-            mission, plan_sha = approved_mission(session, wid, mid)
-            task = task_or_404(session, wid, mid, tid)
-            owner_caps = clean_capabilities(payload.owner_capabilities)
-            specialist_caps = clean_capabilities(payload.specialist_capabilities)
-            if not set(json.loads(task.required_capabilities_json)).issubset(owner_caps):
-                raise HTTPException(409, "Dispatch must include approved plan capabilities")
-            existing = session.get(TaskDispatchRow, task.id)
-            if existing:
-                if (existing.expected_version == payload.expected_version and
-                        json.loads(existing.owner_capabilities_json) == owner_caps and
-                        json.loads(existing.specialist_capabilities_json) == specialist_caps):
-                    return dispatch_view(session, existing)
-                raise HTTPException(409, "Task dispatch already exists with different scope")
-            if (task.plan_sha256 != plan_sha or task.state != "pending" or
-                    task.version != payload.expected_version):
-                raise HTTPException(409, "Approved pending Task version required")
-            contract = require_task_contract(session, task, plan_sha)
-            if mission.state not in {"approved", "review_ready", "reviewed"}:
-                raise HTTPException(409, "Mission is not accepting new advisory dispatch")
-            if task.attempts >= MAX_ATTEMPTS or pending_dependencies(session, task):
-                raise HTTPException(409, "Task is not ready for bounded dispatch")
-            if latest_consultation(session, task.id):
-                raise HTTPException(409, "Task already has a consultation")
-            row = TaskDispatchRow(
-                task_id=task.id, workspace_id=wid, mission_id=mid,
-                expected_version=task.version,
-                contract_revision=contract.revision if contract else None,
-                contract_sha256=contract.contract_sha256 if contract else None,
-                owner_capabilities_json=json.dumps(owner_caps),
-                specialist_capabilities_json=json.dumps(specialist_caps),
-                state="queued",
-            )
-            session.add(row)
-            try:
-                session.commit()
-            except IntegrityError:
-                session.rollback()
-                raise HTTPException(409, "Concurrent Task dispatch exists") from None
-            return dispatch_view(session, row)
+        try:
+            with factory.begin() as session:
+                lock_task_graph(session, mid)
+                mission, plan_sha = approved_mission(session, wid, mid)
+                task = task_or_404(session, wid, mid, tid)
+                row, _ = queue_task_dispatch(session, mission, plan_sha, task,
+                    expected_version=payload.expected_version,
+                    owner_capabilities=payload.owner_capabilities,
+                    specialist_capabilities=payload.specialist_capabilities)
+                session.flush()
+                return dispatch_view(session, row)
+        except IntegrityError:
+            raise HTTPException(409, "Concurrent Task dispatch exists") from None
 
     @app.post(base + "/from-plan", status_code=201)
     def create_from_plan(wid: str, mid: str, payload: FromPlan):

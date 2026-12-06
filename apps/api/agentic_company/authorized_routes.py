@@ -373,6 +373,7 @@ WORKSPACE_ROUTE_POLICY = {
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/dependencies"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/develop"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/dispatch"): "edit",
+    ("POST", "/api/workspaces/{}/missions/{}/tasks/dispatch-wave"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/functional-qa"): "edit",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/functional-qa/review"): "review",
     ("POST", "/api/workspaces/{}/missions/{}/tasks/{}/interactions"): "edit",
