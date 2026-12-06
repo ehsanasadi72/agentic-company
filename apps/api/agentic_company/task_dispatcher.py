@@ -14,15 +14,18 @@ from agentic_company.secrets import database_url as resolve_database_url
 import time
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, aliased, sessionmaker
 
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, CollaborationRunRow,
-    MissionTaskConsultationRow, MissionTaskRow, OrganizationRelationRow,
+    MissionRow, MissionTaskConsultationRow, MissionTaskDependencyRow, MissionTaskRow, OrganizationRelationRow,
     TaskDispatchRow, WorkspaceRow, make_session_factory,
 )
-from agentic_company.mission_execution_policy import MAX_ACTIVE_DISPATCHES, lock_local_dispatch_claim
+from agentic_company.mission_execution_policy import (
+    MAX_ACTIVE_DISPATCHES, PLANNED_DISPATCH_STATE, approved_advisory_plan_state,
+    lock_local_dispatch_claim,
+)
 from agentic_company.mission_tasks import (
     MAX_ATTEMPTS, approved_mission, clean_capabilities, delegation_projects, latest_consultation, lock_task_graph,
     move, pending_dependencies, require_task_contract,
@@ -99,14 +102,58 @@ def resolve_dispatch_agents(session, wid, task, owner_required, specialist_requi
     return owner, specialist, None
 
 
-def process_one(factory: sessionmaker) -> bool:
+def claimable_dispatches(*, secured: bool):
+    """SQL readiness prefilter; the real evidence check still runs under locks.
+
+    An unfinished predecessor must not let an old waiting intent occupy the
+    head of the global queue. Cancelled or missing predecessors reach the
+    authoritative check and are blocked rather than dispatched.
+    """
+    dependency = aliased(MissionTaskDependencyRow)
+    prerequisite = aliased(MissionTaskRow)
+    task = aliased(MissionTaskRow)
+    mission = aliased(MissionRow)
+    workspace = aliased(WorkspaceRow)
+    unfinished = (select(dependency.task_id)
+                  .join(prerequisite, and_(
+                      prerequisite.id == dependency.prerequisite_id,
+                      prerequisite.workspace_id == dependency.workspace_id,
+                      prerequisite.mission_id == dependency.mission_id,
+                  ))
+                  .where(dependency.workspace_id == TaskDispatchRow.workspace_id,
+                         dependency.mission_id == TaskDispatchRow.mission_id,
+                         dependency.task_id == TaskDispatchRow.task_id,
+                         prerequisite.state.notin_(("reviewed", "cancelled")))
+                  .correlate(TaskDispatchRow).exists())
+    current_task = (select(task.id).where(
+        task.id == TaskDispatchRow.task_id, task.workspace_id == TaskDispatchRow.workspace_id,
+        task.mission_id == TaskDispatchRow.mission_id, task.state == "pending",
+        task.version == TaskDispatchRow.expected_version,
+    ).correlate(TaskDispatchRow).exists())
+    current_mission = (select(mission.id).where(
+        mission.id == TaskDispatchRow.mission_id,
+        mission.workspace_id == TaskDispatchRow.workspace_id,
+        mission.state.in_(("approved", "review_ready", "reviewed")),
+    ).correlate(TaskDispatchRow).exists())
+    current_workspace = (select(workspace.id).where(
+        workspace.id == TaskDispatchRow.workspace_id, workspace.archived_at.is_(None),
+    ).correlate(TaskDispatchRow).exists())
+    planned_ready = or_(~unfinished, ~current_task, ~current_mission, ~current_workspace)
+    if secured:
+        # A profile change revokes Local-only planned execution.
+        planned_ready = TaskDispatchRow.state == PLANNED_DISPATCH_STATE
+    return or_(TaskDispatchRow.state == "queued",
+               and_(TaskDispatchRow.state == PLANNED_DISPATCH_STATE, planned_ready))
+
+
+def process_one(factory: sessionmaker, *, secured: bool = False) -> bool:
     """Claim and dispatch one intent atomically; no model call in this transaction."""
     with factory.begin() as session:
         if not lock_local_dispatch_claim(session):
             return False
         dispatch = session.scalar(
             select(TaskDispatchRow).where(
-                TaskDispatchRow.state == "queued",
+                claimable_dispatches(secured=secured),
                 active_dispatches(TaskDispatchRow.workspace_id, TaskDispatchRow.mission_id)
                 .correlate(TaskDispatchRow).scalar_subquery() < MAX_ACTIVE_DISPATCHES,
             ).order_by(TaskDispatchRow.created_at, TaskDispatchRow.task_id)
@@ -124,6 +171,9 @@ def process_one(factory: sessionmaker) -> bool:
             dispatch.error_code = reason
             return True
 
+        planned = dispatch.state == PLANNED_DISPATCH_STATE
+        if planned and secured:
+            return block("LOCAL_DISPATCH_AUTHORITY_REQUIRED")
         try:
             mission, approved_sha = approved_mission(
                 session, dispatch.workspace_id, dispatch.mission_id
@@ -137,7 +187,11 @@ def process_one(factory: sessionmaker) -> bool:
         if mission.state not in {"approved", "review_ready", "reviewed"}:
             return block("MISSION_DISPATCH_NOT_ALLOWED")
 
-        task = session.get(MissionTaskRow, dispatch.task_id)
+        task = session.scalar(select(MissionTaskRow).where(
+            MissionTaskRow.id == dispatch.task_id,
+            MissionTaskRow.workspace_id == dispatch.workspace_id,
+            MissionTaskRow.mission_id == dispatch.mission_id,
+        ).with_for_update().execution_options(populate_existing=True))
         if (not task or task.workspace_id != dispatch.workspace_id or
                 task.mission_id != dispatch.mission_id or
                 task.plan_sha256 != approved_sha or task.state != "pending" or
@@ -156,7 +210,15 @@ def process_one(factory: sessionmaker) -> bool:
             return block("PROJECT_DISPATCH_AUTHORITY_REQUIRED")
         if task.attempts >= MAX_ATTEMPTS:
             return block("TASK_ATTEMPTS_EXHAUSTED")
-        if pending_dependencies(session, task):
+        if planned:
+            waiting, blocker = approved_advisory_plan_state(session, mission, task)
+            if blocker:
+                return block(blocker)
+            if waiting:
+                # Evidence changed between candidate selection and claim.
+                # Preserve the intent without allocating an execution slot.
+                return False
+        elif pending_dependencies(session, task):
             return block("TASK_DEPENDENCIES_PENDING")
         if latest_consultation(session, task.id):
             return block("TASK_ALREADY_HAS_CONSULTATION")
@@ -164,10 +226,10 @@ def process_one(factory: sessionmaker) -> bool:
         try:
             owner_required = clean_capabilities(json.loads(dispatch.owner_capabilities_json))
             specialist_required = clean_capabilities(json.loads(dispatch.specialist_capabilities_json))
-            planned = json.loads(task.required_capabilities_json)
+            required = json.loads(task.required_capabilities_json)
             if (not owner_required or not specialist_required or len(owner_required) > 5 or
-                    len(specialist_required) > 5 or not isinstance(planned, list) or
-                    not set(planned).issubset(owner_required)):
+                    len(specialist_required) > 5 or not isinstance(required, list) or
+                    not set(required).issubset(owner_required)):
                 return block("DISPATCH_CAPABILITY_SCOPE_CHANGED")
         except (HTTPException, TypeError, ValueError, AttributeError):
             return block("DISPATCH_CAPABILITY_SCOPE_INVALID")
@@ -221,8 +283,11 @@ def main() -> None:
     engine, factory = make_session_factory(url, expected_role=os.getenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE"))
     LOG.info("Task dispatcher ready: explicit advisory-only requests")
     try:
+        mode = os.getenv("AGENTIC_COMPANY_SECURITY_MODE", "local")
+        if mode not in {"local", "oidc"}:
+            raise RuntimeError("Task dispatcher security mode is invalid")
         while True:
-            if not process_one(factory):
+            if not process_one(factory, secured=mode == "oidc"):
                 time.sleep(2)
     except KeyboardInterrupt:
         pass
