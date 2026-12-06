@@ -21,6 +21,8 @@ Validation followed [PR #112](https://github.com/ehsanasadi72/agentic-company/pu
 | `7d42487`, lifecycle regressions with PR #128 and migration 0140 | 46 passed | 46 passed |
 | `f28c372`, Task-native, capability, provider and policy cases | 54 passed, one PostgreSQL-only case skipped | 34 passed |
 | `f28c372`, parser, grant, exact policy change and ordinary admission cases | 34 passed | Restricted role coverage is in the preceding suite |
+| `713d5d9`, PR #129 budget and admission integration regressions | 49 passed | 41 passed |
+| `713d5d9`, Agent quota contention and exact replay | One passed | One passed |
 | `db4ee36`, missing contract input acceptance assertion | One failed as reported in #127 | One failed as reported in #127 |
 
 The [case inventory](assets/lifecycle-20261206/test-inventory.json) contains the full SHAs and trees, exact case names, counts and JUnit SHA-256 digests. Counts from different checkpoints describe separate test runs. The test-source commits differ from the production merge commits because they include the regression fixtures. `331e5c7` uses the named external fixture blobs from the two reviewed PR branches as recorded in the inventory.
@@ -56,6 +58,12 @@ After the Work detail introduced native Run status, the first document browser f
 KNW-02 passed its scoped API, authority and restricted database gates. Ordinary API jobs covered queued, processing, completed, failed and cancelled states. File type and input limits, owner and Workspace job/byte limits, parser rejection, failed replacement and a concurrent newer revision were exercised. An independent worker exited after an index write and again after commit. Reclaiming the expired lease produced exactly one revision, and the pre-restart claim could no longer publish. Revoked or cancelled owners could not finalize their previous work. Revoked/replaced source material disappeared from search and later model context. Malformed and oversized parser output used benign PDF fixtures. Child memory failure and timeout used simulated failures, alongside the normal exit checks.
 
 The first restricted run reached the normal HTTP mutation quota during the late capacity scenarios. Those two cases passed on the same source with a fresh isolated database and the unchanged request guard. The original failure and setup error remain in the inventory. All KNW-02 acceptance gates were then repeated on `dcc9215` with the capacity checks provisioned separately.
+
+## Scoped quota integration
+
+PR #129's 16-reservation Agent limit admitted only one of two simultaneous distinct requests for the last slot. At capacity, an exact request replay reused its Run and the other request created no Run or reservation. Releasing one slot allowed the earlier refusal to be retried. Aggregate diagnostics showed the limit and saturation without the Agent identifier. This is scoped OPS-07 evidence. Project, Workspace, unknown-outcome and credit-unit quota scenarios retain separate gates. [Retained Agent quota fixture](assets/lifecycle-20261206/test_agent_quota_boundary.py).
+
+The production reporter returned 154/154 source-start-bearing cards and 155/171 canonical started or accepted cards. Accepted completion is 32/171. The source-start threshold invocation exited successfully at 98 percent and is independent of release acceptance.
 
 ## Reproduction
 

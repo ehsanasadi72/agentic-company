@@ -2786,6 +2786,442 @@
       }
     ]
   },
+  "quota-merged-api": {
+    "source_commit": "713d5d9906e82d412faaf9609d48fa66872afb21",
+    "tree": "8ddd1ccc39198ddbdd63d88a34ad74d39876c99f",
+    "database": "file-backed SQLite",
+    "fixture": "tracked test source",
+    "counts": {
+      "selected": 49,
+      "passed": 49,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "982035b1c3a6a551b46f39159c856be040566e93b0a71e9390f0bc30e0a53349",
+    "cases": [
+      {
+        "id": "test_native_work_policy::test_project_revocation_blocks_queued_bundle_before_transport",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_reviewed_quote_is_stale_after_price_increase",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_resume_quote_cannot_be_used_for_another_turn_or_workspace",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_paused_before_first_send_resumes_once_and_stays_with_its_turn",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[parent-call-manifest]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[checkpoint-digest]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_quote_is_ordered_finite_and_scope_checked",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_worker_binds_both_results_to_the_exact_continuation_payload",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[other-turn-parent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[both-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_price_change_after_pause_cannot_increase_reserved_allowance",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[both-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_reports_changed_checkpoint_as_requiring_review",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_direct_preparation_serializes_request_key[priced]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_direct_preparation_serializes_request_key[unpriced]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[text-only-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_contradictory_child_generation_retains_reserved_budget[RUN_CANCELLED]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[text-only-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_contradictory_child_generation_retains_reserved_budget[RESUME_REVIEW_REQUIRED]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-codex_credit-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_denies_revoked_or_indeterminate_parent[revoked]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-codex_credit-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_denies_revoked_or_indeterminate_parent[unknown]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_counts_a_pending_proposal_without_charging_a_read",
+        "status": "PASS"
+      },
+      {
+        "id": "test_mission_contract_approval::test_approved_contract_binds_exact_current_task",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-409]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes3-422]",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_additional_ledger_cannot_override_core",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_cycle",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_done_without_evidence_fails_closed",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_duplicate_assignment",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_missing_assignment",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_ready_respects_dependencies",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_unknown_dependency",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_signed_browser_review_and_return_recheck_independent_membership",
+        "status": "PASS"
+      },
+      {
+        "id": "ProgramPlanTests::test_complete_inventory_and_status",
+        "status": "PASS"
+      }
+    ]
+  },
+  "quota-merged-postgres": {
+    "source_commit": "713d5d9906e82d412faaf9609d48fa66872afb21",
+    "tree": "8ddd1ccc39198ddbdd63d88a34ad74d39876c99f",
+    "database": "restricted PostgreSQL",
+    "fixture": "tracked test source",
+    "counts": {
+      "selected": 41,
+      "passed": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "07d73254345e1e5b1a1b9dcf864c5ec9a08ab572379c316ad459b12e4b00927b",
+    "cases": [
+      {
+        "id": "test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[False]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_native_execution::test_native_task_admission_pins_attempt_and_fences_worker[True]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_native_execution::test_delegated_leaf_stays_within_its_reviewed_profile[True]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_confirmed_policy_authorizes_continuation_and_exact_replay",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_price_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_first_start_replay_rejects_mismatched_reviewed_revision[expected_capacity_revision]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_project_revocation_blocks_queued_bundle_before_transport",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_reviewed_quote_is_stale_after_price_increase",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_work_policy::test_finite_policy_rejects_unreviewed_target_and_delegation_options",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_resume_quote_cannot_be_used_for_another_turn_or_workspace",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_paused_before_first_send_resumes_once_and_stays_with_its_turn",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[parent-call-manifest]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[checkpoint-digest]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_withholds_continuation_when_committed_boundary_is_invalid[other-turn-parent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_price_change_after_pause_cannot_increase_reserved_allowance",
+        "status": "PASS"
+      },
+      {
+        "id": "test_native_continuations::test_worker_reports_changed_checkpoint_as_requiring_review",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_direct_preparation_serializes_request_key[priced]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_direct_preparation_serializes_request_key[unpriced]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_contradictory_child_generation_retains_reserved_budget[RUN_CANCELLED]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_admission_fences::test_contradictory_child_generation_retains_reserved_budget[RESUME_REVIEW_REQUIRED]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_quote_is_ordered_finite_and_scope_checked",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_worker_binds_both_results_to_the_exact_continuation_payload",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[both-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[both-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[text-only-usd-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[text-only-usd-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-codex_credit-proven-unsent]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_preserves_tool_receipt_and_historical_parent[second-codex_credit-after-completed-read]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_parallel_bundle_runs_cannot_double_spend_the_remaining_grant",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_denies_revoked_or_indeterminate_parent[revoked]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_denies_revoked_or_indeterminate_parent[unknown]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_run_capabilities::test_resume_counts_a_pending_proposal_without_charging_a_read",
+        "status": "PASS"
+      },
+      {
+        "id": "test_mission_contract_approval::test_approved_contract_binds_exact_current_task",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-409]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_attachment_rejects_missing_consent_and_mismatched_response[changes3-422]",
+        "status": "PASS"
+      },
+      {
+        "id": "test_task_document_returns::test_signed_browser_review_and_return_recheck_independent_membership",
+        "status": "PASS"
+      }
+    ]
+  },
+  "agent-quota-api": {
+    "source_commit": "713d5d9906e82d412faaf9609d48fa66872afb21",
+    "tree": "8ddd1ccc39198ddbdd63d88a34ad74d39876c99f",
+    "database": "file-backed SQLite",
+    "fixture": "Retained supplemental Agent quota fixture",
+    "counts": {
+      "selected": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "7c9849e77278de2a0104c092757e14c0a849c7b40c7e6297ce29cfc8be442c4e",
+    "cases": [
+      {
+        "id": "test_agent_quota_boundary::test_agent_quota_contention_preserves_replay_and_releases_one_slot",
+        "status": "PASS"
+      }
+    ]
+  },
+  "agent-quota-postgres": {
+    "source_commit": "713d5d9906e82d412faaf9609d48fa66872afb21",
+    "tree": "8ddd1ccc39198ddbdd63d88a34ad74d39876c99f",
+    "database": "restricted PostgreSQL",
+    "fixture": "Retained supplemental Agent quota fixture",
+    "counts": {
+      "selected": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "junit_sha256": "200f6ed9c07a96091d6cf9754bc6fcb260d48449a03f49a9e17b884c8c1741f0",
+    "cases": [
+      {
+        "id": "test_agent_quota_boundary::test_agent_quota_contention_preserves_replay_and_releases_one_slot",
+        "status": "PASS"
+      }
+    ]
+  },
   "missing-reference-api": {
     "source_commit": "db4ee36d4490b893ec2a9b470f280e16917a3bef",
     "tree": "99875645ef45f0dbba97ba2bd40341bb83aecc92",
