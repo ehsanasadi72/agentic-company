@@ -68,7 +68,7 @@ def completed_read_context_is_current(session: Session, workspace_id: str, run_i
             recorded_calls = [call for call in calls if call.state == "recorded"]
             not_sent_calls = [call for call in calls if call.state == "not_sent"]
             if (len(recorded_calls) != len(steps) or len(not_sent_calls) > 1 or
-                    (not_sent_calls and (not calls or calls[-1].id != not_sent_calls[0].id)) or
+                    (not_sent_calls and (not calls or calls[-1].sequence != not_sent_calls[0].sequence)) or
                     any(call.state not in {"recorded", "not_sent"} for call in calls)):
                 return False
             if steps and any(
@@ -272,8 +272,12 @@ def invoke_workspace_read(session: Session, workspace_id: str, run_id: str,
     try:
         policy = checked_native_work_policy(run, require_current=True)
         if policy is not None:
-            grant = resolve_pinned_read_grant(session, run_id, policy.manifest, policy.manifest.sha256,
-                                              function_name(tool_key), request_key=request_key)
+            from agentic_company.model_run_calls import tool_proposal_digest
+            grant = resolve_pinned_read_grant(
+                session, run_id, policy.manifest, policy.manifest.sha256,
+                function_name(tool_key), request_key=request_key,
+                proposal_sha256=tool_proposal_digest(tool_key, parsed.model_dump(mode="json")),
+            )
         else:
             grant = session.scalar(select(ToolGrantRow).where(ToolGrantRow.id == grant_id,
                 ToolGrantRow.workspace_id == workspace_id).with_for_update().execution_options(populate_existing=True))

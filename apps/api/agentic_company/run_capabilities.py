@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from typing import Literal
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_serializer, model_validator
 from sqlalchemy import func, select
@@ -223,6 +223,54 @@ def resolve_run_capabilities(session: Session, workspace_id: str, agent_id: str,
     )
 
 
+def same_capability_authority(left: RunCapabilityManifest, right: RunCapabilityManifest) -> bool:
+    """A continuation may consume allowance, not change its reviewed authority."""
+    def identity(manifest):
+        value = manifest.model_dump(mode="json")
+        for pin in value["capabilities"]:
+            pin.pop("remaining_calls")
+        return value
+
+    return identity(left) == identity(right)
+
+
+def _historical_parent_turn(session, run, manifest):
+    """Resolve only the exact relinked Turn of a paused, read-only parent.
+
+    This is inspection/recovery authority, never a way to dispatch an old Run.
+    The actual continuation still checks the exact checkpoint digest.
+    """
+    if run.state != "paused" or run.stop_reason != "RUN_PAUSED" or run.resume_from_run_id:
+        return None
+    children = list(session.scalars(select(ModelRunRow).where(
+        ModelRunRow.workspace_id == run.workspace_id,
+        ModelRunRow.resume_from_run_id == run.id,
+    ).limit(2).execution_options(populate_existing=True)))
+    if len(children) != 1:
+        return None
+    child = children[0]
+    if (child.agent_id != run.agent_id or not child.resume_checkpoint_sha256 or
+            child.context_sha256 != run.context_sha256 or
+            child.config_snapshot_json != run.config_snapshot_json):
+        return None
+    turn = session.scalar(select(ConversationTurnRow).where(
+        ConversationTurnRow.workspace_id == run.workspace_id,
+        ConversationTurnRow.run_id == child.id,
+        ConversationTurnRow.conversation_id == str(manifest.conversation_id),
+    ).execution_options(populate_existing=True))
+    if turn is None:
+        return None
+    from agentic_company.native_work_policy import checked_native_work_policy
+    parent_policy = checked_native_work_policy(run)
+    child_policy = checked_native_work_policy(child, turn=turn)
+    if (parent_policy is None or child_policy is None or
+            parent_policy.manifest.sha256 != manifest.sha256 or
+            str(parent_policy.turn_id) != turn.id or
+            not same_capability_authority(parent_policy.manifest, child_policy.manifest)):
+        return None
+    return turn
+
+
 def validate_pinned_capabilities(session: Session, run: ModelRunRow,
                                  manifest: RunCapabilityManifest, *,
                                  lock: bool = True, require_initial: bool = False):
@@ -239,6 +287,8 @@ def validate_pinned_capabilities(session: Session, run: ModelRunRow,
     turn = session.scalar(select(ConversationTurnRow).where(
         ConversationTurnRow.workspace_id == wid, ConversationTurnRow.run_id == run.id,
         ConversationTurnRow.conversation_id == cid))
+    if turn is None and not lock and not require_initial:
+        turn = _historical_parent_turn(session, run, manifest)
     if not turn:
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
     agent = _conversation_agent(session, wid, aid, cid, manifest.actor_principal_id)
@@ -285,7 +335,8 @@ def eligible_tool_keys(session: Session, run: ModelRunRow, manifest: RunCapabili
 
 def resolve_pinned_read_grant(session: Session, run_id: str,
                               manifest: RunCapabilityManifest, expected_sha256: str,
-                              proposed_function: str, *, request_key: str | None = None) -> ToolGrantRow:
+                              proposed_function: str, *, request_key: str | None = None,
+                              proposal_sha256: str | None = None) -> ToolGrantRow:
     """Resolve a model's function against the durable, server-owned manifest.
 
     A recorded identical request may revalidate its own receipt even after its
@@ -309,19 +360,30 @@ def resolve_pinned_read_grant(session: Session, run_id: str,
         raise ModelRunError("TOOL_BUNDLE_CHANGED")
     grants, counts = validate_pinned_capabilities(session, run, policy.manifest)
     chosen = grants[selected.tool_key]
-    prior = None
-    if request_key is not None:
-        prior = session.scalar(select(ToolInvocationRow).where(
-            ToolInvocationRow.workspace_id == run.workspace_id,
-            ToolInvocationRow.request_key == request_key))
+    # The bundle permits only the exact recorded provider proposal, not
+    # arbitrary function arguments or a caller-invented request key.
+    calls = call_rows(session, run)
+    if (run.stop_requested or run.dispatch_protocol != CALL_PROTOCOL or
+            not request_key or not proposal_sha256):
+        raise ModelRunError("TOOL_BUNDLE_CALL_FENCE_REQUIRED")
+    matching = [call for call in calls if call.state == "recorded" and call.tool_call_id
+                and str(uuid5(NAMESPACE_URL, f"{run.id}:{call.tool_call_id}")) == request_key]
+    if len(matching) != 1:
+        raise ModelRunError("TOOL_BUNDLE_CALL_FENCE_REQUIRED")
+    fence = matching[0]
+    if fence.tool_key != selected.tool_key or fence.tool_proposal_sha256 != proposal_sha256:
+        raise ModelRunError("TOOL_PROPOSAL_INVALID")
+    prior = session.scalar(select(ToolInvocationRow).where(
+        ToolInvocationRow.workspace_id == run.workspace_id,
+        ToolInvocationRow.request_key == request_key))
     if prior is not None:
-        if prior.run_id != run.id or prior.grant_id != chosen.id or prior.tool_key != selected.tool_key:
+        if (prior.run_id != run.id or prior.grant_id != chosen.id or
+                prior.tool_key != selected.tool_key or fence.tool_invocation_id != prior.id):
             raise ModelRunError("TOOL_REQUEST_CONFLICT")
         return chosen
-    calls = call_rows(session, run)
-    if (run.dispatch_protocol != CALL_PROTOCOL or
-            len(calls) != sum(counts.values()) + 1 or
-            any(call.state != "recorded" for call in calls)):
+    if (len(calls) != sum(counts.values()) + 1 or
+            any(call.state != "recorded" for call in calls) or
+            fence.sequence != len(calls) or fence.tool_invocation_id is not None):
         raise ModelRunError("TOOL_BUNDLE_CALL_FENCE_REQUIRED")
     if (chosen.used_calls >= chosen.max_calls or
             counts.get(chosen.id, 0) >= selected.remaining_calls or

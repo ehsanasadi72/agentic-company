@@ -180,16 +180,9 @@ def _same_resume_authority(parent: ModelRunRow, run: ModelRunRow) -> bool:
     current_policy = checked_native_work_policy(run)
     if parent_policy is None or current_policy is None:
         return parent_policy is None and current_policy is None and parent.tool_grant_id == run.tool_grant_id
-    parent_pins = sorted(
-        (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
-        for pin in parent_policy.manifest.capabilities
-    )
-    current_pins = sorted(
-        (str(pin.grant_id), pin.tool_key, pin.grant_version, str(pin.expires_at))
-        for pin in current_policy.manifest.capabilities
-    )
-    return (parent_pins == current_pins and
-            parent_policy.manifest.harness_profile == current_policy.manifest.harness_profile)
+    from agentic_company.run_capabilities import same_capability_authority
+    return (parent_policy.turn_id == current_policy.turn_id and
+            same_capability_authority(parent_policy.manifest, current_policy.manifest))
 
 
 def resume_context_message(session: Session, run: ModelRunRow, *, project_id: str | None = None) -> dict:
@@ -197,7 +190,7 @@ def resume_context_message(session: Session, run: ModelRunRow, *, project_id: st
     if not run.resume_from_run_id or not run.resume_checkpoint_sha256:
         raise ResumeBoundaryError()
     parent = session.get(ModelRunRow, run.resume_from_run_id)
-    if (not parent or parent.workspace_id != run.workspace_id or
+    if (not parent or parent.workspace_id != run.workspace_id or parent.agent_id != run.agent_id or
             parent.context_sha256 != run.context_sha256 or
             parent.config_snapshot_json != run.config_snapshot_json or
             parent.price_revision_id != run.price_revision_id or
