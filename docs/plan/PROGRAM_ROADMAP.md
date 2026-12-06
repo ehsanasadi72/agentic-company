@@ -81,7 +81,7 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 
 | Milestone | Total | Done | In progress | Not started | Untracked | Development coverage* | Accepted |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M0 — Foundation | 14 | 9 | 4 | 1 | 0 | 92.9% | 64.3% |
+| M0 — Foundation | 14 | 10 | 3 | 1 | 0 | 92.9% | 71.4% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
 | M2 — Verified Execution | 36 | 4 | 31 | 1 | 0 | 97.2% | 11.1% |
 | M3 — Team & Identity | 19 | 2 | 15 | 2 | 0 | 89.5% | 10.5% |
@@ -91,10 +91,10 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 22 | 132 | 13 | 4 | 90.1% | 12.9% |
+| **Total** | 171 | 23 | 131 | 13 | 4 | 90.1% | 13.5% |
 
-- Accepted completion on the candidate: **22/171 (12.9%)**. Development coverage: **154/171 (90.1%)**.
-- Parallel validation accepted E-FND-02, E-FND-03, CTX-01, TOOL-01, ORG-02 and ORG-04. The PR #111 regressions passed on SQLite and PostgreSQL. FND-05 has provisional owner approval; Codex gate reconciliation remains pending. [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) retains mobile and broader design follow-up. RUN-03 and RUN-06 retain predecessor gates. [Exact acceptance and owner handoff](../acceptance/parallel-20261206.md).
+- Accepted completion on the candidate: **23/171 (13.5%)**. Development coverage: **154/171 (90.1%)**.
+- Parallel validation accepted E-FND-02, E-FND-03, CTX-01, TOOL-01, ORG-02 and ORG-04. The PR #111 regressions passed on SQLite and PostgreSQL. FND-05 accepted the current Work layout after the owner approved the comparison and the required checks passed. [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) retains mobile and broader design follow-up. RUN-03 and RUN-06 retain predecessor gates. [Exact acceptance and owner handoff](../acceptance/parallel-20261206.md).
 - [PR #107](https://github.com/ehsanasadi72/agentic-company/pull/107) adds exact ordered native tool proposal/result provenance and paused-parent continuation authority checks. No change to accepted counts; prior CI evidence remains historical. Current work ownership: [parallel Codex assignment](CODEX_PARALLEL_20261206.md).
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.
 - M8: **20/23** cards started or accepted (87.0% canonical coverage). [PR #94](https://github.com/ehsanasadi72/agentic-company/pull/94) integrated production operations foundations and additive migration 0137. QA-02 through QA-05 are accepted on the candidate. QA-07 and QA-08 have scoped evidence and remain in progress. See [server recovery](../acceptance/m8-private-recovery.md), [native authorization](../acceptance/m8-native-scope.md), [Keycloak identity](../acceptance/IDENTITY.md), [Run interruption](../acceptance/m8-native-recovery.md), [local capacity](../acceptance/CAPACITY.md) and [M8 status](M8_IMPLEMENTATION_STATUS.md).
