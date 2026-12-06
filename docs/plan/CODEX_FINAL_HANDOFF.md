@@ -73,3 +73,8 @@ records the six quota matrix combinations, native Task and migration checks, sco
 acceptance, and the remaining task dependency and live-service boundaries. Use the
 latest develop, preserve earlier evidence, and keep production promotion under explicit
 owner approval.
+
+The [dependency-ready follow-up](../acceptance/dependency-ready-20261206.md) preserves
+the populated 0140 downgrade and role proof and records #131 for the production lane.
+RUN-04/05/06, advanced Task delegation and the candidate promotion prerequisites
+remain open.

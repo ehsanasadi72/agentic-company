@@ -83,17 +83,18 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M0 — Foundation | 14 | 12 | 2 | 0 | 0 | 100.0% | 85.7% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
-| M2 — Verified Execution | 36 | 7 | 28 | 1 | 0 | 97.2% | 19.4% |
-| M3 — Team & Identity | 19 | 6 | 11 | 2 | 0 | 89.5% | 31.6% |
+| M2 — Verified Execution | 36 | 8 | 27 | 1 | 0 | 97.2% | 22.2% |
+| M3 — Team & Identity | 19 | 7 | 10 | 2 | 0 | 89.5% | 36.8% |
 | M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
-| M5 — Workspace GitOps | 18 | 3 | 13 | 0 | 2 | 88.9% | 16.7% |
+| M5 — Workspace GitOps | 18 | 4 | 12 | 0 | 2 | 88.9% | 22.2% |
 | M6 — Protocols & Ecosystem | 18 | 0 | 17 | 0 | 1 | 94.4% | 0.0% |
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 35 | 120 | 12 | 4 | 90.6% | 20.5% |
+| **Total** | 171 | 38 | 117 | 12 | 4 | 90.6% | 22.2% |
 
-- Accepted completion on the candidate: **35/171 (20.5%)**. Development coverage: **155/171 (90.6%)**.
+- Accepted completion on the candidate: **38/171 (22.2%)**. Development coverage: **155/171 (90.6%)**.
+- Accepted A-11, KNW-03 and E-VER-05 after bounded harness, federated Work search and atomic Agent/Skill ref checks on both database engines. [Dependency-ready evidence](../acceptance/dependency-ready-20261206.md).
 - Accepted RUN-07, E-IDN-02 and E-VER-03. Both databases passed the three-scope quota matrix, native Task rework and authority checks, and scoped model, identity and revision validation. [Integrated checkpoint](../acceptance/final-integrated-20261206.md).
 - Accepted KNW-02, RUN-02 and RUN-03. Verified bounded import, exact reviewed admission, delegated leaf authority, ordered native read receipts, and accounting on both database engines. RUN-04 through RUN-06 remain open. A-03 has a separate input eligibility issue. [Lifecycle evidence](../acceptance/native-lifecycle-20261206.md).
 - Accepted GATE-00, A-02, KNW-01, E-IDN-01, E-VER-01 and E-VER-02 in the scoped validation pass. [Native gates and parallel acceptance](../acceptance/native-gates-20261206.md).
