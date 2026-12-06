@@ -24,6 +24,7 @@ from agentic_company import (  # noqa: F401
     security_models,
     service_identity_models,
     site_models,
+    task_native_models,
     task_qa_flow,
     task_qa_registry,
     tool_models,

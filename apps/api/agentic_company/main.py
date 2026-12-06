@@ -341,6 +341,8 @@ def create_app(database_url: str | None = None, *, security_settings: SecuritySe
     register_model_price_routes(app, factory)
     from agentic_company.model_capacity import register_model_capacity_routes
     register_model_capacity_routes(app, factory)
+    from agentic_company.task_native_admission import register_task_native_routes
+    register_task_native_routes(app, factory)
     register_task_interaction_routes(app, factory)
     register_task_delivery_routes(app, factory)
     from agentic_company.m6_acp_api import register_acp_routes
