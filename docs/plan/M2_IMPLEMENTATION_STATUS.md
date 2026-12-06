@@ -34,6 +34,8 @@ The existing selected-reference preview digest, transcript hash, reference claim
 
 Codex should exercise existing preview/hash compatibility, exact initial worker text framing, selected reference ordering, cross-Workspace/private memory denial, expired or changed sources, Skill reactivation, corrupt or revoked image artifacts, Project revocation and legacy missing pins. Required gates: API-unit and API-scope. No checks have been executed by this implementation pass.
 
+[PR #106](https://github.com/ehsanasadi72/agentic-company/pull/106) shares native chat text framing with Run inspection and uses current authorized first-call evidence for historical text-only digests. The [exact integration results](../acceptance/m2-context-framing.md) cover the normal API and worker, revocation, tamper, legacy reads and restricted PostgreSQL. Planning, exact Task consultation, multimodal, resumed and subsequent tool-fed call evidence remain open. The canonical card includes a PostgreSQL gate.
+
 ## DEL-01 implementation handoff
 
 Implementation PR: [#37](https://github.com/ehsanasadi72/agentic-company/pull/37). Merged into develop at `31a4dc6c9bda24062cac7684749d1db8a6560a8e`.

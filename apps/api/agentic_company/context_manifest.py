@@ -102,6 +102,7 @@ def admitted_context_manifest(session, workspace_id: str, turn, run, actor: str)
     Never use a manifest as an execution token. The live admission/dispatch
     functions retain their exact authorization, token and send boundaries.
     """
+    from agentic_company.chat_dispatch import frame_chat_text_messages
     from agentic_company.chat_transcript import ChatTranscriptError, build_chat_transcript
     from agentic_company.conversation_context import ConversationContextError
     from agentic_company.db import AgentProfileRow, ConversationRow
@@ -208,10 +209,10 @@ def admitted_context_manifest(session, workspace_id: str, turn, run, actor: str)
     incomplete = any(item["availability"] == "unavailable" for item in result["exclusions"])
     if not incomplete and transcript is not None and skills is not None and per_call_input is not None:
         try:
-            # The worker uses the same transcript, selected reference framing and
-            # Skill insertion. For image inputs this digest is text framing only.
+            # The worker adds image bytes after the common text framing.
             messages = selected_messages(transcript, preview, run.input_token_bound)
-            messages = skills.messages(messages, per_call_input)
+            messages = frame_chat_text_messages(session, run, messages, per_call_input,
+                                                project_id=project_id, skills=skills)
             result["initial_text_messages_sha256"] = _message_digest(messages)
         except (ModelRunError, ValueError, UnicodeError):
             incomplete = True
