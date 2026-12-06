@@ -7,7 +7,7 @@ import pytest
 
 from agentic_company.chat_model_worker import ChatModelWorker
 from agentic_company.conversation_context import ConversationAuthoritySettings
-from agentic_company.db import GitWorktreeRow, ManagedArtifactRow, MissionPatchDraftRow, QAAuditRow
+from agentic_company.db import GitWorktreeRow, ManagedArtifactRow, MissionExecutionRow, MissionPatchDraftRow, QAAuditRow
 from agentic_company.main import create_app
 from agentic_company.mission_delivery import digest
 from agentic_company.mission_executor import process_one as execute_one
@@ -296,6 +296,14 @@ def test_functional_qa_output_rechecks_the_current_trusted_recipe(tmp_path, monk
             "kind": "functional_qa", "decision": "accepted", "content_sha256": qa["content_sha256"],
         }
         with factory.begin() as session:
+            execution = session.get(MissionExecutionRow, recipe_key[1])
+            original = execution.replacement
+            execution.replacement = "Changed execution bytes"
+        changed = {item["source_kind"]: item for item in outputs(client, endpoint, task_id=task["id"])["items"]}
+        for kind in ("applied_edit", "static_qa", "functional_qa"):
+            assert changed[kind]["availability"] == "unavailable" and changed[kind]["review"] is None
+        with factory.begin() as session:
+            session.get(MissionExecutionRow, recipe_key[1]).replacement = original
             session.delete(session.get(TaskQARecipeRow, recipe_key))
         assert client.get(qa_path).status_code == 409
         current = client.get(qa_path, params={"execution_id": recipe_key[1]}).json()

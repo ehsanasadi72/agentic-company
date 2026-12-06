@@ -602,6 +602,17 @@ def _functional_view(session, scope, candidate, row):
     if not proof or proof["job"].job_id != row.job_id:
         return out
     receipt = proof["receipt"]
+    result_states = {"passed": "functional_qa_ready_for_independent_review",
+                     "failed": "functional_qa_failed", "not_run": "functional_qa_blocked"}
+    if result_states.get(receipt.functional_tests) != receipt.result_state:
+        return out
+    execution = _scoped(session, MissionExecutionRow, row.execution_id, scope.workspace_id)
+    if not execution:
+        return out
+    try:
+        _code_content(execution.replacement, row.source_sha256)
+    except (ValueError, TypeError):
+        return out
     out.update(availability="available", content_sha256=receipt.receipt_sha256,
                hash_basis="evidence_receipt", media_type="application/json",
                producer={"kind": "trusted_qa_receipt", "job_id": row.job_id},
