@@ -5009,12 +5009,14 @@
       ],
       "write_paths": [
         "apps/api/agentic_company/main.py",
-        "apps/api/agentic_company/authorized_routes.py"
+        "apps/api/agentic_company/authorized_routes.py",
+        "apps/web/src/TaskDiscussion.tsx"
       ],
       "new_paths": [
-        "apps/api/agentic_company/work_discussions.py",
+        "apps/api/agentic_company/work_discussion.py",
         "apps/api/agentic_company/work_discussion_models.py",
-        "apps/api/tests/test_work_discussions.py"
+        "apps/api/tests/test_work_discussions.py",
+        "scripts/smoke_work_discussion_browser.py"
       ],
       "lock_keys": [
         "auth-route-registry",
@@ -5022,9 +5024,11 @@
         "file:apps/api/agentic_company/authorized_routes.py",
         "file:apps/api/agentic_company/main.py",
         "file:apps/api/agentic_company/work_discussion_models.py",
-        "file:apps/api/agentic_company/work_discussions.py",
+        "file:apps/api/agentic_company/work_discussion.py",
         "file:apps/api/tests/test_work_discussions.py",
-        "work-discussion-contract"
+        "work-discussion-contract",
+        "file:scripts/smoke_work_discussion_browser.py",
+        "file:apps/web/src/TaskDiscussion.tsx"
       ],
       "steps": [
         "Define workspace/work-scoped human discussion identity, stable cursor and comment version/idempotency semantics.",

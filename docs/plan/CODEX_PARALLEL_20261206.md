@@ -58,3 +58,8 @@ Development owner performed source changes and static review only; Codex perform
 2026-12-06 M2 follow-up: 2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
 
 Codex may add focused test sources and execute the exact [PR #109 acceptance matrix](CODEX_PR109_HANDOFF.md), without overlapping active M2 production edits. Migration 0139 follows the already integrated 0138; coordinate the next migration allocation and shared role/route/ledger files. Existing Foundation/Identity lane remains unchanged.
+
+
+## Acceptance checkpoint after PR #109
+
+The [parallel validation record](../acceptance/parallel-20261206.md) binds the executed tests and states to the reviewed candidate. M2 production ownership remains unchanged. The SQLite tool-allowance race and the exhausted-grant continuation case are with the owner of the reserved implementation. FND-05 awaits the outstanding human visual decision.

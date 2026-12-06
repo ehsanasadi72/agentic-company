@@ -710,12 +710,14 @@ None.
 
 - `apps/api/agentic_company/main.py`
 - `apps/api/agentic_company/authorized_routes.py`
+- `apps/web/src/TaskDiscussion.tsx`
 
 #### Proposed new paths
 
-- `apps/api/agentic_company/work_discussions.py` (proposed)
+- `apps/api/agentic_company/work_discussion.py` (proposed)
 - `apps/api/agentic_company/work_discussion_models.py` (proposed)
 - `apps/api/tests/test_work_discussions.py` (proposed)
+- `scripts/smoke_work_discussion_browser.py` (proposed)
 
 #### Exclusive lock keys
 
@@ -724,9 +726,11 @@ None.
 - `file:apps/api/agentic_company/authorized_routes.py`
 - `file:apps/api/agentic_company/main.py`
 - `file:apps/api/agentic_company/work_discussion_models.py`
-- `file:apps/api/agentic_company/work_discussions.py`
+- `file:apps/api/agentic_company/work_discussion.py`
 - `file:apps/api/tests/test_work_discussions.py`
 - `work-discussion-contract`
+- `file:scripts/smoke_work_discussion_browser.py`
+- `file:apps/web/src/TaskDiscussion.tsx`
 
 #### Implementation steps
 

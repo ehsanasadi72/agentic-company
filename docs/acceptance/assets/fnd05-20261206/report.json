@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "surface": "reference",
+      "case": "work reflow",
+      "viewport": [
+        1366,
+        768
+      ]
+    },
+    {
+      "surface": "reference",
+      "case": "keyboard opens and dismisses task dialog"
+    },
+    {
+      "surface": "reference",
+      "case": "Chromium page zoom 200%"
+    },
+    {
+      "surface": "reference",
+      "case": "work reflow",
+      "viewport": [
+        390,
+        900
+      ]
+    },
+    {
+      "surface": "reference",
+      "case": "work reflow",
+      "viewport": [
+        320,
+        900
+      ]
+    },
+    {
+      "surface": "production",
+      "case": "work reflow",
+      "viewport": [
+        1366,
+        768
+      ]
+    },
+    {
+      "surface": "production",
+      "case": "keyboard changes Work quick filters"
+    },
+    {
+      "surface": "production",
+      "case": "Chromium page zoom 200%"
+    },
+    {
+      "surface": "production",
+      "case": "work reflow",
+      "viewport": [
+        390,
+        900
+      ]
+    },
+    {
+      "surface": "production",
+      "case": "work reflow",
+      "viewport": [
+        320,
+        900
+      ]
+    }
+  ],
+  "captures": {
+    "reference-work-1366.png": "fad258fcad78655cd52c5dc9a57fe1e0306c52179c22b98a4e07aacd465bda67",
+    "reference-work-actual-200.png": "496b364861d6d495d56d6f15ffc5b20f4b41da1aaa38e8a51acd0d9ba17da0b4",
+    "reference-work-390.png": "221cb375abf8dbd21c9393277e6fb457fe6b3c1fd7fc501899463f49bcc1e330",
+    "reference-work-320.png": "7a96dd6f937a25c4ea352795ca982cf50ac67c02fd8858acf67437bc0f755783",
+    "production-work-1366.png": "c50ea258f10ca67189a25a59ac98fe67f22ecc8f1156609a37cd16aa554f4b50",
+    "production-work-actual-200.png": "c3a3babad796ef49ccfc6d77ab8ba0e1f1fbb7ec0852898ee5375c4e6b845b5f",
+    "production-work-390.png": "9e32d9cc10ee6fbf3882fd6343de91393ba5cebef487432827a89c566aaa62e4",
+    "production-work-320.png": "3a656bfc54a3c0925e7bc0966a4af8dd6d12bfe9b98755f2c3fff55670ce5c47"
+  },
+  "browser_version": "151.0.7922.34",
+  "reference_commit": "a91815fffd0259341eccabc9c007e3706dfc2cb8",
+  "production_commit": "fceed996f64184d9e4ba035a55cee7cd3ed26ef7",
+  "production_tree": "ffb119e70c16dece15bcf1ff532fdb2494e61589",
+  "scope": "The accepted prototype and production Work route use the same synthetic workspace, project titles and focal tasks. Their full row counts and workflow states differ.",
+  "production_fixture_sha256": "9d77c271cbf953fc36a78f23ff61ac3ed597739e4baf6a9b14b174a1affc942a",
+  "production_matrix": {
+    "status": "PASS",
+    "executed": 130,
+    "passed": 130,
+    "failed": 0,
+    "skipped": 0
+  }
+}
