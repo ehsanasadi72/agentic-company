@@ -74,3 +74,7 @@ The production source owner addressed the intermittent `BUDGET_CHANGED` reported
 ## M2 native lifecycle and contract fixes — 2026-12-06
 
 Integrated PR #112 lineage source and repaired the three Codex-reported blockers #120, #121 and #124: stale attachment rejection, exact covered Mission contract approval, contended first admission, verified no-call pause and specific invalid-checkpoint withholding. Source-only; no new acceptance or coverage count. See [production changelog and validation handoff](CODEX_M2_NATIVE_LIFECYCLE_HANDOFF_20261206.md). The draft regression branch #123 remains Codex-owned. Full native delegation, Task-bound execution, remaining authority and predecessor gates remain open.
+
+## M2/M5 reconciliation follow-up — 2026-12-06
+
+Concurrent production fixes for #120/#121/#124 were retained from the current develop tree. Additional exact prior-contract, request replay and preclaim generation guards, shared preparation serialization and E-VER-05 UTC event serialization were reconciled without replacing the parallel implementation. See [source and Codex validation handoff](CODEX_M2_LIFECYCLE_CONTRACT_HANDOFF_20261206.md). No new acceptance is claimed.

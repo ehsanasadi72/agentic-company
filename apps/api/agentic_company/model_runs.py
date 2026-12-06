@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from agentic_company.db import ConversationTurnRow, ModelBudgetReservationRow, ModelRunRow
-from agentic_company.model_budgets import (MAX_MICROUSD, lock_workspace_budget,
+from agentic_company.model_budgets import (MAX_MICROUSD, ModelBudgetError, lock_workspace_budget,
                                     require_project_reservation, reservation_matches,
                                     reserve_model_budget, settle_model_budget)
 from agentic_company.model_budget_units import BudgetUnit, CODEX_CREDIT, USD, budget_unit
@@ -48,8 +48,13 @@ def prepare_model_run(session: Session, workspace_id: str, request_key: str, age
     dollar_amount, credit_amount = (0, budget_microusd) if unit == CODEX_CREDIT else (budget_microusd, None)
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
     config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
+    # The same Workspace fence serializes request-key lookup and reservation,
+    # including callers that do not arrive through ordinary chat admission.
+    if lock_workspace_budget(session, workspace_id) is None:
+        raise ModelBudgetError("BUDGET_NOT_CONFIGURED")
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
-                                                        ModelRunRow.request_key == request_key))
+                                                        ModelRunRow.request_key == request_key)
+                              .execution_options(populate_existing=True))
     if existing:
         if (existing.agent_id != agent_id or
                 (existing.budget_microusd, existing.budget_microcredits) != (dollar_amount, credit_amount) or
@@ -105,8 +110,13 @@ def prepare_priced_model_run(session: Session, workspace_id: str, request_key: s
     request_key, agent_id = _uuid(request_key), _uuid(agent_id)
     config = resolve_agent_model(session, workspace_id, agent_id, selection_preset=selection_preset)
     expected_snapshot = json.dumps(config.public_snapshot(), sort_keys=True, separators=(",", ":"))
+    # The same Workspace fence serializes request-key lookup and reservation,
+    # including callers that do not arrive through ordinary chat admission.
+    if lock_workspace_budget(session, workspace_id) is None:
+        raise ModelBudgetError("BUDGET_NOT_CONFIGURED")
     existing = session.scalar(select(ModelRunRow).where(ModelRunRow.workspace_id == workspace_id,
-                                                        ModelRunRow.request_key == request_key))
+                                                        ModelRunRow.request_key == request_key)
+                              .execution_options(populate_existing=True))
     if existing:
         if (existing.agent_id != agent_id or existing.price_revision_id is None or run_call_limit(existing) != steps or
                 existing.input_token_bound != input_token_upper_bound or
@@ -332,7 +342,7 @@ def cancel_unstarted_model_run(session: Session, workspace_id: str, run_id: str,
             ConversationTurnRow.run_id == run_id,
             ConversationTurnRow.state == "queued",
         ).with_for_update().execution_options(populate_existing=True))
-        if (not run.resume_from_run_id or run.dispatch_protocol is not None or
+        if (not run.resume_from_run_id or run.dispatch_protocol is not None or run.version != 1 or
                 call_rows(session, run) or run.usage_steps_json is not None or
                 run.input_tokens_used is not None or run.output_tokens_used is not None or
                 session.scalar(select(ToolInvocationRow.id).where(
