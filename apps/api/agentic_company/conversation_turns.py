@@ -132,6 +132,10 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
             if turn_id is not None and (not turn or turn.workspace_id != workspace_id or
                                         turn.conversation_id != conversation_id):
                 raise HTTPException(404, 'Conversation turn not found')
+            from agentic_company.task_native_admission import task_native_conversation_bound
+            if task_native_conversation_bound(session, workspace_id, conversation_id):
+                return {"details_available": False, "execution_available": False, "ready": False,
+                        "setup_blocker": "TASK_NATIVE_CHANGED"}
             admission=None
             capabilities = None
             project_blocker = {}

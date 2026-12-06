@@ -20,6 +20,8 @@ from agentic_company.model_run_calls import (ModelCallError, record_model_tool_i
                                              record_model_tool_proposal, run_call_limit, start_model_call,
                                              tool_proposal_digest)
 from agentic_company.model_run_results import finalize_conversation_run, record_partial_model_usage, stop_chat_dispatch
+from agentic_company.model_budgets import lock_workspace_budget
+from agentic_company.task_native_admission import require_task_native_run_current, task_native_run_bound
 from agentic_company.native_decisions import (
     NATIVE_DECISION_SYSTEM_PROMPT, NativeDecisionError, parse_native_decision,
 )
@@ -98,24 +100,35 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             cancelled = cancel_unstarted_model_run(session, workspace_id, run_id, project_scope_revoked=True)
         return ChatDispatchOutcome("blocked" if cancelled else "not_claimed", run_id, error.code)
     except ModelRunError as error:
-        if error.code != "RESUME_REVIEW_REQUIRED":
+        if error.code not in {"RESUME_REVIEW_REQUIRED", "TASK_NATIVE_CHANGED"}:
             raise
         # The failed claim transaction has rolled back before any transport.
-        # Release only the still-unclaimed child's exact reservation, and
-        # persist the specific review blocker on the linked Turn.
+        # Only the still-unclaimed exact reservation may be released.
         with factory.begin() as session:
-            withheld = cancel_unstarted_model_run(
-                session, workspace_id, run_id, reason="RESUME_REVIEW_REQUIRED")
+            withheld = cancel_unstarted_model_run(session, workspace_id, run_id, reason=error.code)
         return ChatDispatchOutcome("blocked" if withheld else "not_claimed",
-                                   run_id, "RESUME_REVIEW_REQUIRED" if withheld else "")
+                                   run_id, error.code if withheld else "")
+    except (ConversationContextError, ChatTranscriptError, ModelResolutionError):
+        # A Task-native claim can fail at membership/model reauthorization
+        # before the explicit Task fence. Retain the same durable reason.
+        with factory.begin() as session:
+            if not task_native_run_bound(session, workspace_id, run_id):
+                raise
+            withheld = cancel_unstarted_model_run(session, workspace_id, run_id, reason="TASK_NATIVE_CHANGED")
+        return ChatDispatchOutcome("blocked" if withheld else "not_claimed", run_id,
+                                   "TASK_NATIVE_CHANGED" if withheld else "")
     # Recheck access from a new transaction after the dispatch claim commits.
     tool_key = None
     bundle_policy = None
     offered_keys = ()
     grant_ids = {}
     image_input = False
+    task_native = False
     try:
         with factory.begin() as session:
+            task_native = task_native_run_bound(session, workspace_id, run_id)
+            if task_native:
+                lock_workspace_budget(session, workspace_id)
             run = session.get(ModelRunRow, run_id)
             turn = session.get(ConversationTurnRow, turn_id)
             conversation = session.get(ConversationRow, turn.conversation_id) if turn else None
@@ -133,6 +146,7 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 raise ModelRunError(run.stop_reason or "RUN_CANCELLED")
             from agentic_company.routine_admission import require_routine_run_current
             require_routine_run_current(session, settings, run, turn, conversation)
+            task_native = require_task_native_run_current(session, settings, run, turn, conversation)
             actor, conversation_id, message_id = conversation.owner_principal_id, conversation.id, turn.message_id
             grant = None
             bundle_policy = checked_native_work_policy(run, turn=turn, require_current=True)
@@ -190,6 +204,9 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
               (getattr(error, "code", None) in {"NATIVE_POLICY_CHANGED", "NATIVE_POLICY_EXPIRED"} and
                run is not None and run.resume_from_run_id)):
             reason = "RESUME_REVIEW_REQUIRED"
+        elif getattr(error, "code", None) == "TASK_NATIVE_CHANGED" or (
+                task_native and isinstance(error, (ConversationContextError, ChatTranscriptError, ProjectScopeError))):
+            reason = "TASK_NATIVE_CHANGED"
         elif getattr(error, "code", None) in {"ATTACHMENT_INVALID", "SKILL_CONTEXT_TOO_LARGE",
                                              "RUN_PROMPT_SKILLS_CHANGED", "ACTIVE_SKILL_INTEGRITY_FAILED",
                                              "NATIVE_DECISION_CONTEXT_TOO_LARGE"}:
@@ -365,7 +382,24 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
                 native_decision_invalid = True
         with factory.begin() as session:
             withheld = None
-            if visible_project_scope(session, workspace_id, conversation_id):
+            if task_native:
+                # The provider call is known; settle actual usage even if the
+                # current Task/parent authority changed before publication.
+                lock_workspace_budget(session, workspace_id)
+                run = session.get(ModelRunRow, run_id, populate_existing=True)
+                turn = session.get(ConversationTurnRow, turn_id, populate_existing=True)
+                conversation = session.get(ConversationRow, conversation_id, populate_existing=True)
+                try:
+                    if not run or not turn or not conversation:
+                        raise ModelRunError("TASK_NATIVE_CHANGED")
+                    current = reauthorize_and_build_chat_transcript(
+                        session, settings, actor, workspace_id, conversation_id, message_id)
+                    if current.sha256 != run.context_sha256 or not require_task_native_run_current(
+                            session, settings, run, turn, conversation):
+                        raise ModelRunError("TASK_NATIVE_CHANGED")
+                except (ModelRunError, ProjectScopeError, ConversationContextError, ChatTranscriptError):
+                    withheld = "TASK_NATIVE_CHANGED"
+            if withheld is None and visible_project_scope(session, workspace_id, conversation_id):
                 try:
                     validate_project_run(session, workspace_id, run_id, conversation_id, actor)
                     reauthorize_and_build_chat_transcript(session, settings, actor, workspace_id, conversation_id, message_id)

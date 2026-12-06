@@ -134,6 +134,9 @@ def register_conversation_start_routes(app: FastAPI, factory: sessionmaker):
             if (turn.workspace_id != workspace_id or turn.conversation_id != cid or
                     conversation.workspace_id != workspace_id or conversation.owner_principal_id != actor):
                 raise HTTPException(404, "Conversation turn not found")
+            from agentic_company.task_native_admission import task_native_conversation_bound
+            if task_native_conversation_bound(session, workspace_id, cid):
+                raise HTTPException(409, "Task-bound Runs require the native Task admission path")
             from agentic_company.routine_admission import routine_turn_bound
             if routine_turn_bound(session, workspace_id, tid):
                 raise HTTPException(409, "Routine occurrences cannot be replayed or resumed as ordinary chat turns")

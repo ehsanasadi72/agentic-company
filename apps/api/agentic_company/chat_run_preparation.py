@@ -75,6 +75,9 @@ def prepare_linked_chat_run(session: Session, settings: SecuritySettings,
             conversation.owner_principal_id != actor_principal_id or not conversation.agent_id or
             turn.state not in {"blocked", "queued"}):
         raise ModelRunError("CHAT_TURN_NOT_ELIGIBLE")
+    from agentic_company.task_native_admission import task_native_conversation_bound
+    if task_native_conversation_bound(session, workspace_id, conversation_id):
+        raise ModelRunError("TASK_NATIVE_CHANGED")
     if assistant_followup is not None and not conversation.assistant_mode:
         raise ModelRunError("ASSISTANT_FOLLOWUP_CONFLICT")
     if conversation.test_agent_version is not None:
@@ -288,6 +291,8 @@ def claim_linked_chat_dispatch(session: Session, settings: SecuritySettings,
         raise ModelRunError("CHAT_CONTEXT_CHANGED")
     from agentic_company.routine_admission import require_routine_run_current
     require_routine_run_current(session, settings, run, turn, conversation)
+    from agentic_company.task_native_admission import require_task_native_run_current
+    require_task_native_run_current(session, settings, run, turn, conversation)
     try:
         policy = checked_native_work_policy(run, turn=turn, require_current=True)
         if policy is not None:

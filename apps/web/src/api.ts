@@ -626,6 +626,27 @@ export type TaskInteraction = {
     document_revision?: number; child_task_version?: number; generation?: number;
   } | null;
 };
+export type TaskNativeQuoteRequest = {
+  expected_task_version: number; output_tokens: number;
+  model_preset: 'default' | 'economy' | 'balanced' | 'vision' | 'tool_use' | 'structured_output';
+};
+export type TaskNativeQuote = {
+  quote_sha256: string; task_version: number; task_attempt: number; agent_id: string;
+  parent_task_id: string | null; prompt: string; plan_sha256: string; contract_sha256: string;
+  reservation_amount: number; budget_unit: 'USD' | 'codex_credit';
+  input_token_bound: number; output_token_bound: number; model_preset: string; model_call_limit: 1;
+};
+export type TaskNativeConfirmation = TaskNativeQuoteRequest & {
+  request_id: string; expected_quote_sha256: string; confirm_reservation_amount: number;
+  budget_unit: 'USD' | 'codex_credit'; confirm_provider_send: true;
+};
+export type TaskNativeRun = {
+  task_id: string; task_version: number; task_attempt: number; run_id: string;
+  turn_id: string; conversation_id: string; state: string; turn_state: string;
+  blocker: string | null; quote_sha256: string; reservation_amount: number;
+  budget_unit: 'USD' | 'codex_credit'; settlement_state: string;
+  response_sha256: string | null; delivery_verified: false;
+};
 export type TaskDispatchStatus = {
   task_id: string; state: string; error_code: string | null;
   consultation_id: string | null; consultation_run_state: string | null;
@@ -1544,6 +1565,19 @@ export const api = {
           : 'Local operator declines the delegation; no work was performed.',
       }) },
     ),
+  taskNativeRun: (wid: string, mid: string, tid: string) => request<TaskNativeRun | null>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run`),
+  taskNativeQuote: (wid: string, mid: string, tid: string, body: TaskNativeQuoteRequest) => request<TaskNativeQuote>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run/quote`,
+    {method: 'POST', body: JSON.stringify(body)}),
+  taskNativeAdmit: (wid: string, mid: string, tid: string, body: TaskNativeConfirmation) => request<TaskNativeRun>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run`,
+    {method: 'POST', body: JSON.stringify(body)}),
+  taskNativeRework: (wid: string, mid: string, tid: string, body: {
+    expected_task_version: number; run_id: string; note: string; confirm: true;
+  }) => request<{task_id: string; task_version: number; task_attempt: number; state: string; prior_run_id: string}>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run/rework`,
+    {method: 'POST', body: JSON.stringify(body)}),
   taskDispatch: (wid: string, mid: string, tid: string, version: number,
                  ownerCaps: string[], specialistCaps: string[]) => request<TaskDispatchStatus>(
       `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/dispatch`,

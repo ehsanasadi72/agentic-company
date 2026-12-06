@@ -10,6 +10,7 @@ import { taskStatus } from './taskStatus';
 import { agentConfigurationPath, taskPath, workspacePath } from './routes';
 import './MissionTaskBoard.css';
 import TaskFunctionalQAPanel from './TaskFunctionalQAPanel';
+import TaskNativeRunPanel from './TaskNativeRunPanel';
 import TaskDependencyMap from './TaskDependencyMap';
 import TaskTags from './TaskTags';
 import TaskWorkReports, { WorkReportAttachment } from './TaskWorkReports';
@@ -280,6 +281,9 @@ export default function MissionTaskBoard({ workspaceId, missionId, taskId, navig
                   <p>The referenced response is unavailable in the current scoped records. Refresh Tasks before reviewing the evidence.</p>}
               </div>}
             </section>}
+            {taskId && detailView === 'evidence' && <TaskNativeRunPanel
+              key={workspaceId + ':' + missionId + ':' + task.id}
+              workspaceId={workspaceId} missionId={missionId} task={task} refreshTask={refresh} />}
             {!enabled.length && <p>No enabled Agent profiles are available. <a href={workspacePath(workspaceId, 'team')} onClick={link(workspacePath(workspaceId, 'team'))}>Open Team to configure profiles →</a></p>}
             {!task.owner_agent_id && task.state === 'pending' && <div className="mission-task-actions">
               <select aria-label={'Assign ' + task.task_key} value={selectedOwner}
