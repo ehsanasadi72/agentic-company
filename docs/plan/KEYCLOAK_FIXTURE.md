@@ -7,7 +7,7 @@ This is a disposable private-host fixture, not a deployed service or a supported
 3. Codex may start the isolated service with `docker compose -f compose.keycloak-fixture.yml up -d`; verify the issuer equals `<origin>/realms/agentic-company-fixture`. In the fixture admin UI set temporary passwords for the generated synthetic accounts and obtain their actual stable subjects. Configure only the exact intended bootstrap subject in the app. Use `examples/oidc.env.example` and the existing OIDC overlay with the browser client ID and distinct API audience/scope from the fixture.
 4. Record the actual version, image digest, TLS/issuer, browser/client/audience, scope/mapper behavior, test commit and results. Remove the disposable volumes, generated secret realm JSON and credentials when finished. Do not remove any non-fixture data.
 
-## Compatibility matrix (not executed)
+## Compatibility matrix
 
 | Scenario | Required observation |
 | --- | --- |
@@ -21,7 +21,7 @@ This is a disposable private-host fixture, not a deployed service or a supported
 | Group/client-role claims | Capture redacted claim shape; mapping preview is not an authoritative grant |
 | IdP unavailable | Explicit unavailable state; no bypass of signature or issuer validation |
 
-No fixture was started, no token obtained, and no compatibility result is claimed by the implementation owner. Managed membership reconciliation, bounded revocation and service-principal delegation are separate E-IDN-02/03/04 work.
+The [isolated Keycloak acceptance](../acceptance/IDENTITY.md) records the cases exercised with an exact issuer image, trusted TLS, actual browser sessions and restricted PostgreSQL. Managed membership reconciliation, bounded workload revocation and service-principal delegation are separate E-IDN-02/03/04 work.
 
 For the later draft identity slice, provision a separate disposable service client/audience and signed service marker only in the isolated fixture, not a production realm. Supply exact groups/client roles in verified login tokens. Exercise the 0115/0116 scenarios in CODEX_M3_HANDOFF.md. This is a verification requirement, not evidence that these clients or claims have already been configured.
 
