@@ -6,6 +6,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from agentic_company.chat_model_worker import ChatModelWorker
+from agentic_company.conversation_context import ConversationAuthoritySettings
 from agentic_company.db import ModelBudgetRow, ModelRunCallRow, ModelRunRow
 from agentic_company.provider_egress import ProviderEgressError
 from test_chat_tool_dispatch import answer
@@ -126,3 +128,30 @@ def test_price_change_after_pause_cannot_increase_reserved_allowance(bundle):
     with bundle["factory"]() as session:
         assert session.query(ModelRunRow).filter_by(resume_from_run_id=parent).count() == 0
         assert session.get(ModelBudgetRow, wid).reserved_microusd == 0
+
+
+def test_worker_reports_changed_checkpoint_as_requiring_review(bundle):
+    parent = paused_with_read(bundle)
+    child = queue(bundle, bundle["grants"])
+    engine = bundle["factory"].kw["bind"]
+    with Session(engine) as session, session.begin():
+        session.get(ModelRunRow, child).resume_checkpoint_sha256 = "0" * 64
+
+    def unexpected_send(*_args, **_kwargs):
+        pytest.fail("A changed checkpoint must not reach transport")
+
+    worker = ChatModelWorker(engine.url.render_as_string(hide_password=False),
+                             ConversationAuthoritySettings("local"), send=unexpected_send)
+    try:
+        assert worker.run_once()
+        assert not worker.run_once()
+    finally:
+        worker.engine.dispose()
+
+    view = bundle["client"].get(bundle["path"] + "/run").json()
+    with bundle["factory"]() as session:
+        assert session.get(ModelRunRow, parent).state == "paused"
+        assert session.get(ModelRunRow, child).state == "cancelled"
+        assert session.get(ModelRunCallRow, (child, 1)) is None
+        assert session.get(ModelBudgetRow, bundle["wid"]).reserved_microusd == 0
+    assert view["blocked_reason"] == "RESUME_REVIEW_REQUIRED", view["blocked_reason"]
