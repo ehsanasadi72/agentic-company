@@ -60,3 +60,7 @@ See [Codex handoff](CODEX_M8_HANDOFF.md), [operations](../OPERATIONS.md), [crede
 - `e5e2f12174e3f9000691c3aaecd1b50f0eed3188`: PostgreSQL critical schema readiness.
 
 Documentation and ledger are part of the same PR. No test/build/deploy status has been manufactured.
+
+## 2026-12-06 — [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108)
+
+Restore now revokes transient authority and disables service grants before supported server startup. Exact-backup private review marker requires explicit offline review acknowledgement. Historical manual memberships, unknown effects and current keys remain operator review responsibilities. Signed archive download preserves detached envelope. Migration 0138 adds scoped routine output constraints. See [source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex handoff](CODEX_PR108_HANDOFF.md). No new acceptance.
