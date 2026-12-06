@@ -51,6 +51,15 @@ SCOPE_FOREIGN_KEYS = (
      "mission_task_interactions", ("workspace_id", "mission_id", "task_id", "child_task_id", "collaboration_id")),
     ("mission_task_document_returns", ("workspace_id", "output_id", "review_version"),
      "mission_document_reviews", ("workspace_id", "output_id", "review_version")),
+    ("mission_task_native_admissions", ("workspace_id", "mission_id", "task_id"),
+     "mission_tasks", ("workspace_id", "mission_id", "id")),
+    ("mission_task_native_admissions", ("workspace_id", "mission_id", "contract_revision"),
+     "mission_contract_revisions", ("workspace_id", "mission_id", "revision")),
+    ("mission_task_native_admissions", ("workspace_id", "run_id"), "model_runs", ("workspace_id", "id")),
+    ("mission_task_native_admissions", ("workspace_id", "turn_id"), "conversation_turns", ("workspace_id", "id")),
+    ("mission_task_native_admissions", ("workspace_id", "conversation_id"), "conversations", ("workspace_id", "id")),
+    ("mission_task_native_admissions", ("workspace_id", "mission_id", "parent_task_id", "task_id", "collaboration_id"),
+     "mission_task_interactions", ("workspace_id", "mission_id", "task_id", "child_task_id", "collaboration_id")),
 )
 SCOPE_UNIQUES = (
     ("model_budget_reservations", ("workspace_id", "run_id")),
@@ -62,6 +71,10 @@ SCOPE_UNIQUES = (
     ("registry_skill_imports", ("workspace_id", "slug", "revision_id")),
     ("mission_task_document_returns", ("workspace_id", "collaboration_id", "generation")),
     ("mission_task_document_returns", ("workspace_id", "request_key")),
+    ("mission_task_native_admissions", ("workspace_id", "task_id", "task_attempt")),
+    ("mission_task_native_admissions", ("workspace_id", "request_key")),
+    ("mission_task_native_admissions", ("workspace_id", "turn_id")),
+    ("mission_task_native_admissions", ("workspace_id", "conversation_id")),
 )
 SCOPE_INDEXES = (
     ("workspace_config_commits", ("workspace_id",)),
