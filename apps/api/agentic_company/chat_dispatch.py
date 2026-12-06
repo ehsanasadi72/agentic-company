@@ -108,6 +108,15 @@ def dispatch_reserved_chat_run(factory: sessionmaker, settings: SecuritySettings
             withheld = cancel_unstarted_model_run(session, workspace_id, run_id, reason=error.code)
         return ChatDispatchOutcome("blocked" if withheld else "not_claimed",
                                    run_id, error.code if withheld else "")
+    except (ConversationContextError, ChatTranscriptError, ModelResolutionError):
+        # A Task-native claim can fail at membership/model reauthorization
+        # before the explicit Task fence. Retain the same durable reason.
+        with factory.begin() as session:
+            if not task_native_run_bound(session, workspace_id, run_id):
+                raise
+            withheld = cancel_unstarted_model_run(session, workspace_id, run_id, reason="TASK_NATIVE_CHANGED")
+        return ChatDispatchOutcome("blocked" if withheld else "not_claimed", run_id,
+                                   "TASK_NATIVE_CHANGED" if withheld else "")
     # Recheck access from a new transaction after the dispatch claim commits.
     tool_key = None
     bundle_policy = None

@@ -59,6 +59,14 @@ class TaskNativeConfirm(TaskNativeQuote):
     confirm_provider_send: Literal[True]
 
 
+class TaskNativeRework(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    expected_task_version: int = Field(ge=1)
+    run_id: str = Field(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    note: str = Field(min_length=10, max_length=1000)
+    confirm: Literal[True]
+
+
 def _hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
@@ -232,6 +240,7 @@ def _task_prompt(task, mission, contract_row, scope, session):
         "criteria": [item.model_dump(mode="json") for item in contract.criteria if item.id in criteria or item.requirement_id in requirements],
         "decisions": [item.model_dump(mode="json") for item in contract.decisions if item.id in decisions],
         "constraints": contract.constraints, "non_goals": contract.non_goals,
+        "rework_feedback": task.review_note if task.state == "needs_changes" else None,
         "output_contract": contract.output_contract,
         "source_refs": [item.model_dump(mode="json") for item in contract.source_refs],
     }
@@ -291,7 +300,10 @@ def _view(session, row, actor):
         raise HTTPException(404, "Native Task admission unavailable")
     run = session.get(ModelRunRow, row.run_id, populate_existing=True)
     turn = session.get(ConversationTurnRow, row.turn_id, populate_existing=True)
-    if (not run or not turn or run.workspace_id != row.workspace_id or turn.workspace_id != row.workspace_id or
+    conversation = session.get(ConversationRow, row.conversation_id, populate_existing=True)
+    if (not run or not turn or not conversation or run.workspace_id != row.workspace_id or
+            turn.workspace_id != row.workspace_id or conversation.workspace_id != row.workspace_id or
+            conversation.owner_principal_id != actor or conversation.agent_id != row.agent_id or
             turn.run_id != run.id or turn.conversation_id != row.conversation_id):
         raise HTTPException(409, "Native Task admission identity unavailable")
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
@@ -360,7 +372,8 @@ def _run_matches(run, values):
             run.input_token_bound == values["input_token_bound"] and run.output_token_bound == values["output_token_bound"] and
             _amount(run) == values["reserved_amount"] and budget_unit(run.budget_microcredits) == values["currency"] and
             run_call_limit(run) == 1 and not any((run.tool_grant_id, run.native_policy_json,
-                run.reference_claims_json, run.attachment_manifest_sha256, run.resume_from_run_id)))
+                run.native_policy_sha256, run.reference_claims_json, run.reference_preview_sha256,
+                run.attachment_manifest_sha256, run.resume_from_run_id, run.resume_checkpoint_sha256)))
 
 
 RUN_FIELDS = ("agent_id", "model_config_sha256", "skill_pins_sha256", "price_revision_id",
@@ -389,7 +402,9 @@ def require_task_native_run_current(session, settings, run, turn, conversation, 
             raise ValueError()
         from agentic_company.mission_tasks import lock_task_graph
         lock_task_graph(session, row.mission_id)
-        if session.get_bind().dialect.name == "postgresql" and worker:
+        restricted_worker = (session.get_bind().dialect.name == "postgresql" and worker and
+                             session.scalar(text("SELECT current_user")) == "agentic_company_model_worker")
+        if restricted_worker:
             if session.scalar(text("SELECT public.agentic_company_task_native_current(:wid, :rid)"),
                               {"wid": row.workspace_id, "rid": row.run_id}) is not True:
                 raise ValueError()
@@ -414,12 +429,50 @@ def task_native_attachment_pin(session, task, turn, run, actor):
             row.task_id != task.id or row.task_attempt != task.attempts or
             row.task_version > task.version or row.actor != actor or row.agent_id != task.owner_agent_id or
             row.turn_id != turn.id or row.conversation_id != turn.conversation_id or
+            row.task_content_sha256 != _task_content(task) or
             (row.plan_sha256, row.contract_revision, row.contract_sha256) !=
             (task.plan_sha256, task.contract_revision, task.contract_sha256) or
             not _run_matches(run, {key: getattr(row, key) for key in RUN_FIELDS})):
         raise HTTPException(409, "Native Task admission does not match the output attempt")
+    message = session.get(ConversationMessageRow, turn.message_id, populate_existing=True)
+    if (not message or message.workspace_id != row.workspace_id or message.conversation_id != row.conversation_id or
+            message.author_principal_id != actor or _hash(message.content) != row.prompt_sha256):
+        raise HTTPException(409, "Native Task input provenance changed")
     return {"run_id": row.run_id, "task_version": row.task_version, "task_attempt": row.task_attempt,
             "quote_sha256": row.quote_sha256, "prompt_sha256": row.prompt_sha256}
+
+
+def _request_rework(session, wid, mid, tid, actor, payload):
+    """Explicit next-attempt consent after a known settled result, never auto-retry."""
+    from agentic_company.mission_delivery_models import MissionDocumentOutputRow
+    from agentic_company.mission_tasks import MAX_ATTEMPTS, move
+
+    note = payload.note.strip()
+    if len(note) < 10 or "\x00" in note:
+        raise HTTPException(422, "Explicit rework feedback is required")
+    task, _, _, scope = _scope(session, wid, mid, tid, actor,
+                               expected_version=payload.expected_task_version, active_only=True)
+    row = session.get(TaskNativeAdmissionRow, payload.run_id, populate_existing=True)
+    if (task.attempts >= MAX_ATTEMPTS or not row or row.actor != actor or
+            any(getattr(row, key) != value for key, value in scope.items())):
+        raise HTTPException(409, "Current native Task attempt required for rework")
+    status = _view(session, row, actor)
+    run = session.get(ModelRunRow, row.run_id, populate_existing=True)
+    if status["state"] not in {"completed", "cancelled"} or status["settlement_state"] != "settled":
+        raise HTTPException(409, "Reconcile the current Run before requesting another attempt")
+    if not _run_matches(run, {key: getattr(row, key) for key in RUN_FIELDS}):
+        raise HTTPException(409, "Native Task Run identity changed")
+    # Once a document exists, use its independent review/delivery path rather
+    # than silently replacing reviewed work with another model response.
+    if session.scalar(select(MissionDocumentOutputRow.id).where(
+            MissionDocumentOutputRow.workspace_id == wid, MissionDocumentOutputRow.mission_id == mid,
+            MissionDocumentOutputRow.task_id == tid,
+    ).limit(1)) is not None:
+        raise HTTPException(409, "Review the existing Task document before requesting new work")
+    move(session, task, task.version, "native_rework", state="needs_changes", review_note=note)
+    session.flush()
+    return {"task_id": task.id, "task_version": task.version, "task_attempt": task.attempts,
+            "state": task.state, "prior_run_id": run.id}
 
 
 def register_task_native_routes(app, factory):
@@ -457,6 +510,16 @@ def register_task_native_routes(app, factory):
                         "model_preset": quote.model_preset, "model_call_limit": 1}
         except (ModelRunError, ModelBudgetError, ModelResolutionError) as error:
             raise HTTPException(409, error.code) from None
+
+    @app.post(BASE + "/rework")
+    def native_rework(wid: UUID, mid: UUID, tid: UUID, payload: TaskNativeRework, request: Request):
+        wid, mid, tid = str(wid), str(mid), str(tid)
+        with factory.begin() as session:
+            if lock_workspace_budget(session, wid) is None:
+                raise HTTPException(409, "Workspace model budget unavailable")
+            actor = write_actor(session, request, wid, "edit")
+            lock_task_graph(session, mid)
+            return _request_rework(session, wid, mid, tid, actor, payload)
 
     @app.post(BASE, status_code=202)
     def native_admit(wid: UUID, mid: UUID, tid: UUID, payload: TaskNativeConfirm, request: Request):

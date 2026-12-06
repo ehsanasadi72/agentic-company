@@ -268,6 +268,10 @@ def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reas
     run = session.get(ModelRunRow, run_id)
     if run is None or run.workspace_id != workspace_id:
         raise ModelRunError("RUN_NOT_FOUND")
+    if reason == "RUN_PAUSED":
+        from agentic_company.task_native_admission import task_native_run_bound
+        if task_native_run_bound(session, workspace_id, run_id):
+            raise ModelRunError("TASK_NATIVE_PAUSE_UNSUPPORTED")
     if run.state == "queued":
         if cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason):
             return True

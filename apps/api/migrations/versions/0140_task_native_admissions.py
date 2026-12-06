@@ -165,7 +165,8 @@ def upgrade():
         sa.CheckConstraint(
             "(parent_task_id IS NULL AND parent_task_version IS NULL AND parent_attempt IS NULL "
             "AND parent_agent_id IS NULL AND collaboration_id IS NULL) OR "
-            "(parent_task_id IS NOT NULL AND parent_task_version >= 1 AND parent_attempt >= 1 "
+            "(parent_task_id IS NOT NULL AND parent_task_version IS NOT NULL AND parent_task_version >= 1 "
+            "AND parent_attempt IS NOT NULL AND parent_attempt >= 1 "
             "AND parent_agent_id IS NOT NULL AND collaboration_id IS NOT NULL)", name="ck_native_task_parent_pin"))
     op.create_index("ix_mission_task_native_admissions_workspace_id", "mission_task_native_admissions", ["workspace_id"])
     if op.get_bind().dialect.name == "postgresql":
