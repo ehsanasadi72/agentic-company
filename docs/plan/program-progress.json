@@ -2417,7 +2417,7 @@
           }
         }
       ],
-      "notes": "Implemented immutable Mission contract revision records preserving the exact original request, source approved-plan digest, parent revision chain, change summary and explicit draft/approved/superseded state. Runtime admission pinning to the approved contract remains in progress.\nPRs #125 and #126 fix covered contract approval and pin the existing Task. Issue #127 reproduces unresolved input eligibility on both database engines. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Implemented immutable Mission contract revision records preserving the exact original request, source approved-plan digest, parent revision chain, change summary and explicit draft/approved/superseded state. Runtime admission pinning to the approved contract remains in progress.\nPRs #125 and #126 fix covered contract approval and pin the existing Task. Issue #127 reproduces unresolved input eligibility on both database engines. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nMissing source now rejects on both engines. Concurrent Knowledge revision replacement and contract approval deadlocked twice on restricted PostgreSQL (#137). See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "A-04": {
       "status": "in_progress",

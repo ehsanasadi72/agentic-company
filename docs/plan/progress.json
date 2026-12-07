@@ -21217,10 +21217,10 @@
       "notes": "Production implementation added durable versioned Markdown/text document outputs backed by managed artifact bytes, exact native turn/run/context manifest identity, explicit private/workspace visibility, Mission/Task source binding and scoped pagination in the Work outputs feed. Changed or revoked sources suppress the content link and direct artifact bytes. Codex API-unit/API-scope/PostgreSQL/browser evidence remains pending.\nPR #57: Native document delivery now has scoped source discovery, full exact source inspection, SHA-bound preview, Mission/Task entry points, scoped document pagination and visibility consent. Private conversation provenance is hidden from shared document readers. Other artifact formats and typed native delegation remain outside this slice. Codex acceptance pending.\nPR #109: Human-owned completed settled response from the assigned Agent within the current started Task attempt can be explicitly attached by expected Task version. Pin attempt-start event, owner, actor, plan, contract, Project, turn and Run. Current reads recheck source/reservation/digest; input-required and withheld responses are ineligible. Existing origin-linked outputs remain supported. Automatic Task-native Run admission remains open; operator attachment is not proof of Task-origin execution. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified stale Task version conflicts and exact current attachment under both databases. Native Task admission and delivery gates remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 proves exact persisted admission provenance in an attached native Task response on both engines. The wider Task-native delivery and independent workflow acceptance remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "DEL-03": {
-      "status": "in_progress",
-      "branch": "feat/m2-native-task-document-delivery",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/109",
-      "commit": "c5e14ed403063ea1c2b0884ceb6f9b19a2331d01",
+      "status": "done",
+      "branch": "codex/contract-input-acceptance-20261207",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/136",
+      "commit": "99a794206f76410f2ef0449f8337244c71900748",
       "local_reason": null,
       "evidence": [
         {
@@ -21291,9 +21291,193 @@
           "not_run": 0,
           "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
           "reason": "Current attachment preview, exact receipt/replay, and negative consent/hash cases in Local mode."
+        },
+        {
+          "schema_version": 1,
+          "id": "del-03-typed-api-unit-20261207",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "source_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "tested_commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "tested_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/99a794206f76410f2ef0449f8337244c71900748"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "typed-dependency",
+            "roles": [
+              "local_operator",
+              "editor",
+              "reviewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+            "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+            "apps/api/tests/test_functional_dependency_acceptance.py::test_dependency_requires_accepted_receipt_for_current_revision"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_functional_dependency_acceptance.py::test_dependency_requires_accepted_receipt_for_current_revision",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_functional_dependency_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Typed prerequisite readiness with reviewed, stale and unknown evidence; signed functional receipt exercised on SQLite."
+        },
+        {
+          "schema_version": 1,
+          "id": "del-03-typed-api-scope-20261207",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "source_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "tested_commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "tested_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/99a794206f76410f2ef0449f8337244c71900748"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "typed-dependency",
+            "roles": [
+              "local_operator",
+              "editor",
+              "reviewer"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+            "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+            "apps/api/tests/test_functional_dependency_acceptance.py::test_dependency_requires_accepted_receipt_for_current_revision"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_functional_dependency_acceptance.py::test_dependency_requires_accepted_receipt_for_current_revision",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_functional_dependency_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Typed prerequisite readiness with reviewed, stale and unknown evidence; signed functional receipt exercised on SQLite."
+        },
+        {
+          "schema_version": 1,
+          "id": "del-03-typed-postgres-20261207",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "source_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "tested_commit": "99a794206f76410f2ef0449f8337244c71900748",
+          "tested_tree": "c091f7e0788cf9c7667a363f42494bb0a020977c",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/99a794206f76410f2ef0449f8337244c71900748"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "typed-dependency",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+            "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_readiness_distinguishes_reviewed_document_advice_and_qa[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_native_execution.py::test_unknown_native_result_cannot_satisfy_document_prerequisite[typed_evidence]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_native_execution.py"
+              ]
+            }
+          ],
+          "executed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Typed prerequisite readiness with reviewed, stale and unknown evidence; signed functional receipt exercised on SQLite.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-contract-input",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
         }
       ],
-      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified current signed independent review and issuer demotion in the typed document return path. Full typed Evidence requirement coverage remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nVerified reviewed, rejected, changed and unknown document evidence against typed readiness and other Project scope. The functional edge still needs a direct wrong-revision and exact affirmative receipt verification. See docs/acceptance/final-integrated-20261206.md and PR #130."
+      "notes": "Partial: typed prerequisite evidence, approved-plan edge integrity, exact live provenance and authorization, UI blockers. Missing approved edges fail closed; graph additions require reviewed contract change. Native document production/attachment and actorless typed dispatch remain open.\nPR #109: Reviewed document prerequisites may use explicitly pinned current Task attempt output, exact accepted review, current reviewer/owner authority and verified bytes. Advisory dependencies must match the Task's delivered consultation link. Human parent review rechecks current authority and typed outstanding children. Restricted actorless dispatch remains fail-closed for typed dependencies; automatic typed ready waves are open. Source only; Codex acceptance pending.\nCurrent exact attachment and reviewed document return passed on SQLite and restricted PostgreSQL with Local operator confirmation. The intercepted browser flow passed desktop/mobile and both themes. Stale Task version still returns an internal error (issue #120); authenticated independent document review and automatic typed Task wiring remain open. See docs/acceptance/native-gates-20261206.md.\nVerified current signed independent review and issuer demotion in the typed document return path. Full typed Evidence requirement coverage remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nVerified reviewed, rejected, changed and unknown document evidence against typed readiness and other Project scope. The functional edge still needs a direct wrong-revision and exact affirmative receipt verification. See docs/acceptance/final-integrated-20261206.md and PR #130.\nAccepted typed prerequisite readiness including affirmative functional QA and rejection of the same receipt for a changed revision. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "DEL-04": {
       "status": "in_progress",
@@ -23310,7 +23494,7 @@
           "reason": "Saved typed missing-input reason and exact withheld-result behavior."
         }
       ],
-      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nIssue #131 independently reproduces on both engines. Typed input_required has a conversation-only origin and Native Task status advertises a response digest even though attachment returns 409. Task input/version binding and the correct Work projection remain source-owned. See docs/acceptance/dependency-ready-20261206.md and PR #132."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nIssue #131 independently reproduces on both engines. Typed input_required has a conversation-only origin and Native Task status advertises a response digest even though attachment returns 409. Task input/version binding and the correct Work projection remain source-owned. See docs/acceptance/dependency-ready-20261206.md and PR #132.\nVerified Task-bound typed questions, typed answers, fresh attempts, concurrent replay, stale authority, null-origin history and both Work viewports. Broader handoff matrix remains open. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-05": {
       "status": "in_progress",
@@ -23635,7 +23819,7 @@
           }
         }
       ],
-      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 verifies Task-specific before-claim rejection and exact reservation clearing on stale versions. Its original lifecycle recovery tests pass; RUN-04 remains a prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 verifies Task-specific before-claim rejection and exact reservation clearing on stale versions. Its original lifecycle recovery tests pass; RUN-04 remains a prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nNo-call pause, unknown outcomes and settlement revalidated. RUN-04 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-06": {
       "status": "in_progress",
@@ -24498,7 +24682,7 @@
           }
         }
       ],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md.\nVerified no-call pause/resume, exact checkpoint denial, fail-closed contradictory reservation generations and retained USD/Codex-credit allowance. RUN-05 and full Task-linked authority remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md.\nVerified no-call pause/resume, exact checkpoint denial, fail-closed contradictory reservation generations and retained USD/Codex-credit allowance. RUN-05 and full Task-linked authority remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nContinuation scope, idempotency, corrupt checkpoint and reduced allowance revalidated. RUN-05 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-07": {
       "status": "done",

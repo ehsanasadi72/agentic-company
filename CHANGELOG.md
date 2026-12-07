@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Contract and Task input validation
+
+- Accept DEL-03 typed dependencies. Verify Task questions and explicit new-attempt confirmation on desktop and mobile. Record restricted PostgreSQL deadlock #137. [Validation report](docs/acceptance/contract-input-20261207.md).
+
 ## 2026-12-07 — Comprehensive native memory implementation plan
 
 - Record the [Native Memory program](docs/plan/memory/README.md): 14 phases, 80 development cards and 14 Codex acceptance gates, initially planned / NOT_RUN.
