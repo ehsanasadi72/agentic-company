@@ -8,7 +8,7 @@ import pytest
 
 from agentic_company.db import MissionRow, SkillRevisionRow
 from test_security import secured_client, signing_key, grant  # noqa: F401
-from test_workspace_invitations import parallel
+from test_workspace_invitations import oidc_workspace, parallel  # noqa: F401
 from test_knowledge_improvements import claim, create, decision, draft as improvement_draft, review_draft
 from test_knowledge_sources import source
 from test_managed_artifacts import upload
@@ -259,3 +259,46 @@ def test_shared_contract_excludes_project_document_after_project_binding(native_
     with factory() as session, pytest.raises(HTTPException) as rejection:
         require_contract_sources(session, wid, session.get(MissionRow, mid), contract, "local-operator", allow_private=True)
     assert rejection.value.status_code == 409
+
+
+def test_archived_sources_remain_revocable_only_by_authorized_members(oidc_workspace):
+    context = oidc_workspace
+    api, wid, token = context.admin, context.wid, context.token
+    grant(api, token, wid, "source-owner", "editor")
+    headers = {"Authorization": "Bearer " + token("source-owner")}
+    sources = context.url + "/knowledge/sources"
+    artifact = upload(api, wid, data=b"Archived evidence", headers=headers)
+    saved = api.post(sources, json=source(content="Archived evidence"), headers=headers)
+    assert artifact.status_code == saved.status_code == 201
+    grant(api, token, wid, "previous-editor", "editor")
+    viewer_headers = {"Authorization": "Bearer " + token("previous-editor")}
+    grant(api, token, wid, "previous-editor", "viewer")
+    generation = api.get(context.url, headers=context.bearer).json()["version"]
+    archived = api.patch(context.url + "/lifecycle", json={"expected_version": generation, "status": "archived"},
+                         headers=context.bearer)
+    assert archived.status_code == 200, archived.text
+    assert api.post(sources, json=source(content="Another source"), headers=headers).status_code == 409
+    assert upload(api, wid, data=b"Another artifact", headers=headers).status_code == 409
+    source_url = sources + "/" + saved.json()["id"]
+    artifact_url = context.url + "/artifacts/" + artifact.json()["id"]
+    assert api.delete(source_url, params={"expected_version": 1}, headers=viewer_headers).status_code == 403
+    assert api.delete(artifact_url, headers=viewer_headers).status_code == 403
+    assert api.delete(source_url, params={"expected_version": 1}, headers=headers).status_code == 204
+    assert api.delete(artifact_url, headers=headers).status_code == 204
+
+
+def test_other_workspace_progresses_while_source_workspace_is_locked(oidc_workspace):
+    from concurrent.futures import ThreadPoolExecutor
+    from sqlalchemy import select
+    from agentic_company.db import WorkspaceRow
+    from test_security import workspace
+
+    context = oidc_workspace
+    other = workspace(context.admin, context.token, "Independent source inventory")
+    if context.factory.kw["bind"].dialect.name != "postgresql":
+        pytest.skip("This lock-isolation check requires PostgreSQL row locks")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with context.factory.begin() as session:
+            session.execute(select(WorkspaceRow.id).where(WorkspaceRow.id == context.wid).with_for_update()).one()
+            uploaded = pool.submit(upload, context.admin, other, b"Independent write", headers=context.bearer)
+            assert uploaded.result(timeout=10).status_code == 201
