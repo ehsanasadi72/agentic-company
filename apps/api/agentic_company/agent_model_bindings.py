@@ -132,7 +132,7 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
         "structured_output": ("structured_output",),
     }
 
-    def preset_view(row, profile, provider):
+    def preset_view(session, row, profile, provider):
         required = tuple(json.loads(row.required_capabilities_json))
         compatible = (
             profile.enabled and provider.enabled and profile.connection_version == provider.version and
@@ -140,6 +140,14 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
             ("tools" not in required or profile.tool_calling_enabled) and
             ("structured_output" not in required or profile.structured_output_enabled)
         )
+        # A configured compatible profile is not proof of execution readiness.
+        # Reuse the same read-only admission calculation as consultation; it
+        # checks live Agent, credential, price, capacity, budget and quotas.
+        blocker = None
+        try:
+            admission_for_agent(session, row.workspace_id, row.agent_id, model_preset=row.preset_key)
+        except (ModelRunError, ModelResolutionError) as error:
+            blocker = error.code
         return {
             "id": row.id, "agent_id": row.agent_id, "preset_key": row.preset_key,
             "model_profile_id": row.model_profile_id, "model_name": profile.name,
@@ -147,7 +155,8 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
             "connection_id": provider.id, "connection_version": provider.version,
             "required_capabilities": list(required), "enabled": bool(row.enabled and compatible),
             "configured_enabled": row.enabled, "version": row.version,
-            "execution_available": bool(row.enabled and compatible),
+            "execution_available": bool(row.enabled and compatible and blocker is None),
+            "execution_blocker": blocker,
         }
 
     @app.get(preset_route)
@@ -168,7 +177,7 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
                 if (not profile or profile.workspace_id != workspace_id or
                         not provider or provider.workspace_id != workspace_id):
                     continue
-                items.append(preset_view(row, profile, provider))
+                items.append(preset_view(session, row, profile, provider))
             default = None
             if (default_profile and default_profile.workspace_id == workspace_id and
                     default_provider and default_provider.workspace_id == workspace_id):
@@ -246,4 +255,4 @@ def register_agent_model_binding_routes(app: FastAPI, factory: sessionmaker):
                 session.flush()
                 session.refresh(row)
             session.commit()
-            return preset_view(row, profile, provider)
+            return preset_view(session, row, profile, provider)
