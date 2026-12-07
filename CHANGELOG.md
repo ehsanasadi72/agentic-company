@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Compact component and Assistant thread reflow
+
+- Address the two remaining mobile findings in PR #141: preserve natural heading breaks at narrow zoomed widths and restore a viewport-bounded Assistant thread with scrollable overflow, visible privacy context and retained composer controls. [Codex handoff](docs/plan/CODEX_UX02_COMPACT_THREAD_HANDOFF_20261207.md). Source-only correction; UX-02 and #114 remain open. No new acceptance or supplemental program activation.
+
 ## 2026-12-07 — Product design and redesign program
 
 - Accept A-03 after independent contract source ordering and native admission tests on both engines. Record two open mobile layout findings and the updated browser evidence. [Acceptance report](docs/acceptance/source-lock-reflow-20261207.md).

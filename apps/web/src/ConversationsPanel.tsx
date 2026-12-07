@@ -421,13 +421,28 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
         const form = panel.querySelector('.assistant-composer');
         function fit() {
             if (!panel) return;
-            const keyboardBottom = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0);
-            const usableBottom = keyboardBottom;
+            const viewportHeight = viewport?.height ?? window.innerHeight;
+            const usableBottom = viewportHeight + (viewport?.offsetTop ?? 0);
             const room = usableBottom - Math.max(0,panel.getBoundingClientRect().top) - 8;
-            panel.style.setProperty('--assistant-thread-room', Math.max(290, Math.floor(room)) + 'px');
-            if (window.innerWidth <= 850 && form?.contains(document.activeElement)) {
+            const narrow = window.innerWidth <= 850;
+            // Keep enough composing room on short mobile screens without making
+            // the conversation taller than the actual visual viewport.
+            const height = narrow
+                ? Math.max(1, Math.min(Math.floor(viewportHeight) - 8, Math.max(420, Math.floor(room))))
+                : Math.max(290, Math.floor(room));
+            const value = height + 'px';
+            if (panel.style.getPropertyValue('--assistant-thread-room') !== value) {
+                panel.style.setProperty('--assistant-thread-room', value);
+            }
+            if (narrow && form?.contains(document.activeElement)) {
                 const send = form.querySelector('button[type=submit]');
-                const overflow = (send?.getBoundingClientRect().bottom ?? 0) - usableBottom + 8;
+                if (!send) return;
+                // The compact thread can itself scroll when several controls
+                // grow. Reveal the existing submit control before adjusting
+                // document scroll; do not focus it or submit the draft.
+                const panelOverflow = send.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 4;
+                if (panelOverflow > 0) panel.scrollTop += Math.ceil(panelOverflow);
+                const overflow = send.getBoundingClientRect().bottom - usableBottom + 8;
                 if (overflow > 0) window.scrollBy({top: Math.ceil(overflow), behavior: 'instant'});
             }
         }

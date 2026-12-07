@@ -335,9 +335,23 @@
   font-size: 12px;
 }
 @media (max-width: 850px) {
-  .assistant-desk .conversation-content:has(.conversation-transcript) { min-height: min-content; }
-  /* The composer can grow with attachments while the transcript stays independently scrollable. */
-  .assistant-desk .conversation-transcript { contain: size; min-height: 44px; }
+  /* Bound the active thread to the measured visual viewport. The transcript
+     yields space to the composer; if other content is taller than the panel,
+     scroll the panel rather than clipping the controls or expanding the page. */
+  .assistant-desk .conversation-content:has(.conversation-transcript) {
+    height: min(100dvh, var(--assistant-thread-room, 100dvh));
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+  .assistant-desk .conversation-content:has(.conversation-transcript) > :not(.conversation-transcript) { flex-shrink: 0; }
+  .assistant-desk .conversation-transcript {
+    contain: size;
+    flex: 1 0 64px;
+    min-height: 64px;
+    max-height: none;
+    overscroll-behavior-y: auto;
+  }
   .workspace-assistant-area .content:has(.conversation-transcript) > .workspace-page-header {
     position: absolute;
     width: 1px;
@@ -359,7 +373,6 @@
   .assistant-desk .conversation-thread-header h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
   .assistant-desk .conversation-thread-header button { flex: 0 0 44px; min-height: 44px; }
   .assistant-desk .conversation-thread-header button span,
-  .assistant-desk .conversation-private-badge,
   .assistant-toolbar .new-conversation-label { display: none; }
   .assistant-toolbar .new-conversation-short { display: inline; }
   .assistant-desk .conversation-content:has(.conversation-transcript) .assistant-composer { padding: 8px 12px; }
@@ -380,4 +393,12 @@
   .assistant-desk .conversation-content:has(.conversation-transcript) .conversation-attachments { min-width: 0; }
 }
 
-@media(max-width:850px){.assistant-desk .conversation-content:has(.conversation-transcript){height:auto;min-height:0}.assistant-desk .conversation-transcript{contain:none;min-height:160px;max-height:min(65dvh,600px);overflow-y:auto;overscroll-behavior-y:auto}.assistant-desk .conversation-private-badge{display:inline;white-space:normal}.assistant-desk .conversation-native-output-list{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:850px){
+  .assistant-desk .conversation-private-badge { display: inline; white-space: normal; }
+  .assistant-desk .conversation-native-output-list { min-width: 0; overflow-wrap: anywhere; }
+  .assistant-desk .conversation-content:has(.conversation-transcript) .conversation-attachments ul {
+    max-block-size: min(24dvh, 120px);
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+}
