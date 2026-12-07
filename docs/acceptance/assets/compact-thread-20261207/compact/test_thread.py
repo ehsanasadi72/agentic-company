@@ -74,7 +74,8 @@ GEOMETRY = """() => {
     return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,
         viewportHeight:visualViewport.height,windowTop:scrollY,panelHeight:panel.clientHeight,
         panelScroll:panel.scrollHeight,panelTop:panel.scrollTop,transcriptHeight:transcript.clientHeight,
-        active:active.id||active.tagName,activeHit:active.contains(target),resizeEvents:window.fixtureResizes};
+        active:active.id||active.tagName,activeHit:active.contains(target),hit:target?.tagName,
+        hitClass:target?.className,activeBox:rect.toJSON(),resizeEvents:window.fixtureResizes};
 }"""
 
 
@@ -95,7 +96,7 @@ def test_compact_conversation(mode, theme, record_property):
         expect(transcript).to_contain_text("Review the inventory evidence.")
         field = page.get_by_label("Message the Assistant")
         send = page.get_by_role("button", name="Save request", exact=True)
-        snapshots = []
+        snapshots, misses = [], []
         if mode == "edit":
             field.fill(DRAFT)
             page.locator(".assistant-composer input[type=file]").set_input_files(
@@ -119,11 +120,21 @@ def test_compact_conversation(mode, theme, record_property):
                     for control in [field, *(page.get_by_role("button", name="Remove " + n, exact=True) for n in FILES), send]:
                         control.focus()
                         control.scroll_into_view_if_needed()
-                        assert page.evaluate(GEOMETRY)["activeHit"], (control, page.evaluate(GEOMETRY))
+                        metrics = page.evaluate(GEOMETRY)
+                        record_property("focus_hit", json.dumps(metrics))
+                        if not metrics["activeHit"]:
+                            misses.append(metrics)
+                            if os.getenv("COMPACT_SCREENSHOTS"):
+                                directory = Path(os.environ["COMPACT_SCREENSHOTS"])
+                                directory.mkdir(exist_ok=True, parents=True)
+                                page.screenshot(path=str(directory / f"{mode}-{theme}-300-miss-{len(misses)}.png"))
                     field.focus()
             elif mode == "task":
                 expect(send).to_have_count(0)
                 expect(page.get_by_role("link", name="Task detail", exact=True)).to_have_attribute("href", f"/workspaces/{WORKSPACE}/missions/{AGENT}/tasks/{TASK}")
+            elif mode == "denied":
+                expect(field).to_be_disabled()
+                expect(send).to_have_count(0)
             else:
                 expect(send).to_be_disabled()
             if height == 440 and os.getenv("COMPACT_SCREENSHOTS"):
@@ -139,4 +150,5 @@ def test_compact_conversation(mode, theme, record_property):
             assert page.evaluate(GEOMETRY) == before
             expect(page.locator(".assistant-request-status")).to_contain_text("Review the model quote")
         assert not errors and not writes, (errors, writes)
+        assert not misses, json.dumps(misses)
         browser.close()
