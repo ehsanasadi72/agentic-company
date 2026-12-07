@@ -13076,7 +13076,7 @@
       "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implementation complete: semantic light/dark palette and shared primitives; component sheet now exposes the complete semantic token set plus normal, focused, disabled, pending, error, empty, ready, loading, forbidden and stale states. Exact contrast/keyboard/zoom/browser evidence remains Codex-owned."
+      "notes": "Implementation complete: semantic light/dark palette and shared primitives; component sheet now exposes the complete semantic token set plus normal, focused, disabled, pending, error, empty, ready, loading, forbidden and stale states. Exact contrast/keyboard/zoom/browser evidence remains Codex-owned.\nBuilt component sheet passed button contrast, sequential keyboard focus and Escape focus return in light and dark on desktop and mobile. At 200% zoom the 390px mobile page scrolls to 640px in both themes. Reproduction attached to #114. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "UX-03": {
       "status": "in_progress",
@@ -23400,10 +23400,10 @@
       "notes": "Sequential private native read dispatch integrated through provider schema offer, exact grant selection, existing committed send fences, scoped tool receipts, bounded continuation and settlement; UI accepts distinct explicitly approved read grants. Legacy single-grant path retained. Acceptance gates and test-source work pending.\nPR #107: Sequential continuation payloads now preserve earlier call framing and exact ordered tool proposal/result identity rather than relying on receipt count alone. Native bounded read dispatch remains the supported slice; no new execution capability or accepted evidence.\nParallel validation 2026-12-06: Exact multi-tool and legacy cases passed. Restricted PostgreSQL kept one receipt with competing consumers. SQLite produced two completed receipts against one charged allowance. The production owner must correct the shared admission/receipt boundary. RUN-02 is also unaccepted.\nPR #111 follow-up: SQLite and PostgreSQL preserved one completed receipt and one charged allowance in concurrent independent Runs. The original failing observations remain in history. RUN-02 remains unaccepted.\nOn PR #119 code, six independent SQLite contention repetitions and one restricted PostgreSQL run reconciled the exact reservations and one allowance. RUN-02 is still unaccepted. See docs/acceptance/native-gates-20261206.md.\nRevalidated tool/accounting compatibility on the combined source, including the shared-grant settlement race. RUN-02 remains the prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\n2026-12-06 acceptance verifies two distinct native reads contributing ordered receipts, exact every-call accounting, compatibility and read safety across both engines. See docs/acceptance/native-lifecycle-20261206.md and PR #123."
     },
     "RUN-04": {
-      "status": "in_progress",
-      "branch": "feat/m2-run-04-native-decisions",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
-      "commit": "95340a16348d50db5461f6fe53ae9d9ef1984c31",
+      "status": "done",
+      "branch": "codex/contract-input-acceptance-20261207",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/136",
+      "commit": "645e228f6462860cc32ac1db3942437e0d98bb9d",
       "local_reason": null,
       "evidence": [
         {
@@ -23492,16 +23492,379 @@
           "not_run": 0,
           "artifact": "docs/acceptance/assets/native-gates-20261206/native-sqlite.json",
           "reason": "Saved typed missing-input reason and exact withheld-result behavior."
+        },
+        {
+          "schema_version": 1,
+          "id": "run-04-input-reviewed-sqlite-api-unit-20261207",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "645e228f6462860cc32ac1db3942437e0d98bb9d",
+          "source_tree": "1af96da2eb12fad0a6bbedf317cc6d2658a70c28",
+          "tested_commit": "645e228f6462860cc32ac1db3942437e0d98bb9d",
+          "tested_tree": "1af96da2eb12fad0a6bbedf317cc6d2658a70c28",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/645e228f6462860cc32ac1db3942437e0d98bb9d"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "input-reviewed-sqlite",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[legacy-receipt]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[unknown-settlement]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[changed-manifest]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field0-True-invalid0]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field1-2-invalid1]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field2-1.5-invalid2]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field3-East-invalid3]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[True-parent]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-contract]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-owner]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-task-version]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[legacy-receipt]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[unknown-settlement]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[changed-manifest]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field0-True-invalid0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field1-2-invalid1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field2-1.5-invalid2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field3-East-invalid3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[True-parent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-contract]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-owner]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-task-version]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            }
+          ],
+          "executed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Accepted exact Task-bound missing-input decisions. Verified private fresh-attempt admission, independent signed review of the answered document, rollback after linked Run preparation and refusal of changed model, Skill, capacity, price, budget and token bounds."
+        },
+        {
+          "schema_version": 1,
+          "id": "run-04-input-reviewed-postgres-api-scope-20261207",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "645e228f6462860cc32ac1db3942437e0d98bb9d",
+          "source_tree": "1af96da2eb12fad0a6bbedf317cc6d2658a70c28",
+          "tested_commit": "645e228f6462860cc32ac1db3942437e0d98bb9d",
+          "tested_tree": "1af96da2eb12fad0a6bbedf317cc6d2658a70c28",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/645e228f6462860cc32ac1db3942437e0d98bb9d"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "input-reviewed-postgres",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[legacy-receipt]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[unknown-settlement]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[changed-manifest]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field0-True-invalid0]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field1-2-invalid1]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field2-1.5-invalid2]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field3-East-invalid3]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[True-parent]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-contract]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-owner]",
+            "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-task-version]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[plain]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[missing-input]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[unknown-output]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[duplicate-fields]",
+            "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[sensitive-field]",
+            "apps/api/tests/test_native_decisions.py::test_repeated_typed_question_is_bounded_in_a_single_conversation"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_task_status_does_not_offer_missing_input_as_a_deliverable",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[legacy-receipt]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[unknown-settlement]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_input_continuation_rechecks_parent_history[changed-manifest]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field0-True-invalid0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field1-2-invalid1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field2-1.5-invalid2]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_exact_answer_types[field3-East-invalid3]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[True-parent]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-contract]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-owner]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_task_input_resolution_acceptance.py::test_changed_generation_after_answer_quote_cannot_reserve[False-task-version]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_task_input_resolution_acceptance.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[plain]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[missing-input]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[unknown-output]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[duplicate-fields]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_decision_is_saved_or_withheld_according_to_exact_envelope[sensitive-field]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_decisions.py::test_repeated_typed_question_is_bounded_in_a_single_conversation",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_decisions.py"
+              ]
+            }
+          ],
+          "executed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Accepted exact Task-bound missing-input decisions. Verified private fresh-attempt admission, independent signed review of the answered document, rollback after linked Run preparation and refusal of changed model, Skill, capacity, price, budget and token bounds.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-input-reviewed-postgres",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
         }
       ],
-      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nIssue #131 independently reproduces on both engines. Typed input_required has a conversation-only origin and Native Task status advertises a response digest even though attachment returns 409. Task input/version binding and the correct Work projection remain source-owned. See docs/acceptance/dependency-ready-20261206.md and PR #132.\nVerified Task-bound typed questions, typed answers, fresh attempts, concurrent replay, stale authority, null-origin history and both Work viewports. Broader handoff matrix remains open. See docs/acceptance/contract-input-20261207.md (PR #136)."
+      "notes": "Strict typed native decisions, immutable receipts, scoped output-reference verification and API/UI projection are implemented. Codex acceptance and task-version linkage decision remain pending.\nTyped input, invalid fields, unverified outputs, plain response and repeat limits passed. RUN-03 and Task version binding are open. See docs/acceptance/native-gates-20261206.md.\nFull Task and version binding for native input resolution is still missing. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 adds native Task version and attempt pins at admission and send. Stale Task input resolution remains a separate missing path. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nIssue #131 independently reproduces on both engines. Typed input_required has a conversation-only origin and Native Task status advertises a response digest even though attachment returns 409. Task input/version binding and the correct Work projection remain source-owned. See docs/acceptance/dependency-ready-20261206.md and PR #132.\nVerified Task-bound typed questions, typed answers, fresh attempts, concurrent replay, stale authority, null-origin history and both Work viewports. Broader handoff matrix remains open. See docs/acceptance/contract-input-20261207.md (PR #136).\nAccepted exact Task-bound missing-input decisions. Verified private fresh-attempt admission, independent signed review of the answered document, rollback after linked Run preparation and refusal of changed model, Skill, capacity, price, budget and token bounds. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-05": {
-      "status": "in_progress",
-      "branch": "feat/m2-run-04-native-decisions",
-      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/54",
-      "commit": null,
-      "local_reason": "Integration source is tracked by this Git tree; exact remote commit is recorded by the integration ref.",
+      "status": "done",
+      "branch": "codex/contract-input-acceptance-20261207",
+      "pr": "https://github.com/ehsanasadi72/agentic-company/pull/136",
+      "commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+      "local_reason": null,
       "evidence": [
         {
           "schema_version": 1,
@@ -23817,9 +24180,543 @@
             "role_context": "restricted_database_roles",
             "schema_revision": "0139_task_document_returns"
           }
+        },
+        {
+          "schema_version": 1,
+          "id": "run-05-stop-sqlite-api-unit-20261207",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "c89c5cde982eae26bca63ccfcbb00085b3964712",
+          "source_tree": "9c53736f5c83559efad4e830052559c7bf665325",
+          "tested_commit": "c89c5cde982eae26bca63ccfcbb00085b3964712",
+          "tested_tree": "9c53736f5c83559efad4e830052559c7bf665325",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c89c5cde982eae26bca63ccfcbb00085b3964712"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "stop-sqlite",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            }
+          ],
+          "executed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Accepted stop semantics at claim, send, committed read and process death with actual restricted roles. Distinguishes unsent, unknown and settled responses."
+        },
+        {
+          "schema_version": 1,
+          "id": "run-05-stop-postgres-api-scope-20261207",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "c89c5cde982eae26bca63ccfcbb00085b3964712",
+          "source_tree": "9c53736f5c83559efad4e830052559c7bf665325",
+          "tested_commit": "c89c5cde982eae26bca63ccfcbb00085b3964712",
+          "tested_tree": "9c53736f5c83559efad4e830052559c7bf665325",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/c89c5cde982eae26bca63ccfcbb00085b3964712"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "stop-postgres",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            }
+          ],
+          "executed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Accepted stop semantics at claim, send, committed read and process death with actual restricted roles. Distinguishes unsent, unknown and settled responses.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-stop-postgres",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "run-05-crash-postgres-postgres-20261207",
+          "gate": "postgres",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "source_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "tested_commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "tested_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/6f6f0fc48e5015c1454b0ce915ac382b4f927e92"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "crash-postgres",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+            "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[claimed-before-call-cancelled-0-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[result-before-commit-unknown-1-0-1]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_recovery_faults.py::test_model_worker_process_exit_preserves_call_and_budget[committed-before-worker-return-completed-1-7-0]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_recovery_faults.py"
+              ]
+            }
+          ],
+          "executed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "Accepted stop semantics at claim, send, committed read and process death with actual restricted roles. Distinguishes unsent, unknown and settled responses.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-crash-postgres",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
+        },
+        {
+          "schema_version": 1,
+          "id": "run-05-stop-exact-sqlite-api-unit-20261207",
+          "gate": "api-unit",
+          "status": "PASS",
+          "evidence_class": "unit_fixture",
+          "commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "source_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "tested_commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "tested_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/6f6f0fc48e5015c1454b0ce915ac382b4f927e92"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "stop-exact-sqlite",
+            "roles": [
+              "local_operator"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            }
+          ],
+          "executed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "All eight stop-fence cases passed again on each engine at the exact crash-recovery revision."
+        },
+        {
+          "schema_version": 1,
+          "id": "run-05-stop-exact-postgres-api-scope-20261207",
+          "gate": "api-scope",
+          "status": "PASS",
+          "evidence_class": "real_service",
+          "commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "source_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "tested_commit": "6f6f0fc48e5015c1454b0ce915ac382b4f927e92",
+          "tested_tree": "0e165e98d552cf6121f882af8db2f76334f2868d",
+          "source_binding": {
+            "kind": "exact_commit",
+            "reference": "https://github.com/ehsanasadi72/agentic-company/commit/6f6f0fc48e5015c1454b0ce915ac382b4f927e92"
+          },
+          "environment": {
+            "kind": "disposable",
+            "source_mode": "checkout",
+            "fixture_id": "stop-exact-postgres",
+            "roles": [
+              "agentic_company_api",
+              "agentic_company_model_worker"
+            ]
+          },
+          "selected_checks": [
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+            "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]"
+          ],
+          "checks": [
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_wins_before_provider_claim[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[completed-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_during_send_keeps_evidenced_outcome[unknown-cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[pause]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            },
+            {
+              "id": "apps/api/tests/test_native_stop_boundaries.py::test_stop_after_committed_read_prevents_next_send[cancel]",
+              "status": "PASS",
+              "executed": true,
+              "source_paths": [
+                "apps/api/tests/test_native_stop_boundaries.py"
+              ]
+            }
+          ],
+          "executed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "not_run": 0,
+          "artifact": "docs/acceptance/assets/contract-input-20261207/checks.json",
+          "reason": "All eight stop-fence cases passed again on each engine at the exact crash-recovery revision.",
+          "service": {
+            "kind": "postgres",
+            "transport": "real_service",
+            "instance_id": "disposable-postgresql-17-stop-exact-postgres",
+            "configuration_sha256": "0c9e1307f0445f13aba59cb98b1cdbc00a29a00a1a105534e7a5ee8af7e6d47a",
+            "role_context": "restricted_database_roles",
+            "schema_revision": "0140_task_native_admissions"
+          }
         }
       ],
-      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 verifies Task-specific before-claim rejection and exact reservation clearing on stale versions. Its original lifecycle recovery tests pass; RUN-04 remains a prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nNo-call pause, unknown outcomes and settlement revalidated. RUN-04 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136)."
+      "notes": "Safe-stop controls retained. Integration fixes the model worker column-level stop intent permission; Codex lifecycle and race acceptance pending.\nQueued stop, in-flight settled or unknown, completed read fence and process exit were exercised on both engines. RUN-04 and integrated recovery acceptance remain open. See docs/acceptance/native-gates-20261206.md.\nStop before claim, during recovery, after a committed read, and unknown outcomes passed. Dependent Task-version gate remains open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nPR #128 verifies Task-specific before-claim rejection and exact reservation clearing on stale versions. Its original lifecycle recovery tests pass; RUN-04 remains a prerequisite. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nNo-call pause, unknown outcomes and settlement revalidated. RUN-04 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136).\nAccepted stop semantics at claim, send, committed read and process death with actual restricted roles. Distinguishes unsent, unknown and settled responses. See docs/acceptance/contract-input-20261207.md (PR #136).\nAll eight stop-fence cases passed again on each engine at the exact crash-recovery revision. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-06": {
       "status": "in_progress",
@@ -24682,7 +25579,7 @@
           }
         }
       ],
-      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md.\nVerified no-call pause/resume, exact checkpoint denial, fail-closed contradictory reservation generations and retained USD/Codex-credit allowance. RUN-05 and full Task-linked authority remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nContinuation scope, idempotency, corrupt checkpoint and reduced allowance revalidated. RUN-05 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136)."
+      "notes": "Continuation lineage and call checkpoint ORM mappings now match migration 0110; model worker can record exact tool-call checkpoint columns but cannot modify parent lineage. Resume security and migration acceptance pending.\nPR #57: Correct call context availability and last-call sequence checks, require identical harness profile on continuation, import SQLAlchemy Session and compare the current attempt request key to the mutable Turn request key. This fixes identified source defects; resume and migration acceptance pending. PR #91: Shared Run linker recognizes the exact compacted transcript for reviewed long-history admission. No acceptance. No new acceptance evidence.\nPR #107: Corrected trailing not-sent call comparison using the composite Run/sequence identity. Read-only parent revalidation can resolve the sole exact relinked Turn of a paused Run via a scoped child and current matching durable policies. Resume requires unchanged authority and non-increased allowance, with exact checkpoint present in sent context. Repeated resume, broad recovery and actual evidence remain open.\nParallel validation 2026-12-06: Both ordinary pause positions preserved exact history and yielded one child. A paused Run with one exhausted grant and another usable grant cannot obtain a resume quote. Reserved production change is handed to the M2 owner. RUN-05 remains unaccepted.\nPR #111 follow-up: both pause positions, reduced and exhausted allowance, text-only child, both cost units, exact concurrent replay, revoked/unknown denial, and a pending proposal without a receipt passed. RUN-05 remains unaccepted and the remaining cross-scope checkpoint cases are open.\nCross-Turn/Workspace denial, rejected changed receipt manifest and price, and existing reduced-budget replay passed. Two continuation lifecycle failures and the RUN-05 predecessor remain open under issue #121. See docs/acceptance/native-gates-20261206.md.\nVerified no-call pause/resume, exact checkpoint denial, fail-closed contradictory reservation generations and retained USD/Codex-credit allowance. RUN-05 and full Task-linked authority remain open. See docs/acceptance/native-lifecycle-20261206.md and PR #123.\nContinuation scope, idempotency, corrupt checkpoint and reduced allowance revalidated. RUN-05 predecessor is open. See docs/acceptance/contract-input-20261207.md (PR #136).\nRUN-05 predecessor passed. Conversation continuation, scoped checkpoint refusal and reduced reservations passed. Same-attempt Task checkpoint continuation is outside the implemented contract; full Task-linked resume acceptance remains open. See docs/acceptance/contract-input-20261207.md (PR #136)."
     },
     "RUN-07": {
       "status": "done",

@@ -2,7 +2,7 @@
 
 ## 2026-12-07 — Contract and Task input validation
 
-- Accept DEL-03 typed dependencies. Verify Task questions and explicit new-attempt confirmation on desktop and mobile. Record restricted PostgreSQL deadlock #137. [Validation report](docs/acceptance/contract-input-20261207.md).
+- Accept DEL-03 typed dependencies, RUN-04 missing input and RUN-05 stopping. Record the mobile component-sheet overflow at 200% zoom (#114). Verify Task questions and explicit new-attempt confirmation on desktop and mobile. Record restricted PostgreSQL deadlock #137. [Validation report](docs/acceptance/contract-input-20261207.md).
 
 ## 2026-12-07 — Comprehensive native memory implementation plan
 
