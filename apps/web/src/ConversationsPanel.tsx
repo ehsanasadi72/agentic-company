@@ -12,7 +12,7 @@ import { ConversationSummary } from './ConversationSummary';
 import ConversationCompaction from './ConversationCompaction';
 import { MemoryProposalFromReply } from './MemoryStudio';
 import { responseRequestStatus } from './conversationTurnStatus';
-import { manualTaskPath, newManualTaskPath, projectPath, workspacePath } from './routes';
+import { manualTaskPath, newManualTaskPath, projectPath, taskPath, workspacePath } from './routes';
 import RunReferencePicker from './RunReferencePicker';
 import SuggestedKnowledge from './SuggestedKnowledge';
 import { readToolLabel } from './ToolGrantsPanel';
@@ -736,6 +736,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       notice={sharedFiles?.notice ?? attachmentNotice} onSelect={addAttachments} onRemove={removeAttachment}/>;
     const latestMessage = selected && !startNew && !messageCursor ? messages.at(-1) : undefined;
     const latestTurn = latestMessage && turns.find(turn => turn.message_id === latestMessage.id);
+    const taskInputTarget = turns.find(turn => turn.conversation_id === selected?.id && turn.task_input_target)?.task_input_target;
     const linkedTurn = turns.find(turn => window.location.hash === '#assistant-turn-' + turn.id);
     useLinkedSection('assistant-turn-', !!assistantDesk && !!linkedTurn &&
         messages.some(item => item.id === linkedTurn.message_id), linkedTurn?.id);
@@ -879,7 +880,8 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
                 <strong>{field.title}</strong>{field.description ? <> · {field.description}</> : null}
                 <span>Required · {field.type}{field.type === 'string' && field.maxLength ? ` · up to ${field.maxLength} characters` : ''}</span>
               </p>)}
-              <p className="quiet">This request is saved and waiting for the required detail.</p>
+              {turn.task_input_target ? <p className="quiet">This request belongs to an exact Task attempt. <a href={taskPath(workspaceId, turn.task_input_target.mission_id, turn.task_input_target.task_id)}>Open Task to review and answer</a>.</p> :
+              <p className="quiet">This request is saved and waiting for the required detail.</p>}
             </section> : <>
               {turn.grounding_state === 'unverified' && <p role="alert">This paid response did not meet the selected-reference citation format. Its claims are unverified; review them before use.</p>}
               {turn.grounding_state === 'no_answer' && <p>No answer was found in the selected references.</p>}
@@ -922,7 +924,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       {turnCursor && <button type="button" onClick={() => void loadTurns(selected, turnCursor)}>Load more response requests</button>}
       {pendingTurn && !busy && <p>Refresh response requests before starting a new request. <button type="button" onClick={() => void loadTurns(selected)}>Refresh requests</button> <button type="button" onClick={() => { turnId.current = crypto.randomUUID(); setPendingTurn(null); }}>Start a new request</button></p>}
       </div>
-      {assistantDesk ? assistantComposer : <ActionForm permission="edit" className="conversation-form conversation-composer" onPaste={pasteAttachments} onSubmit={event => { event.preventDefault(); void send(); }}>
+      {taskInputTarget ? <p role="status">Continue this Task-bound question in its <a href={taskPath(workspaceId, taskInputTarget.mission_id, taskInputTarget.task_id)}>Task detail</a>, not ordinary chat.</p> : assistantDesk ? assistantComposer : <ActionForm permission="edit" className="conversation-form conversation-composer" onPaste={pasteAttachments} onSubmit={event => { event.preventDefault(); void send(); }}>
         <RequestComposerLabel htmlFor="conversation-message-input">{drafting ? 'Describe the task' : 'Your message'}</RequestComposerLabel><RequestComposerInput textareaRef={composer} id="conversation-message-input" dir="auto" required maxLength={messageLimit} value={content} disabled={pendingMessage} placeholder={drafting ? 'Describe the work and the expected result…' : 'Describe a goal, question, or decision…'} onChange={setContent}/>
         {drafting && <details className="conversation-task-format"><summary>Task draft instructions</summary><p>These instructions are appended to this saved message and will be sent if you confirm a model response.</p><pre>{taskDraftInstructions.trim()}</pre></details>}
         {attachmentPicker}

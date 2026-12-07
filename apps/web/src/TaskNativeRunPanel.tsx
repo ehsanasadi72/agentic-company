@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionButton, useAccess } from './Access';
 import { api, ApiError, type MissionTask, type TaskNativeConfirmation, type TaskNativeQuote,
-  type TaskNativeQuoteRequest, type TaskNativeRun } from './api';
+  type TaskNativeQuoteRequest, type TaskNativeRun, type TaskNativeInputRequest } from './api';
 import { readContextVersion } from './pendingReads';
 import { conversationPath } from './routes';
 
@@ -10,6 +10,25 @@ type Props = {
   refreshTask: () => void | Promise<unknown>;
 };
 type Draft = { quote: TaskNativeQuote; confirmation: TaskNativeConfirmation };
+
+function answerValue(input: TaskNativeInputRequest, text: string): string | number | boolean | undefined {
+  const key = input.answer_schema.required[0];
+  const field = input.answer_schema.properties[key];
+  if (!field) return undefined;
+  if (field.type === 'boolean') return text === 'true' ? true : text === 'false' ? false : undefined;
+  if (field.type === 'string') {
+    const length = Array.from(text).length;
+    if (length < (field.minLength ?? 0) || length > (field.maxLength ?? 2000) ||
+        ((field.minLength ?? 0) > 0 && !text.trim()) || text.includes('\u0000') ||
+        (field.enum && !field.enum.includes(text))) return undefined;
+    return text;
+  }
+  if (!text.trim()) return undefined;
+  const number = Number(text);
+  if (!Number.isFinite(number) || (field.type === 'integer' && !Number.isSafeInteger(number)) ||
+      number < (field.minimum ?? -Infinity) || number > (field.maximum ?? Infinity)) return undefined;
+  return number;
+}
 
 function settled(run: TaskNativeRun) {
   return ['completed', 'cancelled'].includes(run.state) && run.settlement_state === 'settled';
@@ -22,6 +41,7 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
   const [outputTokens, setOutputTokens] = useState('128');
   const [consent, setConsent] = useState(false);
   const [note, setNote] = useState('');
+  const [answerText, setAnswerText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [uncertain, setUncertain] = useState(false);
@@ -54,12 +74,12 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
   useEffect(() => {
     // Every exact Task generation/access boundary invalidates its quote.
     ++epoch.current; pending.current = false;
-    setStatus(undefined); setDraft(null); setConsent(false); setNote('');
+    setStatus(undefined); setDraft(null); setConsent(false); setNote(''); setAnswerText('');
     setUncertain(false); setError(''); setBusy(false);
     const invalidate = () => {
       ++epoch.current; pending.current = false;
       setStatus(undefined); setDraft(null); setConsent(false); setUncertain(false);
-      setNote(''); setError(''); setBusy(false);
+      setNote(''); setAnswerText(''); setError(''); setBusy(false);
     };
     window.addEventListener('agentic_company:permissions-refresh', invalidate);
     window.addEventListener('agentic_company:session-expired', invalidate);
@@ -94,6 +114,13 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
     }
   }
 
+  const input = status?.input_request;
+  const inputKey = input?.answer_schema.required[0];
+  const inputField = input && inputKey ? input.answer_schema.properties[inputKey] : undefined;
+  const answer = input ? answerValue(input, answerText) : undefined;
+  useEffect(() => { setAnswerText(''); }, [input?.decision_sha256]);
+  const canAnswer = !!input?.can_answer && task.state === 'active' && input.task_id === task.id &&
+    input.task_version === task.version && input.task_attempt === task.attempts && task.attempts < task.attempt_limit;
   const tokens = Number(outputTokens);
   const readyState = ['pending', 'active', 'needs_changes'].includes(task.state);
   const nextAttempt = task.state === 'active' ? task.attempts : task.attempts + 1;
@@ -101,14 +128,19 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
     !task.prerequisite_ids.length && !task.dependency_blockers?.length &&
     !task.waiting_for_delegated_child_ids.length && !task.consultation_id &&
     status !== undefined && (!status || (settled(status) && status.task_attempt < nextAttempt));
-  const canRework = status && settled(status) && task.state === 'active' &&
+  const canRework = status && status.decision_kind !== 'input_required' && settled(status) && task.state === 'active' &&
     status.task_version === task.version && status.task_attempt === task.attempts && task.attempts < task.attempt_limit;
 
   async function quote() {
     await action(async current => {
-      const request: TaskNativeQuoteRequest = {
+      const request: TaskNativeQuoteRequest = canAnswer && input && inputKey && answer !== undefined ? {
+        expected_task_version: task.version, output_tokens: input.output_token_bound, model_preset: input.model_preset,
+        input_resolution: { run_id: input.run_id, decision_sha256: input.decision_sha256,
+          answer: { [inputKey]: answer } },
+      } : {
         expected_task_version: task.version, output_tokens: tokens, model_preset: 'default',
       };
+      if (canAnswer && !request.input_resolution) return;
       const result = await api.taskNativeQuote(workspaceId, missionId, task.id, request);
       if (!current()) return;
       setDraft({ quote: result, confirmation: { ...request, request_id: crypto.randomUUID(),
@@ -153,6 +185,8 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
       </dl>
       <a href={conversationPath(workspaceId, status.conversation_id)}>Open exact private Run conversation</a>
       {status.state === 'unknown' && <p role="status">Reconcile the unknown outcome before admitting new work.</p>}
+      {status.decision_kind === 'input_required' && <p role="status">Waiting for required input. This question is not an attachable document or a completed Task.</p>}
+      {status.decision_kind === 'input_required' && !input && <p>The original input request is not current for this Task. Refresh its exact generation.</p>}
     </> : <p>No native Run recorded for your Task access.</p>}
     <div className="mission-task-actions">
       <button type="button" disabled={busy} onClick={() => {
@@ -162,6 +196,28 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
         })();
       }}>Refresh Task and native Run</button>
     </div>
+    {input && !draft && <section aria-label="Required Task input">
+      <h5>Required input</h5>
+      <p dir="auto">{input.question}</p>
+      <small>Task v{input.task_version} · Attempt {input.task_attempt} · Exact request {input.decision_sha256.slice(0, 12)}</small>
+      {!input.can_answer && <p role="status">The bounded Task attempt allowance is exhausted. No further provider send is available.</p>}
+      {canAnswer && access.edit && inputField && <><label>{inputField.title}
+        {inputField.description && <small>{inputField.description}</small>}
+        {inputField.enum || inputField.type === 'boolean' ?
+          <select aria-label={inputField.title} value={answerText} disabled={busy || uncertain}
+            onChange={event => setAnswerText(event.target.value)}>
+            <option value="">Choose an answer</option>
+            {(inputField.enum ?? ['true','false']).map(value => <option key={value} value={value}>{value}</option>)}
+          </select> : inputField.type === 'string' ?
+          <textarea dir="auto" rows={3} maxLength={inputField.maxLength ?? 2000} value={answerText} disabled={busy || uncertain}
+            onChange={event => setAnswerText(event.target.value)}/> :
+          <input type="number" step={inputField.type === 'integer' ? 1 : 'any'} min={inputField.minimum} max={inputField.maximum}
+            value={answerText} disabled={busy || uncertain} onChange={event => setAnswerText(event.target.value)}/>}
+      </label>
+      <small>Submitting the answer for review creates a new quote only. Confirm its exact context and reservation to start one new bounded attempt.</small>
+      <ActionButton type="button" permission="edit" disabled={busy || uncertain || answer === undefined}
+        onClick={() => { void quote(); }}>Review answer and next attempt quote</ActionButton></>}
+    </section>}
     {canQuote && !draft && !uncertain && access.edit && <>
       <label>Maximum output tokens <input type="number" min={1} max={2048} step={1} value={outputTokens}
         onChange={event => setOutputTokens(event.target.value)} disabled={busy}/></label>
@@ -170,13 +226,14 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
     </>}
     {draft && <>
       <p>Attempt {draft.quote.task_attempt} · Task v{draft.quote.task_version} · {draft.quote.input_token_bound} input / {draft.quote.output_token_bound} output tokens.</p>
+      {draft.confirmation.input_resolution && <p>Continue the same Task using the validated answer in a new bounded Run. The original question Run remains settled and unchanged.</p>}
       <label>Exact Task context to send <textarea readOnly rows={7} value={draft.quote.prompt} dir="auto"/></label>
       <p>Maximum reservation: {draft.quote.reservation_amount} millionths of {draft.quote.budget_unit}.</p>
       <label><input type="checkbox" checked={consent} disabled={busy}
         onChange={event => setConsent(event.target.checked)}/> Confirm this exact context and reservation for one provider send.</label>
       <div className="mission-task-actions">
         <ActionButton type="button" permission="edit" disabled={!consent || busy || draft.confirmation.expected_task_version !== task.version}
-          onClick={() => { void admit(); }}>{uncertain ? 'Repeat exact confirmation' : 'Admit native Task Run'}</ActionButton>
+          onClick={() => { void admit(); }}>{uncertain ? 'Repeat exact confirmation' : draft.confirmation.input_resolution ? 'Confirm answer and queue next attempt' : 'Admit native Task Run'}</ActionButton>
         <button type="button" disabled={busy || uncertain} onClick={() => { setDraft(null); setConsent(false); }}>Discard quote</button>
       </div>
     </>}
