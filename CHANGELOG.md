@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Component sheet zoom reflow
+
+- Remove the shared 320 px minimum body width and make the component sheet and task dependency controls shrink or wrap without hiding overflow. [Codex handoff](docs/plan/CODEX_UX02_REFLOW_HANDOFF_20261207.md). UX-02 remains unaccepted until the exact browser reflow and keyboard gates pass; broader #114 visual refinement remains open.
+
 ## 2026-12-07 — Mission contract source lock ordering
 
 - Acquire the native Workspace write fence before Knowledge, artifact and Skill source locks and before final queued import publication; preserve exact authority, expiry, archive-safe revocation and CAS. Correct the lock inversion reported in #137. [Codex handoff](docs/plan/CODEX_CONTRACT_SOURCE_LOCK_HANDOFF_20261207.md). Source correction only; A-03 remains unaccepted pending restricted PostgreSQL verification.
