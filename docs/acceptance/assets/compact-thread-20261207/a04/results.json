@@ -1,0 +1,94 @@
+[
+  {
+    "engine": "postgres",
+    "stage": "initial",
+    "source_commit": "159d48d22e0e810ec2117f1b33cff18056f85af5",
+    "source_tree": "4c060c27e06c0edb07699bc8034d998f0dbf352b",
+    "elapsed_seconds": "4.943",
+    "tests": 2,
+    "failures": 2,
+    "skipped": 0,
+    "junit_sha256": "607f84b1555866177ac8d15627083019ff7a89b269a5420ba2a3ba64b53b61ee",
+    "checks": [
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_contract_approval_rechecks_cycle_and_rolls_back_all_pins",
+        "outcome": "FAIL",
+        "message": "KeyError: 'contract'"
+      },
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_unresolved_mutually_exclusive_requirements_cannot_bind_task",
+        "outcome": "FAIL",
+        "message": "KeyError: 'contract'"
+      }
+    ]
+  },
+  {
+    "engine": "sqlite",
+    "stage": "initial",
+    "source_commit": "159d48d22e0e810ec2117f1b33cff18056f85af5",
+    "source_tree": "4c060c27e06c0edb07699bc8034d998f0dbf352b",
+    "elapsed_seconds": "6.909",
+    "tests": 2,
+    "failures": 2,
+    "skipped": 0,
+    "junit_sha256": "951a23e4adb2ac433e44ba505a6ef72df13deeadd22b126144a7ee64dc2db0d0",
+    "checks": [
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_contract_approval_rechecks_cycle_and_rolls_back_all_pins",
+        "outcome": "FAIL",
+        "message": "KeyError: 'contract'"
+      },
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_unresolved_mutually_exclusive_requirements_cannot_bind_task",
+        "outcome": "FAIL",
+        "message": "KeyError: 'contract'"
+      }
+    ]
+  },
+  {
+    "engine": "postgres",
+    "stage": "final",
+    "source_commit": "3dd39b549bf1b2d2ab9938f176f8466a36e09c89",
+    "source_tree": "013be338705e674352ff61f4b6f5b602b27eeace",
+    "elapsed_seconds": "5.065",
+    "tests": 2,
+    "failures": 1,
+    "skipped": 0,
+    "junit_sha256": "62fd4ed4044311c6e4f32f414b53c8af2fcfc3b9990b1b8f923e7ce55a360843",
+    "checks": [
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_contract_approval_rechecks_cycle_and_rolls_back_all_pins",
+        "outcome": "PASS",
+        "message": null
+      },
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_unresolved_mutually_exclusive_requirements_cannot_bind_task",
+        "outcome": "FAIL",
+        "message": "AssertionError: Unresolved mandatory conflict: (200, 'approved', 1)\nassert (200, 'approved', 1) == (409, 'draft', None)\n  \n  At index 0 diff: 200 != 409\n  Use -v to get more diff"
+      }
+    ]
+  },
+  {
+    "engine": "sqlite",
+    "stage": "final",
+    "source_commit": "3dd39b549bf1b2d2ab9938f176f8466a36e09c89",
+    "source_tree": "013be338705e674352ff61f4b6f5b602b27eeace",
+    "elapsed_seconds": "5.070",
+    "tests": 2,
+    "failures": 1,
+    "skipped": 0,
+    "junit_sha256": "698dbcf379f51af9aa6b056d4f55da3a7ee4715ce31668bf6c8c222d8fac4ac2",
+    "checks": [
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_contract_approval_rechecks_cycle_and_rolls_back_all_pins",
+        "outcome": "PASS",
+        "message": null
+      },
+      {
+        "selector": "docs/acceptance/assets/compact-thread-20261207/a04/test_plan_coverage.py::test_unresolved_mutually_exclusive_requirements_cannot_bind_task",
+        "outcome": "FAIL",
+        "message": "AssertionError: Unresolved mandatory conflict: (200, 'approved', 1)\nassert (200, 'approved', 1) == (409, 'draft', None)\n  \n  At index 0 diff: 200 != 409\n  Use -v to get more diff"
+      }
+    ]
+  }
+]

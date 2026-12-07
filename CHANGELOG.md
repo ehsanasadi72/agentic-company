@@ -6,6 +6,7 @@
 
 ## 2026-12-07 — Compact component and Assistant thread reflow
 
+- Verify both original PR #143 mobile fixes and record remaining focus, contract contradiction, model preset readiness and Skill preview defects. [Executed validation](docs/acceptance/compact-thread-20261207.md).
 - Address the two remaining mobile findings in PR #141: preserve natural heading breaks at narrow zoomed widths and restore a viewport-bounded Assistant thread with scrollable overflow, visible privacy context and retained composer controls. [Codex handoff](docs/plan/CODEX_UX02_COMPACT_THREAD_HANDOFF_20261207.md). Source-only correction; UX-02 and #114 remain open. No new acceptance or supplemental program activation.
 
 ## 2026-12-07 — Product design and redesign program

@@ -1,0 +1,227 @@
+{
+  "card": "ORG-01",
+  "status": "OPEN",
+  "production_source": "b383cf1ba8d6bbccdbb92e4120bd89a2d0f8afc5",
+  "runs": [
+    {
+      "engine": "SQLite",
+      "test_source_sha": "147d1cff9be04f096bb2074822077cbb4869f575",
+      "test_source_tree": "b50af9c6334ff887b5801e2328b42b2c35c6ab54",
+      "junit_sha256": "c903b5223c0dce9fbea53874f549dc9e0749acf4d60718f72975d569bfac4602",
+      "seconds": "15.142",
+      "counts": {
+        "passed": 3,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0
+      },
+      "checks": [
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[research-writing-v1-presets0]",
+          "outcome": "PASS",
+          "seconds": "1.741"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[engineering-verification-v1-presets1]",
+          "outcome": "PASS",
+          "seconds": "1.427"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_suggested_preset_requires_scoped_authorized_explicit_binding",
+          "outcome": "FAIL",
+          "seconds": "1.808"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_upgrade_preserves_specialist_customization_and_rejects_grant_metadata",
+          "outcome": "PASS",
+          "seconds": "1.498"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[unpriced]",
+          "outcome": "FAIL",
+          "seconds": "1.778"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[disabled]",
+          "outcome": "FAIL",
+          "seconds": "1.498"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[missing]",
+          "outcome": "FAIL",
+          "seconds": "1.586"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[foreign-only]",
+          "outcome": "FAIL",
+          "seconds": "1.390"
+        }
+      ]
+    },
+    {
+      "engine": "PostgreSQL 17 (restricted API role)",
+      "test_source_sha": "147d1cff9be04f096bb2074822077cbb4869f575",
+      "test_source_tree": "b50af9c6334ff887b5801e2328b42b2c35c6ab54",
+      "junit_sha256": "351d02343209b66bbb23e84bf2513e28a3a96e62858b304f52d4e645fc946f78",
+      "seconds": "11.467",
+      "counts": {
+        "passed": 3,
+        "failed": 5,
+        "errors": 0,
+        "skipped": 0
+      },
+      "checks": [
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[research-writing-v1-presets0]",
+          "outcome": "PASS",
+          "seconds": "1.640"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[engineering-verification-v1-presets1]",
+          "outcome": "PASS",
+          "seconds": "1.071"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_suggested_preset_requires_scoped_authorized_explicit_binding",
+          "outcome": "FAIL",
+          "seconds": "1.421"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_upgrade_preserves_specialist_customization_and_rejects_grant_metadata",
+          "outcome": "PASS",
+          "seconds": "1.234"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[unpriced]",
+          "outcome": "FAIL",
+          "seconds": "1.365"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[disabled]",
+          "outcome": "FAIL",
+          "seconds": "1.028"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[missing]",
+          "outcome": "FAIL",
+          "seconds": "0.891"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[foreign-only]",
+          "outcome": "FAIL",
+          "seconds": "1.259"
+        }
+      ]
+    },
+    {
+      "engine": "SQLite",
+      "test_source_sha": "fde69bbe605e11831c56d6802f9563a2d1d4ddd1",
+      "test_source_tree": "131b4faa4d9c9427171ddceac65fb173ee6a23c5",
+      "junit_sha256": "60563a5bc411b09d3dedf2aa452de0faebcd1a0cf04b215f2d558a9e0973892a",
+      "seconds": "24.252",
+      "counts": {
+        "passed": 4,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "checks": [
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[research-writing-v1-presets0]",
+          "outcome": "PASS",
+          "seconds": "2.020"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[engineering-verification-v1-presets1]",
+          "outcome": "PASS",
+          "seconds": "1.620"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_suggested_preset_requires_scoped_authorized_explicit_binding",
+          "outcome": "PASS",
+          "seconds": "2.278"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_upgrade_preserves_specialist_customization_and_rejects_grant_metadata",
+          "outcome": "PASS",
+          "seconds": "1.318"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[unpriced]",
+          "outcome": "FAIL",
+          "seconds": "1.727"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[disabled]",
+          "outcome": "FAIL",
+          "seconds": "1.564"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[missing]",
+          "outcome": "FAIL",
+          "seconds": "2.528"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[foreign-only]",
+          "outcome": "FAIL",
+          "seconds": "8.772"
+        }
+      ]
+    },
+    {
+      "engine": "PostgreSQL 17 (restricted API role)",
+      "test_source_sha": "fde69bbe605e11831c56d6802f9563a2d1d4ddd1",
+      "test_source_tree": "131b4faa4d9c9427171ddceac65fb173ee6a23c5",
+      "junit_sha256": "54fce69a81c0aa20bd3721def436f73a6f2613f007a95cac897a215cc42f4ca8",
+      "seconds": "15.115",
+      "counts": {
+        "passed": 4,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "checks": [
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[research-writing-v1-presets0]",
+          "outcome": "PASS",
+          "seconds": "1.633"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_reviewed_specialists_match_preview_and_replay_after_customization[engineering-verification-v1-presets1]",
+          "outcome": "PASS",
+          "seconds": "1.164"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_suggested_preset_requires_scoped_authorized_explicit_binding",
+          "outcome": "PASS",
+          "seconds": "1.616"
+        },
+        {
+          "selector": "apps/api/tests/test_native_role_presets.py::test_upgrade_preserves_specialist_customization_and_rejects_grant_metadata",
+          "outcome": "PASS",
+          "seconds": "1.857"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[unpriced]",
+          "outcome": "FAIL",
+          "seconds": "1.976"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_unready_named_model_preset_never_advertises_execution[disabled]",
+          "outcome": "FAIL",
+          "seconds": "1.443"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[missing]",
+          "outcome": "FAIL",
+          "seconds": "1.555"
+        },
+        {
+          "selector": "docs/acceptance/assets/compact-thread-20261207/org/test_role_readiness.py::test_template_preview_or_apply_identifies_unavailable_declared_skill[foreign-only]",
+          "outcome": "FAIL",
+          "seconds": "2.040"
+        }
+      ]
+    }
+  ]
+}
