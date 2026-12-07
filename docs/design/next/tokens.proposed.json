@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "id": "agentic-company-design-next-tokens-v1",
+  "format": "project_design_proposal",
+  "status": "proposed",
+  "created": "2026-12-07",
+  "baseline_sha": "d204b06d15038c7e1f758fe3faacf9e3827002fd",
+  "production_owner": "apps/web/src/ui/tokens.css",
+  "runtime_import": false,
+  "contrast_verification": "NOT_RUN",
+  "notes": [
+    "This file records design proposals; it is not a second application theme or a claim of DTCG interoperability.",
+    "Current values are source references at the pinned baseline, not browser measurements.",
+    "Codex must verify actual implemented text, status, control, focus and composited color pairs in both themes.",
+    "Migrate semantic owners and preserve compatibility aliases until their consumers are deliberately migrated.",
+    "Geometry values describe CSS pixels at a 16px root; implementation preserves user text sizing."
+  ],
+  "colors": [
+    {
+      "token": "--ux-page",
+      "role": "page background",
+      "current": {
+        "light": "#f6f7f5",
+        "dark": "#101714"
+      },
+      "proposed": {
+        "light": "#f6f7f5",
+        "dark": "#14191d"
+      }
+    },
+    {
+      "token": "--ux-sidebar",
+      "role": "secondary non-navigation surface",
+      "current": {
+        "light": "#f1f4f1",
+        "dark": "#17211d"
+      },
+      "proposed": {
+        "light": "#eff2ee",
+        "dark": "#1c2428"
+      }
+    },
+    {
+      "token": "--ux-surface",
+      "role": "primary work surface",
+      "current": {
+        "light": "#ffffff",
+        "dark": "#17211d"
+      },
+      "proposed": {
+        "light": "#ffffff",
+        "dark": "#1c2428"
+      }
+    },
+    {
+      "token": "--ux-raised",
+      "role": "local grouped region",
+      "current": {
+        "light": "#f1f4f1",
+        "dark": "#202e27"
+      },
+      "proposed": {
+        "light": "#eff3ef",
+        "dark": "#263136"
+      }
+    },
+    {
+      "token": "--ux-text",
+      "role": "primary text",
+      "current": {
+        "light": "#192a28",
+        "dark": "#ebf1ed"
+      },
+      "proposed": {
+        "light": "#192a28",
+        "dark": "#eef3f1"
+      }
+    },
+    {
+      "token": "--ux-muted",
+      "role": "readable secondary text",
+      "current": {
+        "light": "#596861",
+        "dark": "#a6b6ac"
+      },
+      "proposed": {
+        "light": "#596861",
+        "dark": "#aebbb6"
+      }
+    },
+    {
+      "token": "--ux-line",
+      "role": "nonessential separators",
+      "current": {
+        "light": "#e0e6e0",
+        "dark": "#304039"
+      },
+      "proposed": {
+        "light": "#dce4dd",
+        "dark": "#3b484d"
+      }
+    },
+    {
+      "token": "--ux-control",
+      "role": "essential control boundary",
+      "current": {
+        "light": "#78877e",
+        "dark": "#718b7a"
+      },
+      "proposed": {
+        "light": "#728278",
+        "dark": "#81998c"
+      }
+    },
+    {
+      "token": "--ux-accent",
+      "role": "links and brand emphasis",
+      "current": {
+        "light": "#086452",
+        "dark": "#9cddbc"
+      },
+      "proposed": {
+        "light": "#086452",
+        "dark": "#9cddbc"
+      }
+    },
+    {
+      "token": "--ux-action",
+      "role": "primary action background",
+      "current": {
+        "light": "#086452",
+        "dark": "#1e6a50"
+      },
+      "proposed": {
+        "light": "#086452",
+        "dark": "#1e6a50"
+      }
+    },
+    {
+      "token": "--ux-action-hover",
+      "role": "primary action hover",
+      "current": {
+        "light": "#075242",
+        "dark": "#246e55"
+      },
+      "proposed": {
+        "light": "#075242",
+        "dark": "#246e55"
+      }
+    },
+    {
+      "token": "--ux-on-action",
+      "role": "primary action foreground",
+      "current": null,
+      "proposed": {
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      }
+    },
+    {
+      "token": "--ux-lead-action",
+      "role": "contextual lead-action background",
+      "current": {
+        "light": "#086452",
+        "dark": "#9cddbc"
+      },
+      "proposed": {
+        "light": "#086452",
+        "dark": "#9cddbc"
+      }
+    },
+    {
+      "token": "--ux-lead-action-hover",
+      "role": "contextual lead-action hover",
+      "current": {
+        "light": "#075242",
+        "dark": "#b4e8cf"
+      },
+      "proposed": {
+        "light": "#075242",
+        "dark": "#b4e8cf"
+      }
+    },
+    {
+      "token": "--ux-on-lead-action",
+      "role": "contextual lead-action foreground",
+      "current": {
+        "light": "#ffffff",
+        "dark": "#102a1c"
+      },
+      "proposed": {
+        "light": "#ffffff",
+        "dark": "#102a1c"
+      }
+    },
+    {
+      "token": "--ux-focus",
+      "role": "focus-visible indicator",
+      "current": {
+        "light": "#086452",
+        "dark": "#a3e7c6"
+      },
+      "proposed": {
+        "light": "#086452",
+        "dark": "#a3e7c6"
+      }
+    },
+    {
+      "token": "--ux-nav-background",
+      "role": "persistent navigation surface",
+      "current": {
+        "light": "#142321",
+        "dark": "#0d1713"
+      },
+      "proposed": {
+        "light": "#142321",
+        "dark": "#101b19"
+      }
+    },
+    {
+      "token": "--ux-nav-ink",
+      "role": "navigation primary text",
+      "current": {
+        "light": "#edf5ef",
+        "dark": "#edf5ef"
+      },
+      "proposed": {
+        "light": "#edf5ef",
+        "dark": "#edf5ef"
+      }
+    },
+    {
+      "token": "--ux-nav-muted",
+      "role": "navigation secondary text",
+      "current": {
+        "light": "#b8c8c3",
+        "dark": "#b8c8c3"
+      },
+      "proposed": {
+        "light": "#b8c8c3",
+        "dark": "#b8c8c3"
+      }
+    },
+    {
+      "token": "--ux-nav-selection",
+      "role": "selected navigation background",
+      "current": {
+        "light": "#263d36",
+        "dark": "#233b2d"
+      },
+      "proposed": {
+        "light": "#263d36",
+        "dark": "#253c35"
+      }
+    },
+    {
+      "token": "--ux-nav-accent",
+      "role": "selected navigation marker",
+      "current": {
+        "light": "#c0efd6",
+        "dark": "#c0efd6"
+      },
+      "proposed": {
+        "light": "#c0efd6",
+        "dark": "#c0efd6"
+      }
+    },
+    {
+      "token": "--ux-success",
+      "role": "domain-labeled success text",
+      "current": {
+        "light": "#006a45",
+        "dark": "#88d9af"
+      },
+      "proposed": {
+        "light": "#006a45",
+        "dark": "#88d9af"
+      }
+    },
+    {
+      "token": "--ux-warning",
+      "role": "domain-labeled attention text",
+      "current": {
+        "light": "#7b5316",
+        "dark": "#e9c27b"
+      },
+      "proposed": {
+        "light": "#7b5316",
+        "dark": "#e9c27b"
+      }
+    },
+    {
+      "token": "--ux-danger",
+      "role": "domain-labeled failure or destructive action",
+      "current": {
+        "light": "#9d263b",
+        "dark": "#f0a0a5"
+      },
+      "proposed": {
+        "light": "#9d263b",
+        "dark": "#f0a0a5"
+      }
+    },
+    {
+      "token": "--ux-info",
+      "role": "domain-labeled information",
+      "current": {
+        "light": "#3159ae",
+        "dark": "#a1bcff"
+      },
+      "proposed": {
+        "light": "#3159ae",
+        "dark": "#a1bcff"
+      }
+    },
+    {
+      "token": "--ux-field",
+      "role": "field background",
+      "current": null,
+      "proposed": {
+        "light": "#fbfcfa",
+        "dark": "#14191d"
+      }
+    },
+    {
+      "token": "--ux-selection",
+      "role": "selected contextual fill",
+      "current": null,
+      "proposed": {
+        "light": "#e7f3ed",
+        "dark": "#223e36"
+      }
+    },
+    {
+      "token": "--ux-disabled-text",
+      "role": "disabled control text only",
+      "current": null,
+      "proposed": {
+        "light": "#68766e",
+        "dark": "#a4b0aa"
+      }
+    },
+    {
+      "token": "--ux-disabled-surface",
+      "role": "disabled control surface",
+      "current": null,
+      "proposed": {
+        "light": "#e8ede8",
+        "dark": "#2b3639"
+      }
+    },
+    {
+      "token": "--ux-scrim",
+      "role": "modal background scrim",
+      "current": null,
+      "proposed": {
+        "light": "rgba(10,20,17,0.55)",
+        "dark": "rgba(3,8,7,0.72)"
+      }
+    }
+  ],
+  "new_token_migration": {
+    "--ux-on-action": "Replace exact primary-action literal foregrounds through shared component migration; do not rewrite every white value.",
+    "--ux-field": "Define semantic owner then alias --field; preserve readable text and boundaries.",
+    "--ux-selection": "Define semantic owner then alias --accent-pale; selection also needs text and state semantics.",
+    "--ux-disabled-text": "Do not use for essential error, status or consent text."
+  },
+  "preserved_special_roles": [
+    "--ux-orange",
+    "--ux-research",
+    "--ux-warning-surface",
+    "--ux-warning-border",
+    "--ux-danger-text",
+    "--ux-danger-surface",
+    "--ux-danger-border"
+  ],
+  "special_role_rule": "Preserve existing meanings; recalculate and verify derived/composited pairs after base-token migration. Do not copy historical contrast claims.",
+  "compatibility_aliases": {
+    "--page": "--ux-page",
+    "--paper": "--ux-surface",
+    "--paper-muted": "--ux-raised",
+    "--ink": "--ux-text",
+    "--muted": "--ux-muted",
+    "--line": "--ux-line",
+    "--line-strong": "--ux-control",
+    "--accent": "--ux-accent",
+    "--accent-action": "--ux-action",
+    "--accent-hover": "--ux-focus",
+    "--accent-action-hover": "--ux-action-hover",
+    "--field": "--ux-field",
+    "--accent-pale": "--ux-selection"
+  },
+  "spacing_px": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48
+  },
+  "radii_px": {
+    "control": 8,
+    "panel": 12,
+    "dialog": 16,
+    "pill": 999
+  },
+  "geometry_px": {
+    "navigation_expanded": 240,
+    "navigation_compact": 72,
+    "navigation_drawer_max": 288,
+    "header_min": 56,
+    "control_standard_min": 44,
+    "control_compact_fine_pointer_min": 36,
+    "gutter_compact": 16,
+    "gutter_medium": 24,
+    "gutter_wide": 32,
+    "reading_max": 760,
+    "detail_max": 1120,
+    "queue_max": 1440,
+    "context_rail": 320,
+    "primary_min_with_context_rail": 640,
+    "split_gap": 24
+  },
+  "breakpoints_css_px": {
+    "compact_below": 768,
+    "expanded_navigation_at": 1200
+  },
+  "responsive_rule": "Use actual available width. Zoom follows the same breakpoints. A context rail is allowed only if the primary region retains 640px after gutters and gap; otherwise disclose it.",
+  "motion": {
+    "fast_ms": 140,
+    "normal_ms": 220,
+    "easing": "cubic-bezier(.2,.75,.25,1)",
+    "reduced_motion": "Remove nonessential transitions and animated scrolling; never delay permission clearing or state truth."
+  },
+  "elevation": {
+    "panel": "none",
+    "popover_proposed": "0 8px 24px rgba(0,0,0,0.16)",
+    "dialog_proposed": "0 24px 64px rgba(0,0,0,0.28)",
+    "rule": "Elevation follows overlay hierarchy; do not add a shadow to every work item."
+  },
+  "required_verification_profiles": [
+    "light",
+    "dark",
+    "keyboard_focus",
+    "non_text_contrast",
+    "status_foreground_and_surface",
+    "320px",
+    "390px",
+    "1366x768",
+    "200_percent_zoom",
+    "long_mixed_direction_content",
+    "reduced_motion"
+  ],
+  "typography": {
+    "font_family": "Inter, Vazirmatn, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+    "font_source": "Existing locally bundled font files; no new remote fetch dependency",
+    "body": {
+      "token": "--ux-type-body",
+      "current_px": 14,
+      "proposed_rem": 0.9375,
+      "line_height": 1.55
+    },
+    "label": {
+      "token": "--ux-type-label",
+      "current_px": 13,
+      "proposed_rem": 0.875,
+      "line_height": 1.4
+    },
+    "metadata": {
+      "token": "--ux-type-meta",
+      "current_px": 12,
+      "proposed_rem": 0.75,
+      "line_height": 1.45
+    },
+    "heading": {
+      "token": "--ux-type-heading",
+      "current_px": 28,
+      "proposed_rem": 1.75,
+      "compact_rem": 1.5,
+      "line_height": 1.2
+    },
+    "section": {
+      "proposed_token": "--ux-type-section",
+      "proposed_rem": 1.25,
+      "line_height": 1.3
+    },
+    "content": {
+      "proposed_token": "--ux-type-content",
+      "proposed_rem": 1,
+      "line_height": 1.65
+    },
+    "code": {
+      "existing_family_token": "--ux-mono",
+      "proposed_rem": 0.8125,
+      "line_height": 1.6
+    }
+  }
+}
