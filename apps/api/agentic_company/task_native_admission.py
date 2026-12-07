@@ -25,7 +25,7 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.chat_transcript import ChatTranscriptError
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, ConversationMessageRow, ConversationRow, ConversationTurnRow,
-    MissionTaskRow, ModelBudgetReservationRow, ModelRunRow, OrganizationRelationRow,
+    MissionTaskRow, ModelBudgetReservationRow, ModelRunRow, NativeDecisionRow, OrganizationRelationRow,
     TaskDeliveryRow, TaskDispatchRow, TaskInteractionRow, WorkspaceRow,
 )
 from agentic_company.mission_delivery_models import MissionContractRevisionRow
@@ -34,6 +34,7 @@ from agentic_company.model_budget_units import budget_unit
 from agentic_company.model_run_calls import run_call_limit
 from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
+from agentic_company.native_decisions import NativeDecisionError, parse_persisted_decision, resolve_output_references, validate_input_answer
 from agentic_company.project_scope import visible_project_scope
 from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.security import request_principal
@@ -317,15 +318,49 @@ def _view(session, row, actor):
         raise HTTPException(409, "Native Task admission identity unavailable")
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == row.workspace_id, ModelBudgetReservationRow.run_id == row.run_id))
-    return {"task_id": row.task_id, "task_version": row.task_version, "task_attempt": row.task_attempt,
-            "run_id": row.run_id, "turn_id": row.turn_id, "conversation_id": row.conversation_id,
-            "state": run.state, "turn_state": turn.state, "blocker": turn.blocked_reason or None,
-            "quote_sha256": row.quote_sha256, "reservation_amount": row.reserved_amount,
-            "budget_unit": row.currency, "settlement_state": reservation.state if reservation else "unavailable",
-            "response_sha256": (_hash(turn.response_text) if run.state == turn.state == "completed" and
-                               not turn.blocked_reason and turn.response_text and
-                               reservation_matches(run, reservation) and reservation.state == "settled" else None),
-            "delivery_verified": False}
+    result = {"task_id": row.task_id, "task_version": row.task_version, "task_attempt": row.task_attempt,
+              "run_id": row.run_id, "turn_id": row.turn_id, "conversation_id": row.conversation_id,
+              "state": run.state, "turn_state": turn.state, "blocker": turn.blocked_reason or None,
+              "quote_sha256": row.quote_sha256, "reservation_amount": row.reserved_amount,
+              "budget_unit": row.currency, "settlement_state": reservation.state if reservation else "unavailable",
+              "response_sha256": None, "decision_kind": None, "input_request": None,
+              "delivery_verified": False}
+    if not (run.state == turn.state == "completed" and not turn.blocked_reason and turn.response_text and
+            reservation_matches(run, reservation) and reservation.state == "settled"):
+        return result
+    decision_row = session.get(NativeDecisionRow, (row.workspace_id, row.turn_id), populate_existing=True)
+    try:
+        decision = parse_persisted_decision(decision_row, run, turn, session=session) if decision_row else None
+        result["decision_kind"] = decision.kind if decision else "plain_text"
+        if decision and decision.kind == "final":
+            resolve_output_references(session, row.workspace_id, actor, row.conversation_id, decision.output_refs)
+        task = session.get(MissionTaskRow, row.task_id, populate_existing=True)
+        if (not task or task.workspace_id != row.workspace_id or task.mission_id != row.mission_id or
+                task.state != "active" or task.version != row.task_version or task.attempts != row.task_attempt):
+            return result
+        # The same exact scope used by quote and admission must still exist.
+        _, _, _, scope = _scope(session, row.workspace_id, row.mission_id, row.task_id, actor,
+                               expected_version=row.task_version, active_only=True)
+        if any(getattr(row, key) != value for key, value in scope.items()):
+            return result
+        task_native_attachment_pin(session, task, turn, run, actor)
+        if decision and decision.kind == "input_required":
+            from agentic_company.mission_tasks import MAX_ATTEMPTS
+            result["input_request"] = {
+                "run_id": run.id, "decision_sha256": decision_row.decision_sha256,
+                "task_id": task.id, "task_version": task.version, "task_attempt": task.attempts,
+                "question": decision.display_text, "answer_schema": decision.provider_payload["answer_schema"],
+                "output_token_bound": row.output_token_bound, "can_answer": task.attempts < MAX_ATTEMPTS,
+            }
+            return result
+        result["response_sha256"] = _hash(turn.response_text)
+    except (NativeDecisionError, HTTPException, ValueError, TypeError, UnicodeError):
+        # A question or invalid/unavailable decision is never an attachable
+        # deliverable, even when its model Run and reservation are settled.
+        result["response_sha256"] = None
+        result["input_request"] = None
+        result["blocker"] = "TASK_NATIVE_OUTPUT_UNAVAILABLE"
+    return result
 
 
 def _admit(session, request, wid, mid, tid, actor, payload):

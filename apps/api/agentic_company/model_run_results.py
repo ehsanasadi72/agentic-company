@@ -187,7 +187,7 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
                 run.usage_steps_json == steps_json and
                 turn.grounding_state == (grounding.state if grounding else None) and
                 turn.response_evidence_json == (grounding.evidence_json if grounding else None) and
-                same_native_decision(existing_decision, expected_decision, run, turn)):
+                same_native_decision(existing_decision, expected_decision, run, turn, session=session)):
             return run
         raise ModelRunError("RESULT_CONFLICT")
     if (run.state != "dispatching" or turn.state != "queued" or turn.response_text is not None or
@@ -204,7 +204,7 @@ def finalize_conversation_run(session: Session, workspace_id: str, run_id: str,
         finish_model_call(session, run, received_call, usage)
     decision_record = None
     if decision is not None:
-        decision_json, decision_sha256 = persist_native_decision(decision, run, turn)
+        decision_json, decision_sha256 = persist_native_decision(decision, run, turn, session=session)
         decision_record = NativeDecisionRow(
             workspace_id=workspace_id, turn_id=turn_id, run_id=run_id, kind=decision.kind,
             schema_version=1, decision_json=decision_json, decision_sha256=decision_sha256,

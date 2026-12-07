@@ -29,7 +29,7 @@ from agentic_company.harness_profiles import HarnessName
 from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.project_scope import ProjectScopeError, validate_project_conversation
 from agentic_company.native_decisions import (
-    NativeDecisionError, parse_persisted_decision, resolve_output_references,
+    NativeDecisionError, parse_persisted_decision, resolve_output_references, task_decision_binding,
 )
 
 
@@ -65,7 +65,7 @@ def view(row, *, session=None, actor: str | None = None):
     try:
         if run is None or actor is None:
             raise NativeDecisionError()
-        decision = parse_persisted_decision(decision_row, run, row)
+        decision = parse_persisted_decision(decision_row, run, row, session=session)
         if decision.kind == 'final':
             output_refs = resolve_output_references(
                 session, row.workspace_id, actor, row.conversation_id, decision.output_refs,
@@ -85,6 +85,15 @@ def view(row, *, session=None, actor: str | None = None):
                 'origin': decision.origin,
             }
             result['waiting_reason'] = {'code': 'INPUT_REQUIRED', 'resumable': True}
+            binding = task_decision_binding(session, run, row)
+            if binding is not None:
+                # A Task question belongs to its Work detail. The ordinary
+                # conversation start route cannot admit another Task Run.
+                result['waiting_reason']['resumable'] = False
+                result['task_input_target'] = {
+                    'mission_id': binding.mission_id, 'task_id': binding.task_id,
+                    'task_version': binding.task_version,
+                }
     except (NativeDecisionError, UnicodeError) as error:
         result['response_available'] = False
         result['response_text'] = None
