@@ -224,14 +224,21 @@ def run(base_url, chrome):
                 page.locator('.assistant-composer input[type=file]').set_input_files({
                     "name":"order.png","mimeType":"image/png","buffer":PNG})
                 expect(page.get_by_role("button",name="Remove order.png")).to_be_visible()
-                page.wait_for_function("""() => {
+                geometry = page.evaluate("""async () => {
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                     const send = document.querySelector(".assistant-send");
                     const bounds = send.getBoundingClientRect();
                     const target = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-                    return send.contains(target) &&
-                        document.querySelector(".conversation-content").clientHeight <= innerHeight &&
-                        document.querySelector(".conversation-transcript").clientHeight > 0;
+                    return {
+                        sendReceivesPointer: send.contains(target), sendBounds: bounds.toJSON(),
+                        elementAtCenter: target?.tagName ?? null, viewportHeight: innerHeight,
+                        contentHeight: document.querySelector(".conversation-content").clientHeight,
+                        transcriptHeight: document.querySelector(".conversation-transcript").clientHeight,
+                    };
                 }""")
+                assert geometry["sendReceivesPointer"], ("Send button is obscured or offscreen", geometry)
+                assert geometry["contentHeight"] <= geometry["viewportHeight"], ("Conversation exceeds viewport", geometry)
+                assert geometry["transcriptHeight"] > 0, ("Transcript has collapsed", geometry)
                 page.get_by_role("button",name="Remove order.png").click()
                 page.set_viewport_size({"width":390,"height":900})
                 composer.fill("Follow up on the work")

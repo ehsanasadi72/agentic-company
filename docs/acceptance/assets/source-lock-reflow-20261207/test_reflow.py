@@ -49,6 +49,11 @@ def test_built_component_keyboard_reflow_and_contrast(theme, width, zoom, record
         dialog = page.get_by_role("dialog")
         box = dialog.bounding_box()
         assert box and box["x"] >= -1 and box["x"] + box["width"] <= width + 1, box
+        close = dialog.get_by_role("button", name="Close", exact=True)
+        page.keyboard.press("Tab")
+        expect(close).to_be_focused()
+        page.keyboard.press("Shift+Tab")
+        expect(close).to_be_focused()
         page.keyboard.press("Escape")
         expect(opener).to_be_focused()
         button = page.get_by_role("button", name="Continue", exact=True)
@@ -60,12 +65,41 @@ def test_built_component_keyboard_reflow_and_contrast(theme, width, zoom, record
         field = page.locator(".ux-sheet-field input").first
         field.fill("Inventory identifier " * 8 + "\u067e\u0631\u0648\u0698\u0647" * 10)
         expect(field).to_be_editable()
+        label = page.locator("label[for=ux-sheet-search]")
+        for sample in ("Describe the inventory reconciliation request for this workspace",
+                       "\u0634\u0645\u0627\u0631\u0647 \u062f\u0631\u062e\u0648\u0627\u0633\u062a " * 5):
+            label.evaluate("(label, text) => { label.textContent = text; label.dir = 'auto'; }", sample)
+            expect(page.get_by_label(sample.strip(), exact=True)).to_be_editable()
+            assert label.evaluate("""label => {
+                const range = document.createRange();
+                range.selectNodeContents(label);
+                const box = label.closest('.ux-sheet-field').getBoundingClientRect();
+                return Array.from(range.getClientRects()).every(r => r.left >= box.left - 1 && r.right <= box.right + 1);
+            }"""), (theme, width, zoom, "field label escapes its container")
+        for selector in (".ux-sheet-swatches > div", ".ux-sheet-icons > div", ".ux-sheet-actions button"):
+            entries = page.locator(selector)
+            assert entries.count() > 0, selector
+            overflow = entries.evaluate_all("""items => items.filter(e => e.scrollWidth > e.clientWidth + 1)
+                .map(e => e.textContent.trim())""")
+            assert not overflow, (theme, width, zoom, selector, overflow)
         output = os.getenv("REFLOW_SCREENSHOTS")
         if output:
             folder = Path(output)
             folder.mkdir(parents=True, exist_ok=True)
+            page.locator(".ux-page-header").screenshot(path=folder / f"{width}-{theme}-{zoom}-header.png")
             page.screenshot(path=folder / f"{width}-{theme}-{zoom}.png")
         scroll, viewport = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
         record_property("document_widths", f"{scroll}/{viewport}")
         assert scroll <= viewport, (theme, width, scroll, viewport)
+        title = page.locator(".ux-page-header h1")
+        split_words = title.evaluate(r"""element => {
+            const node = element.firstChild;
+            return [...node.textContent.matchAll(/\b(?:clear|page|title)\b/g)].filter(match => {
+                const range = document.createRange();
+                range.setStart(node, match.index);
+                range.setEnd(node, match.index + match[0].length);
+                return range.getClientRects().length > 1;
+            }).map(match => match[0]);
+        }""")
+        assert not split_words, (theme, width, zoom, "short heading words split across lines", split_words)
         browser.close()
