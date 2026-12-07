@@ -166,3 +166,62 @@ def test_stop_boundary(native_task, monkeypatch, state):
         assert status["state"] == ("completed" if state == "sent" else "unknown"), status
         assert api.post(path + "/quote", json=resume).status_code == 409
         assert dispatch(native_task, root["run_id"], no_send).state == "not_claimed"
+
+
+def test_credit_continuation_keeps_distinct_budget_unit(native_task):
+    from agentic_company.db import ModelProfileRow
+    api, factory, _, wid, _, _, _, model = native_task
+    with factory() as s:
+        profile = s.query(ModelProfileRow).filter_by(workspace_id=wid).one()
+        pricing = f"/api/workspaces/{wid}/model-connections/{profile.connection_id}/models/{profile.id}/pricing"
+    rates = {"expected_revision": 1, "expected_connection_version": 1, "expected_model_version": 1,
+             "input_microcredits_per_million": 5_000_000, "output_microcredits_per_million": 30_000_000}
+    assert response(api.put(pricing, json=rates), 200)["currency"] == "codex_credit"
+    budget = f"/api/workspaces/{wid}/model-connections/budget-policy/current"
+    response(api.put(budget, json={"expected_version": 1, "limit_microcredits": 1_000_000}), 200)
+    path, _, root, pause, resume = prepare(native_task)
+    response(api.post(path + "/pause", json=pause), 200)
+    quote = response(api.post(path + "/quote", json=resume), 200)
+    assert quote["budget_unit"] == root["budget_unit"] == "codex_credit"
+    assert quote["parent_settled_amount"] == 0
+    body = confirmation(resume, quote)
+    assert api.post(path, json={**body, "budget_unit": "USD"}).status_code == 409
+    child = response(api.post(path, json=body), 202)
+    with factory() as s:
+        ledger = s.get(ModelBudgetRow, wid)
+        assert ledger.reserved_microcredits == child["reservation_amount"] == root["reservation_amount"]
+        assert ledger.reserved_microusd == ledger.spent_microusd == 0
+    result = dispatch(native_task, child["run_id"], lambda *_args, **_kwargs: answer(model))
+    assert result.state == "completed", result
+    with factory() as s:
+        ledger = s.get(ModelBudgetRow, wid)
+        assert ledger.spent_microcredits > 0 and ledger.reserved_microcredits == 0
+        assert ledger.reserved_microusd == ledger.spent_microusd == 0
+
+
+@pytest.mark.parametrize("change", ["revoked-source", "nonzero-settlement", "foreign-parent", "stale-task", "wrong-output-bound"])
+@pytest.mark.parametrize("native_task", ["declared-input"], indirect=True)
+def test_stale_confirmation_never_relinks(native_task, change):
+    api, factory, _, wid, task_url, _, _, _ = native_task
+    path, _, root, pause, resume = prepare(native_task)
+    response(api.post(path + "/pause", json=pause), 200)
+    body = confirmation(resume, response(api.post(path + "/quote", json=resume), 200))
+    if change == "revoked-source":
+        contracts = task_url.rsplit("/tasks/", 1)[0] + "/contracts"
+        source = response(api.get(contracts), 200)["items"][0]["contract"]["source_refs"][0]
+        assert api.delete(f"/api/workspaces/{wid}/artifacts/{source['object_id']}").status_code == 204
+    elif change == "nonzero-settlement":
+        with factory.begin() as s:
+            s.query(ModelBudgetReservationRow).filter_by(run_id=root["run_id"]).one().actual_microusd = 1
+    elif change == "foreign-parent":
+        body["resume_from_run_id"] = str(uuid4())
+    elif change == "stale-task":
+        body["expected_task_version"] -= 1
+    else:
+        body["output_tokens"] -= 1
+    assert api.post(path, json=body).status_code == 409
+    with factory() as s:
+        assert s.get(ConversationTurnRow, root["turn_id"]).run_id == root["run_id"]
+        assert s.query(TaskNativeContinuationRow).filter_by(workspace_id=wid).count() == 0
+        assert s.query(ModelBudgetReservationRow).filter_by(workspace_id=wid).count() == 1
+        assert s.get(ModelBudgetRow, wid).reserved_microusd == 0
