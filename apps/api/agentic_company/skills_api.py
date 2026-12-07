@@ -218,9 +218,11 @@ def register_skill_routes(app: FastAPI, factory: sessionmaker):
             return summaries
 
     @app.post(base + "/revisions", status_code=201)
-    def create_revision(wid: str, payload: CreateSkillRevision):
+    def create_revision(wid: str, payload: CreateSkillRevision, request: Request):
         manifest = payload.manifest
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            write_actor(session, request, wid, "edit")
             require_workspace(session, wid)
             row = add_skill_revision(session, wid, manifest, payload.expected_latest_version)
             try:
@@ -243,9 +245,11 @@ def register_skill_routes(app: FastAPI, factory: sessionmaker):
             return [revision_view(row) for row in rows]
 
     @app.post(base + "/{slug}/revisions/{revision_id}/evaluate")
-    def evaluate_revision(wid: str, slug: str, revision_id: str):
+    def evaluate_revision(wid: str, slug: str, revision_id: str, request: Request):
         # Schema/checksum verification only; not a security audit or LLM eval.
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            write_actor(session, request, wid, "edit")
             require_workspace(session, wid)
             row = get_revision(session, wid, slug, revision_id)
             evaluate_skill_schema(row)
@@ -297,8 +301,10 @@ def register_skill_routes(app: FastAPI, factory: sessionmaker):
             return pointer_view(session.get(ActiveSkillRow, (wid, slug)), slug)
 
     @app.post(base + "/{slug}/deactivate")
-    def deactivate(wid: str, slug: str, payload: DeactivateSkill):
+    def deactivate(wid: str, slug: str, payload: DeactivateSkill, request: Request):
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            write_actor(session, request, wid, "admin", active=False)
             require_workspace(session, wid)
             require_slug(slug)
             current = session.get(ActiveSkillRow, (wid, slug))

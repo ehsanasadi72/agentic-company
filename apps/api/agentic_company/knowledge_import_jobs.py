@@ -163,10 +163,25 @@ def _claim(factory: sessionmaker, settings: SecuritySettings) -> tuple[str, str,
 
 def _finish(factory: sessionmaker, settings: SecuritySettings, job_id: str, token: str,
             parsed: tuple[str, str] | None, error_code: str | None) -> None:
+    # Resolve the immutable Workspace identity in a separate read transaction.
+    # Publication must lock Workspace before the job, backing artifact and
+    # source. Taking the source first can deadlock with contract approval's
+    # Workspace lock and the revision/index foreign-key checks.
+    with factory() as lookup:
+        wid = lookup.scalar(select(KnowledgeImportRow.workspace_id).where(
+            KnowledgeImportRow.id == job_id, KnowledgeImportRow.claim_token == token,
+            KnowledgeImportRow.state == "processing"))
+    if wid is None:
+        return
+    from agentic_company.workspace_invitations import lock_membership_workspace
     with factory.begin() as session:
-        fence = (KnowledgeImportRow.id == job_id, KnowledgeImportRow.claim_token == token,
-                 KnowledgeImportRow.state == "processing", KnowledgeImportRow.lease_until > datetime.now(timezone.utc))
-        job = session.scalar(select(KnowledgeImportRow).where(*fence).with_for_update())
+        lock_membership_workspace(session, wid, active=False)
+        # Re-evaluate the lease after obtaining the Workspace lock.
+        fence = (KnowledgeImportRow.workspace_id == wid, KnowledgeImportRow.id == job_id,
+                 KnowledgeImportRow.claim_token == token, KnowledgeImportRow.state == "processing",
+                 KnowledgeImportRow.lease_until > datetime.now(timezone.utc))
+        job = session.scalar(select(KnowledgeImportRow).where(*fence).with_for_update()
+                             .execution_options(populate_existing=True))
         if job is None:
             return
         if session.get_bind().dialect.name == "sqlite":

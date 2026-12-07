@@ -68,7 +68,9 @@ def register_knowledge_lifecycle_routes(app: FastAPI, factory: sessionmaker):
     def reindex_source(workspace_id: str, source_id: UUID, request: Request, payload: ReindexRequest):
         try:
             with factory.begin() as session:
-                source, revision = current_source(session, workspace_id, str(source_id), principal(request),
+                from agentic_company.config_repository import write_actor
+                actor = write_actor(session, request, workspace_id, "edit")
+                source, revision = current_source(session, workspace_id, str(source_id), actor,
                     payload.expected_version, payload.expected_revision, rebuild=True)
                 replace_current_chunks(session, source, revision)
                 session.flush()

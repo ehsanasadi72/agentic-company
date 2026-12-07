@@ -75,10 +75,15 @@ def digest(value):
     return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
-def write_actor(session, request, wid, permission):
-    """Serialize native config writes with membership/archive changes."""
+def write_actor(session, request, wid, permission, *, active=True):
+    """Fence a native write against membership and archive changes.
+
+    Acquire this Workspace lock before any source, artifact, Skill or other
+    subordinate write lock. Explicit archive-safe revocations may pass
+    active=False; current membership and role checks remain mandatory.
+    """
     actor = request_principal(request)
-    lock_membership_workspace(session, wid)
+    lock_membership_workspace(session, wid, active=active)
     security = request.app.state.security
     if security.enabled:
         who = security.resolve(request)

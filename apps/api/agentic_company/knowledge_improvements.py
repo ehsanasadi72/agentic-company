@@ -126,6 +126,8 @@ def register_knowledge_improvement_routes(app: FastAPI, factory: sessionmaker):
                                        sort_keys=True, ensure_ascii=True))
         try:
             with factory.begin() as session:
+                from agentic_company.config_repository import write_actor
+                actor = write_actor(session, request, workspace_id, "edit")
                 source = owned_source(session, workspace_id, str(source_id), actor, lock=True)
                 existing = session.scalar(select(KnowledgeImprovementRow).where(
                     KnowledgeImprovementRow.source_id == source.id, KnowledgeImprovementRow.request_key == key))
@@ -166,6 +168,8 @@ def register_knowledge_improvement_routes(app: FastAPI, factory: sessionmaker):
         reverting = request.url.path.endswith("/revert")
         try:
             with factory.begin() as session:
+                from agentic_company.config_repository import write_actor
+                actor = write_actor(session, request, workspace_id, "edit")
                 row = load_proposal(session, workspace_id, str(source_id), actor, improvement_id, lock=True)
                 if row.review_sha256 != payload.review_sha256:
                     raise HTTPException(409, "Review the current proposal before confirming")
