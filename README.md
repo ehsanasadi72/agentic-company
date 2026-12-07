@@ -1,5 +1,9 @@
 # Agentic Company
 
+## Native Memory expansion — planned 2026-12-07
+
+The [complete Native Memory program](docs/plan/memory/README.md) records 14 phases, 80 development cards and 14 separate Codex acceptance gates, informed by Hindsight, Mem0, Zep/Graphiti, Letta, Cognee and GBrain. It includes architecture, exact implementation contracts, dependency-aware cards, a machine-readable catalog/ledger and an [agent execution guide](docs/plan/memory/AGENT_EXECUTION_GUIDE.md). All new cards are planned; no new implementation or acceptance is claimed. This supplemental work breakdown preserves the original 171-card denominator and historical evidence. Implementation is reserved for a later assignment.
+
 ## Execution snapshot — 2026-12-06
 
 Derived from program.json and both progress ledgers. **Done** means accepted evidence. *Development coverage is the share of accepted or in-progress cards; it is not the percentage of finished implementation.*
@@ -158,3 +162,4 @@ Current development assignment: [PR #107](https://github.com/ehsanasadi72/agenti
 2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](docs/plan/SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](docs/plan/CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.
 
 2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](docs/plan/CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
+

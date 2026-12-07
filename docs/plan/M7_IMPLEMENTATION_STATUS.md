@@ -1,5 +1,11 @@
 # M7 implementation status — Evaluation & Memory
 
+## Supplemental memory plan — 2026-12-07
+
+The [Native Memory program](memory/README.md) now defines the remaining and expanded memory target through 14 phases, 80 development cards and 14 future Codex gates. It includes baseline/source mapping, current six-tool references, architecture, exact common contracts, scoped agent work packets and acceptance scenarios. This is planning only: new memory work remains planned / NOT_RUN and this document's original M7 source/acceptance counts are unchanged. Implementation starts in a later assignment. See [the original-card crosswalk](memory/BASELINE_AND_MAPPING.md) to avoid treating supplemental source work as automatic CTX/A-15/E-CI acceptance.
+
+## Existing implementation checkpoint
+
 Checkpoint: PRs #83–84 and #87–89. Canonical development coverage 11/12 (91.7%), accepted 0/12. Source coverage counts started cards, not completed features. M6 remains 17/18 coverage with explicit implementation gaps. No test/build/deploy by development owner.
 
 | Card | Development source | Remaining |
@@ -50,3 +56,4 @@ Migration 0133 stores one immutable owner-confirmed selection per exact unstarte
 Migration 0134 records immutable proposal, source, suite, reviewed candidate and native change identities. Staging requires the exact current protected native head, a clean unprotected source branch, exact latest Skill generation and explicit workspace publication confirmation. No private feedback is published. Pending revisions require the independently reviewed native evaluation and merge; explicit activation also checks current protected-tree membership. New pinned-suite comparisons cannot use the legacy direct apply path. The UI shows the exact staging scope and resulting change. Development-only coverage is 11/11; E-GATE-04 remains open. General Agent-authored changes, model-generated compaction and memory suggestions, live model evaluation and canary/rollback evidence remain unfinished or unverified. No test/build/deploy by development owner.
 
 Current source and exact Git ancestry checkpoint: [M6–M7 source coverage audit](M6_M7_SOURCE_COVERAGE_AUDIT_20261205.md). M7 has source/decision coverage across its development cards; functional scope and acceptance remain incomplete.
+

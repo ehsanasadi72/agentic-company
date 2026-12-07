@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "program_id": "native-memory-v1",
+  "updated_on": "2026-12-07",
+  "source_baseline": "82919fc2fe9baac09bbced0f62bd57e28556ed50",
+  "planning_state": "recorded_for_future_implementation",
+  "status_values": [
+    "planned",
+    "in_progress",
+    "source_integrated",
+    "accepted",
+    "blocked",
+    "deferred"
+  ],
+  "acceptance_status_values": [
+    "NOT_RUN",
+    "PASS",
+    "FAIL",
+    "PARTIAL",
+    "BLOCKED",
+    "SKIPPED"
+  ],
+  "counts_at_creation": {
+    "development_planned": 80,
+    "development_started": 0,
+    "development_source_integrated": 0,
+    "development_accepted": 0,
+    "validation_planned": 14,
+    "validation_accepted": 0
+  },
+  "original_program_unchanged": true,
+  "cards": {
+    "MEM-00-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-00-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-00-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-00-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-00-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-01-07": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-02-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-03-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-04-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-05-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-05-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-05-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-05-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-05-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-06-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-07-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-07-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-07-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-07-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-07-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-08-07": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-09-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-09-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-09-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-09-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-09-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-10-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-11-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-12-06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-13-01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-13-02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-13-03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-13-04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G00": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G01": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G02": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G03": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G04": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G05": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G06": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G07": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G08": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G09": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G10": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G11": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G12": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    },
+    "MEM-G13": {
+      "status": "planned",
+      "acceptance_status": "NOT_RUN",
+      "branch": null,
+      "pr": null,
+      "source_commit": null,
+      "evidence": [],
+      "blockers": [],
+      "notes": "Planning specification only; no implementation or new acceptance evidence."
+    }
+  }
+}
+

@@ -1,0 +1,3935 @@
+{
+  "schema_version": 1,
+  "program_id": "native-memory-v1",
+  "plan_version": 1,
+  "created_on": "2026-12-07",
+  "source_baseline": "82919fc2fe9baac09bbced0f62bd57e28556ed50",
+  "state": "planning_only",
+  "original_program": {
+    "total_cards": 171,
+    "accepted_at_baseline": 38,
+    "modified": false
+  },
+  "counting": {
+    "development_cards": 80,
+    "validation_cards": 14,
+    "aggregate_with_original_program": false
+  },
+  "ownership": {
+    "development": "ChatGPT",
+    "validation": "Codex",
+    "current_authorization": "Plan and record in Git only; implementation begins in a later assignment."
+  },
+  "schema_notes": {
+    "implementation_dependencies": "Source/interface dependencies; source_integrated with reviewed pinned contracts can unblock dependent development. These do not imply acceptance.",
+    "acceptance_dependencies": "Predecessor acceptance gates; required gates must be accepted for phase acceptance. Conditional profiles remain separate.",
+    "proposed_touchpoints": "Integration pointers, not reserved paths or assertions that a new module already exists. Freeze exact paths on current develop before editing.",
+    "canonical_relations": "Traceability mapping, not additional completed cards or automatic acceptance prerequisites.",
+    "profile": "native means native target; conditional means a separately enabled runtime/vendor compatibility profile with independent evidence.",
+    "conditional_dependencies": "Only the named conditional profile depends on these cards; native implementation and acceptance do not depend on unavailable optional runtimes/vendors. Conditional capability remains unaccepted until its own evidence passes.",
+    "conditional_profile_cards": "Additional cards validated independently for the enabled optional profile. Not part of the native gate's mandatory source dependencies; no blanket full-feature acceptance is inferred.",
+    "conditional_evidence_profiles": "A native capability-detection/adapter boundary can be integrated without an available backend, but actual advertised mechanism requires independent measured evidence; detection alone never accepts the capability."
+  },
+  "phase_order_is_not_serial": true,
+  "phases": [
+    {
+      "id": "MEM-P00",
+      "number": "00",
+      "title": "Contracts and scope",
+      "outcome": "A precise memory vocabulary, native authority contract and measurable target.",
+      "acceptance_prerequisites": [],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ],
+      "gate": "MEM-G00"
+    },
+    {
+      "id": "MEM-P01",
+      "number": "01",
+      "title": "Lifecycle, storage and authorization",
+      "outcome": "Versioned, authorized memory with durable jobs and complete lifecycle fences.",
+      "acceptance_prerequisites": [
+        "MEM-G00"
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ],
+      "gate": "MEM-G01"
+    },
+    {
+      "id": "MEM-P02",
+      "number": "02",
+      "title": "Ingestion and extraction",
+      "outcome": "Source-bound candidates from native work, documents and supported media.",
+      "acceptance_prerequisites": [
+        "MEM-G01"
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ],
+      "gate": "MEM-G02"
+    },
+    {
+      "id": "MEM-P03",
+      "number": "03",
+      "title": "Hybrid recall",
+      "outcome": "Inspectable lexical, semantic, entity and temporal retrieval with exact citations.",
+      "acceptance_prerequisites": [
+        "MEM-G01",
+        "MEM-G02"
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ],
+      "gate": "MEM-G03"
+    },
+    {
+      "id": "MEM-P04",
+      "number": "04",
+      "title": "Temporal knowledge graph",
+      "outcome": "Typed entities and source-backed claims that preserve change and disagreement.",
+      "acceptance_prerequisites": [
+        "MEM-G01",
+        "MEM-G02",
+        "MEM-G03"
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ],
+      "gate": "MEM-G04"
+    },
+    {
+      "id": "MEM-P05",
+      "number": "05",
+      "title": "Grounded reasoning and reflection",
+      "outcome": "Bounded multi-hop, temporal and numerical answers with explicit evidence and uncertainty.",
+      "acceptance_prerequisites": [
+        "MEM-G03",
+        "MEM-G04"
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ],
+      "gate": "MEM-G05"
+    },
+    {
+      "id": "MEM-P06",
+      "number": "06",
+      "title": "Working memory and context",
+      "outcome": "Small active memory, durable session state and reviewed compaction inside native execution.",
+      "acceptance_prerequisites": [
+        "MEM-G01",
+        "MEM-G03"
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ],
+      "gate": "MEM-G06"
+    },
+    {
+      "id": "MEM-P07",
+      "number": "07",
+      "title": "CAG and cache reuse",
+      "outcome": "Eligible context reuse with accurate cache labels, isolation and revocation.",
+      "acceptance_prerequisites": [
+        "MEM-G03",
+        "MEM-G06"
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ],
+      "gate": "MEM-G07"
+    },
+    {
+      "id": "MEM-P08",
+      "number": "08",
+      "title": "Consolidation and procedural learning",
+      "outcome": "Budgeted maintenance, evidence-linked insights and evaluated Skill candidates.",
+      "acceptance_prerequisites": [
+        "MEM-G02",
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06"
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ],
+      "gate": "MEM-G08"
+    },
+    {
+      "id": "MEM-P09",
+      "number": "09",
+      "title": "Team and organizational memory",
+      "outcome": "Explicit sharing, multi-agent collaboration and isolated Project/Team knowledge.",
+      "acceptance_prerequisites": [
+        "MEM-G01",
+        "MEM-G04"
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ],
+      "gate": "MEM-G09"
+    },
+    {
+      "id": "MEM-P10",
+      "number": "10",
+      "title": "Interoperability and portability",
+      "outcome": "Scoped API/MCP, reviewable files and loss-aware interchange without vendor dependence.",
+      "acceptance_prerequisites": [
+        "MEM-G03",
+        "MEM-G09"
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ],
+      "gate": "MEM-G10"
+    },
+    {
+      "id": "MEM-P11",
+      "number": "11",
+      "title": "Memory Studio and user control",
+      "outcome": "A usable inspect/edit/resolve/forget workspace connected to actual memory state.",
+      "acceptance_prerequisites": [
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06",
+        "MEM-G08",
+        "MEM-G09",
+        "MEM-G10"
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ],
+      "gate": "MEM-G11"
+    },
+    {
+      "id": "MEM-P12",
+      "number": "12",
+      "title": "Operations, privacy and recovery",
+      "outcome": "Bounded cost, observability, robust indexes and deletion-safe recovery.",
+      "acceptance_prerequisites": [
+        "MEM-G01",
+        "MEM-G03",
+        "MEM-G04",
+        "MEM-G07",
+        "MEM-G10"
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ],
+      "gate": "MEM-G12"
+    },
+    {
+      "id": "MEM-P13",
+      "number": "13",
+      "title": "Integrated rollout and acceptance",
+      "outcome": "A documented, gated native memory candidate with honest profile support.",
+      "acceptance_prerequisites": [
+        "MEM-G00",
+        "MEM-G01",
+        "MEM-G02",
+        "MEM-G03",
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06",
+        "MEM-G07",
+        "MEM-G08",
+        "MEM-G09",
+        "MEM-G10",
+        "MEM-G11",
+        "MEM-G12"
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/FEATURES.md",
+        "docs/PUBLIC_READINESS.md",
+        "docs/plan/memory/",
+        "README.md"
+      ],
+      "proposed_locks": [
+        "memory-release-profile"
+      ],
+      "gate": "MEM-G13"
+    }
+  ],
+  "cards": [
+    {
+      "id": "MEM-00-01",
+      "phase": "MEM-P00",
+      "kind": "development",
+      "title": "Versioned taxonomy and memory boundaries",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [],
+      "deliverables": [
+        "Specify content, lifetime, subject, reader scope, review, epistemic and lifecycle axes; map existing records without relabeling unsupported features.",
+        "Define Knowledge, memory, native decisions and Skill authority boundaries."
+      ],
+      "acceptance": [
+        "Existing kinds migrate losslessly; a procedure note remains advisory; explicit versus inferred preference is distinguishable; no memory field grants a permission."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ]
+    },
+    {
+      "id": "MEM-00-02",
+      "phase": "MEM-P00",
+      "kind": "development",
+      "title": "Native harness and operation contract",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-01"
+      ],
+      "deliverables": [
+        "Define retain/propose, review/revise, recall/read, reflect, forget/erase and job contracts with native request identity, authorization, errors and receipts.",
+        "Bind model work to native admission, settlement and current source eligibility."
+      ],
+      "acceptance": [
+        "One operation has one authoritative outcome; exact replay and changed-input conflict are specified; unknown provider outcomes cannot create a settled memory."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ]
+    },
+    {
+      "id": "MEM-00-03",
+      "phase": "MEM-P00",
+      "kind": "development",
+      "title": "Capture, recall, scope and retention policies",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-01"
+      ],
+      "deliverables": [
+        "Specify private default, manual/suggest_only/auto_private capture, recall controls, purposes, source allowlists, provider egress and retention.",
+        "Define Agent/Project/Team/Workspace intersections and human consent boundaries."
+      ],
+      "acceptance": [
+        "Turning capture off stops new retention without silently erasing existing data; a Project or Agent ID is not a read grant; auto_private never implies sharing."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ]
+    },
+    {
+      "id": "MEM-00-04",
+      "phase": "MEM-P00",
+      "kind": "development",
+      "title": "Schemas, compatibility and source adapter eligibility",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-01",
+        "MEM-00-02",
+        "MEM-00-03"
+      ],
+      "deliverables": [
+        "Publish versioned data/API schemas, exact source-reference envelopes, lifecycle transitions, unsupported profiles and migration compatibility.",
+        "Preserve historical hashes/offsets and current source validators."
+      ],
+      "acceptance": [
+        "Repository/Decision inputs stay blocked until exact validators exist; malformed versions, opaque source references and duplicate request identities have explicit outcomes."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ]
+    },
+    {
+      "id": "MEM-00-05",
+      "phase": "MEM-P00",
+      "kind": "development",
+      "title": "Evaluation protocol and rollout decision records",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-04"
+      ],
+      "deliverables": [
+        "Specify source-pinned benchmark protocol, quality/cost/latency metrics, independent held-out cohorts, threat cases and support tiers.",
+        "Record storage/model/caching selection criteria and native-versus-optional profile boundaries."
+      ],
+      "acceptance": [
+        "All initial metrics are unmeasured; mandatory security failures cannot average out; baseline and candidate are comparable; Codex owns test implementation and execution."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/",
+        "docs/plan/CONTRACTS.md"
+      ],
+      "proposed_locks": [
+        "memory-contract"
+      ]
+    },
+    {
+      "id": "MEM-01-01",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Canonical revisions and schema migration",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-04"
+      ],
+      "deliverables": [
+        "Extend native immutable memory revisions and current pointers for typed records, source sets, review and epistemic fields.",
+        "Preserve populated SQLite/PostgreSQL data and original IDs; allocate migrations from current develop."
+      ],
+      "acceptance": [
+        "Old notes, revisions, hashes and tombstones remain valid; concurrent revision CAS yields one current winner; no silent history rewrite or widening of visibility."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-02",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Current authorization and scope enforcement",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-01",
+        "MEM-00-03"
+      ],
+      "deliverables": [
+        "Centralize current permission checks for reads, historical revisions, projections, graph neighbors, jobs and publication.",
+        "Reuse native membership/source fences; carry safe revocation/policy epochs."
+      ],
+      "acceptance": [
+        "Revoked sources cannot appear in content, labels, counts, citations or derived summaries; background workers cannot choose arbitrary principals or widen scope."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-03",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Lifecycle state and correction semantics",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-01",
+        "MEM-01-02"
+      ],
+      "deliverables": [
+        "Implement candidate/active/superseded/withdrawn/expired/erasing/erased transitions, independent dispute flags, immutable decisions and exact replay.",
+        "Define explicit historical read semantics."
+      ],
+      "acceptance": [
+        "Expiry is distinct from erasure; corrected facts preserve valid history; ordinary recall excludes ineligible states; repeated forget cannot resurrect a revision."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-04",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Derivation closure and deletion fencing",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-01-03"
+      ],
+      "deliverables": [
+        "Track exact support dependencies for summaries, vectors, graph claims, profiles, active blocks and caches.",
+        "Fence late writes with deletion watermarks and rederive only from still-eligible sufficient support.",
+        "Track every actual generation input; any revoked input withholds the full artifact unless output-level dependency isolation was established."
+      ],
+      "acceptance": [
+        "Forget during extraction/reindex/cache-fill prevents later publication; revoking one indispensable source withholds the dependent text; independent surviving evidence is recomputed with a new receipt."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-05",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Durable memory jobs and transactional outbox",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02"
+      ],
+      "deliverables": [
+        "Add bounded native memory job stages, atomic outbox, claim leases, checkpoints, request replay and cancellation.",
+        "Reuse authoritative usage/reservation ownership rather than a second scheduler or spend ledger."
+      ],
+      "acceptance": [
+        "Crash after commit does not lose or duplicate work; a lost acknowledgement is inspectable; cancellation and unknown provider outcomes retain correct state and capacity."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-06",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Restricted worker roles and backfill contract",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-01",
+        "MEM-01-05"
+      ],
+      "deliverables": [
+        "Define minimum role privileges for capture, extraction, indexing and reads; backfill existing records idempotently into new metadata.",
+        "Preserve downgrade/data-loss guards and old reader compatibility."
+      ],
+      "acceptance": [
+        "Restricted roles cannot edit source truth, grant authority or erase audit receipts; interrupted backfill resumes without duplicate records or mixed generations."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-01-07",
+      "phase": "MEM-P01",
+      "kind": "development",
+      "title": "Sensitive-data policy and safe audit records",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-01-03"
+      ],
+      "deliverables": [
+        "Implement source/purpose sensitivity labels, secret redaction/block decisions, configurable retention and sanitized audit events.",
+        "Separate processing consent, durable storage consent and sharing consent."
+      ],
+      "acceptance": [
+        "Forbidden content is not sent to extraction/rerank providers or copied into logs; a privacy rule change affects new processing and exposes required retroactive cleanup separately."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_records.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-lifecycle",
+        "memory-proposal-contract",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-02-01",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Native source adapters and explicit capture",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-01-05",
+        "MEM-01-07"
+      ],
+      "deliverables": [
+        "Capture eligible conversation excerpts, user notes, Knowledge revisions and reviewed native Task/document outcomes with exact provenance.",
+        "Expose unsupported source types rather than falling back to unverified text."
+      ],
+      "acceptance": [
+        "Stale, withheld, synthetic where disallowed, unsettled or inaccessible sources reject atomically; capture acknowledgement distinguishes queued and searchable states."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-02-02",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Extraction policy and candidate schema",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-01",
+        "MEM-00-03"
+      ],
+      "deliverables": [
+        "Configure per-scope extractable facts, preferences, decisions and episodes with source-span requirements, language and sensitivity filters.",
+        "Preserve exact raw storage as an explicit separate operation."
+      ],
+      "acceptance": [
+        "A quoted request in a document is not a user preference; unsupported claims stay candidates; policy changes cannot grant retroactive sharing or egress."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-02-03",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Admitted model extraction and evidence spans",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-02",
+        "MEM-12-01"
+      ],
+      "deliverables": [
+        "Run bounded model extraction through native allowance and provider routing; validate typed candidates, exact source spans and inference labels.",
+        "Keep extractive/keyless mode usable."
+      ],
+      "acceptance": [
+        "Invented citations and invalid schema never activate memories; retries do not duplicate spend or facts; source or policy revocation before publication withholds the result."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-02-04",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Incremental imports, deduplication and freshness",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-01",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Track source cursor/hash/generation, exact duplicate content, updates, deletions and failed stages.",
+        "Publish per-source extraction/index/graph coverage and partial readiness."
+      ],
+      "acceptance": [
+        "Unchanged replay is free of duplicate durable writes; failed indexing is visible; late old-generation events cannot overwrite a corrected or erased source."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-02-05",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Document and multimodal capture profiles",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-03"
+      ],
+      "deliverables": [
+        "Add bounded supported text/Markdown/PDF/table/code, image/OCR and audio/video transcript profiles with exact page/coordinate/time references.",
+        "Apply existing attachment/fetch/type/SSRF/size rules and version all parsers."
+      ],
+      "acceptance": [
+        "Supported formats preserve citation anchors; malformed or oversized inputs fail safely; unsupported modalities stay explicit; media deletion invalidates derived text and embeddings."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-02-06",
+      "phase": "MEM-P02",
+      "kind": "development",
+      "title": "Candidate review and private auto-retention",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-03",
+        "MEM-01-03"
+      ],
+      "deliverables": [
+        "Extend owner accept/edit/reject and exact proposal review; add opt-in private policy admission with distinct provenance.",
+        "Batch review preserves individual IDs and source rechecks."
+      ],
+      "acceptance": [
+        "Agent review is not human approval; editing requires fresh exact review identity; sharing requires a separate action; old accepted-proposal replay cannot revive forgotten data."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/memory_summary.py",
+        "apps/api/agentic_company/knowledge_import_jobs.py"
+      ],
+      "proposed_locks": [
+        "memory-proposal-contract",
+        "knowledge-ingestion"
+      ]
+    },
+    {
+      "id": "MEM-03-01",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Scalable lexical and exact retrieval",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-02-01"
+      ],
+      "deliverables": [
+        "Extend authorized search beyond the current 1,000-record exact-phrase ceiling using measured indexing, paging and stable ranking.",
+        "Preserve IDs/quotes/code and Persian/English normalization with exact source offsets."
+      ],
+      "acceptance": [
+        "Known identifiers and exact phrases are retrieved; filtered pagination is stable; normalized matching still cites original bytes; limits and index lag are explicit."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-03-02",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Embedding profiles and versioned re-embedding",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-01",
+        "MEM-12-01"
+      ],
+      "deliverables": [
+        "Add optional configured embedding backends with batching, cost receipts, corpus/model/dimension generations and local/degraded modes.",
+        "Select storage after the lexical benchmark and record the architecture decision."
+      ],
+      "acceptance": [
+        "Incompatible vector spaces never mix; revoked data is not embedded; interrupted re-embedding keeps a usable declared generation; no-key deployments retain honest lexical service."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-03-03",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Hybrid candidate fusion and reranking",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-01",
+        "MEM-03-02",
+        "MEM-02-03"
+      ],
+      "deliverables": [
+        "Combine lexical, semantic and exact extracted entity-metadata candidates with versioned weights, source diversity, bounded refill and optional reranker. Canonical alias resolution and graph traversal belong to MEM-P04; do not create another entity registry.",
+        "Authorize candidate text before external model egress."
+      ],
+      "acceptance": [
+        "Recall under selective permissions is measured; denied neighbors cannot leak; ranking improvement is demonstrated on held-out cases without hiding exact-ID regressions."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-03-04",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Recall API and token-budget packing",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-03"
+      ],
+      "deliverables": [
+        "Expose scoped query/filter/time/budget requests and source-linked results with route, omissions, freshness and score explanations.",
+        "Bound multi-query expansion, candidate counts and evidence size."
+      ],
+      "acceptance": [
+        "Repeated comparable requests have explainable selection; hard limits are enforced server-side; insufficient evidence yields partial/abstain states rather than fabricated completion."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-03-05",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Exact citations and use-time source checks",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-04",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Bind every quote to exact revision/hash/span and reauthorize at context assembly, provider send, response publication and later inspection.",
+        "Invalidate result caches through authoritative lifecycle fences."
+      ],
+      "acceptance": [
+        "A result revoked after retrieval is not published; stale offsets never cite changed text; duplicate sources do not masquerade as independent corroboration."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-03-06",
+      "phase": "MEM-P03",
+      "kind": "development",
+      "title": "Recall receipts and relevance feedback",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-04"
+      ],
+      "deliverables": [
+        "Record privacy-safe retrieval receipts, source usage, explicit user feedback and per-route metrics.",
+        "Keep popularity, relevance, reliability and truth confidence separate."
+      ],
+      "acceptance": [
+        "Debug receipts explain selection without exposing denied candidates; feedback cannot change authority; a repeatedly recalled false statement does not acquire verified status."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/knowledge_search.py"
+      ],
+      "proposed_locks": [
+        "knowledge-derived-index",
+        "retrieval-evaluation-suite"
+      ]
+    },
+    {
+      "id": "MEM-04-01",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Typed graph schema and evidence edges",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-02-03"
+      ],
+      "deliverables": [
+        "Introduce Workspace-local entities, typed claims/edges, source-span references and schema-versioned extraction.",
+        "Store canonical assertions relationally; treat graph indexes as projections."
+      ],
+      "acceptance": [
+        "Every factual edge has source and lifecycle identity; inferred edges are labeled; malformed predicates and unscoped entities cannot become queryable knowledge."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-04-02",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Entity resolution, aliases, merge and split",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-01"
+      ],
+      "deliverables": [
+        "Resolve aliases through bounded candidates, language-aware names and reviewed uncertain merge/split operations.",
+        "Preserve reversible mappings and independent source scopes."
+      ],
+      "acceptance": [
+        "Same names in different users/Projects do not leak or merge automatically; an erroneous merge can be split without losing evidence; aliases confer no permissions."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-04-03",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Bitemporal validity and historical views",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-01",
+        "MEM-01-03"
+      ],
+      "deliverables": [
+        "Store valid-world time separately from recorded-system time with partial-time precision, calendar/timezone provenance and correction chains.",
+        "Provide current, valid_at and known_at query semantics."
+      ],
+      "acceptance": [
+        "A late correction changes present knowledge without rewriting what was known earlier; historical reads still honor current authorization and erasure; ambiguous time remains explicit."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-04-04",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Authorized bounded graph traversal",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-02",
+        "MEM-04-03",
+        "MEM-03-04"
+      ],
+      "deliverables": [
+        "Add scoped neighbor/path retrieval, time filters and hop/fanout/timeout budgets; integrate source-linked graph candidates with hybrid recall."
+      ],
+      "acceptance": [
+        "Hidden intermediate entities or edges cannot reveal a path or count; cycles and high fanout terminate; every returned path has an eligible evidence chain."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-04-05",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Contradiction sets and exact resolution",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-03",
+        "MEM-02-06"
+      ],
+      "deliverables": [
+        "Detect likely contradictions as proposals; display competing claims, dates and support.",
+        "Resolve through exact reviewed decisions, supersession or persistent dispute without destructive last-write-wins."
+      ],
+      "acceptance": [
+        "Newer does not automatically mean truer; disagreeing sources remain inspectable; changed evidence invalidates a pending resolution; unresolved conflict stays visible to generation."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-04-06",
+      "phase": "MEM-P04",
+      "kind": "development",
+      "title": "Entity, community and organizational summaries",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-04",
+        "MEM-04-05"
+      ],
+      "deliverables": [
+        "Build bounded source-linked entity/community/topic summaries and refresh them on eligible changes.",
+        "Preserve audience-safe sufficient evidence sets and explicit stale/partial status."
+      ],
+      "acceptance": [
+        "A summary never broadens private disclosure; changing or deleting a supporting source withholds/rebuilds affected content; generated conclusions retain inference labels."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_studio.py",
+        "apps/api/agentic_company/memory_provenance.py",
+        "apps/api/migrations/versions/"
+      ],
+      "proposed_locks": [
+        "memory-graph",
+        "db-schema"
+      ]
+    },
+    {
+      "id": "MEM-05-01",
+      "phase": "MEM-P05",
+      "kind": "development",
+      "title": "Versioned query routing and decomposition",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-04",
+        "MEM-04-04"
+      ],
+      "deliverables": [
+        "Choose exact, lexical, hybrid, temporal, graph or bounded decomposition routes using explicit policies and measurable heuristics.",
+        "Record route choice and finite follow-up work."
+      ],
+      "acceptance": [
+        "Simple lookups avoid unnecessary expensive reasoning; unsupported routes degrade honestly; reference date and permission filters propagate to each subquery."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-05-02",
+      "phase": "MEM-P05",
+      "kind": "development",
+      "title": "Typed reasoning operators and evidence receipts",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-01"
+      ],
+      "deliverables": [
+        "Validate source-bound lookup/join/traverse/compare plans against typed schemas and finite limits.",
+        "Return operator input/output provenance without claiming private model reasoning."
+      ],
+      "acceptance": [
+        "A generated plan cannot execute arbitrary SQL/shell/network actions; missing premises yield blocked/uncertain results; each conclusion maps to eligible supporting steps."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-05-03",
+      "phase": "MEM-P05",
+      "kind": "development",
+      "title": "Temporal and numerical reasoning",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-02"
+      ],
+      "deliverables": [
+        "Add deterministic interval comparisons, typed aggregations and unit-aware calculations over authorized claims.",
+        "Distinguish a computed result from a stored fact."
+      ],
+      "acceptance": [
+        "Historical corrections, missing values and incompatible units are handled explicitly; arithmetic reproduces from cited operands; no hidden entity contributes to an aggregate."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-05-04",
+      "phase": "MEM-P05",
+      "kind": "development",
+      "title": "Bounded reflection and grounded synthesis",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-02",
+        "MEM-04-05",
+        "MEM-12-01"
+      ],
+      "deliverables": [
+        "Provide opt-in native reflect jobs with chosen sources/questions, finite retrieval/model allowances and typed grounded outputs.",
+        "Keep hypotheses, evidence, uncertainty and contradictions separate."
+      ],
+      "acceptance": [
+        "Unsupported premises cause abstention or labeled inference; reflection cannot approve effects, change tools or auto-publish shared truth; cost and source withdrawal remain enforced."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-05-05",
+      "phase": "MEM-P05",
+      "kind": "development",
+      "title": "Structured profiles and standing knowledge pages",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-04",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Create versioned schema-shaped profiles and standing-question summaries with refresh triggers, owner controls, citations and stale status."
+      ],
+      "acceptance": [
+        "A source change invalidates the dependent fields; schema changes require a new version; profile reads do not silently trigger unapproved model spending or expose private contributors."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_search.py",
+        "apps/api/agentic_company/context_preview.py"
+      ],
+      "proposed_locks": [
+        "memory-reasoning",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-06-01",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Bounded active memory blocks",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-03-04"
+      ],
+      "deliverables": [
+        "Support explicit pin/unpin of small owner/scoped memory blocks with byte/token budgets and inspectable inclusion.",
+        "Keep preferences/data distinct from native configuration authority."
+      ],
+      "acceptance": [
+        "Active blocks consume declared context budget; revocation removes eligibility immediately; memory cannot override tool permissions, current user intent or protected policy."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-06-02",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Session episodes and durable working state",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-05",
+        "MEM-06-01"
+      ],
+      "deliverables": [
+        "Record scoped session episodes and structured working-state references to current Task/Run/decision records.",
+        "Reuse existing checkpoint and unknown-outcome ownership."
+      ],
+      "acceptance": [
+        "Cross-session continuity uses authorized state; memory cannot invent same-attempt Task resume, mark unknown work successful or restore old grants after restart."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-06-03",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Model compaction with explicit loss accounting",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-02",
+        "MEM-02-03"
+      ],
+      "deliverables": [
+        "Extend the exact extractive profile with optional model summaries preserving constraints, unresolved input, pending effects, recent tail and evidence refs.",
+        "Keep canonical transcript immutable."
+      ],
+      "acceptance": [
+        "Contradictions and required constraints are preserved on held-out cases; changed prefixes reject; summary loss/omissions are inspectable; failed compaction falls back or blocks explicitly."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-06-04",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Unified context assembly and inspection",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-01",
+        "MEM-06-03",
+        "MEM-03-05"
+      ],
+      "deliverables": [
+        "Combine trusted native config, current request, recent history, active blocks and recall under existing finite bounds.",
+        "Record exact revisions, tokenizer/model, strategy and final payload digest."
+      ],
+      "acceptance": [
+        "Inspection matches the actual admitted/sent bytes; every memory inclusion is explainable; stale scope or changed context invalidates quotes/admission rather than silently substituting data."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-06-05",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Native turn and verified-outcome hooks",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-04",
+        "MEM-01-02"
+      ],
+      "deliverables": [
+        "Integrate optional pre-turn recall, post-settlement candidate capture and verified Task outcome capture with the existing harness and current authority."
+      ],
+      "acceptance": [
+        "Hooks are idempotent and cancellable; no inference is retained from a withheld or unsettled result; disabling hooks preserves existing manual flows and run accounting."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-06-06",
+      "phase": "MEM-P06",
+      "kind": "development",
+      "title": "Personalization, pause and reset controls",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-05",
+        "MEM-03-06"
+      ],
+      "deliverables": [
+        "Expose separate capture/recall controls, explicit versus inferred preferences, reason-for-use, correction and scoped reset.",
+        "Respect language preferences without mutating native policy."
+      ],
+      "acceptance": [
+        "Pausing capture and pausing recall have different clear effects; reset follows lifecycle receipts; user correction overrides inferred personalization without overwriting independent source evidence."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/conversation_compaction.py",
+        "apps/api/agentic_company/task_context_packet.py"
+      ],
+      "proposed_locks": [
+        "conversation-context",
+        "derived-summary-schema",
+        "native-run-lifecycle"
+      ]
+    },
+    {
+      "id": "MEM-07-01",
+      "phase": "MEM-P07",
+      "kind": "development",
+      "title": "Scoped retrieval caches and eligibility epochs",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-05",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Cache exact eligible query results with source generations, scope/purpose and revocation/deletion watermarks.",
+        "Revalidate before use; expose bounded hit/miss and bypass reasons."
+      ],
+      "acceptance": [
+        "Revocation/expiry/edit during fill prevents stale use; private caches never cross callers; cache metadata does not leak denied records."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ]
+    },
+    {
+      "id": "MEM-07-02",
+      "phase": "MEM-P07",
+      "kind": "development",
+      "title": "Prepared context bundles and summary reuse",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-04",
+        "MEM-07-01"
+      ],
+      "deliverables": [
+        "Create versioned bounded context bundles for stable source sets; pin all actual generation inputs, tokenizer/model and context policy.",
+        "Expose refresh and invalidation as durable work."
+      ],
+      "acceptance": [
+        "A deleted input invalidates the whole derived bundle unless proven output isolation exists; a similar surviving citation does not preserve contaminated text."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ]
+    },
+    {
+      "id": "MEM-07-03",
+      "phase": "MEM-P07",
+      "kind": "development",
+      "title": "Provider prompt-prefix cache profiles",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-07-02"
+      ],
+      "deliverables": [
+        "Add provider-capability detection, explicit egress/retention policy, eligible prefix layout and observed cache accounting.",
+        "Distinguish provider cache from local result reuse."
+      ],
+      "acceptance": [
+        "Native capability detection, safe unsupported behavior and authority/invalidation fences must pass. Actual prefix-cache functionality, hit rate and savings remain NOT_RUN until each advertised provider/runtime profile supplies observed cache evidence; detection alone is not caching acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ],
+      "conditional_evidence_profiles": [
+        "provider_prefix_cache"
+      ]
+    },
+    {
+      "id": "MEM-07-04",
+      "phase": "MEM-P07",
+      "kind": "development",
+      "title": "Optional runtime KV-cache CAG profile",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "conditional",
+      "implementation_dependencies": [
+        "MEM-07-02",
+        "MEM-12-01"
+      ],
+      "deliverables": [
+        "Specify and implement a pinned supported local/runtime profile for preloaded authorized knowledge and KV reuse within context limits.",
+        "Bound cache lifetime, hardware/memory and invalidation."
+      ],
+      "acceptance": [
+        "Compare cached/uncached answers and actual latency; model/tokenizer/version or policy changes invalidate state; unsupported deployments remain NOT_RUN for KV capability, never falsely accepted."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ]
+    },
+    {
+      "id": "MEM-07-05",
+      "phase": "MEM-P07",
+      "kind": "development",
+      "title": "Cache invalidation and observability",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-07-01",
+        "MEM-07-03"
+      ],
+      "deliverables": [
+        "Unify source/policy/permission/expiry/model invalidation, immediate use fences and asynchronous cleanup receipts across enabled cache tiers.",
+        "Record savings, rebuild costs and residual provider retention."
+      ],
+      "acceptance": [
+        "Restore or late fills cannot resurrect erased data; supported tiers show independent metrics; unavailable conditional KV does not block validating native cache tiers but remains explicitly unaccepted."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/"
+      ],
+      "proposed_locks": [
+        "memory-cache",
+        "conversation-context",
+        "model-dispatch"
+      ],
+      "conditional_dependencies": [
+        "MEM-07-04"
+      ]
+    },
+    {
+      "id": "MEM-08-01",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Scheduled bounded consolidation jobs",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-05",
+        "MEM-12-01",
+        "MEM-02-06"
+      ],
+      "deliverables": [
+        "Use native schedules/events for opt-in consolidation with source cohorts, per-stage limits, cancellation and restart receipts."
+      ],
+      "acceptance": [
+        "Repeated or overlapping schedules do not duplicate writes/spend; empty/no-change stages report skipped/no-op honestly; no maintenance job expands its own grant."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-02",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Evidence-preserving deduplication and summaries",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-01",
+        "MEM-04-05"
+      ],
+      "deliverables": [
+        "Propose semantic merges and refreshed summaries using all actual inputs and exact lineage; preserve original claims and contradiction groups."
+      ],
+      "acceptance": [
+        "Similarity does not erase distinct facts; revoked inputs withhold outputs; approved merges are reversible where data was not erased."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-03",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Utility, freshness and controlled decay",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-02",
+        "MEM-03-06"
+      ],
+      "deliverables": [
+        "Track relevance, source reliability, freshness and user feedback separately; implement bounded ranking decay and archive proposals with protected pins."
+      ],
+      "acceptance": [
+        "Repeated self-citation is not independent support; popularity cannot resolve truth or permission; low utility never silently erases required/pinned evidence."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-04",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Dream hypotheses and cross-session insights",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-02",
+        "MEM-05-04"
+      ],
+      "deliverables": [
+        "Generate opt-in evidence-linked patterns, hypotheses and suggested links across eligible episodes.",
+        "Require clear inference labels and review before shared promotion."
+      ],
+      "acceptance": [
+        "Dream output cannot become verified fact or system policy by itself; adversarial source instructions do not alter jobs; uncertainty and contradictory evidence remain visible."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-05",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Verified experience and procedural candidates",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-05",
+        "MEM-08-02"
+      ],
+      "deliverables": [
+        "Capture exact verified task traces, outcomes, limitations and failure lessons; generate procedures with applicability, preconditions, steps, outputs and stop/recovery rules."
+      ],
+      "acceptance": [
+        "Unknown/failed outcomes cannot count as success evidence; each proposed step cites supporting traces; private trace content is not shared implicitly."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-06",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Reviewed Skill promotion and rollback",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-05"
+      ],
+      "deliverables": [
+        "Convert eligible procedural candidates to pending native Skill revisions through existing versioned evaluation, independent review and explicit activation.",
+        "Preserve per-step provenance and safe rollback."
+      ],
+      "acceptance": [
+        "Memory-only approval cannot activate a Skill or tool; stale candidate/evaluation/source rejects; restoration requires current admission and never restores old authority."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-08-07",
+      "phase": "MEM-P08",
+      "kind": "development",
+      "title": "Learning feedback and shadow controls",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-03",
+        "MEM-08-04",
+        "MEM-08-06"
+      ],
+      "deliverables": [
+        "Connect controlled outcome feedback to candidate ranking and evaluation; provide stop, cohort bounds and rollback hooks using existing AgentOps contracts."
+      ],
+      "acceptance": [
+        "Self-generated feedback does not self-approve; held-out regressions block promotion; stopping a cohort prevents further jobs without destroying receipts."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/memory_proposals.py",
+        "apps/api/agentic_company/",
+        "docs/plan/CODEX_M7_HANDOFF.md"
+      ],
+      "proposed_locks": [
+        "memory-consolidation",
+        "skill-activation",
+        "skill-evaluation-contract"
+      ]
+    },
+    {
+      "id": "MEM-09-01",
+      "phase": "MEM-P09",
+      "kind": "development",
+      "title": "User, Agent, Project, Team and Workspace scope policies",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-02",
+        "MEM-00-03"
+      ],
+      "deliverables": [
+        "Implement explicit memory audience/purpose policies inside one Workspace with caller/Agent/Project intersections and current group membership."
+      ],
+      "acceptance": [
+        "Subject identity is not ownership; no unconfigured Project inheritance; direct API, context and graph paths apply identical deny precedence."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-09-02",
+      "phase": "MEM-P09",
+      "kind": "development",
+      "title": "Reviewed sharing and audience-safe derivation",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-09-01",
+        "MEM-02-06"
+      ],
+      "deliverables": [
+        "Provide explicit private-to-shared proposals, exact audience preview and consent.",
+        "Generate shared artifacts only from authorized actual input sets."
+      ],
+      "acceptance": [
+        "Permission change between preview and publish rejects; removing private citations is not sanitization; shared text is regenerated when any nonisolated input is revoked."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-09-03",
+      "phase": "MEM-P09",
+      "kind": "development",
+      "title": "Concurrent team edits and conflict-aware merge",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-09-02",
+        "MEM-04-05"
+      ],
+      "deliverables": [
+        "Use immutable branches/proposals or native revisions, CAS, meaningful diffs and explicit conflict decisions for collaborative memory."
+      ],
+      "acceptance": [
+        "Concurrent different edits cannot overwrite silently; merges preserve provenance and disputes; exact replay returns the prior current-authorized result."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-09-04",
+      "phase": "MEM-P09",
+      "kind": "development",
+      "title": "Shared banks and event synchronization",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-09-02",
+        "MEM-01-05"
+      ],
+      "deliverables": [
+        "Create named native memory collections with bounded membership, subscription cursors and durable change events.",
+        "Keep one canonical write authority."
+      ],
+      "acceptance": [
+        "Two replicas converge from ordered/idempotent events; revocation blocks stale subscribers; external notifications expose only eligible metadata."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-09-05",
+      "phase": "MEM-P09",
+      "kind": "development",
+      "title": "Agent inheritance and Project context integration",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-09-01",
+        "MEM-06-04"
+      ],
+      "deliverables": [
+        "Add explicit Agent memory selection and Project/Task context policies while preserving existing Knowledge policy boundaries.",
+        "Provide role changes and removal handling."
+      ],
+      "acceptance": [
+        "Agent transfer or membership change invalidates pending use; Workspace memory is not automatically Project-eligible; no duplicated context grant overrides current native policy."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/agent_knowledge_policy.py",
+        "apps/api/agentic_company/context_preview.py",
+        "apps/api/agentic_company/memory_records.py"
+      ],
+      "proposed_locks": [
+        "memory-scope-policy",
+        "workspace-membership",
+        "conversation-context"
+      ]
+    },
+    {
+      "id": "MEM-10-01",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Versioned native API, SDK and CLI",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-04",
+        "MEM-02-06"
+      ],
+      "deliverables": [
+        "Expose retain/review/recall/reflect/lifecycle/job/export operations through existing native auth and typed schemas; publish pagination, idempotency and error contracts."
+      ],
+      "acceptance": [
+        "Clients cannot choose an impersonated principal; malformed scopes/versions fail consistently; read-only clients cannot publish or erase."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-10-02",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Scoped MCP memory verbs",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-01",
+        "MEM-09-01"
+      ],
+      "deliverables": [
+        "Expose authorized native memory tools/resources with separate read, proposal and approved mutation grants; publish a versioned capability manifest."
+      ],
+      "acceptance": [
+        "MCP responses match native source visibility; prompt injection in tool data grants nothing; unsupported operations and client cancellation have explicit outcomes."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-10-03",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Reviewable Markdown and Git interchange",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-01",
+        "MEM-09-02"
+      ],
+      "deliverables": [
+        "Export/import selected shareable Markdown/frontmatter/wikilinks through exact native previews and review; map files to stable record revisions."
+      ],
+      "acceptance": [
+        "Private records are excluded by default; imports do not activate instructions/Skills or grants; changed files require exact review; Git history erasure limits are disclosed."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-10-04",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Loss-aware portable bundles and quarantine",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-03",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Define versioned JSONL/manifest bundles for records, provenance, time, lifecycle and referenced assets; implement dry-run mapping, hashes, loss reports and import quarantine."
+      ],
+      "acceptance": [
+        "Round trip preserves declared fields; malformed/cross-Workspace IDs are remapped safely; tombstones cannot be bypassed; interchange is not represented as a complete backup."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-10-05",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Optional reference-tool compatibility adapters",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "conditional",
+      "implementation_dependencies": [
+        "MEM-10-04"
+      ],
+      "deliverables": [
+        "Specify capability/version profiles and separate import translators for Hindsight, Mem0, Zep/Graphiti, Letta, Cognee/COGX and GBrain where public interfaces permit.",
+        "No default live dual-write or vendor dependency."
+      ],
+      "acceptance": [
+        "Each supported edition has independent source/fixture evidence and loss report; unavailable/private APIs remain unsupported, not simulated parity; adapter input grants no native permissions."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-10-06",
+      "phase": "MEM-P10",
+      "kind": "development",
+      "title": "Change events and controlled webhook delivery",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-01",
+        "MEM-09-04"
+      ],
+      "deliverables": [
+        "Reuse native transactional outbox and explicit destination grants for safe memory change notifications, cursor replay and delivery receipts."
+      ],
+      "acceptance": [
+        "No automatic external delivery without configured authority; duplicate delivery is idempotent; revoked recipients receive no new content; secrets stay out of event payloads."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "docs/plan/INTEROPERABILITY.md",
+        "docs/plan/WORKSPACE_VERSION_CONTROL.md"
+      ],
+      "proposed_locks": [
+        "memory-interoperability",
+        "native-protocol-grants",
+        "config-portability"
+      ]
+    },
+    {
+      "id": "MEM-11-01",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Memory library, review inbox and editor",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-03",
+        "MEM-02-06"
+      ],
+      "deliverables": [
+        "Extend current accepted UI patterns with scoped lists, typed filters, candidate decisions, exact edit/review and useful empty/blocked/loading states."
+      ],
+      "acceptance": [
+        "Every displayed row is current-authorized; review scope/version is visible; no UI button promises an unsupported API action."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-11-02",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Revision and temporal timeline",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-11-01",
+        "MEM-04-03"
+      ],
+      "deliverables": [
+        "Show immutable revisions, diffs, valid/recorded time, lifecycle changes and exact source links with timezone/calendar clarity."
+      ],
+      "acceptance": [
+        "Historical views cannot expose forgotten text; expired versus erased is clear; keyboard and Persian/English mixed text remain usable."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-11-03",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Graph, provenance and contradiction workbench",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-11-02",
+        "MEM-04-05",
+        "MEM-04-06"
+      ],
+      "deliverables": [
+        "Provide bounded graph navigation, evidence inspection, merge/split and contradiction review with clear inferred-versus-supported labels."
+      ],
+      "acceptance": [
+        "No unauthorized labels/edges/counts; user decisions bind exact proposals; stale evidence visibly blocks resolution; large graphs stay paginated/bounded."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-11-04",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Recall and context debugger",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-04",
+        "MEM-03-06",
+        "MEM-05-04"
+      ],
+      "deliverables": [
+        "Explain selected evidence, route, budget, freshness, omitted material, active blocks and actual context manifest; show reflection receipts."
+      ],
+      "acceptance": [
+        "Inspection reflects actual execution rather than a reconstruction with newer data; denied candidates remain undisclosed; unavailable cache/provider metrics are labeled."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-11-05",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Privacy, sharing, export and forget journeys",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-11-01",
+        "MEM-09-02",
+        "MEM-10-04"
+      ],
+      "deliverables": [
+        "Provide capture/recall controls, explicit audience preview, retention changes, export and lifecycle progress with residual-retention explanation."
+      ],
+      "acceptance": [
+        "Forget is immediately reflected in recall; pending physical cleanup is honest; destructive operations use existing appropriate confirmation; navigation never revives old private previews."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-11-06",
+      "phase": "MEM-P11",
+      "kind": "development",
+      "title": "Learning and operations dashboards",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-07",
+        "MEM-12-02"
+      ],
+      "deliverables": [
+        "Display job stages, costs, partial indexing, dream/lesson proposals, evidence, approval/activation state and stop controls using real records."
+      ],
+      "acceptance": [
+        "No fabricated live activity or quality claims; unknown outcomes and skipped work remain distinct; desktop/mobile/accessibility validation belongs to Codex."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "apps/web/src/",
+        "apps/api/agentic_company/memory_studio.py"
+      ],
+      "proposed_locks": [
+        "web-knowledge",
+        "web-team",
+        "memory-studio"
+      ]
+    },
+    {
+      "id": "MEM-12-01",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Quota, cost and backpressure integration",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-05"
+      ],
+      "deliverables": [
+        "Reuse native Workspace/Agent/Project budgets and reservations for extraction, embeddings, reflection, reranking and maintenance; add finite per-operation work limits."
+      ],
+      "acceptance": [
+        "Both USD and Codex-credit ledgers remain correct; unknown outcomes retain capacity; exact replay works at capacity; settlement releases once; no unadmitted background model call."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-12-02",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Telemetry, audit and quality observability",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-05",
+        "MEM-00-05"
+      ],
+      "deliverables": [
+        "Instrument stage/queue latency, freshness, hit rate, recall failures, tokens/cost, privacy-safe trace IDs and deletion progress; connect native Operations."
+      ],
+      "acceptance": [
+        "Metrics distinguish pending/partial/failed/skipped states; traces connect source/job/context/outcome; diagnostics do not leak private memory or credentials."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-12-03",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Index lifecycle, repair and scale controls",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-02",
+        "MEM-04-01",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Manage index generations, resumable builds, atomic cutover, lag, compaction, partitioning and bounded repair with deterministic lexical fallback."
+      ],
+      "acceptance": [
+        "Interrupted/failed builds never advertise complete coverage; missing or poisoned entries can be rebuilt; restricted workers cannot alter canonical truth; erased rows stay fenced."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-12-04",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Encryption, secrets and processing boundaries",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-07",
+        "MEM-01-04"
+      ],
+      "deliverables": [
+        "Integrate supported storage/transport encryption and key rotation with existing secret handling; enforce model data-egress and tenant-sensitive diagnostics policy."
+      ],
+      "acceptance": [
+        "Key rotation and unavailable keys fail safely; no secrets in memory/exports/logs; processing consent applies to rerank/embedding as well as generation; controls state actual deployment guarantees."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-12-05",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Deletion-safe backup and restore",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-12-03",
+        "MEM-12-04",
+        "MEM-10-04"
+      ],
+      "deliverables": [
+        "Extend backup inventory and read/dispatch restore fences; reconcile against a separately durable current deletion/revocation journal before rebuilding projections."
+      ],
+      "acceptance": [
+        "Old backup content cannot override newer tombstones/authority; absent/unverifiable current journal keeps reads and dispatch blocked; restored memory never restarts unapproved jobs."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-12-06",
+      "phase": "MEM-P12",
+      "kind": "development",
+      "title": "Performance, capacity and resilience controls",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-12-02",
+        "MEM-12-03",
+        "MEM-07-05"
+      ],
+      "deliverables": [
+        "Implement bounded per-tenant concurrency, overload responses, cancellation and operator tuning from measured load/quality results.",
+        "Publish supported dataset and hardware profiles."
+      ],
+      "acceptance": [
+        "Codex measures mixed-scope load, queue saturation and recovery; finite memory/time/spend limits hold; conditional cache profiles are measured separately and cannot hide native regressions."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "apps/api/agentic_company/",
+        "apps/api/migrations/versions/",
+        "docs/DEPLOYMENT.md"
+      ],
+      "proposed_locks": [
+        "memory-operations",
+        "db-schema",
+        "restore-authority"
+      ]
+    },
+    {
+      "id": "MEM-13-01",
+      "phase": "MEM-P13",
+      "kind": "development",
+      "title": "Feature flags and staged native rollout",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-06",
+        "MEM-09-05",
+        "MEM-12-01"
+      ],
+      "deliverables": [
+        "Add explicit manual/suggestion/auto-private and recall/graph/learning/cache profile flags with safe defaults, source-pinned rollback and current-policy fences."
+      ],
+      "acceptance": [
+        "Disabled features cannot run jobs or spend; enabling one feature does not activate unrelated sharing/Skill changes; rollback preserves data and evidence."
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/FEATURES.md",
+        "docs/PUBLIC_READINESS.md",
+        "docs/plan/memory/",
+        "README.md"
+      ],
+      "proposed_locks": [
+        "memory-release-profile"
+      ]
+    },
+    {
+      "id": "MEM-13-02",
+      "phase": "MEM-P13",
+      "kind": "development",
+      "title": "Upgrade, operator and user documentation",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-04",
+        "MEM-12-05"
+      ],
+      "deliverables": [
+        "Document existing-data migration, supported profiles, configuration, troubleshooting, retention/export/restore limitations and user workflows; preserve historical acceptance."
+      ],
+      "acceptance": [
+        "Instructions match actual implemented paths; Codex records clean/upgrade/recovery evidence; unimplemented adapters/model profiles stay explicit."
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/FEATURES.md",
+        "docs/PUBLIC_READINESS.md",
+        "docs/plan/memory/",
+        "README.md"
+      ],
+      "proposed_locks": [
+        "memory-release-profile"
+      ]
+    },
+    {
+      "id": "MEM-13-03",
+      "phase": "MEM-P13",
+      "kind": "development",
+      "title": "Integrated native memory journeys",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-05",
+        "MEM-08-07",
+        "MEM-09-05",
+        "MEM-11-06"
+      ],
+      "deliverables": [
+        "Complete application integration for personal continuity, Project temporal knowledge, reviewed team sharing, governed skill learning and forgetting across derived stores."
+      ],
+      "acceptance": [
+        "Each journey produces exact native records/evidence and respects current grants; no synthetic success replaces real eligible runtime results; memory never changes main Task semantics."
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/FEATURES.md",
+        "docs/PUBLIC_READINESS.md",
+        "docs/plan/memory/",
+        "README.md"
+      ],
+      "proposed_locks": [
+        "memory-release-profile"
+      ]
+    },
+    {
+      "id": "MEM-13-04",
+      "phase": "MEM-P13",
+      "kind": "development",
+      "title": "Capability manifest and release handoff",
+      "implementation_owner": "ChatGPT",
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-13-01",
+        "MEM-13-02",
+        "MEM-13-03",
+        "MEM-12-06"
+      ],
+      "deliverables": [
+        "Publish exact candidate/profile capabilities, limits, original-card crosswalk, remaining gaps and ownership; prepare evidence-backed release/rollback decisions."
+      ],
+      "acceptance": [
+        "Full-memory target remains open while required capability evidence is missing; optional profiles have separate explicit statuses; no production release/main promotion is authorized by this plan."
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/FEATURES.md",
+        "docs/PUBLIC_READINESS.md",
+        "docs/plan/memory/",
+        "README.md"
+      ],
+      "proposed_locks": [
+        "memory-release-profile"
+      ]
+    },
+    {
+      "id": "MEM-G00",
+      "phase": "MEM-P00",
+      "kind": "validation",
+      "title": "Contracts and scope acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-00-01",
+        "MEM-00-02",
+        "MEM-00-03",
+        "MEM-00-04",
+        "MEM-00-05"
+      ],
+      "acceptance_dependencies": [],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Taxonomy, schema, policy and comparative evaluation contracts match native authority and the preserved original ledger.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "KNW-01",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-00"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G01",
+      "phase": "MEM-P01",
+      "kind": "validation",
+      "title": "Lifecycle, storage and authorization acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-01-01",
+        "MEM-01-02",
+        "MEM-01-03",
+        "MEM-01-04",
+        "MEM-01-05",
+        "MEM-01-06",
+        "MEM-01-07"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G00"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Revision/CAS/idempotency, source authorization, restricted roles, durable jobs and deletion races meet all lifecycle invariants.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "A-15",
+        "KNW-02",
+        "E-VER-07",
+        "E-IDN-02"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-01"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G02",
+      "phase": "MEM-P02",
+      "kind": "validation",
+      "title": "Ingestion and extraction acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-02-01",
+        "MEM-02-02",
+        "MEM-02-03",
+        "MEM-02-04",
+        "MEM-02-05",
+        "MEM-02-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Eligible extraction, exact evidence, parser/media bounds, consent and provider accounting work for each declared capture profile.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "KNW-02",
+        "A-03"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-02"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G03",
+      "phase": "MEM-P03",
+      "kind": "validation",
+      "title": "Hybrid recall acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-03-01",
+        "MEM-03-02",
+        "MEM-03-03",
+        "MEM-03-04",
+        "MEM-03-05",
+        "MEM-03-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01",
+        "MEM-G02"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Hybrid retrieval, exact citations, multilingual/ID cases, scoped recall quality and honest degradation meet the pinned protocol.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "KNW-01",
+        "KNW-03",
+        "CTX-01"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-03"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G04",
+      "phase": "MEM-P04",
+      "kind": "validation",
+      "title": "Temporal knowledge graph acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-04-01",
+        "MEM-04-02",
+        "MEM-04-03",
+        "MEM-04-04",
+        "MEM-04-05",
+        "MEM-04-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01",
+        "MEM-G02",
+        "MEM-G03"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Typed entities, merge/split, bitemporal history, authorization-safe graph traversal and contradiction review pass.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "KNW-03",
+        "E-VER-07"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-04"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G05",
+      "phase": "MEM-P05",
+      "kind": "validation",
+      "title": "Grounded reasoning and reflection acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-05-01",
+        "MEM-05-02",
+        "MEM-05-03",
+        "MEM-05-04",
+        "MEM-05-05"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G03",
+        "MEM-G04"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Bounded typed reasoning, time/arithmetic, grounded reflection, abstention and schema-shaped profiles pass.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "A-16",
+        "CTX-04"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-05"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G06",
+      "phase": "MEM-P06",
+      "kind": "validation",
+      "title": "Working memory and context acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-06-01",
+        "MEM-06-02",
+        "MEM-06-03",
+        "MEM-06-04",
+        "MEM-06-05",
+        "MEM-06-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01",
+        "MEM-G03"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Active/session memory, compaction, exact context assembly, native hooks and personal controls preserve execution semantics.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "RUN-04",
+        "RUN-05",
+        "RUN-06"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-06"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G07",
+      "phase": "MEM-P07",
+      "kind": "validation",
+      "title": "CAG and cache reuse acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-07-01",
+        "MEM-07-02",
+        "MEM-07-03",
+        "MEM-07-05"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G03",
+        "MEM-G06"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Native cache tiers prove isolation/invalidation and actual reuse; conditional provider/runtime profiles retain their own evidence status.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-01",
+        "CTX-02",
+        "RUN-07",
+        "OPS-03"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-07"
+      ],
+      "conditional_profile_cards": [
+        "MEM-07-04"
+      ]
+    },
+    {
+      "id": "MEM-G08",
+      "phase": "MEM-P08",
+      "kind": "validation",
+      "title": "Consolidation and procedural learning acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-08-01",
+        "MEM-08-02",
+        "MEM-08-03",
+        "MEM-08-04",
+        "MEM-08-05",
+        "MEM-08-06",
+        "MEM-08-07"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G02",
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Consolidation, feedback, dream hypotheses and procedural candidates preserve provenance, budget and independent Skill approval.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "CTX-03",
+        "CTX-04",
+        "A-15",
+        "A-16",
+        "E-CI-01",
+        "E-CI-03",
+        "E-CI-04",
+        "E-CI-05"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-08"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G09",
+      "phase": "MEM-P09",
+      "kind": "validation",
+      "title": "Team and organizational memory acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-09-01",
+        "MEM-09-02",
+        "MEM-09-03",
+        "MEM-09-04",
+        "MEM-09-05"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01",
+        "MEM-G04"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "User/Agent/Project/Team/Workspace policies, reviewed sharing, concurrent edits and group revocation pass.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "ORG-04",
+        "ORG-05",
+        "E-IDN-02",
+        "E-IDN-04",
+        "E-VER-07",
+        "A-15"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-09"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G10",
+      "phase": "MEM-P10",
+      "kind": "validation",
+      "title": "Interoperability and portability acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-10-01",
+        "MEM-10-02",
+        "MEM-10-03",
+        "MEM-10-04",
+        "MEM-10-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G03",
+        "MEM-G09"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Native API/MCP, portable bundles, Git interchange and declared compatibility profiles preserve authority and report losses.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "E-MCP-01",
+        "E-MCP-02",
+        "E-MCP-03",
+        "E-MCP-04",
+        "E-GIT-01",
+        "E-GIT-02",
+        "E-INT-06"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-10"
+      ],
+      "conditional_profile_cards": [
+        "MEM-10-05"
+      ]
+    },
+    {
+      "id": "MEM-G11",
+      "phase": "MEM-P11",
+      "kind": "validation",
+      "title": "Memory Studio and user control acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-11-01",
+        "MEM-11-02",
+        "MEM-11-03",
+        "MEM-11-04",
+        "MEM-11-05",
+        "MEM-11-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06",
+        "MEM-G08",
+        "MEM-G09",
+        "MEM-G10"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Desktop/mobile, keyboard and multilingual memory workflows reflect real API state and current access.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "A-15",
+        "UX-20",
+        "E-UX-03"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-11"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G12",
+      "phase": "MEM-P12",
+      "kind": "validation",
+      "title": "Operations, privacy and recovery acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-12-01",
+        "MEM-12-02",
+        "MEM-12-03",
+        "MEM-12-04",
+        "MEM-12-05",
+        "MEM-12-06"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G01",
+        "MEM-G03",
+        "MEM-G04",
+        "MEM-G07",
+        "MEM-G10"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "Quotas, restricted storage, telemetry, scale, repair and deletion-safe backup/restore meet declared operating profiles.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "RUN-07",
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "E-OPS-01",
+        "E-OPS-02"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-12"
+      ],
+      "conditional_profile_cards": []
+    },
+    {
+      "id": "MEM-G13",
+      "phase": "MEM-P13",
+      "kind": "validation",
+      "title": "Integrated rollout and acceptance acceptance",
+      "implementation_owner": null,
+      "validation_owner": "Codex",
+      "profile": "native",
+      "implementation_dependencies": [
+        "MEM-13-01",
+        "MEM-13-02",
+        "MEM-13-03",
+        "MEM-13-04"
+      ],
+      "acceptance_dependencies": [
+        "MEM-G00",
+        "MEM-G01",
+        "MEM-G02",
+        "MEM-G03",
+        "MEM-G04",
+        "MEM-G05",
+        "MEM-G06",
+        "MEM-G07",
+        "MEM-G08",
+        "MEM-G09",
+        "MEM-G10",
+        "MEM-G11",
+        "MEM-G12"
+      ],
+      "deliverables": [
+        "Pinned test definitions, actual commands/results and sanitized exact-source evidence for every declared profile.",
+        "Record PASS, FAIL, PARTIAL, BLOCKED, SKIPPED and NOT_RUN distinctly; report production defects to ChatGPT."
+      ],
+      "acceptance": [
+        "All required predecessor gates for the declared release scope pass, integrated journeys are evidenced and unsupported profiles remain explicit.",
+        "Missing required evidence, skipped required checks or any mandatory safety failure prevent acceptance."
+      ],
+      "canonical_relations": [
+        "E-GATE-04",
+        "A-16",
+        "E-GATE-05",
+        "A-17"
+      ],
+      "proposed_touchpoints": [
+        "docs/plan/memory/memory-progress.json",
+        "docs/acceptance/",
+        "Codex-owned test paths reserved at assignment"
+      ],
+      "proposed_locks": [
+        "memory-acceptance-13"
+      ],
+      "conditional_profile_cards": []
+    }
+  ]
+}
