@@ -41,6 +41,13 @@ with database() as (owner, port), tempfile.TemporaryDirectory() as home:
         "apps/api/tests/test_mission_contract_approval.py",
         "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py",
     ]
+    if any("test_native_recovery_faults.py" in selector for selector in suite):
+        recovery_only = all("test_native_recovery_faults.py" in selector for selector in suite)
+        if not recovery_only:
+            raise SystemExit("Run the process-death fixture alone on its own empty model queue.")
+        for role in ("API", "MODEL"):
+            environment[f"AGENTIC_COMPANY_TEST_NATIVE_RECOVERY_DB_{role}_URL"] = environment[
+                f"AGENTIC_COMPANY_TEST_DB_{role}_URL"]
     completed = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short",
                                 f"--junitxml={output}", *suite], cwd=ROOT, env=environment, timeout=600)
     sys.exit(completed.returncode)
