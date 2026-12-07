@@ -4564,36 +4564,72 @@
         "skip_reason": "Disposable PostgreSQL URL file not supplied"
       },
       {
-        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_runtime_copy_is_private_idempotent_and_detects_drift",
+        "id": "scripts/tests/test_local_db_role_secrets.py::test_runtime_copy_is_private_idempotent_and_detects_drift",
         "status": "SKIP",
         "executed": false,
         "source_paths": [
-          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+          "scripts/tests/test_local_db_role_secrets.py"
         ],
         "skip_reason": "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install"
       },
       {
-        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_runtime_copy_rejects_source_as_target_and_public_source",
+        "id": "scripts/tests/test_local_db_role_secrets.py::test_runtime_copy_rejects_source_as_target_and_public_source",
         "status": "PASS",
         "executed": true,
         "source_paths": [
-          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+          "scripts/tests/test_local_db_role_secrets.py"
         ]
       },
       {
-        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_missing_helper_image_is_pulled_before_any_secret_mount",
+        "id": "scripts/tests/test_local_db_role_secrets.py::test_missing_helper_image_is_pulled_before_any_secret_mount",
         "status": "PASS",
         "executed": true,
         "source_paths": [
-          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+          "scripts/tests/test_local_db_role_secrets.py"
         ]
       },
       {
-        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_copy_failure_does_not_publish_an_incomplete_directory",
+        "id": "scripts/tests/test_local_db_role_secrets.py::test_copy_failure_does_not_publish_an_incomplete_directory",
         "status": "PASS",
         "executed": true,
         "source_paths": [
-          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+          "scripts/tests/test_local_db_role_secrets.py"
+        ]
+      }
+    ]
+  },
+  "organization-postgres": {
+    "tested_commit": "66292d5ce5d8b68dd88179492ea329b6ec26c128",
+    "tested_tree": "02681dedeb3bab2d3c1a7fa5bde2cd3e808e59b2",
+    "counts": {
+      "PASS": 3
+    },
+    "deselected": 26,
+    "suite_seconds": "4.536",
+    "junit_sha256": "f82dc6ddcf3ed8ca7afa65ffa49b0881ce4335bf0b9bc557da2c26c87b27e243",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_template_confirmation_creates_one_team",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_team_upgrade_reuses_the_same_role_profiles",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_portable_import_saves_one_template_revision",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
         ]
       }
     ]
