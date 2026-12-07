@@ -16,7 +16,7 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M0 — Foundation | 14 | 12 | 2 | 0 | 0 | 100.0% | 85.7% |
 | M1 — Workspace UX | 11 | 3 | 7 | 1 | 0 | 90.9% | 27.3% |
-| M2 — Verified Execution | 36 | 11 | 24 | 1 | 0 | 97.2% | 30.6% |
+| M2 — Verified Execution | 36 | 12 | 23 | 1 | 0 | 97.2% | 33.3% |
 | M3 — Team & Identity | 19 | 7 | 10 | 2 | 0 | 89.5% | 36.8% |
 | M4 — Automation | 15 | 0 | 13 | 2 | 0 | 86.7% | 0.0% |
 | M5 — Workspace GitOps | 18 | 4 | 12 | 0 | 2 | 88.9% | 22.2% |
@@ -24,13 +24,13 @@ Derived from program.json and both progress ledgers. **Done** means accepted evi
 | M7 — Evaluation & Memory | 12 | 0 | 11 | 0 | 1 | 91.7% | 0.0% |
 | M8 — Production Readiness | 23 | 4 | 16 | 3 | 0 | 87.0% | 17.4% |
 | M9 — Release & Adoption | 5 | 0 | 2 | 3 | 0 | 40.0% | 0.0% |
-| **Total** | 171 | 41 | 114 | 12 | 4 | 90.6% | 24.0% |
+| **Total** | 171 | 42 | 113 | 12 | 4 | 90.6% | 24.6% |
 
-- DEL-03, RUN-04 and RUN-05 accepted and merged through [PR #136](https://github.com/ehsanasadi72/agentic-company/pull/136). [PR #138](https://github.com/ehsanasadi72/agentic-company/pull/138) integrates the Workspace-first source-lock correction for A-03 (#137); [PR #139](https://github.com/ehsanasadi72/agentic-company/pull/139) integrates the UX-02 zoom/reflow correction (#114). Both remain open for exact-source Codex acceptance. RUN-06 still lacks same-attempt native Task continuation; see [development contract and validation assignment](docs/plan/RUN06_TASK_CHECKPOINT_CONTINUATION.md). [Validation and per-check results](docs/acceptance/contract-input-20261207.md).
-- Accepted completion: **41/171 (24.0%)**. Development coverage: **155/171 (90.6%)**. [Current program ledger](docs/plan/PROGRAM_ROADMAP.md).
+- DEL-03, RUN-04 and RUN-05 accepted and merged through [PR #136](https://github.com/ehsanasadi72/agentic-company/pull/136). [PR #138](https://github.com/ehsanasadi72/agentic-company/pull/138) integrates the Workspace-first source-lock correction for A-03 (#137); [PR #139](https://github.com/ehsanasadi72/agentic-company/pull/139) integrates the UX-02 zoom/reflow correction (#114). A-03 passed exact-source validation. UX-02 remains open for narrow heading and Assistant layout defects. [Validation results](docs/acceptance/source-lock-reflow-20261207.md). RUN-06 still lacks same-attempt native Task continuation; see [development contract and validation assignment](docs/plan/RUN06_TASK_CHECKPOINT_CONTINUATION.md). [Validation and per-check results](docs/acceptance/contract-input-20261207.md).
+- Accepted completion: **42/171 (24.6%)**. Development coverage: **155/171 (90.6%)**. [Current program ledger](docs/plan/PROGRAM_ROADMAP.md).
 - Accepted A-11, KNW-03 and E-VER-05 after bounded harness, federated Work search and atomic Agent/Skill ref checks on both database engines. [Dependency-ready evidence](docs/acceptance/dependency-ready-20261206.md).
 - Accepted RUN-07, E-IDN-02 and E-VER-03. Both databases passed the three-scope quota matrix, native Task rework and authority checks, and scoped model, identity and revision validation. [Integrated checkpoint](docs/acceptance/final-integrated-20261206.md).
-- Accepted KNW-02, RUN-02 and RUN-03. Verified bounded import, exact reviewed admission, delegated leaf authority, ordered native read receipts, and accounting on both database engines. RUN-04 and RUN-05 have since been accepted in PR #136; RUN-06 and the A-03 follow-up remain open. [Lifecycle evidence](docs/acceptance/native-lifecycle-20261206.md).
+- Accepted KNW-02, RUN-02 and RUN-03. Verified bounded import, exact reviewed admission, delegated leaf authority, ordered native read receipts, and accounting on both database engines. RUN-04 and RUN-05 have since been accepted in PR #136; RUN-06 remains open. [Lifecycle evidence](docs/acceptance/native-lifecycle-20261206.md).
 - Accepted GATE-00, A-02, KNW-01, E-IDN-01, E-VER-01 and E-VER-02 in the scoped validation pass. [Native gates and parallel acceptance](docs/acceptance/native-gates-20261206.md).
 - Parallel validation accepted E-FND-02, E-FND-03, CTX-01, TOOL-01, ORG-02 and ORG-04. The PR #111 regressions passed on SQLite and PostgreSQL. FND-05 accepted the current Work layout after the owner approved the comparison and the required checks passed. [UI/UX refinement issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) retains mobile and broader design follow-up. RUN-06 retains its predecessor gates. [Exact acceptance and owner handoff](docs/acceptance/parallel-20261206.md).
 - M9: **2/5** cards started (40.0% canonical source coverage; 2/2 source-bearing release cards). [PR #95](https://github.com/ehsanasadi72/agentic-company/pull/95) adds exact-candidate inspection, user/upgrade/release contracts and the [final Codex handoff](docs/plan/CODEX_FINAL_HANDOFF.md). Three final evidence gates and remaining M2–M8 implementation gaps are open. See [M9 status](docs/plan/M9_IMPLEMENTATION_STATUS.md). No release, build or acceptance is claimed.

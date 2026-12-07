@@ -1,5 +1,6 @@
 """Exercise conversation-first Assistant and durable action links in a browser."""
 import argparse
+from datetime import datetime, timedelta, timezone
 from base64 import b64decode
 from urllib.parse import parse_qs, urlsplit
 
@@ -69,6 +70,14 @@ def run(base_url, chrome):
                         return route.fulfill(json={"mode":"local","role":"operator","edit":True,"review":True,"manage":True,
                             "operations":[{"method":"POST","route":root+key} for key in
                                 ("/assistant/requests","/artifacts",action_path+"/{index}","/conversations/{cid}/turns/{tid}/start")]})
+                    if path == "/action-readiness":
+                        # This fixture exercises an operator with a separately confirmed quote.
+                        query = parse_qs(parsed.query)
+                        now = datetime.now(timezone.utc)
+                        return route.fulfill(json={"schema_version": 1, "action": query["action"][0],
+                            "scope": {"workspace_id": WORKSPACE, **{k: v[0] for k, v in query.items() if k != "action"}},
+                            "supported": True, "authorization": "allowed", "readiness": "ready", "checks": [],
+                            "observed_at": now.isoformat(), "stale_after": (now + timedelta(seconds=30)).isoformat(), "preflight_kind": None})
                     if path == "/assistant/settings":
                         return route.fulfill(json={"agent_id":None,"version":0})
                     if path == "/organization/agents":
@@ -141,7 +150,7 @@ def run(base_url, chrome):
             page.goto(overview, wait_until="networkidle")
             page.locator('.overview-other-starts > summary').click()
             quick_start = page.get_by_role("navigation", name="Other ways to start")
-            expect(page.get_by_role("link", name="Create a task manually")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
+            expect(page.get_by_role("link", name="Create a task", exact=True)).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
             expect(quick_start.get_by_role("link", name="Plan a mission")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/missions/new")
             expect(quick_start.get_by_role("link", name="Chat with an agent")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/conversations/new")
             page.get_by_role("button", name="Open Assistant").click()
@@ -198,7 +207,7 @@ def run(base_url, chrome):
             page.get_by_role("button",name="Confirm specialist request").click()
             expect(page.get_by_text("Check the final total.")).to_be_visible()
             assert writes[-1] == specialist_path
-            page.reload(wait_until="networkidle")
+            page.reload(wait_until="domcontentloaded")
             expect(page.get_by_role("link",name="Open saved task")).to_be_visible()
             expect(page.get_by_text("Check the final total.")).to_be_visible()
             assert not page.get_by_role("button",name="Create task",exact=True).count()
@@ -215,14 +224,21 @@ def run(base_url, chrome):
                 page.locator('.assistant-composer input[type=file]').set_input_files({
                     "name":"order.png","mimeType":"image/png","buffer":PNG})
                 expect(page.get_by_role("button",name="Remove order.png")).to_be_visible()
-                page.wait_for_function("""() => {
+                geometry = page.evaluate("""async () => {
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                     const send = document.querySelector(".assistant-send");
                     const bounds = send.getBoundingClientRect();
                     const target = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-                    return send.contains(target) &&
-                        document.querySelector(".conversation-content").clientHeight <= innerHeight &&
-                        document.querySelector(".conversation-transcript").clientHeight > 0;
+                    return {
+                        sendReceivesPointer: send.contains(target), sendBounds: bounds.toJSON(),
+                        elementAtCenter: target?.tagName ?? null, viewportHeight: innerHeight,
+                        contentHeight: document.querySelector(".conversation-content").clientHeight,
+                        transcriptHeight: document.querySelector(".conversation-transcript").clientHeight,
+                    };
                 }""")
+                assert geometry["sendReceivesPointer"], ("Send button is obscured or offscreen", geometry)
+                assert geometry["contentHeight"] <= geometry["viewportHeight"], ("Conversation exceeds viewport", geometry)
+                assert geometry["transcriptHeight"] > 0, ("Transcript has collapsed", geometry)
                 page.get_by_role("button",name="Remove order.png").click()
                 page.set_viewport_size({"width":390,"height":900})
                 composer.fill("Follow up on the work")
@@ -242,7 +258,7 @@ def run(base_url, chrome):
                           "run_id": None, "response_available": False, "response_text": None})
             turn.update(state="unknown", run_id=PROFILE, blocked_reason="USAGE_EXCEEDS_BOUND",
                         response_available=False, response_text=None)
-            page.reload(wait_until="networkidle")
+            page.reload(wait_until="domcontentloaded")
             expect(page.get_by_text("A saved follow-up", exact=True)).to_be_visible()
             page.get_by_role("button", name="Open latest request").click()
             expect(page.locator(f"#assistant-turn-{FOLLOWUP_TURN}")).to_be_focused()
@@ -252,7 +268,7 @@ def run(base_url, chrome):
             page.get_by_role("button", name="Start a new conversation").click()
             expect(page).to_have_url(url)
             expect(composer).to_have_value("")
-            page.go_back(wait_until="networkidle")
+            page.go_back(wait_until="domcontentloaded")
             expect(page.get_by_text("A saved follow-up", exact=True)).to_be_visible()
             assert len(writes) == 6 and not errors
             print(f"{width}px: unresolved earlier run explains the hold, opens a separate draft and preserves the message PASS")
@@ -261,7 +277,7 @@ def run(base_url, chrome):
                         "tasks":[],"issues":[],"execution_state":None,"work_reported":False,"qa":None,"can_prepare":False}
             for mid, title in ((SPECIALIST,"First repair"),(PROFILE,"Second repair")):
                 repairs.append({"id":mid,"title":title,"turn_id":TURN,"state":"reviewed","progress":progress})
-            page.reload(wait_until="networkidle")
+            page.reload(wait_until="domcontentloaded")
             work_status = page.get_by_role("button", name="Activity and work status", exact=False)
             expect(work_status).to_contain_text("Scoped project")
             work_status.click()
@@ -293,7 +309,7 @@ def run(base_url, chrome):
             assert len(attempts)==2 and attempts[0]==attempts[1]
             for reload_page in (False,True):
                 if reload_page:
-                    page.reload(wait_until="networkidle")
+                    page.reload(wait_until="domcontentloaded")
                 work_status.click()
                 expect(status.locator(":scope > article")).to_contain_text("Second repair")
                 page.keyboard.press("Escape")

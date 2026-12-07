@@ -659,9 +659,9 @@ def run(args):
                     try:
                         api.start()
                         with preview_server(api, report.output, args.port) as origin, sync_playwright() as p:
-                            browser = p.chromium.launch(headless=True)
+                            browser = p.chromium.launch(headless=True, executable_path=args.chrome)
                             try:
-                                report.value['runtime'].update(browser=browser.version, browser_executable=p.chromium.executable_path)
+                                report.value['runtime'].update(browser=browser.version, browser_executable=args.chrome or p.chromium.executable_path)
                                 browser_scenario(browser, expect, report, api, origin, width, height, theme)
                             finally:
                                 browser.close()
@@ -679,6 +679,7 @@ def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--chrome', help='Use an installed Chromium executable for the isolated fixture.')
     parser.add_argument('--port', type=int, default=5174)
     parser.add_argument('--initialize-only', action='store_true')
     run(parser.parse_args())

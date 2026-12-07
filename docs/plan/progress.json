@@ -13076,7 +13076,7 @@
       "commit": "e1ec9f3e5e0ae927c8b9a33fd521fded6e6ac34b",
       "local_reason": null,
       "evidence": [],
-      "notes": "Implementation complete: semantic light/dark palette and shared primitives; component sheet now exposes the complete semantic token set plus normal, focused, disabled, pending, error, empty, ready, loading, forbidden and stale states. Exact contrast/keyboard/zoom/browser evidence remains Codex-owned.\nBuilt component sheet passed button contrast, sequential keyboard focus and Escape focus return in light and dark on desktop and mobile. At 200% zoom the 390px mobile page scrolls to 640px in both themes. Reproduction attached to #114. See docs/acceptance/contract-input-20261207.md (PR #136)."
+      "notes": "Implementation complete: semantic light/dark palette and shared primitives; component sheet now exposes the complete semantic token set plus normal, focused, disabled, pending, error, empty, ready, loading, forbidden and stale states. Exact contrast/keyboard/zoom/browser evidence remains Codex-owned.\nBuilt component sheet passed button contrast, sequential keyboard focus and Escape focus return in light and dark on desktop and mobile. At 200% zoom the 390px mobile page scrolls to 640px in both themes. Reproduction attached to #114. See docs/acceptance/contract-input-20261207.md (PR #136).\nThe 390px overflow passed on both themes. At 320px and 200% zoom two heading words split in both themes. Short-height Assistant geometry also failed. Keep #114 open. See docs/acceptance/source-lock-reflow-20261207.md (PR #141)."
     },
     "UX-03": {
       "status": "in_progress",

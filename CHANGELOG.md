@@ -2,6 +2,7 @@
 
 ## 2026-12-07 — Product design and redesign program
 
+- Accept A-03 after independent contract source ordering and native admission tests on both engines. Record two open mobile layout findings and the updated browser evidence. [Acceptance report](docs/acceptance/source-lock-reflow-20261207.md).
 - Record the owner's explicit whole-product redesign direction and preserve earlier recovery/FND-05 evidence as historical, scoped records.
 - Add `docs/design/next/`: 12 phases, 64 future source-development cards, 12 Codex gates, 32 screen contracts, 16 complete journeys, 24 shared component contracts, proposed semantic tokens, source/visual audit, content/state language, four static composition diagrams, accessibility/usability criteria, machine-readable catalog/ledger and precise agent/Codex handoffs.
 - Update the repository journey, UI implementation and UI review skills with progressive reading, bounded work packets, current authority and role-aware validation instructions.

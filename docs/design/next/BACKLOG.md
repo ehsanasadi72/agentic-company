@@ -6,20 +6,20 @@ Each card inherits [authority](AUTHORITY.md), [the execution guide](AGENT_EXECUT
 
 ## Phase index
 
-- [DSN-P00 — Evidence and design decisions](#dsn-p00--evidence-and-design-decisions)
-- [DSN-P01 — Brand and visual foundations](#dsn-p01--brand-and-visual-foundations)
-- [DSN-P02 — Shared components and interaction states](#dsn-p02--shared-components-and-interaction-states)
-- [DSN-P03 — Shell, navigation and first use](#dsn-p03--shell-navigation-and-first-use)
-- [DSN-P04 — Home and Assistant](#dsn-p04--home-and-assistant)
-- [DSN-P05 — Work, Mission and review](#dsn-p05--work-mission-and-review)
-- [DSN-P06 — Team, Agent Studio and Skills](#dsn-p06--team-agent-studio-and-skills)
-- [DSN-P07 — Knowledge and Memory](#dsn-p07--knowledge-and-memory)
-- [DSN-P08 — Routines and Workbench](#dsn-p08--routines-and-workbench)
-- [DSN-P09 — Settings, models and access](#dsn-p09--settings-models-and-access)
-- [DSN-P10 — Protocols, GitOps, evaluation and Operations](#dsn-p10--protocols-gitops-evaluation-and-operations)
-- [DSN-P11 — Integrated product quality and rollout](#dsn-p11--integrated-product-quality-and-rollout)
+- [DSN-P00 — Evidence and design decisions](#dsn-p00-evidence-and-design-decisions)
+- [DSN-P01 — Brand and visual foundations](#dsn-p01-brand-and-visual-foundations)
+- [DSN-P02 — Shared components and interaction states](#dsn-p02-shared-components-and-interaction-states)
+- [DSN-P03 — Shell, navigation and first use](#dsn-p03-shell-navigation-and-first-use)
+- [DSN-P04 — Home and Assistant](#dsn-p04-home-and-assistant)
+- [DSN-P05 — Work, Mission and review](#dsn-p05-work-mission-and-review)
+- [DSN-P06 — Team, Agent Studio and Skills](#dsn-p06-team-agent-studio-and-skills)
+- [DSN-P07 — Knowledge and Memory](#dsn-p07-knowledge-and-memory)
+- [DSN-P08 — Routines and Workbench](#dsn-p08-routines-and-workbench)
+- [DSN-P09 — Settings, models and access](#dsn-p09-settings-models-and-access)
+- [DSN-P10 — Protocols, GitOps, evaluation and Operations](#dsn-p10-protocols-gitops-evaluation-and-operations)
+- [DSN-P11 — Integrated product quality and rollout](#dsn-p11-integrated-product-quality-and-rollout)
 
-## DSN-P00 — Evidence and design decisions
+## DSN-P00: Evidence and design decisions
 
 Exact source and reference identities, observable problems, full route/screen coverage and concrete owner reference decision for the first migration.
 
@@ -105,7 +105,7 @@ Owner: Codex. Source dependencies: DSN-00-01, DSN-00-02, DSN-00-03, DSN-00-04. G
 
 Evidence profile: `planning_baseline`. Q01, Q04 and Q06 require complete baseline/reference coverage and recorded current limitations; they do not require implemented redesigned runtime journeys at this gate. Q18 records the concrete reference-direction decision, not final product acceptance. Use [the exact handoff](CODEX_HANDOFF.md) and record the scoped result in [the ledger](design-progress.json). Require exact inspected source and reference identities, complete route/screen mapping, observable findings, supported data/action boundaries and bounded work packets. Existing production defects may remain open with accountable cards. Missing provenance, incomplete mapping, conflicting authority or an unrecorded concrete reference decision blocks this gate. Production behavior, accessibility, usability and final product acceptance remain NOT_RUN until the applicable implementation gates.
 
-## DSN-P01 — Brand and visual foundations
+## DSN-P01: Brand and visual foundations
 
 One deliberate semantic visual system with actual light/dark, contrast, density, typography and token-consumer evidence.
 
@@ -210,7 +210,7 @@ Owner: Codex. Source dependencies: DSN-01-01, DSN-01-02, DSN-01-03, DSN-01-04, D
 
 Required scenario families: Q16, Q17, Q18. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). One deliberate semantic visual system with actual light/dark, contrast, density, typography and token-consumer evidence. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P02 — Shared components and interaction states
+## DSN-P02: Shared components and interaction states
 
 Reusable component anatomy with real state, keyboard, focus, access, long-content and responsive evidence.
 
@@ -372,7 +372,7 @@ Owner: Codex. Source dependencies: DSN-02-01, DSN-02-02, DSN-02-03, DSN-02-04, D
 
 Required scenario families: Q02, Q06, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Reusable component anatomy with real state, keyboard, focus, access, long-content and responsive evidence. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P03 — Shell, navigation and first use
+## DSN-P03: Shell, navigation and first use
 
 Clear workspace identity, navigable seven-area shell, first-use/manual path and safe search/session/return behavior.
 
@@ -477,7 +477,7 @@ Owner: Codex. Source dependencies: DSN-03-01, DSN-03-02, DSN-03-03, DSN-03-04, D
 
 Required scenario families: Q01, Q12, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Clear workspace identity, navigable seven-area shell, first-use/manual path and safe search/session/return behavior. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P04 — Home and Assistant
+## DSN-P04: Home and Assistant
 
 A request survives setup, uses exact consent, produces an inspectable supported response and recovers truthfully.
 
@@ -582,7 +582,7 @@ Owner: Codex. Source dependencies: DSN-04-01, DSN-04-02, DSN-04-03, DSN-04-04, D
 
 Required scenario families: Q01, Q02, Q03, Q07, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). A request survives setup, uses exact consent, produces an inspectable supported response and recovers truthfully. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P05 — Work, Mission and review
+## DSN-P05: Work, Mission and review
 
 Work can be found, followed and independently reviewed on exact evidence with preserved queue context.
 
@@ -726,7 +726,7 @@ Owner: Codex. Source dependencies: DSN-05-01, DSN-05-02, DSN-05-03, DSN-05-04, D
 
 Required scenario families: Q04, Q05, Q06, Q07, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Work can be found, followed and independently reviewed on exact evidence with preserved queue context. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P06 — Team, Agent Studio and Skills
+## DSN-P06: Team, Agent Studio and Skills
 
 Specialists and Skills can be prepared and inspected without confusing metadata, grants, test output and activation.
 
@@ -832,7 +832,7 @@ Owner: Codex. Source dependencies: DSN-06-01, DSN-06-02, DSN-06-03, DSN-06-04, D
 
 Required scenario families: Q08, Q12, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Specialists and Skills can be prepared and inspected without confusing metadata, grants, test output and activation. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P07 — Knowledge and Memory
+## DSN-P07: Knowledge and Memory
 
 Sources and current Memory are understandable and private, with explicit future capability boundaries.
 
@@ -919,7 +919,7 @@ Owner: Codex. Source dependencies: DSN-07-01, DSN-07-02, DSN-07-03, DSN-07-04. G
 
 Required scenario families: Q09, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Sources and current Memory are understandable and private, with explicit future capability boundaries. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P08 — Routines and Workbench
+## DSN-P08: Routines and Workbench
 
 Reviewed routines and actual Workbench/code/QA outputs are understandable through supported ordinary paths.
 
@@ -1005,7 +1005,7 @@ Owner: Codex. Source dependencies: DSN-08-01, DSN-08-02, DSN-08-03, DSN-08-04. G
 
 Required scenario families: Q10, Q11, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Reviewed routines and actual Workbench/code/QA outputs are understandable through supported ordinary paths. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P09 — Settings, models and access
+## DSN-P09: Settings, models and access
 
 Configuration can be found and changed under current role/revision rules, with comprehensible cost and uncertainty.
 
@@ -1110,7 +1110,7 @@ Owner: Codex. Source dependencies: DSN-09-01, DSN-09-02, DSN-09-03, DSN-09-04, D
 
 Required scenario families: Q03, Q12, Q14, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Configuration can be found and changed under current role/revision rules, with comprehensible cost and uncertainty. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P10 — Protocols, GitOps, evaluation and Operations
+## DSN-P10: Protocols, GitOps, evaluation and Operations
 
 Advanced protocol/configuration/evaluation/Operations states are discoverable, scoped and truthful.
 
@@ -1235,7 +1235,7 @@ Owner: Codex. Source dependencies: DSN-10-01, DSN-10-02, DSN-10-03, DSN-10-04, D
 
 Required scenario families: Q13, Q14, Q15, Q16, Q17. Use [the exact handoff](CODEX_HANDOFF.md) and record actual results in [the ledger](design-progress.json). Advanced protocol/configuration/evaluation/Operations states are discoverable, scoped and truthful. All required cases in the declared supported profile pass; unresolved critical vetoes block acceptance. A source merge, rendered concept or green build alone cannot accept this gate.
 
-## DSN-P11 — Integrated product quality and rollout
+## DSN-P11: Integrated product quality and rollout
 
 The exact integrated candidate passes declared technical/journey criteria and explicit visual/brand review with honest limitations.
 
