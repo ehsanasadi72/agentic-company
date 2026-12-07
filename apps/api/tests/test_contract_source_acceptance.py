@@ -227,7 +227,8 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
 @pytest.mark.parametrize("native_task", ["declared-input"], indirect=True)
 @pytest.mark.parametrize("ordering", ["race", "revoke-first"])
 def test_source_revocation_serializes_with_native_admission(native_task, ordering):
-    from agentic_company.db import ModelBudgetReservationRow, ModelRunRow, TaskNativeAdmissionRow
+    from agentic_company.db import ModelBudgetReservationRow, ModelRunRow
+    from agentic_company.task_native_models import TaskNativeAdmissionRow
 
     client, factory, _, wid, task_url, task, _, _ = native_task
     contract = client.get(task_url.rsplit("/tasks/", 1)[0] + "/contracts").json()["items"][0]
