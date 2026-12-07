@@ -501,6 +501,11 @@ def register_mission_contract_routes(app: FastAPI, factory: sessionmaker) -> Non
             except (ValueError, TypeError):
                 raise HTTPException(503, "Stored contract coverage is invalid") from None
             coverage = _validate_coverage(session, workspace_id, mission_id, plan_sha, contract, coverage_items)
+            # Do not approve or bind any Task until every declared input is
+            # resolved in the reviewer's current scope and exact revision.
+            from agentic_company.contract_sources import require_contract_sources
+            require_contract_sources(session, workspace_id, mission, contract, actor,
+                                     allow_private=not request.app.state.security.enabled)
             previous = session.scalar(select(MissionContractRevisionRow).where(
                 MissionContractRevisionRow.workspace_id == workspace_id,
                 MissionContractRevisionRow.mission_id == mission_id,

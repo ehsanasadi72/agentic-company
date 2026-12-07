@@ -236,3 +236,7 @@ Implemented the bounded Task-native text execution profile and exact admission/c
 Exact first admission, proven-unsent resume, invalid-checkpoint withholding, stale attachment and covered contract approval passed the scoped regression suites. Full native Task-linked authority and delivery remain open. Issue #127 covers unresolved input eligibility. [Current test and acceptance evidence](../acceptance/native-lifecycle-20261206.md).
 
 PR #128 adds an explicitly confirmed leaf profile with exact Task and attempt authority. RUN-02 and RUN-03 are accepted after dual-database verification. RUN-04 through RUN-06 retain their remaining Task and predecessor gates. [Exact acceptance](../acceptance/native-lifecycle-20261206.md).
+
+## December 7 — A-03 declared input eligibility
+
+Source repair for [#127](https://github.com/ehsanasadi72/agentic-company/issues/127) resolves exact current artifact, Knowledge and Skill references before contract approval and Task binding, and rechecks them at native Task quote. Unsupported source identity profiles remain fail-closed. See [production scope and Codex validation](CODEX_CONTRACT_SOURCE_ELIGIBILITY_HANDOFF_20261207.md). No new acceptance is asserted.

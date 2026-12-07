@@ -261,6 +261,12 @@ def _task_prompt(task, mission, contract_row, scope, session):
 def _quote(session, request, wid, mid, tid, actor, payload):
     task, mission, contract, scope = _scope(session, wid, mid, tid, actor,
                                             expected_version=payload.expected_task_version)
+    # Historical contracts may predate source validation. Recheck the
+    # declared sources before issuing any new exact native quote.
+    from agentic_company.contract_sources import require_contract_sources
+    from agentic_company.mission_contracts import _contract
+    require_contract_sources(session, wid, mission, _contract(contract), actor,
+                             allow_private=not request.app.state.security.enabled)
     if session.scalar(select(TaskNativeAdmissionRow.run_id).where(
             TaskNativeAdmissionRow.workspace_id == wid, TaskNativeAdmissionRow.task_id == tid,
             TaskNativeAdmissionRow.task_attempt == scope["task_attempt"],

@@ -88,3 +88,7 @@ Implemented the bounded Task-native text execution profile and exact admission/c
 Added per-Agent (16) and per-Project (32) outstanding native model reservation ceilings within the existing Workspace limit (64), exact replay and settlement behavior, read-only readiness blockers and aggregate operations diagnostics. See [Codex handoff](CODEX_SCOPED_QUOTA_COVERAGE_HANDOFF_20261206.md). The defaults are installation policy choices; no actual resource tuning or runtime validation has occurred. General resource quotas and multi-worker fairness remain open. No new acceptance is claimed.
 
 Development-only source-start reporting now explicitly separates all ten milestones from the canonical acceptance ledger. See [program roadmap](PROGRAM_ROADMAP.md). All source-bearing cards were already started or accepted; the count is not actual source completion.
+
+## December 7 — A-03 declared input eligibility
+
+Source repair for [#127](https://github.com/ehsanasadi72/agentic-company/issues/127) resolves exact current artifact, Knowledge and Skill references before contract approval and Task binding, and rechecks them at native Task quote. Unsupported source identity profiles remain fail-closed. See [production scope and Codex validation](CODEX_CONTRACT_SOURCE_ELIGIBILITY_HANDOFF_20261207.md). No new acceptance is asserted.
