@@ -264,6 +264,123 @@
           "reason": "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install"
         }
       ]
+    },
+    {
+      "suite": "all-scripts",
+      "test_commit": "9423509764cf3d2452270e95485ed0d72b7579c3",
+      "junit_sha256": "e7f39be3bad162f7c632cb878bb241d1b6e9810dd7da4161429bbf1b5cce7ab1",
+      "log_sha256": "2eeea610ecad5e3a87c8f1634c9d4163fe22dd45b1924c647f8b946dfe921098",
+      "tests": 2,
+      "errors": 2,
+      "failures": 0,
+      "skipped": 0,
+      "duration_seconds": 2.06,
+      "skips": {},
+      "failing_selectors": []
+    },
+    {
+      "suite": "all-independent",
+      "test_commit": "9423509764cf3d2452270e95485ed0d72b7579c3",
+      "junit_sha256": "2705a6067f62d393e50fd066709d406553e3fb083f075403ce219bf3e874ec50",
+      "log_sha256": "1a8937fd300f073b2e1db4405949e597550dbfe8ee180006b29453a0c68fd138",
+      "tests": 394,
+      "errors": 2,
+      "failures": 1,
+      "skipped": 1,
+      "duration_seconds": 42.001,
+      "skips": {
+        "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install": 1
+      },
+      "failing_selectors": [
+        "scripts.tests.test_workspace_journeys_browser.LocalAPIIntegrationTests::test_keyless_task_and_native_worker_reply_survive_real_api_restart"
+      ]
+    },
+    {
+      "suite": "api-independent",
+      "test_commit": "9423509764cf3d2452270e95485ed0d72b7579c3",
+      "junit_sha256": "57dc43a3bf4b9d3d010f044a80980aa9c506795864f2f2ae7881eadd001e17db",
+      "log_sha256": "2d0f6da9a2c0e0e79915dbfcdd43572c124459f1a9f78c7494ad17503aa8b424",
+      "tests": 644,
+      "errors": 121,
+      "failures": 0,
+      "skipped": 131,
+      "duration_seconds": 327.123,
+      "skips": {
+        "Disposable PostgreSQL URL file not supplied": 129,
+        "Disposable PostgreSQL owner URL is required": 1,
+        "Restricted PostgreSQL login required": 1
+      },
+      "failing_selectors": []
     }
-  ]
+  ],
+  "supplemental_source": "9423509764cf3d2452270e95485ed0d72b7579c3",
+  "hosted_ci": {
+    "url": "https://github.com/ehsanasadi72/agentic-company/actions/runs/47811145519",
+    "jobs": [
+      {
+        "job": "Clean Local installation",
+        "result": "failure",
+        "failed_steps": [
+          "Install and seed synthetic data"
+        ]
+      },
+      {
+        "job": "API and script tests",
+        "result": "failure",
+        "failed_steps": [
+          "Run python -m pytest -q -n 4 apps/api/tests"
+        ]
+      },
+      {
+        "job": "Isolated private-server recovery",
+        "result": "failure",
+        "failed_steps": [
+          "Rehearse restricted-role backup, recovery and capacity"
+        ]
+      },
+      {
+        "job": "Production React browser fixture",
+        "result": "failure",
+        "failed_steps": [
+          "Capture persisted manual work and the native conversation"
+        ]
+      },
+      {
+        "job": "Isolated PostgreSQL process roles",
+        "result": "failure",
+        "failed_steps": [
+          "Run python scripts/ci_postgres_roles.py --report \"$RUNNER_TEMP/postgres-roles.json\""
+        ]
+      },
+      {
+        "job": "Web tests and build",
+        "result": "success",
+        "failed_steps": []
+      }
+    ]
+  },
+  "disposable_roles": {
+    "source_commit": "9423509764cf3d2452270e95485ed0d72b7579c3",
+    "source_tree": "a2ca15c94461edfce4020d63c24c4c81da1ea050",
+    "status": "BLOCKED",
+    "schema_heads": [
+      "0141_task_native_continuations"
+    ],
+    "roles": [
+      "agentic_company_advisory_worker",
+      "agentic_company_api",
+      "agentic_company_dispatcher",
+      "agentic_company_executor",
+      "agentic_company_git_worker",
+      "agentic_company_interactions",
+      "agentic_company_model_worker",
+      "agentic_company_patch_model_worker",
+      "agentic_company_planner_worker",
+      "agentic_company_qa_worker",
+      "agentic_company_snapshot_worker",
+      "agentic_company_task_coordinator",
+      "agentic_company_task_delivery"
+    ],
+    "blocked_step": "role_suite"
+  }
 }

@@ -24,3 +24,16 @@ python -m pytest -q scripts/tests/test_deployment.py scripts/tests/test_release_
 ```
 
 Accepted completion stays at 42/171. Development coverage stays at 155/171. Native Memory and supplemental design remain paused.
+
+## Whole-suite and hosted checks
+
+The test-only branch at 9423509764cf3d2452270e95485ed0d72b7579c3 retained the same production tree. The normal scripts suite stopped on two collection errors. Repeating both repository suites with `--continue-on-collection-errors` preserved those errors and executed independent tests.
+
+| Command or gate | Passed | Failed | Skipped | Collection errors |
+| --- | ---: | ---: | ---: | ---: |
+| `python -m pytest -q apps/api/tests --continue-on-collection-errors` | 392 | 0 | 131 | 121 |
+| `python -m pytest -q scripts/tests --continue-on-collection-errors` | 292 | 1 | 1 | 2 |
+
+All 121 API collection errors pointed to the same invalid indentation. Both script collection errors and the real-API restart failure also reached that line. The isolated 27-case PostgreSQL role harness reported BLOCKED at role_suite. Its separate migration and privilege checks are recorded above. Skip reasons are included in the machine-readable result. The program and core plan validators, the 98% source-start threshold for each milestone, the public language check and the strict documentation build passed.
+
+[Hosted CI](https://github.com/ehsanasadi72/agentic-company/actions/runs/47811145519) passed web tests and build. API, clean installation, private-server recovery, restricted roles and the real-service browser fixture failed. The fixture failed at persisted manual work and native conversation capture. The synthetic browser results above do not establish that the real-service path works. Both integrated source topic branches were verified as ancestors and removed; validation PR #151 requires a corrected integrated source and successful review before merge.
