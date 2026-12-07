@@ -1,5 +1,9 @@
 # Agentic Company
 
+## Product design program — planned 2026-12-07
+
+The owner has requested a comprehensive UI/UX and brand-quality redesign. The [detailed product design program](docs/design/next/README.md) records **12 phases, 64 future source-development cards and 12 Codex gates**, covering **32 screen contracts, 16 end-to-end journeys and 24 shared component contracts**. It includes a source/screenshot audit, information architecture, proposed tokens, content/state rules, four static visual blueprints and updated repository design skills with bounded implementation packets. [Start with the roadmap](docs/design/next/ROADMAP.md). All future implementation entries are planned / NOT_RUN; this package changes design guidance, not the production UI or existing acceptance. Historical FND-05 evidence and [issue #114](https://github.com/ehsanasadi72/agentic-company/issues/114) remain intact. The original 171-card denominator is unchanged.
+
 ## Native Memory expansion — planned 2026-12-07
 
 The [complete Native Memory program](docs/plan/memory/README.md) records 14 phases, 80 development cards and 14 separate Codex acceptance gates, informed by Hindsight, Mem0, Zep/Graphiti, Letta, Cognee and GBrain. It includes architecture, exact implementation contracts, dependency-aware cards, a machine-readable catalog/ledger and an [agent execution guide](docs/plan/memory/AGENT_EXECUTION_GUIDE.md). All new cards are planned; no new implementation or acceptance is claimed. This supplemental work breakdown preserves the original 171-card denominator and historical evidence. Implementation is explicitly paused while the original M0–M9 program continues; do not activate any MEM card without a new owner assignment.
@@ -163,4 +167,5 @@ Current development assignment: [PR #107](https://github.com/ehsanasadi72/agenti
 2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](docs/plan/SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](docs/plan/CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.
 
 2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](docs/plan/M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](docs/plan/CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
+
 

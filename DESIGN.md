@@ -59,11 +59,15 @@ rounded:
 
 # Agentic Company Design
 
-## Status and references
+## Current design program — 2026-12-07
+
+The owner requests a complete UI/UX and brand-quality redesign plan because the previous overall result was unsatisfactory. The [product design program](docs/design/next/README.md) is the current planning authority for that request: 12 phases, 64 future source cards, 12 Codex gates, 32 screen contracts, 16 journeys and updated repository skills. Read [authority and scope](docs/design/next/AUTHORITY.md), [the visual system](docs/design/next/DESIGN_SYSTEM.md) and [the selected screen contract](docs/design/next/SCREEN_CONTRACTS.md). New values in `tokens.proposed.json` are proposals, not current application tokens or verified contrast results. Broad visual migration uses a concrete reviewed reference and bounded work packet. Production source, tests and owner acceptance remain separate.
+
+## Current tokens and historical references
 
 The frontmatter describes the current workspace semantic tokens in [tokens.css](apps/web/src/ui/tokens.css), including the palette already migrated by the first-work branch. It does not claim that every production screen has completed the reference migration.
 
-Use [the recovery contract](docs/design/RECOVERY.md) and [the redesign specification](docs/design/REDESIGN.md) for the accepted interaction and visual target. The latest user direction fixes the supplied reference composition; general redesign guidance below is not permission for an implementing model to choose a new direction. Inspect [the interactive reference](docs/design/prototype/index.html) for connected example screens. Its records and actions are synthetic and local. Track production migration and verification separately in [the implementation record](docs/design/IMPLEMENTATION.md).
+The [recovery contract](docs/design/RECOVERY.md), [earlier redesign specification](docs/design/REDESIGN.md), [interactive reference](docs/design/prototype/index.html) and [implementation record](docs/design/IMPLEMENTATION.md) preserve previous targets, synthetic examples and source-bound evidence. The owner-authorized new program supersedes their recovery-only visual freeze for assigned redesign work. It does not erase historical acceptance or authorize each implementation agent to invent a different design direction.
 
 ## Product direction
 
@@ -120,7 +124,9 @@ Give empty, no-results, loading, stale, forbidden, failed and unknown states dif
 Verify the normal entry path and its reachable exceptions with synthetic records. For a broad redesign, compare populated Home, Work and Mission screens at the same viewport and state. Check keyboard use, focus return, narrow layout, both themes and long content as relevant. Record which results come from static inspection, browser observation, service acceptance or actual user research. The reference prototype is design evidence, not proof that production behavior has changed.
 
 
-## Measured semantic contrast
+## Historical measured semantic contrast
+
+These measurements describe the recorded existing palette and evidence, not the new proposed token values. Codex must measure the exact implemented pairs after any migration.
 
 The shared semantic tokens are paired with `light-dark()` values in `apps/web/src/ui/tokens.css`. The WCAG 2.2 relative-luminance calculation is enforced by `apps/web/tests/appearance.test.mjs`; normal text/status labels target at least 4.5:1. The current source values measure:
 
@@ -137,3 +143,4 @@ The shared semantic tokens are paired with `light-dark()` values in `apps/web/sr
 Semantic success, warning, danger, info, orange and research colors also pass 4.5:1 against the page surface in both themes. Borders and focus indicators are separate non-text contrast requirements; passing text contrast does not replace keyboard, focus-visible, zoom or visual-state review.
 
 The synthetic component sheet is available at `/__design/components`. It demonstrates shared primitives, empty/loading/error states, task dependency maps, and mixed-direction content without reading workspace data or performing mutations. The browser matrix captures it in both themes and tests a 200% zoom layout.
+

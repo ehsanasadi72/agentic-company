@@ -8,6 +8,10 @@ M8 development checkpoint: [implementation status](M8_IMPLEMENTATION_STATUS.md) 
 
 M9 release preparation: [implementation status](M9_IMPLEMENTATION_STATUS.md), [candidate record](../acceptance/release-candidate.md) and [final Codex development and validation handoff](CODEX_FINAL_HANDOFF.md). The program contains ten milestones, M0 through M9; no M10 card is defined.
 
+## Product design expansion — high owner priority
+
+The [2026-12-07 product design program](../design/next/README.md) turns the owner's request for a simple, attractive and professional whole-product interface into 12 phases, 64 source-development cards, 12 Codex gates, 32 screen contracts and 16 complete journeys. It upgrades the three repository design skills and supplies exact component/state contracts and proposed visual references for bounded agents. This is future planning, not current UI completion or a new M10 milestone. Preserve existing source work, canonical acceptance and the paused Memory program. See [the roadmap](../design/next/ROADMAP.md) and [authority](../design/next/AUTHORITY.md).
+
 ## Product outcome
 
 ### Native Memory supplemental program
@@ -18,7 +22,7 @@ Build Agentic Company into a complete, self-hosted workspace where an owner desc
 
 **Accepted direction: native agents are the core.** Hermes, OpenClaw, Agent Zero, Captain, Buzz, Hatchet and the other researched products inform individual patterns. Their agent runtimes are not prerequisites or a mandatory execution layer. Existing libraries, model-provider APIs, optional local inference, databases and container engines remain legitimate dependencies. Owning the platform does not require training a foundation model or rebuilding commodity infrastructure.
 
-**Current design authority:** implement the supplied workspace-experience-v2 target and [recovery contract](../design/RECOVERY.md). The latest user direction supersedes earlier open-ended redesign exploration. Use actual production records; a prototype’s fake deliverables and live activity do not become supported capabilities.
+**Current design authority:** the owner-authorized [product design program](../design/next/README.md) governs future assigned redesign slices. The workspace-experience-v2 [recovery record](../design/RECOVERY.md) remains historical evidence. Use actual production records and the chosen concrete shared reference; a prototype’s synthetic deliverables and activity do not become supported capabilities.
 
 ## Read and execute
 
@@ -86,4 +90,5 @@ Repository AGENTS.md, security guidance, data preservation and current endpoint 
 ## Proposed next-scope extension
 
 The owner has requested a Git/GitLab-like workspace repository, versioned registries, native protocol gateways and Keycloak integration. See [extension roadmap and implementation cards](ECOSYSTEM_EXTENSION.md), [Workspace Version Control](WORKSPACE_VERSION_CONTROL.md), [registries and interoperability](INTEROPERABILITY.md), and [Keycloak identity](KEYCLOAK_IDENTITY.md). These are proposed additional requirements, not completed tasks or changes to the current 100-card progress denominator. Keep native delivery and current design authority intact.
+
 

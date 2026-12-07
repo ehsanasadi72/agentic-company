@@ -1,5 +1,7 @@
 # FND-05 visual target checkpoint
 
+> Historical FND-05 reference and acceptance record. The owner's [2026-12-07 redesign program](../design/next/README.md) addresses broader dissatisfaction tracked in #114. This record remains evidence for its exact source and limited scope, not final acceptance of the new product-wide design.
+
 The project owner accepted the current desktop and mobile Work layout. FND-05 records that decision, the production mapping and the plan and documentation checks.
 
 ## Authority
@@ -101,3 +103,4 @@ The provisional decision applies to the present visual target. Further refinemen
 The built React application at [c43fbe3](https://github.com/ehsanasadi72/agentic-company/commit/c43fbe321d9cb126eba2954fce0b882a184301fa) passed all 130 production browser fixture checks across five viewports and both themes. The hosted receipt uses the identical source tree and fixture. A supplemental Work run also passed eight checks at 1366x768 light and 390x900 dark. It showed pending loading, populated rows, a read failure with clearly labeled previous rows, and a confirmed empty result after a successful retry. [Integrated verification record](../acceptance/assets/fnd05-20261206/integrated-work-verification.json)
 
 The paired comparison identifies the same workspace and focal work items on both sides. Counts and workflow statuses follow each fixture's recorded state. The retained prototype hash, visual differences, keyboard and actual 200% zoom checks, exact integrated browser run and scoped owner approval form the FND-05 evidence. Broader workspace usability and real-service acceptance retain their separate cards.
+

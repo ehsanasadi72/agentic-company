@@ -1,17 +1,32 @@
 ---
 name: agentic-ui-build
-description: Implement or substantially redesign Agentic Company frontend screens and complete user flows. Use for visual hierarchy, navigation, forms, responsive layouts, work and artifact surfaces, and shared React components while preserving application contracts.
+description: Implement Agentic Company UI from an assigned design card and exact screen contract. Use for shared React components, tokens, responsive composition, forms, work/review surfaces and complete user journeys. Preserve native scope, authority, revision and async-state semantics; produce a precise Codex handoff.
 ---
 
-# Build Agentic Company UI
+# Build Agentic Company UI from a bounded contract
 
-Read [DESIGN.md](../../../DESIGN.md), the affected screen and journey in [REDESIGN.md](../../../docs/design/REDESIGN.md), and the current implementation. Use the `agentic-ux-journey` handoff for a substantial flow; for a small fix, state its entry point and expected result directly. Inspect the [interactive reference](../../../docs/design/prototype/index.html) as a design proposal with synthetic data, not a source of backend capabilities.
+## Read the minimum authoritative packet
 
-1. Separate stable contracts from replaceable presentation. Preserve server authorization, workspace/project scoping, direct URLs, artifact revisions and execution boundaries. Recompose the shell or page when that improves the requested journey; the nearest existing layout is not an automatic design requirement.
-2. Use [tokens.css](../../../apps/web/src/ui/tokens.css) and [Primitives.tsx](../../../apps/web/src/ui/Primitives.tsx) for production visual roles and shared controls. Evolve these together rather than adding a parallel theme or broad selectors that make every button primary. Keep documented current tokens distinct from proposed reference styling.
-3. Build the entire affected path with real content: entry, action, feedback, detail and return. Preserve drafts, attachments, selected context and queue state as relevant. Keep one prominent action per current decision; place cancel and alternatives beside their context.
-4. Use [routes.ts](../../../apps/web/src/routes.ts), navigation helpers and [Access.tsx](../../../apps/web/src/Access.tsx). Derive labels, counts and available actions from their authoritative records. Preserve status precedence and show QA separately from task and model state.
-5. Give required, unavailable, loading, failed and uncertain states specific feedback. Do not fabricate live activity, progress, search coverage, successful execution or tool capabilities. Keep a prototype's local simulated actions visibly separate from production operations.
-6. Inspect the affected screens at realistic desktop and narrow widths, in both themes when styling changes. Compare composition, reading order, text size and meaningful interaction with the reference; do not accept a code-only match as visual verification. Run the relevant existing checks for changed behavior, then hand the same scenario to `agentic-ui-review`.
+Read [DESIGN.md](../../../DESIGN.md), the assigned card in [the redesign program](../../../docs/design/next/README.md), its [screen contract](../../../docs/design/next/SCREEN_CONTRACTS.md), relevant [component IDs](../../../docs/design/next/COMPONENT_CONTRACTS.md), and current source. Use the `agentic-ux-journey` handoff for a substantial flow. Read only the token/interaction sections required by that card in [the design system](../../../docs/design/next/DESIGN_SYSTEM.md).
 
-Report **what changed and why; what is backed by production contracts; what was verified; remaining limits**. Record preview or browser unavailability accurately and continue checks that are possible. Do not claim user acceptance from internal review or a static concept.
+The December 7 owner instruction authorizes this redesign program. Earlier recovery composition is a historical reference, not a reason to ignore the newly assigned contract. Existing backend authority, current route identities and historical evidence remain binding. The plan is not a claim that a proposed capability exists.
+
+## Execute one bounded source assignment
+
+1. **Freeze the work packet.** Record exact base SHA, card, reference revision, route, actor, data state, primary user outcome, write paths, locks and acceptance criteria. Use [the implementation packet](references/implementation-packet.md). Resolve ambiguous product decisions before a small model improvises them; continue independent scoped work when a backend dependency is blocked.
+2. **Inspect current ownership.** Trace the route, data reader, action endpoint, authorization generation and domain status owner. Identify existing components and the actual CSS cascade. Use current source paths; label proposed files as proposed until created.
+3. **Implement shared roles once.** Extend [tokens.css](../../../apps/web/src/ui/tokens.css) and [Primitives.tsx](../../../apps/web/src/ui/Primitives.tsx). Preserve aliases until their consumers migrate. Remove the exact superseded declarations in scope; do not append broad selectors, a parallel palette or a competing component system.
+4. **Build the complete assigned path.** Cover entry → action → feedback → result/detail → return. Keep objective, main content and next action dominant. Use the specified hierarchy, dimensions and responsive rules; keep technical setup contextual. Preserve filters, drafts, selection, private attachments and focus return according to their real scope contracts.
+5. **Preserve authority and state truth.** Reuse [routes.ts](../../../apps/web/src/routes.ts), navigation helpers and [Access.tsx](../../../apps/web/src/Access.tsx). Keep task, Run, review, QA and external effect separate. Retire stale quotes/approvals on changed pins. Clear protected content on identity/scope loss; ignore late responses from old generations. Inspect uncertain writes through their existing identity rather than sending a new request blindly.
+6. **Implement reachable exceptions.** Distinguish initial load, refresh, empty, no results, partial coverage, failed, stale, forbidden, archived, unsupported and unknown. Keep error/cost/consequence text readable. Use genuine data and capability readiness; a prototype is never a backend substitute.
+7. **Prepare reviewable evidence inputs.** Extend the synthetic component examples if the family changes. Supply fixture identities, route/role/state, expected geometry/interaction, before/after source references and the exact changed tokens to Codex and `agentic-ui-review`. Record unresolved dependencies explicitly.
+
+## Ownership and stopping rule
+
+In this project the current user assigns ChatGPT production source, design, documentation and Git integration. Codex owns test-source changes, test/validator execution, browser checks, builds, migration execution and isolated deployment. Do not execute those gates or record them as passed from source inspection. Do not install personal skills or change a user's external skill directory for this repository skill update.
+
+Finish the authorized source work and hand off exact verification cases. Keep source-integrated, tested, visually reviewed and owner-accepted states separate. A static proposal, screenshot, merged patch or high component coverage is not whole-product design acceptance.
+
+## Report
+
+State the user-visible change and reason, exact source paths/commit, supported data/actions, state and responsive coverage implemented, Codex assignments and concrete remaining limitations. Use English repository text; preserve the language and integrity of user-authored runtime content. Do not replace a missing behavior with a decorative live feed, a guessed count or a generic green success badge.
