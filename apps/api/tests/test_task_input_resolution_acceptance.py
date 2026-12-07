@@ -18,7 +18,7 @@ from test_chat_tool_dispatch import answer
 from test_model_connections import master_key  # noqa: F401
 from test_native_decisions import ask_for_region, envelope
 from test_task_document_returns import attachment
-from test_task_native_execution import native_task, start_task  # noqa: F401
+from test_task_native_execution import native_task, rework_body, start_task  # noqa: F401
 
 
 def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
@@ -36,6 +36,11 @@ def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
     assert turn["decision"]["kind"] == "input_required"
     assert turn["decision"]["origin"]["task_id"] == task["id"]
     current = client.get(task_url).json()
+    denied_rework = client.post(path + "/rework", json=rework_body(current, admitted["run_id"]))
+    assert denied_rework.status_code == 409, denied_rework.text
+    message = client.post(turns.removesuffix("/turns") + "/messages", json={"request_id": str(uuid4()),
+                                                                          "content": "Use North"})
+    assert message.status_code == 409, message.text
     response = client.post(documents, json=attachment({"child": current, "turn_id": admitted["turn_id"],
         "content": turn["response_text"]}))
     assert response.status_code == 409, response.text
@@ -175,3 +180,61 @@ def test_input_continuation_rechecks_parent_history(native_task, scenario):
         if scenario == "legacy-receipt":
             stored = session.get(NativeDecisionRow, (wid, parent["turn_id"]))
             assert (stored.decision_json, stored.decision_sha256) == (legacy, digest)
+
+
+@pytest.mark.parametrize(("field", "valid", "invalid"), [
+    ({"type": "boolean"}, True, [1, "true", None]),
+    ({"type": "integer", "minimum": 1, "maximum": 4}, 2, [True, 2.0, "2", 5]),
+    ({"type": "number", "minimum": 1, "maximum": 4}, 1.5, ["2", float("inf"), float("nan"), 0]),
+    ({"type": "string", "maxLength": 10, "enum": ["East", "West"]}, "East", ["east", "", "North"]),
+])
+def test_exact_answer_types(field, valid, invalid):
+    from agentic_company.native_decisions import NativeDecisionError, parse_native_decision, validate_input_answer
+
+    missing = ask_for_region()
+    missing["answer_schema"]["properties"]["region"] = {**field, "title": "Region"}
+    decision = parse_native_decision(envelope(missing))
+    assert validate_input_answer(decision, {"region": valid}) == {"region": valid}
+    for rejected in invalid:
+        with pytest.raises(NativeDecisionError):
+            validate_input_answer(decision, {"region": rejected})
+
+
+@pytest.mark.parametrize("native_task,change", [(True, "parent"), (False, "contract"), (False, "owner"),
+                                                (False, "task-version")], indirect=["native_task"])
+def test_changed_generation_after_answer_quote_cannot_reserve(native_task, change):
+    from agentic_company.db import MissionTaskRow
+
+    client, factory, models, wid, task_url, task, _, model = native_task
+    path = task_url + "/native-run"
+    quote, parent = start_task(client, factory, wid, path, task)
+    response = answer(model)
+    response["choices"][0]["message"]["content"] = envelope(ask_for_region())
+    assert dispatch_reserved_chat_run(models, SecuritySettings(), wid, parent["run_id"],
+                                      send=lambda *_args, **_kwargs: response).state == "completed"
+    question = client.get(path).json()["input_request"]
+    payload = {"expected_task_version": question["task_version"], "output_tokens": 128,
+               "input_resolution": {"run_id": parent["run_id"], "decision_sha256": question["decision_sha256"],
+                                    "answer": {"region": "West"}}}
+    result = client.post(path + "/quote", json=payload)
+    assert result.status_code == 200, result.text
+    quoted = result.json()
+    with factory.begin() as session:
+        target = session.get(MissionTaskRow, task["id"])
+        if change == "parent":
+            session.get(MissionTaskRow, quote["parent_task_id"]).version += 1
+        elif change == "contract":
+            target.contract_sha256 = "0" * 64
+        elif change == "owner":
+            target.owner_agent_id = None
+        else:
+            target.version += 1
+    body = {**payload, "request_id": str(uuid4()), "expected_quote_sha256": quoted["quote_sha256"],
+            "confirm_reservation_amount": quoted["reservation_amount"], "budget_unit": quoted["budget_unit"],
+            "confirm_provider_send": True}
+    refused = client.post(path, json=body)
+    assert refused.status_code == 409, refused.text
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
+        held = session.query(ModelBudgetReservationRow).filter_by(workspace_id=wid).one()
+        assert held.run_id == parent["run_id"] and held.state == "settled"

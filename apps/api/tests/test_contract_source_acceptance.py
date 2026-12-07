@@ -160,3 +160,41 @@ def test_revoked_contract_input_prevents_native_quote_without_spending(native_ta
     with factory() as session:
         for record in (ModelRunRow, ModelBudgetReservationRow):
             assert session.query(record).filter_by(workspace_id=wid).count() == 0
+
+
+def test_shared_contract_excludes_project_document_after_project_binding(native_task):
+    from fastapi import HTTPException
+    from agentic_company.chat_dispatch import dispatch_reserved_chat_run
+    from agentic_company.contract_sources import require_contract_sources
+    from agentic_company.mission_contracts import MissionContract
+    from agentic_company.mission_delivery_models import MissionDocumentOutputRow
+    from agentic_company.oidc import SecuritySettings
+    from test_chat_tool_dispatch import answer
+    from test_project_execution import enroll
+    from test_task_document_returns import attachment
+    from test_task_native_execution import start_task
+
+    client, factory, models, wid, task_url, task, documents, model = native_task
+    _, admitted = start_task(client, factory, wid, task_url + "/native-run", task)
+    response = answer(model)
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, admitted["run_id"],
+                                         send=lambda *_args, **_kwargs: response)
+    assert outcome.state == "completed"
+    content = response["choices"][0]["message"]["content"]
+    made = client.post(documents, json=attachment({"child": client.get(task_url).json(),
+        "turn_id": admitted["turn_id"], "content": content}))
+    assert made.status_code == 201, made.text
+    existing = client.get(documents.removesuffix("/documents") + "/contracts").json()["items"][0]
+    with factory() as session:
+        document = session.get(MissionDocumentOutputRow, made.json()["id"])
+        mid = document.mission_id
+        reference = {"kind": "artifact", "object_id": document.artifact_id, "revision": "1",
+                     "sha256": document.content_sha256}
+        contract = MissionContract.model_validate({**existing["contract"], "source_refs": [reference]})
+        require_contract_sources(session, wid, session.get(MissionRow, mid), contract, "local-operator", allow_private=True)
+    project, _ = enroll(client, f"/api/workspaces/{wid}", "Scoped source")
+    linked = client.put(f"/api/workspaces/{wid}/projects/{project}/tasks/{task['id']}")
+    assert linked.status_code == 200, linked.text
+    with factory() as session, pytest.raises(HTTPException) as rejection:
+        require_contract_sources(session, wid, session.get(MissionRow, mid), contract, "local-operator", allow_private=True)
+    assert rejection.value.status_code == 409
