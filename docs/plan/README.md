@@ -10,6 +10,10 @@ M9 release preparation: [implementation status](M9_IMPLEMENTATION_STATUS.md), [c
 
 ## Product outcome
 
+### Native Memory supplemental program
+
+The owner requested a complete memory capability plan for later implementation. [Native Memory](memory/README.md) records 14 phases, 80 development cards and 14 Codex gates, plus current-source mapping, six-tool references, architecture, common implementation contracts, dependency/progress JSON and an agent execution guide. Every new card is planned / NOT_RUN. The original 171-card catalog and acceptance remain unchanged; this is a supplemental work breakdown, not M10 or a claim that memory implementation is complete. Read [the phase roadmap](memory/ROADMAP.md) and [single-card execution guide](memory/AGENT_EXECUTION_GUIDE.md) before future assignments.
+
 Build Agentic Company into a complete, self-hosted workspace where an owner describes an outcome, the platform’s own agents plan and perform bounded work, the result remains inspectable, and a human can make the right decision on the exact evidence. The product owns agent identity, lifecycle, execution policy, memory, tools, collaboration, delivery and operations.
 
 **Accepted direction: native agents are the core.** Hermes, OpenClaw, Agent Zero, Captain, Buzz, Hatchet and the other researched products inform individual patterns. Their agent runtimes are not prerequisites or a mandatory execution layer. Existing libraries, model-provider APIs, optional local inference, databases and container engines remain legitimate dependencies. Owning the platform does not require training a foundation model or rebuilding commodity infrastructure.
@@ -82,3 +86,4 @@ Repository AGENTS.md, security guidance, data preservation and current endpoint 
 ## Proposed next-scope extension
 
 The owner has requested a Git/GitLab-like workspace repository, versioned registries, native protocol gateways and Keycloak integration. See [extension roadmap and implementation cards](ECOSYSTEM_EXTENSION.md), [Workspace Version Control](WORKSPACE_VERSION_CONTROL.md), [registries and interoperability](INTEROPERABILITY.md), and [Keycloak identity](KEYCLOAK_IDENTITY.md). These are proposed additional requirements, not completed tasks or changes to the current 100-card progress denominator. Keep native delivery and current design authority intact.
+

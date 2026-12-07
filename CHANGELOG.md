@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 — Comprehensive native memory implementation plan
+
+- Record the [Native Memory program](docs/plan/memory/README.md): 14 phases, 80 development cards and 14 Codex acceptance gates, initially planned / NOT_RUN.
+- Document the existing source baseline and a source-backed comparison of Hindsight, Mem0, Zep/Graphiti, Letta, Cognee and GBrain, with edition/version caveats and 32 proposed capability families.
+- Specify native authority, source provenance, hybrid retrieval, temporal graphs, bounded reasoning, active/session memory, context/cache contracts, governed learning, sharing, portability, privacy and deletion-safe recovery.
+- Add common DTO/operation/error/limit contracts, a dependency catalog/progress ledger, a single-card agent work-packet guide and exact future Codex validation assignments.
+- Preserve original M0–M9 cards, acceptance evidence and metrics. Planning only: no production-source, test, build, migration execution, provider call or deployment change; implementation remains for a later assignment.
+
 ## 2026-12-06 — Native lifecycle repairs and Knowledge acceptance
 
 - Verify exact first admission, no-call pause/resume, invalid-checkpoint withholding, stale Task attachment, independent reviewed return and covered contract binding on SQLite and restricted PostgreSQL.
@@ -398,3 +406,4 @@
 - M5: native Agent/Skill configuration repository, immutable commit trees, exact declared Skill locks, branch CAS/history, conflict preview, reviewed merge and Settings workflow ([#61](https://github.com/ehsanasadi72/agentic-company/pull/61)). No live activation or external Git bridge.
 
 - M4: native versioned routine definitions, exact model/capacity/price and budget limits, append-only owner/reviewer lifecycle and IANA-zone schedule preview, contextual Goals builder ([#62](https://github.com/ehsanasadi72/agentic-company/pull/62)). Execution remains disabled until occurrence admission is implemented.
+

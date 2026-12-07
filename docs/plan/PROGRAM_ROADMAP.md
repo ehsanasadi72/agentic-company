@@ -8,6 +8,10 @@ This is the program-level execution index, not a rewrite of the original backlog
 
 ## Milestones
 
+### Planned Native Memory expansion
+
+The [Native Memory program](memory/README.md), requested on 2026-12-07, adds a detailed future work breakdown for comprehensive native memory: 14 phases, 80 development cards and 14 separate Codex gates. Its [catalog](memory/memory-program.json), [ledger](memory/memory-progress.json), [architecture/contracts](memory/IMPLEMENTATION_CONTRACTS.md) and [agent execution guide](memory/AGENT_EXECUTION_GUIDE.md) make subsequent bounded assignments concrete. All entries start planned / NOT_RUN. The [mapping to existing cards](memory/BASELINE_AND_MAPPING.md) preserves M0–M9, the 171-card denominator and all original evidence; overlapping requirements are not counted twice. No implementation or new acceptance is supplied by the plan.
+
 | Milestone | Target outcome | Exit evidence |
 | --- | --- | --- |
 | M0 - Foundation | Source, contracts, accepted design, evidence and authority. | Original GATE-00, E-GATE-00 and the constitution/assurance foundation. |
@@ -154,3 +158,4 @@ Actual remaining product gaps continue to be tracked in the individual milestone
 2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.
 
 2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
+
