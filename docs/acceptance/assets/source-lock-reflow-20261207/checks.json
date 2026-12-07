@@ -1,0 +1,4601 @@
+{
+  "pg": {
+    "tested_commit": "d204b06d15038c7e1f758fe3faacf9e3827002fd",
+    "tested_tree": "bfcf1a3ec4409f0a33ee3ae76401034fad004442",
+    "counts": {
+      "PASS": 16
+    },
+    "suite_seconds": "36.581",
+    "junit_sha256": "034aa5eb2b0b2a5b6ead90dbea009b42d43db5bd61b0913ec7ed1287d7689847",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "sq": {
+    "tested_commit": "d204b06d15038c7e1f758fe3faacf9e3827002fd",
+    "tested_tree": "bfcf1a3ec4409f0a33ee3ae76401034fad004442",
+    "counts": {
+      "PASS": 90
+    },
+    "suite_seconds": "372.438",
+    "junit_sha256": "17d7121476c6911b1d404081a93c13c58b9537fa507ef36e6ec1a659ec2d09c8",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_sources.py::test_source_revision_idempotency_and_revoke",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_sources.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_sources.py::test_workspace_visibility_private_owner_and_role",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_sources.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_sources.py::test_source_validation_and_pagination",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_sources.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_sources.py::test_knowledge_migration_refuses_data_loss",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_sources.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_synthetic_search_fixture_citations_follow_current_revision",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_exact_search_normalizes_unicode_and_tracks_revision_and_revoke",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_exact_identifier_query_does_not_cite_longer_sku_or_version",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_exact_phrase_with_identifier_does_not_cite_embedded_identifier",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_search_scope_applies_before_reading_private_content",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_synonym_fallback_uses_visible_original_text_for_citations",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_search_refuses_revision_with_broken_content_digest",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_multi_term_fallback_is_scoped_and_cites_current_text",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_prefers_named_topic_over_generic_body_terms",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_ignores_question_words_without_guessing",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_does_not_guess_changed_sku_or_version",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_mixed_numeric_identifier_keeps_hyphenated_topic_as_context",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_requires_exact_identifier_and_cites_its_local_context",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_schema_field_queries_unanchored",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_cites_two_terms_across_adjacent_lines",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_synonym_queries_match_plural_forms",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_cites_bounded_distant_terms_without_joining_unrelated_sections",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_search.py::test_fallback_keeps_private_and_workspace_scopes",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_search.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_export_contains_only_current_revision_and_safe_metadata",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_restores_current_index_without_touching_other_sources_or_citations",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_revision_drift_and_revocation_cannot_resurrect_old_text",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_invalid_original_digest_cannot_be_exported_or_reindexed",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_error_rolls_back_deleted_chunks[IntegrityError-409]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_error_rolls_back_deleted_chunks[OperationalError-503]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_existing_workspace_and_owner_permissions_also_apply_to_exports_and_rebuilds",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_requires_only_strict_pinned_identity[payload0]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_requires_only_strict_pinned_identity[payload1]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_requires_only_strict_pinned_identity[payload2]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_lifecycle.py::test_rebuild_requires_only_strict_pinned_identity[payload3]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_lifecycle.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_import_queue_publishes_once_and_drops_a_cancelled_claim",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_replacement_restart_preserves_revision_and_fences_old_claim",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_import_rechecks_current_signed_editor_when_finishing",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_worker_exit_before_and_after_import_commit",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_failed_pdf_job_keeps_an_empty_source_list[invalid-pdf]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_failed_pdf_job_keeps_an_empty_source_list[output-limit]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_failed_pdf_job_keeps_an_empty_source_list[parser-timeout]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_failed_pdf_job_keeps_an_empty_source_list[worker-exit]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_import_applies_text_limit_before_processing_and_bounds_owner_queue",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_workspace_queue_limit_is_independent_of_owner_limit[active-jobs]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_workspace_queue_limit_is_independent_of_owner_limit[active-bytes]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_pdf_child_bounds_resources_before_parser_failure",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_improvements.py::test_publish_then_revert_replaces_only_current_search_index",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_improvements.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_improvements.py::test_conflict_stale_evidence_and_destination_prevent_publish",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_improvements.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_improvements.py::test_workspaces_owners_and_private_evidence_are_isolated",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_improvements.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_upload_import_search_and_idempotency",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_upload_rejects_unsafe_and_oversize",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_private_image_attachment_in_chat",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_revoking_artifact_hides_every_import_and_removes_search_chunks",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_artifact_scope_and_integrity",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_managed_artifacts.py::test_artifact_migration_scope_and_downgrade_guard",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_managed_artifacts.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_skill_revision_requires_eval_and_exact_human_action",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_versions_immutable_rollback_explicit_cas_and_deactivation",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra0]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra1]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra2]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra3]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_privileged_skill_manifests_rejected_by_contract[extra4]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_cross_workspace_revision_is_not_activatable",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_active_skill_is_pinned_to_real_advisory_context_and_trace",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[before_send]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[after_send]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[wire_drift]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_provider_payload_is_pinned_and_rechecked_through_advisory_completion[current]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_unactivated_skill_is_not_silently_used",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_active_skill_integrity_failure_blocks_worker",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_activated_skill_requires_untampered_manifest",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_skills.py::test_runtime_keeps_skill_guidance_in_lower_trust_user_message",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[False]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_runtime_prompt_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_runtime_prompt_skills.py::test_chat_skill_is_in_scope_and_pinned_before_dispatch[True]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_runtime_prompt_skills.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_runtime_prompt_skills.py::test_mission_planning_selects_its_own_skill_scope",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_runtime_prompt_skills.py"
+        ]
+      }
+    ]
+  },
+  "expg": {
+    "tested_commit": "b85821d552e0d148f18c06542994f241bd2de573",
+    "tested_tree": "872c05a31d29e806142b70e80fa7de7bb8184546",
+    "counts": {
+      "PASS": 26,
+      "FAIL": 1
+    },
+    "suite_seconds": "67.578",
+    "junit_sha256": "23f196a476966254d566cd814b8cddbcd3eaf33b37e6d71e50d4e888d5d8b65d",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "exsq": {
+    "tested_commit": "b85821d552e0d148f18c06542994f241bd2de573",
+    "tested_tree": "872c05a31d29e806142b70e80fa7de7bb8184546",
+    "counts": {
+      "PASS": 26,
+      "FAIL": 1
+    },
+    "suite_seconds": "130.252",
+    "junit_sha256": "216797ce4c7ef7d400b2a8b160c59a55cae4bb370ed147357eb44fa174c7a40f",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "exux": {
+    "tested_commit": "b85821d552e0d148f18c06542994f241bd2de573",
+    "tested_tree": "872c05a31d29e806142b70e80fa7de7bb8184546",
+    "counts": {
+      "PASS": 12
+    },
+    "suite_seconds": "21.055",
+    "junit_sha256": "da5f4a504924b5b35e39eac87bed05005f6434767c99872cafdadddef02c9bdb",
+    "checks": [
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      }
+    ]
+  },
+  "validpg": {
+    "tested_commit": "fe189f578fce366c6da0e183ff958dcb2f8966c4",
+    "tested_tree": "357cf78d9dc5b6ecfa0eefc71308c048c5cd1494",
+    "counts": {
+      "PASS": 27
+    },
+    "suite_seconds": "61.163",
+    "junit_sha256": "cb04d1e0e2ed59e3e17edd3b888228d2f126b8da5232ae74ba2fb8555575c06f",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "valid-sq": {
+    "tested_commit": "fe189f578fce366c6da0e183ff958dcb2f8966c4",
+    "tested_tree": "357cf78d9dc5b6ecfa0eefc71308c048c5cd1494",
+    "counts": {
+      "PASS": 27
+    },
+    "suite_seconds": "103.921",
+    "junit_sha256": "3e4e8fa24e4718bd2f76164299ba9b20fa4ba9d12f516cc611d7d090dd9ff391",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "covsq": {
+    "tested_commit": "0562a422425a4f84dc12f1504a4613fd0a59bbee",
+    "tested_tree": "383516e657fc037cbb9b825b377d7e36cc9aee84",
+    "counts": {
+      "PASS": 1
+    },
+    "suite_seconds": "7.639",
+    "junit_sha256": "deab601031a9417aa2f9d3272e3971b3ba0122b897bee68e57a65d4efcd2a1e6",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      }
+    ]
+  },
+  "covpg": {
+    "tested_commit": "0562a422425a4f84dc12f1504a4613fd0a59bbee",
+    "tested_tree": "383516e657fc037cbb9b825b377d7e36cc9aee84",
+    "counts": {
+      "PASS": 1
+    },
+    "suite_seconds": "5.298",
+    "junit_sha256": "dfa8599c682cb1d3fd89a489414eb6f6bece746255814f92347159158631f374",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "tested_commit": "fe189f578fce366c6da0e183ff958dcb2f8966c4",
+    "tested_tree": "357cf78d9dc5b6ecfa0eefc71308c048c5cd1494",
+    "counts": {
+      "PASS": 7,
+      "FAIL": 1
+    },
+    "suite_seconds": "22.592",
+    "junit_sha256": "40db6fa491f88d7b81e322619ea72a1b4e01dc810651acf6e6de029950aee141",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[complete]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_queued]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_during_send]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_workspace_tool_grant_cannot_override_saved_knowledge_policy",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_import_rechecks_current_signed_editor_when_finishing",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_import_applies_text_limit_before_processing_and_bounds_owner_queue",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_workspace_queue_limit_is_independent_of_owner_limit[active-jobs]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_knowledge_import_jobs.py::test_workspace_queue_limit_is_independent_of_owner_limit[active-bytes]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_knowledge_import_jobs.py"
+        ]
+      }
+    ]
+  },
+  "sqpolicy": {
+    "tested_commit": "0562a422425a4f84dc12f1504a4613fd0a59bbee",
+    "tested_tree": "383516e657fc037cbb9b825b377d7e36cc9aee84",
+    "counts": {
+      "PASS": 5
+    },
+    "suite_seconds": "13.716",
+    "junit_sha256": "119784ad25e7593fa8feb2be6268890bc2a0820e0fae4dd8732839726941ec17",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_only_workspace_admin_can_manage_agent_knowledge_policy",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[complete]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_queued]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_project_references_share_search_suggestion_and_replay_policy[revoke_during_send]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_agent_knowledge_policy.py::test_workspace_tool_grant_cannot_override_saved_knowledge_policy",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_agent_knowledge_policy.py"
+        ]
+      }
+    ]
+  },
+  "final-sq": {
+    "tested_commit": "607be75bbf6a00a28b26a3e4859219e407049ea1",
+    "tested_tree": "22c9782e304dde069597a7893cd21763c51ef2be",
+    "counts": {
+      "PASS": 28,
+      "SKIP": 1
+    },
+    "suite_seconds": "77.466",
+    "junit_sha256": "5a0cfebd81124cedb61c40b34ad3b745f5734e9a960b84848f65c889001e5b7c",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ],
+        "skip_reason": "This lock-isolation check requires PostgreSQL row locks"
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "final-pg": {
+    "tested_commit": "607be75bbf6a00a28b26a3e4859219e407049ea1",
+    "tested_tree": "22c9782e304dde069597a7893cd21763c51ef2be",
+    "counts": {
+      "PASS": 29
+    },
+    "suite_seconds": "51.869",
+    "junit_sha256": "258353eae2a212fb491448e169791851190990d01df096c8d85cc811b1c4c76c",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_mission_contract_approval.py::test_approved_contract_binds_exact_current_task",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_mission_contract_approval.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_contract_approval_rejects_unavailable_declared_input",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  },
+  "review-component": {
+    "tested_commit": "6d7ba1a3a065fec55097f736fc323f59686c4d53",
+    "tested_tree": "e416f99b96d5d243cb74534a3dcc2bda514dff2f",
+    "counts": {
+      "PASS": 10,
+      "FAIL": 2
+    },
+    "suite_seconds": "18.237",
+    "junit_sha256": "3f59204238280d727f1e603f772b57ba94c1077ba22bc16734954d1c3da83c4e",
+    "checks": [
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-light]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-dark]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      }
+    ]
+  },
+  "review-pg": {
+    "tested_commit": "550cf397ca215fb60e1a8ef2a56ec448e70dc6d5",
+    "tested_tree": "9092ec67d1b2db94bf746a0871426c90eef9aab8",
+    "counts": {
+      "PASS": 33,
+      "FAIL": 2
+    },
+    "suite_seconds": "60.928",
+    "junit_sha256": "997964158f093610a654950e97f21b5e563d68d3342c145fffdab8c7bc241154",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[race-declared-input]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[revoke-first-declared-input]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      }
+    ]
+  },
+  "review-sq-host": {
+    "tested_commit": "550cf397ca215fb60e1a8ef2a56ec448e70dc6d5",
+    "tested_tree": "9092ec67d1b2db94bf746a0871426c90eef9aab8",
+    "counts": {
+      "PASS": 32,
+      "FAIL": 2,
+      "SKIP": 1
+    },
+    "suite_seconds": "109.004",
+    "junit_sha256": "f6a2f10377b3d2ec6d3881fc9b440046f083b826b4035362c65b998969bd3b55",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[race-declared-input]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[revoke-first-declared-input]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ],
+        "skip_reason": "This lock-isolation check requires PostgreSQL row locks"
+      }
+    ]
+  },
+  "review2-sq": {
+    "tested_commit": "007b401836cd26af6776f287e3bf4f505b51a013",
+    "tested_tree": "653f39ce491e1e9d265c5bdffd5b1f3572cea490",
+    "counts": {
+      "PASS": 34,
+      "SKIP": 1
+    },
+    "suite_seconds": "149.518",
+    "junit_sha256": "1c9fd584ef8ccfae65f17cf69e4a14b1524e3bab0ede134ec69c80da8b919ada",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[race-declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[revoke-first-declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ],
+        "skip_reason": "This lock-isolation check requires PostgreSQL row locks"
+      }
+    ]
+  },
+  "review2-pg": {
+    "tested_commit": "007b401836cd26af6776f287e3bf4f505b51a013",
+    "tested_tree": "653f39ce491e1e9d265c5bdffd5b1f3572cea490",
+    "counts": {
+      "PASS": 35
+    },
+    "suite_seconds": "65.437",
+    "junit_sha256": "58d33a37df45ceb49d0000ad0bc35b76286a1bf372cf12316d3fabf233856635",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[digest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[foreign]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replaced]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[repository]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[decision]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[backing-revoked]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[inactive-skill]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[invalid-manifest]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[private-oidc]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[archived-mission]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replace-race-repeat]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[approval-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[replacement-first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[evaluate-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[reindex-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-race]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[source-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[artifact-revoke-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[skill-deactivate-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[publication-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[apply-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_invalid_successor_preserves_approved_contract_and_task[revert-mutation_first]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[race-declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_source_revocation_serializes_with_native_admission[revoke-first-declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_revoked_contract_input_prevents_native_quote_without_spending[declared-input]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_shared_contract_excludes_project_document_after_project_binding",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_archived_sources_remain_revocable_only_by_authorized_members",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_contract_source_acceptance.py::test_other_workspace_progresses_while_source_workspace_is_locked",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_contract_source_acceptance.py"
+        ]
+      }
+    ]
+  },
+  "final-component": {
+    "tested_commit": "007b401836cd26af6776f287e3bf4f505b51a013",
+    "tested_tree": "653f39ce491e1e9d265c5bdffd5b1f3572cea490",
+    "counts": {
+      "PASS": 10,
+      "FAIL": 2
+    },
+    "suite_seconds": "18.660",
+    "junit_sha256": "11898b2b4049f468fa8cd6a95886b2c57f628f13c15699ca7422dc528ea8ec10",
+    "checks": [
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-320-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[1-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-light]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-320-dark]",
+        "status": "FAIL",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "320/320"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-390-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "390/390"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-light]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      },
+      {
+        "id": "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py::test_built_component_keyboard_reflow_and_contrast[2-1366-dark]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/source-lock-reflow-20261207/test_reflow.py"
+        ],
+        "measurements": {
+          "document_widths": "1366/1366"
+        }
+      }
+    ]
+  },
+  "independent": {
+    "tested_commit": "007b401836cd26af6776f287e3bf4f505b51a013",
+    "tested_tree": "653f39ce491e1e9d265c5bdffd5b1f3572cea490",
+    "counts": {
+      "PASS": 50,
+      "SKIP": 17
+    },
+    "suite_seconds": "98.653",
+    "junit_sha256": "efe341a791c28c48197d02f6913e89fe1d4d2d85a233401df4d749b8f73c6b27",
+    "checks": [
+      {
+        "id": "apps/api/tests/test_organization.py::test_builtin_templates_are_real_data_and_install_in_one_workspace",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_preview_reports_conflicts_before_writing_any_team_or_agent",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_template_confirmation_creates_one_team",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ],
+        "skip_reason": "Disposable API role URL is required"
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_reporting_cycle_and_single_manager_guards_and_editable_relations",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_agent_profile_versioning_and_team_membership_updates",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_disabling_agent_preserves_existing_membership_reporting_and_accountable_owner",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_mission_owner_consultation_does_not_transfer_but_handoff_does",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_nested_consults_enforce_hop_budget_and_no_cycles",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_escalation_needs_configured_manager_and_scope",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_custom_templates_can_evolve_without_mutating_old_versions",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_example_preserves_authority_and_reviews_each_revision",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides0]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides1]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides2]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides3]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides4]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides5]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides6]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_blueprint_rejects_unsupported_contracts[overrides7]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_portable_template_import_reviews_revisions_and_preserves_existing_team",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_portable_template_import_rejects_unknown_fields_and_invalid_reporting",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_team_template_upgrade_merges_nonoverlapping_changes_and_replays_once",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_team_upgrade_refuses_conflicting_role_or_unproven_lineage",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_team_upgrade_preserves_relationships_and_shared_profiles",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_team_upgrade_reuses_the_same_role_profiles",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ],
+        "skip_reason": "Disposable API role URL is required"
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_concurrent_portable_import_saves_one_template_revision",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ],
+        "skip_reason": "Disposable API role URL is required"
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_auto_consult_chooses_capable_specialist_with_declared_relation",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_auto_consult_rejects_missing_skill_disabled_agent_and_cross_workspace",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_organization.py::test_auto_consult_respects_parent_lineage_and_hop_budget",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_organization.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_team_template_origin.py::test_team_origin_preserves_legacy_team_and_memberships[sqlite]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_team_template_origin.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_team_template_origin.py::test_team_origin_preserves_legacy_team_and_memberships[postgres]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_team_template_origin.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_current_settled_response_attaches_and_returns_exact_reviewed_bytes",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes0-422]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes1-409]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes2-409]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_attachment_rejects_missing_consent_and_mismatched_response[changes3-422]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_document_returns.py::test_signed_browser_review_and_return_recheck_independent_membership",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_document_returns.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_delivery.py::test_task_development_needs_exact_consent_and_unique_mission_scope",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_delivery.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_task_delivery.py::test_human_approved_agent_patch_flows_into_static_qa_but_no_done",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_task_delivery.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_task]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-dispatch_consultation]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_task]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_worktree]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_patch]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-delivery_execution]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_slug]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_workspace]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-skill_revision_workspace]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[sqlite-inactive_workspace]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-dispatch_task]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-dispatch_consultation]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-delivery_task]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-delivery_worktree]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-delivery_patch]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-delivery_execution]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-skill_slug]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-skill_workspace]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-skill_revision_workspace]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_preflight_refuses_invalid_rows_before_any_ddl[postgres-inactive_workspace]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_constraints_preserve_evidence_and_refuse_mismatched_targets[sqlite]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_constraints_preserve_evidence_and_refuse_mismatched_targets[postgres]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_empty_roundtrip_and_populated_downgrade_guard[sqlite]",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ]
+      },
+      {
+        "id": "apps/api/tests/test_dispatch_delivery_scope_fk.py::test_dispatch_delivery_empty_roundtrip_and_populated_downgrade_guard[postgres]",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "apps/api/tests/test_dispatch_delivery_scope_fk.py"
+        ],
+        "skip_reason": "Disposable PostgreSQL URL file not supplied"
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_runtime_copy_is_private_idempotent_and_detects_drift",
+        "status": "SKIP",
+        "executed": false,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ],
+        "skip_reason": "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install"
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_runtime_copy_rejects_source_as_target_and_public_source",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_missing_helper_image_is_pulled_before_any_secret_mount",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      },
+      {
+        "id": "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py::test_copy_failure_does_not_publish_an_incomplete_directory",
+        "status": "PASS",
+        "executed": true,
+        "source_paths": [
+          "docs/acceptance/assets/lifecycle-20261206/test_contract_reference_eligibility.py"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1765 @@
+{
+  "source": {
+    "submitted_sha": "b85821d552e0d148f18c06542994f241bd2de573",
+    "tested_sha": "b85821d552e0d148f18c06542994f241bd2de573",
+    "tested_tree_sha": "872c05a31d29e806142b70e80fa7de7bb8184546",
+    "event_sha": "b85821d552e0d148f18c06542994f241bd2de573",
+    "parents": [
+      "d204b06d15038c7e1f758fe3faacf9e3827002fd"
+    ],
+    "tracked_source_clean": true,
+    "repository": null,
+    "event": null,
+    "run_id": null,
+    "run_attempt": null
+  },
+  "fixture_sha256": "9d77c271cbf953fc36a78f23ff61ac3ed597739e4baf6a9b14b174a1affc942a",
+  "checks": [
+    {
+      "id": "1366x768/dark/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/dark/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1366x768/light/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/dark/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1440x900/light/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/dark/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/home",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/work",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "1024x768/light/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/home",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/dark/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/home",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/work",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "390x900/light/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/home",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/work",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/dark/access-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/component-sheet",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/home",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/home-partial-failure",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/home-empty",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/command-menu",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/handoff",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/work-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/work",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/work-board",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/mission-results",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/mission",
+      "status": "PASS"
+    },
+    {
+      "id": "320x900/light/access-failure",
+      "status": "PASS"
+    }
+  ],
+  "passed": 130,
+  "failed": 0,
+  "skipped": 0,
+  "not_run": [
+    "Persisted manual task creation",
+    "Configured native conversation",
+    "Live API mutations",
+    "Model-provider execution",
+    "Real OIDC",
+    "Docker/restore",
+    "Real browser zoom",
+    "Human visual comparison",
+    "User acceptance"
+  ],
+  "screenshots": [
+    {
+      "file": "component-sheet-dark-1366x768.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "component-sheet",
+      "sha256": "90c449466a1c83d80681b144ea6682bff5c3dfbd573f305e91dd9da46722c70a"
+    },
+    {
+      "file": "navigation-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "navigation",
+      "sha256": "7ebd1ed93fc7b3eeb4e7eb7a3153d0aff282475a9860a43ebc39a1feceacc71d"
+    },
+    {
+      "file": "home-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home",
+      "sha256": "7ebd1ed93fc7b3eeb4e7eb7a3153d0aff282475a9860a43ebc39a1feceacc71d"
+    },
+    {
+      "file": "home-partial-failure-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-partial-failure",
+      "sha256": "847fb9383de56c67cfe91fe1f5da2321b2665e639a13a847ffe3dee928f0dbf4"
+    },
+    {
+      "file": "home-empty-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-empty",
+      "sha256": "a739682dbc61d5e5881ec2ca75bf7b7095151f99cc5fb6bb7a95ed9df9a6bccd"
+    },
+    {
+      "file": "command-menu-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "command-menu",
+      "sha256": "092818f83701ccb25009e37a3b3d64a58a9cba9552cbddeac7e05d791c962924"
+    },
+    {
+      "file": "home-return-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-return",
+      "sha256": "4a428613c749dd76520162757a00ccd1d71d04be684bb37667d25ea6a646c663"
+    },
+    {
+      "file": "work-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "work",
+      "sha256": "6826600839a3b013782c64ca9e07797aecca57b5f355e2fa4aaaf6b44737eb33"
+    },
+    {
+      "file": "work-board-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "work-board",
+      "sha256": "d8cd9c88757f2845812e78f552c41141a22cd5e1a6419cb5898708c440a17bab"
+    },
+    {
+      "file": "mission-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "mission",
+      "sha256": "b24b9b0ef5922b890eca1e06166be55a2daf54ac9c9204011049dc911d002976"
+    },
+    {
+      "file": "mission-access-unavailable-dark-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "mission-access-unavailable",
+      "sha256": "c8857c01f6c5cf9ba016701fa8da1db8b3b574c012ef14d5a49f7f0fc7d1ecaa"
+    },
+    {
+      "file": "component-sheet-light-1366x768.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "component-sheet",
+      "sha256": "5c26705025acf50255761343e489a02ee4c1cdf1f759159e690e1ec38f110695"
+    },
+    {
+      "file": "navigation-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "navigation",
+      "sha256": "603192a1a80f4afeec158dabff1ad5451f2af5af8b8aac8e554599615e451645"
+    },
+    {
+      "file": "home-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home",
+      "sha256": "603192a1a80f4afeec158dabff1ad5451f2af5af8b8aac8e554599615e451645"
+    },
+    {
+      "file": "home-partial-failure-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-partial-failure",
+      "sha256": "1e5b70d459c1c02bf310def73001928e8383d91a5c0791065182734094113727"
+    },
+    {
+      "file": "home-empty-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-empty",
+      "sha256": "9dc8e1e48e7834ff1ec5c5d92f36cf4d66b53345f00bd83fcfb20c75693e9cd6"
+    },
+    {
+      "file": "command-menu-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "command-menu",
+      "sha256": "a7ad74b59aebd1e342898a6be55bd1fcb79643f61e5730b5b4f32ce0555d526f"
+    },
+    {
+      "file": "home-return-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-return",
+      "sha256": "f91b1f4d06e814caa4a0b5abd5b4a22b8c4a52003cdfd6ffbfbea62a729d6b09"
+    },
+    {
+      "file": "work-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "work",
+      "sha256": "8029108c0af1e5cfdd813a3ce82dafc97010025fc2aab4e9ee84e187ea12cdfa"
+    },
+    {
+      "file": "work-board-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "work-board",
+      "sha256": "07c91fd24ccb8a7f887cd60ef8d9209ff1392278bb939c229ce682b3234aa434"
+    },
+    {
+      "file": "mission-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "mission",
+      "sha256": "01ba2a5e6d21235e0307a865d51c13f6ddf3a068045d2c2b0e00c40a91a652df"
+    },
+    {
+      "file": "mission-access-unavailable-light-1366x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "mission-access-unavailable",
+      "sha256": "4f2f2a4741715bfa2a3d262532befd7cd675543a835f277f4a6d069f604670a7"
+    },
+    {
+      "file": "component-sheet-dark-1440x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "component-sheet",
+      "sha256": "c4fefcb720220b2089b4dcfa96152c4b05e45383ee5ac7b312bbdc879053a788"
+    },
+    {
+      "file": "navigation-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "navigation",
+      "sha256": "9f4c1fe2b48d9832542c466c3c5f03d86e88cd535e207ccbb3117e283b9e660e"
+    },
+    {
+      "file": "home-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home",
+      "sha256": "9f4c1fe2b48d9832542c466c3c5f03d86e88cd535e207ccbb3117e283b9e660e"
+    },
+    {
+      "file": "home-partial-failure-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-partial-failure",
+      "sha256": "16bedfeef6ab7282877fdc2ee7e2daae105ba4318362556d4132dc6a1cadbc7b"
+    },
+    {
+      "file": "home-empty-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-empty",
+      "sha256": "f92fe8d898d96c6d4bfd422772bab15c9c3655e98b95adde5dec50e473db604e"
+    },
+    {
+      "file": "command-menu-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "command-menu",
+      "sha256": "a876e721b9caaeb648f42b731b35d4fe6a2df00e366bbb76f11fcdb8d19f2826"
+    },
+    {
+      "file": "home-return-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-return",
+      "sha256": "bb73e789c524d2fb45703708aee9fe8c2e8e7019623c6cbaa328a124afe10e34"
+    },
+    {
+      "file": "work-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work",
+      "sha256": "204638a53e7c329f4215c06513d0dd20e83c70763f4932a599dd6e89558ed1be"
+    },
+    {
+      "file": "work-board-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work-board",
+      "sha256": "d4522c93c63439c97a3d6b5ed7e0c4a70b8918e65270ea59d6bbe43fe4a8d919"
+    },
+    {
+      "file": "mission-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission",
+      "sha256": "c326cb2be6092166ded1a5912e5260ca5a783cf66adc0f7534375127786ed8a5"
+    },
+    {
+      "file": "mission-access-unavailable-dark-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission-access-unavailable",
+      "sha256": "371effb649d4c41024e910ae79a58bb370d59ce07857c50e06e7cc796c8ce294"
+    },
+    {
+      "file": "component-sheet-light-1440x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "component-sheet",
+      "sha256": "9ffc7f66017b75cd7920277a372545251110524b0c53dcd0ca11243e649a2f2f"
+    },
+    {
+      "file": "navigation-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "navigation",
+      "sha256": "ff8c1f926bd0ea710f833aa559aa072ba923bb8bed51f86111097896cf76da66"
+    },
+    {
+      "file": "home-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home",
+      "sha256": "ff8c1f926bd0ea710f833aa559aa072ba923bb8bed51f86111097896cf76da66"
+    },
+    {
+      "file": "home-partial-failure-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-partial-failure",
+      "sha256": "0d0a9cff1afad2b613de1229a4e2f2c55ae4e65d490bd49d0f355687f7c8e527"
+    },
+    {
+      "file": "home-empty-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-empty",
+      "sha256": "f04a30e7d844eafdf13d64cf8366456c81dbd77ba53b0c16758c4553ff9a2f7d"
+    },
+    {
+      "file": "command-menu-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "command-menu",
+      "sha256": "d37224fc6854b8704855cc7f53fe44a944fa5d8ae6df44845acb3419c2459e92"
+    },
+    {
+      "file": "home-return-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-return",
+      "sha256": "775d2c786758b84c11b4e163a87a82f72586e115e779a880cf5cfab167355f29"
+    },
+    {
+      "file": "work-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work",
+      "sha256": "ffadaad62cfbba35de8ea51632ed144c317107da1443b61c8d61bfc3294093b3"
+    },
+    {
+      "file": "work-board-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work-board",
+      "sha256": "95b473bb7a396284042ba4786ad3dba84087e85efcfe79aa33993d646e26e29e"
+    },
+    {
+      "file": "mission-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission",
+      "sha256": "7dd35e5466e1e5f4e2ed577ab0b79639d955a6af5754bdb46640924c603d560a"
+    },
+    {
+      "file": "mission-access-unavailable-light-1440x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission-access-unavailable",
+      "sha256": "024b9d10b7bcc36578271e4b490ef44f188563941d5de12f3f612f7aecca39de"
+    },
+    {
+      "file": "component-sheet-dark-1024x768.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "component-sheet",
+      "sha256": "24b6238f849b3ede5303a221601196778f1d0c8d4c9e8e016b0090a8abcd0d18"
+    },
+    {
+      "file": "navigation-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "navigation",
+      "sha256": "6a667e8c49828084f00b24872ea5fff5494fcb3ae243a687851b8b811911cc0c"
+    },
+    {
+      "file": "home-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home",
+      "sha256": "6a667e8c49828084f00b24872ea5fff5494fcb3ae243a687851b8b811911cc0c"
+    },
+    {
+      "file": "home-partial-failure-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-partial-failure",
+      "sha256": "4f8fdc7f85350edd017535500afe1c367fc0fe1602cb78a9774cd9fbff8e7fc0"
+    },
+    {
+      "file": "home-empty-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-empty",
+      "sha256": "db3500f81bfae194ccaaf811cc8d8b34c0ac83bd76c8f89055d6fc0c5cc54d47"
+    },
+    {
+      "file": "command-menu-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "command-menu",
+      "sha256": "0209b13b2f25fe7de94822dd9205557e1f14cc7104627cf263062c24f96eb692"
+    },
+    {
+      "file": "home-return-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "home-return",
+      "sha256": "b7aa639c322f27b6ba5e5bf6ae24152ea4025938ba8391a08046b4a0e6a66f77"
+    },
+    {
+      "file": "work-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "work",
+      "sha256": "95252a2841b6a3b8da9b0c58d18e42634a27853d4fcda40826ac972b0a4c8574"
+    },
+    {
+      "file": "work-board-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "work-board",
+      "sha256": "b37a67cef77c9aa0900402b4b86842d5a2ee9e0b1bf780ba5073579a92f190cf"
+    },
+    {
+      "file": "mission-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "mission",
+      "sha256": "f605ae56c994e41662f2950e1f84bfe736992e8adc5f9df03ac86b0944a04839"
+    },
+    {
+      "file": "mission-access-unavailable-dark-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "dark",
+      "state": "mission-access-unavailable",
+      "sha256": "4ee5d70a8a82217f573fa7e7c08b29698b1b72361342b3be735b8815295a7c70"
+    },
+    {
+      "file": "component-sheet-light-1024x768.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "component-sheet",
+      "sha256": "71ebb75629199082ca852c717c882b7c1126b900ba3e5f1c9f63305777796398"
+    },
+    {
+      "file": "navigation-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "navigation",
+      "sha256": "3bca267ac20c11e38156dca64318b9b41f1890076ca2e7fe6fcd2b8a4d6e795c"
+    },
+    {
+      "file": "home-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home",
+      "sha256": "3bca267ac20c11e38156dca64318b9b41f1890076ca2e7fe6fcd2b8a4d6e795c"
+    },
+    {
+      "file": "home-partial-failure-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-partial-failure",
+      "sha256": "1ba2d9e26624b3a5ce6e295f5284803e299e9db4156eb71d849ccd54ad950f29"
+    },
+    {
+      "file": "home-empty-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-empty",
+      "sha256": "5e7128b81f8925d2f4659d35e263d284d746a1c2f59da2dde5783aac1b908a17"
+    },
+    {
+      "file": "command-menu-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "command-menu",
+      "sha256": "a6b5f83b83873b65920ac0a4aa1d4920ee7e133ee71c15a4b4bd950e04d77df7"
+    },
+    {
+      "file": "home-return-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "home-return",
+      "sha256": "8ee8e29123a1e560b193fc9746f33e2fe3a4bec53038d554eca7fd22620ba00c"
+    },
+    {
+      "file": "work-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "work",
+      "sha256": "87ad13b203856596a6397021df5e282a4eaf3c381c6d0e4cebb623f0edf236c5"
+    },
+    {
+      "file": "work-board-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "work-board",
+      "sha256": "ded6adee45c4d91016ca44bd41f730a39ada7c6c2c6aaecffa4e7f326e4fb64f"
+    },
+    {
+      "file": "mission-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "mission",
+      "sha256": "f44f88ffc8ac49a71c61af7306ddbebf9b39d1f80e61e58a6766e9632dc37ba4"
+    },
+    {
+      "file": "mission-access-unavailable-light-1024x768.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "appearance": "light",
+      "state": "mission-access-unavailable",
+      "sha256": "fb565a0ce02bea1c34d37e0c31a6712c8c410770de2ee97f6cb4c18e3a65d2ab"
+    },
+    {
+      "file": "component-sheet-dark-390x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "component-sheet",
+      "sha256": "a06d886ab5820011f41edf303d2322482be655b1bab18ee5ec18e32e73c171a7"
+    },
+    {
+      "file": "navigation-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "navigation",
+      "sha256": "db8c5bf357a61d4d7e0a8b2935522a8bdee268d004d93003f8fe47451b8795f4"
+    },
+    {
+      "file": "home-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home",
+      "sha256": "5e97ac7569c6563ce566946597de229badd37dc14821507bf70c8493ce2e48b4"
+    },
+    {
+      "file": "home-partial-failure-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-partial-failure",
+      "sha256": "86a500c704be496650e99f17d7f81ce23dd93c3053e03ea89ddedf9112ef29d9"
+    },
+    {
+      "file": "home-empty-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-empty",
+      "sha256": "9f84906234135c2d7b449c00d8da8b474dbd0c9785c0716a6645a270c1c7e984"
+    },
+    {
+      "file": "command-menu-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "command-menu",
+      "sha256": "76a12c343de8527e730eb2ec3b660c42588b35c0564cb00039a70f2df9a67189"
+    },
+    {
+      "file": "home-return-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-return",
+      "sha256": "0550055e3b5c5d4b774822baf72adc72a0b80cdcb52fd3b945a88e39665b5ecc"
+    },
+    {
+      "file": "work-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work",
+      "sha256": "4d61a8b960ae597a9091619bfcd2f4168a043cecf74827bb36359a5701e3da24"
+    },
+    {
+      "file": "work-board-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work-board",
+      "sha256": "b938c6aa68ee32668db56be1d41df866fc2dd26f1356b9a0134cbd4bab637973"
+    },
+    {
+      "file": "mission-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission",
+      "sha256": "b77f27f3deb6f75007e264b84217f488238d4c6268c11fdfa0322a28eabca882"
+    },
+    {
+      "file": "mission-access-unavailable-dark-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission-access-unavailable",
+      "sha256": "9532018bc2569d0d726164aa91c083dca5446961aff6dd124eb7ba88f6c65e07"
+    },
+    {
+      "file": "component-sheet-light-390x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "component-sheet",
+      "sha256": "8a648d684038b6a9506da183e09b5d771e400f1b0c6dbb682cd8e9328f8766dd"
+    },
+    {
+      "file": "navigation-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "navigation",
+      "sha256": "fb8d2d994f3d84dff991a6a6e8800674ea43ed76dd2208952d51d278729eeee1"
+    },
+    {
+      "file": "home-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home",
+      "sha256": "e2b3301b4decbe08193d1ca0513aeebd57102881cdd2c5253c73dd8c2c830aa3"
+    },
+    {
+      "file": "home-partial-failure-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-partial-failure",
+      "sha256": "56d3b3def9131b9257a5de668b9441923e99f14255bbd6b6f7af75fb9eb5688b"
+    },
+    {
+      "file": "home-empty-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-empty",
+      "sha256": "702700ba75dddc7812a97507c7e20eeb5d422d77b75f088a2acf5a434c1174a6"
+    },
+    {
+      "file": "command-menu-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "command-menu",
+      "sha256": "096a489bf15d8ba38d4ff11589436fc6a215701492dae0eab3f8a6b7d6302052"
+    },
+    {
+      "file": "home-return-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-return",
+      "sha256": "995ced2304ce6f19c5c8485f3bc4010dc7469ca72354459c48f928f245bb50be"
+    },
+    {
+      "file": "work-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work",
+      "sha256": "4a3dfe3a1c37dc5ea35ceb8ebad167b1ce0bc4d58ce648098666edbb8d3c5ea0"
+    },
+    {
+      "file": "work-board-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work-board",
+      "sha256": "16032c2988fe614bcef947057d0a2f785251f308829ada9eb0eb5a3f365a28a8"
+    },
+    {
+      "file": "mission-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission",
+      "sha256": "e5fbb9961e4d4fdfb3c3620ae19a53fcdce533c40e66588c595b7d6c9018478c"
+    },
+    {
+      "file": "mission-access-unavailable-light-390x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission-access-unavailable",
+      "sha256": "76bbd9ed0bf564502f145bd7497c6ab2a2323cd696738471418c1cce437fa90d"
+    },
+    {
+      "file": "component-sheet-dark-320x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "component-sheet",
+      "sha256": "d9e567ff30d9a835b279c3c655be5ab01449da7b72e7e616b4e2b2b25b839fba"
+    },
+    {
+      "file": "navigation-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "navigation",
+      "sha256": "40c6540a566eca5fdeb67e21a9d6e3ae3210ae07847f1977516c24820d333e87"
+    },
+    {
+      "file": "home-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home",
+      "sha256": "530a5099a72f3ccea96329799d141008b8ac9ad6008e67c537b7e170042abc25"
+    },
+    {
+      "file": "home-partial-failure-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-partial-failure",
+      "sha256": "32f40ea7214cd794295308905124915a097151f4e86620ba8f314486f80fc411"
+    },
+    {
+      "file": "home-empty-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-empty",
+      "sha256": "34e252cce1ef89776568db4bc77895f33bcf0e734d20c32ec33f871db89e6bd8"
+    },
+    {
+      "file": "command-menu-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "command-menu",
+      "sha256": "ae65ba4311d5f2926b57eb4964a306e9e64edc36ecf1d5b99ea38eb4009c47c4"
+    },
+    {
+      "file": "home-return-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "home-return",
+      "sha256": "0c6a96250b36bbbfcbb95e617c855215ab7a661faf31215beface99beb42a18a"
+    },
+    {
+      "file": "work-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work",
+      "sha256": "549e0a131bcbc58ac3ab7ca89b9d18363e3b474cf569aba7a6fe72e03ab5bf3f"
+    },
+    {
+      "file": "work-board-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "work-board",
+      "sha256": "9e4a77a7406255f84fb1b22a94c6c5201dcd9474de9a010ed036d7ada1d203dc"
+    },
+    {
+      "file": "mission-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission",
+      "sha256": "fe311e96877b8ac9223cf0bb878ab348a810070241a471e317e4286575a5ef37"
+    },
+    {
+      "file": "mission-access-unavailable-dark-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "dark",
+      "state": "mission-access-unavailable",
+      "sha256": "d3c93b01a807d5adde2731a19179eb4d102ddfd124f3d9085f9cf97f7b060d0b"
+    },
+    {
+      "file": "component-sheet-light-320x900.png",
+      "route": "/__design/components",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "component-sheet",
+      "sha256": "6957f451e1499e5593676295eb4a0b0fe98f149052fa2e0a3409afc5c289c3c4"
+    },
+    {
+      "file": "navigation-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "navigation",
+      "sha256": "4b603f6a5d5cbdb7ae44416542751b407fdbe708182ff54fa03b76b8567572c2"
+    },
+    {
+      "file": "home-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home",
+      "sha256": "070694aecbb5d7cff950e2958e5a19ef9cdedd703be3246eed75822348e3bb0b"
+    },
+    {
+      "file": "home-partial-failure-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-partial-failure",
+      "sha256": "cf1cbf8c0086dbbc26b3b35f2116572cb0d22e965c12063b9114fc576636bafc"
+    },
+    {
+      "file": "home-empty-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-empty",
+      "sha256": "a4ed8afb4bcf90ce7c90e57b5e4c5c90fd35a6ec00b5960dea8044260dc5fe5f"
+    },
+    {
+      "file": "command-menu-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "command-menu",
+      "sha256": "37fc728e8107f1a4b6c754f0d98b1be930c557518f5590904f82b2bd4707771d"
+    },
+    {
+      "file": "home-return-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/overview",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "home-return",
+      "sha256": "ff22dc9b23195f1db69439aacd5191ddad10c8a8197b443882b28d54af4ec64d"
+    },
+    {
+      "file": "work-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work",
+      "sha256": "92af9352bcdae7c4489bcd46423e708d854a1b7911b6e2a62853d8154b6d2c04"
+    },
+    {
+      "file": "work-board-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/tasks",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "work-board",
+      "sha256": "bea481602143de07bb1115dc5790abf7386e6e216878ce464634f0211d4fadfd"
+    },
+    {
+      "file": "mission-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission",
+      "sha256": "1c67e372c1f38a486dc47f030b37b50520e8c7f0449849f71f27bf724610f106"
+    },
+    {
+      "file": "mission-access-unavailable-light-320x900.png",
+      "route": "/workspaces/12345678-1234-4123-8123-123456789abc/missions/00000000-0000-4000-8000-000000005103",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "appearance": "light",
+      "state": "mission-access-unavailable",
+      "sha256": "5f816bda345d92d0b35897f7bc273ece2ab6beb8593c99ed306394fa8ae18d13"
+    }
+  ]
+}
