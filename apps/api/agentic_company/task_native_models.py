@@ -80,3 +80,36 @@ class TaskNativeAdmissionRow(Base):
     currency: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
                                                 default=lambda: datetime.now(timezone.utc))
+
+
+class TaskNativeContinuationRow(Base):
+    """One immutable replacement Run for an existing text-only Task attempt.
+
+    The root admission owns the Task, Turn, conversation and reviewed model
+    envelope. The child has exactly the same envelope; its separate Run and
+    reservation retain their own execution and settlement history.
+    """
+    __tablename__ = "mission_task_native_continuations"
+    __table_args__ = (
+        UniqueConstraint("root_run_id", name="uq_native_task_cont_root"),
+        UniqueConstraint("workspace_id", "request_key", name="uq_native_task_cont_request"),
+        ForeignKeyConstraint(["root_run_id"], ["mission_task_native_admissions.run_id"],
+                             name="fk_native_task_cont_admission"),
+        ForeignKeyConstraint(["workspace_id", "root_run_id"], ["model_runs.workspace_id", "model_runs.id"],
+                             name="fk_native_task_cont_parent"),
+        ForeignKeyConstraint(["workspace_id", "run_id"], ["model_runs.workspace_id", "model_runs.id"],
+                             name="fk_native_task_cont_run"),
+        CheckConstraint("root_run_id <> run_id AND parent_run_version >= 2",
+                        name="ck_native_task_cont_lineage"),
+    )
+
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    root_run_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    parent_run_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    request_key: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    quote_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    checkpoint_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc))

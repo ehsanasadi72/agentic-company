@@ -1,6 +1,6 @@
 # RUN-06 — same-attempt native Task checkpoint continuation
 
-Status: **remaining production development; not implemented or accepted by this document.** Baseline `3f9f9d4e9df4ac1bed90c212a289b9e0025490a4`. Preserve the original RUN-06 card, evidence and dependencies; do not add another card to the 171-card denominator. The Native Memory expansion is paused.
+Status: **bounded text-only continuation source candidate implemented; acceptance NOT_RUN.** See [current Codex handoff](CODEX_RUN06_NATIVE_TASK_CONTINUATION_20261207.md). The original broader contract below remains the reference for unverified and future profiles. Baseline `3f9f9d4e9df4ac1bed90c212a289b9e0025490a4`. Preserve the original RUN-06 card, evidence and dependencies; do not add another card to the 171-card denominator. The Native Memory expansion is paused.
 
 ## Verified baseline and open boundary
 

@@ -257,14 +257,19 @@ def task_decision_binding(session, run, turn):
     """Resolve the server-owned immutable Task origin, never model-provided IDs."""
     if session is None:
         return None
-    from agentic_company.task_native_models import TaskNativeAdmissionRow
+    from agentic_company.task_native_admission import task_native_root_for_run, _current_run_id
+    from agentic_company.model_runs import ModelRunError
 
-    row = session.get(TaskNativeAdmissionRow, run.id, populate_existing=True)
+    try:
+        row = task_native_root_for_run(session, run)
+    except ModelRunError:
+        raise NativeDecisionError() from None
     if row is None:
         return None
     if (row.workspace_id != run.workspace_id or row.workspace_id != turn.workspace_id or
             row.turn_id != turn.id or row.conversation_id != turn.conversation_id or
-            turn.run_id != run.id or row.agent_id != run.agent_id or row.task_version < 1):
+            turn.run_id != run.id or _current_run_id(session, row) != run.id or
+            row.agent_id != run.agent_id or row.task_version < 1):
         raise NativeDecisionError()
     return row
 

@@ -62,6 +62,7 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
       if (epoch.current !== ticket || generation !== readContextVersion() || identityRef.current !== scope ||
           !accessRef.current) return;
       setStatus(row);
+      if (!draft && row && ['paused', 'completed', 'cancelled', 'unknown'].includes(row.state)) setUncertain(false);
       if (row && draft && row.quote_sha256 === draft.quote.quote_sha256) {
         setDraft(null); setConsent(false); setUncertain(false);
       }
@@ -131,21 +132,41 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
   const canRework = status && status.decision_kind !== 'input_required' && settled(status) && task.state === 'active' &&
     status.task_version === task.version && status.task_attempt === task.attempts && task.attempts < task.attempt_limit;
 
+  const resume = status?.resume_candidate;
+  const canResume = !!resume && status?.state === 'paused' && task.state === 'active' &&
+    status.task_version === task.version && status.task_attempt === task.attempts;
+  const canPause = !!status?.can_pause && task.state === 'active' &&
+    status.task_version === task.version && status.task_attempt === task.attempts;
+
+  async function pause() {
+    if (!status || !canPause || uncertain) return;
+    await action(async current => {
+      const row = await api.taskNativePause(workspaceId, missionId, task.id, {
+        expected_task_version: task.version, run_id: status.run_id, confirm: true,
+      });
+      if (current()) { setStatus(row); setUncertain(false); }
+    }, true);
+  }
+
   async function quote() {
     await action(async current => {
-      const request: TaskNativeQuoteRequest = canAnswer && input && inputKey && answer !== undefined ? {
+      const request: TaskNativeQuoteRequest = canResume && resume ? {
+        expected_task_version: task.version, output_tokens: resume.output_token_bound,
+        model_preset: resume.model_preset, resume_from_run_id: resume.run_id,
+      } : canAnswer && input && inputKey && answer !== undefined ? {
         expected_task_version: task.version, output_tokens: input.output_token_bound, model_preset: input.model_preset,
         input_resolution: { run_id: input.run_id, decision_sha256: input.decision_sha256,
           answer: { [inputKey]: answer } },
       } : {
         expected_task_version: task.version, output_tokens: tokens, model_preset: 'default',
       };
-      if (canAnswer && !request.input_resolution) return;
+      if ((canAnswer && !request.input_resolution) || (canResume && !request.resume_from_run_id)) return;
       const result = await api.taskNativeQuote(workspaceId, missionId, task.id, request);
       if (!current()) return;
       setDraft({ quote: result, confirmation: { ...request, request_id: crypto.randomUUID(),
         expected_quote_sha256: result.quote_sha256, confirm_reservation_amount: result.reservation_amount,
-        budget_unit: result.budget_unit, confirm_provider_send: true } });
+        budget_unit: result.budget_unit, confirm_provider_send: true,
+        ...(result.resume_checkpoint_sha256 ? {expected_resume_checkpoint_sha256: result.resume_checkpoint_sha256} : {}) } });
       setConsent(false); setUncertain(false);
     });
   }
@@ -184,7 +205,9 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
         {status.response_sha256 && <div><dt>Output</dt><dd>Recorded response. Attach and independently review it in Task Documents; delivery is not yet verified.</dd></div>}
       </dl>
       <a href={conversationPath(workspaceId, status.conversation_id)}>Open exact private Run conversation</a>
+      {status.resume_checkpoint_sha256 && <p>Continued the same Task attempt from Run <code>{status.root_run_id?.slice(0, 12)}</code> · checkpoint <code>{status.resume_checkpoint_sha256.slice(0, 12)}</code>.</p>}
       {status.state === 'unknown' && <p role="status">Reconcile the unknown outcome before admitting new work.</p>}
+      {status.state === 'paused' && !resume && <p role="status">No further checkpoint continuation is available for this Run.</p>}
       {status.decision_kind === 'input_required' && <p role="status">Waiting for required input. This question is not an attachable document or a completed Task.</p>}
       {status.decision_kind === 'input_required' && !input && <p>The original input request is not current for this Task. Refresh its exact generation.</p>}
     </> : <p>No native Run recorded for your Task access.</p>}
@@ -218,6 +241,18 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
       <ActionButton type="button" permission="edit" disabled={busy || uncertain || answer === undefined}
         onClick={() => { void quote(); }}>Review answer and next attempt quote</ActionButton></>}
     </section>}
+    {canPause && !draft && !uncertain && access.edit && <div className="mission-task-actions">
+      <ActionButton type="button" permission="edit" disabled={busy} onClick={() => { void pause(); }}>
+        {status?.state === 'queued' ? 'Pause queued Task Run' : 'Request safe-boundary pause'}
+      </ActionButton>
+      <small>A sent or uncertain provider call is not replayable.</small>
+    </div>}
+    {canResume && !draft && !uncertain && access.edit && <div className="mission-task-actions">
+      <ActionButton type="button" permission="edit" disabled={busy} onClick={() => { void quote(); }}>
+        Review resume quote for current attempt
+      </ActionButton>
+      <small>Resume is a new bounded Run in the same Task attempt, not a new Task attempt.</small>
+    </div>}
     {canQuote && !draft && !uncertain && access.edit && <>
       <label>Maximum output tokens <input type="number" min={1} max={2048} step={1} value={outputTokens}
         onChange={event => setOutputTokens(event.target.value)} disabled={busy}/></label>
@@ -227,13 +262,14 @@ export default function TaskNativeRunPanel({ workspaceId, missionId, task, refre
     {draft && <>
       <p>Attempt {draft.quote.task_attempt} · Task v{draft.quote.task_version} · {draft.quote.input_token_bound} input / {draft.quote.output_token_bound} output tokens.</p>
       {draft.confirmation.input_resolution && <p>Continue the same Task using the validated answer in a new bounded Run. The original question Run remains settled and unchanged.</p>}
+      {draft.confirmation.resume_from_run_id && <p>Same Task attempt and original context. Parent Run <code>{draft.confirmation.resume_from_run_id.slice(0, 12)}</code> · checkpoint <code>{draft.quote.resume_checkpoint_sha256?.slice(0, 12)}</code> · settled parent cost {draft.quote.parent_settled_amount} millionths of {draft.quote.budget_unit}. One new reservation of the unused allowance; no change to Task version.</p>}
       <label>Exact Task context to send <textarea readOnly rows={7} value={draft.quote.prompt} dir="auto"/></label>
       <p>Maximum reservation: {draft.quote.reservation_amount} millionths of {draft.quote.budget_unit}.</p>
       <label><input type="checkbox" checked={consent} disabled={busy}
         onChange={event => setConsent(event.target.checked)}/> Confirm this exact context and reservation for one provider send.</label>
       <div className="mission-task-actions">
         <ActionButton type="button" permission="edit" disabled={!consent || busy || draft.confirmation.expected_task_version !== task.version}
-          onClick={() => { void admit(); }}>{uncertain ? 'Repeat exact confirmation' : draft.confirmation.input_resolution ? 'Confirm answer and queue next attempt' : 'Admit native Task Run'}</ActionButton>
+          onClick={() => { void admit(); }}>{uncertain ? 'Repeat exact confirmation' : draft.confirmation.resume_from_run_id ? 'Confirm resume current attempt' : draft.confirmation.input_resolution ? 'Confirm answer and queue next attempt' : 'Admit native Task Run'}</ActionButton>
         <button type="button" disabled={busy || uncertain} onClick={() => { setDraft(null); setConsent(false); }}>Discard quote</button>
       </div>
     </>}

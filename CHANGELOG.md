@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Bounded native Task checkpoint continuation
+
+- Add an immutable one-child continuation binding and version-pinned Task pause/quote/confirm flow for the existing one-call text-only profile. Require a proved-unsent zero-settled parent, same model and allowance, current Task/contract/source admission, exact checkpoint, atomic reservation and Turn relink. Keep generic Task replay denied; retain historical root and exact child decision/delivery provenance. [Codex handoff](docs/plan/CODEX_RUN06_NATIVE_TASK_CONTINUATION_20261207.md). RUN-06 remains unaccepted; no test/build/deploy by the source owner.
+
 ## 2026-12-07 — Compact component and Assistant thread reflow
 
 - Address the two remaining mobile findings in PR #141: preserve natural heading breaks at narrow zoomed widths and restore a viewport-bounded Assistant thread with scrollable overflow, visible privacy context and retained composer controls. [Codex handoff](docs/plan/CODEX_UX02_COMPACT_THREAD_HANDOFF_20261207.md). Source-only correction; UX-02 and #114 remain open. No new acceptance or supplemental program activation.
