@@ -353,6 +353,9 @@ def register_conversation_turn_routes(app: FastAPI, factory: sessionmaker):
                 return None
             row=existing()
             if row:return view(row, session=session, actor=owner)
+            from agentic_company.task_native_admission import task_native_conversation_bound
+            if task_native_conversation_bound(session, workspace_id, conversation_id):
+                raise HTTPException(409, "Task-native Turns require the exact Task admission")
             agent=session.get(AgentProfileRow,conv.agent_id) if conv.agent_id else None
             reason=('AGENT_NOT_SELECTED' if not conv.agent_id else 'AGENT_UNAVAILABLE' if not agent or
                     agent.workspace_id!=workspace_id or not agent.enabled else 'MODEL_EXECUTION_UNAVAILABLE')

@@ -66,6 +66,12 @@ def register_conversation_task_origin_routes(app: FastAPI, factory: sessionmaker
                     run.workspace_id != workspace_id or run.state != "completed" or
                     not reservation or reservation.state != "settled"):
                 raise HTTPException(409, "A settled Agent reply is required")
+            from agentic_company.db import NativeDecisionRow
+            from agentic_company.task_native_admission import task_native_run_bound
+            decision = session.get(NativeDecisionRow, (workspace_id, turn.id))
+            if task_native_run_bound(session, workspace_id, run.id) or (
+                    decision is not None and decision.kind == "input_required"):
+                raise HTTPException(409, "Task-bound responses and input requests are not new standalone Tasks")
             response_hash = hashlib.sha256(turn.response_text.encode("utf-8")).hexdigest()
             base_digest = request_digest(payload.title, payload.expected_result, None, actor,
                                          payload.priority, payload.due_on)
