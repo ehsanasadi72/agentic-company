@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Compact focus, contract consistency and role setup follow-up
+
+- Address #114 extreme-height Assistant focus obstruction without hiding navigation; reject provably inconsistent mandatory final-delivery cardinalities before Mission approval (#145); use real admission readiness for named model presets (#146); expose scoped unavailable Skill setup warnings in initial team preview (#147). [Codex handoff](docs/plan/CODEX_COMPACT_CONTRACT_ROLE_FOLLOWUP_20261207.md). Source-only candidate; no card acceptance change.
+
 ## 2026-12-07 — Bounded native Task checkpoint continuation
 
 - Add an immutable one-child continuation binding and version-pinned Task pause/quote/confirm flow for the existing one-call text-only profile. Require a proved-unsent zero-settled parent, same model and allowance, current Task/contract/source admission, exact checkpoint, atomic reservation and Turn relink. Keep generic Task replay denied; retain historical root and exact child decision/delivery provenance. [Codex handoff](docs/plan/CODEX_RUN06_NATIVE_TASK_CONTINUATION_20261207.md). RUN-06 remains unaccepted; no test/build/deploy by the source owner.

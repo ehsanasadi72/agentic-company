@@ -418,13 +418,19 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
         if (!assistantDesk || !selected || startNew || !panel) return;
         const viewport = window.visualViewport;
         const shell = panel.closest('.content');
+        const appShell = panel.closest('.app-shell');
         const form = panel.querySelector('.assistant-composer');
         function fit() {
             if (!panel) return;
             const viewportHeight = viewport?.height ?? window.innerHeight;
-            const usableBottom = viewportHeight + (viewport?.offsetTop ?? 0);
-            const room = usableBottom - Math.max(0,panel.getBoundingClientRect().top) - 8;
+            const usableTop = viewport?.offsetTop ?? 0;
+            const usableBottom = viewportHeight + usableTop;
             const narrow = window.innerWidth <= 850;
+            const shortThread = narrow && viewportHeight <= 360;
+            // Keep the navigation available in document flow instead of
+            // overlaying focused controls in very short visual viewports.
+            appShell?.toggleAttribute('data-compact-assistant-short', shortThread);
+            const room = usableBottom - Math.max(usableTop,panel.getBoundingClientRect().top) - 8;
             // Keep enough composing room on short mobile screens without making
             // the conversation taller than the actual visual viewport.
             const height = narrow
@@ -435,15 +441,24 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
                 panel.style.setProperty('--assistant-thread-room', value);
             }
             if (narrow && form?.contains(document.activeElement)) {
-                const send = form.querySelector('button[type=submit]');
-                if (!send) return;
-                // The compact thread can itself scroll when several controls
-                // grow. Reveal the existing submit control before adjusting
-                // document scroll; do not focus it or submit the draft.
-                const panelOverflow = send.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 4;
+                // The ordinary mobile view retains the submit-reveal behavior.
+                // At extreme heights, prioritize the actual focused control;
+                // scrolling to Send would hide the user's active text field.
+                const target = shortThread ? document.activeElement : form.querySelector('button[type=submit]');
+                if (!(target instanceof HTMLElement)) return;
+                const bounds = panel.getBoundingClientRect();
+                const targetBox = target.getBoundingClientRect();
+                const panelOverflow = targetBox.bottom - bounds.bottom + 4;
                 if (panelOverflow > 0) panel.scrollTop += Math.ceil(panelOverflow);
-                const overflow = send.getBoundingClientRect().bottom - usableBottom + 8;
+                else if (shortThread && targetBox.top < bounds.top + 4) {
+                    panel.scrollTop -= Math.ceil(bounds.top + 4 - targetBox.top);
+                }
+                const actual = target.getBoundingClientRect();
+                const overflow = actual.bottom - usableBottom + 8;
                 if (overflow > 0) window.scrollBy({top: Math.ceil(overflow), behavior: 'instant'});
+                else if (shortThread && actual.top < usableTop + 8) {
+                    window.scrollBy({top: Math.floor(actual.top - usableTop - 8), behavior: 'instant'});
+                }
             }
         }
         fit();
@@ -459,6 +474,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
         viewport?.addEventListener('resize', fit);
         return () => {
             observer.disconnect();
+            appShell?.removeAttribute('data-compact-assistant-short');
             window.removeEventListener('resize', fit);
             viewport?.removeEventListener('resize', fit);
         };

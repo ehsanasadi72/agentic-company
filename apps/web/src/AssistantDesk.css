@@ -402,3 +402,16 @@
     overscroll-behavior-y: auto;
   }
 }
+
+/* At extreme visual-viewport heights, keep all navigation reachable but out
+   of the overlay stack. The measured thread retains its own scroll fallback. */
+.app-shell[data-compact-assistant-short] :is(.app-header, .app-section-nav) {
+  position: static;
+  inset-block-start: auto;
+}
+.app-shell[data-compact-assistant-short] .assistant-desk .conversation-content:has(.conversation-transcript) {
+  scroll-padding-block: 4px;
+}
+.app-shell[data-compact-assistant-short] .assistant-desk .assistant-composer :is(textarea,button) {
+  scroll-margin-block: 4px;
+}

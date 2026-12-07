@@ -535,6 +535,11 @@ def register_organization_routes(app: FastAPI, factory: sessionmaker):
             from agentic_company.organization_templates import native_preset_guidance
             agents = [{**role.model_dump(), "name": f"{name}: {role.title}"[:120],
                        **native_preset_guidance(template_id, role.key)} for role in template.roles]
+            from agentic_company.template_skill_setup import unavailable_skill_warnings
+            for role in agents:
+                warnings = unavailable_skill_warnings(session, wid, role["skills"])
+                if warnings:
+                    role["setup_required"] = [*role.get("setup_required", []), *warnings]
             edges = list(dict.fromkeys((edge.source, edge.target, edge.kind) for edge in template.edges))
             plan = {"template_id": template_id, "version": version, "team_name": name, "agents": agents,
                     "relations": [{"source": source, "target": target, "kind": kind}
