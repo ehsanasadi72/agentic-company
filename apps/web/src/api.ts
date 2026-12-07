@@ -642,16 +642,19 @@ export type TaskNativeQuoteRequest = {
   expected_task_version: number; output_tokens: number;
   model_preset: 'default' | 'economy' | 'balanced' | 'vision' | 'tool_use' | 'structured_output';
   input_resolution?: TaskNativeInputResolution;
+  resume_from_run_id?: string;
 };
 export type TaskNativeQuote = {
   quote_sha256: string; task_version: number; task_attempt: number; agent_id: string;
   parent_task_id: string | null; prompt: string; plan_sha256: string; contract_sha256: string;
   reservation_amount: number; budget_unit: 'USD' | 'codex_credit';
   input_token_bound: number; output_token_bound: number; model_preset: string; model_call_limit: 1;
+  resume_from_run_id?: string; resume_checkpoint_sha256?: string; parent_settled_amount?: number;
 };
 export type TaskNativeConfirmation = TaskNativeQuoteRequest & {
   request_id: string; expected_quote_sha256: string; confirm_reservation_amount: number;
   budget_unit: 'USD' | 'codex_credit'; confirm_provider_send: true;
+  expected_resume_checkpoint_sha256?: string;
 };
 export type TaskNativeRun = {
   task_id: string; task_version: number; task_attempt: number; run_id: string;
@@ -661,6 +664,9 @@ export type TaskNativeRun = {
   response_sha256: string | null; delivery_verified: false;
   decision_kind?: 'input_required' | 'final' | 'plain_text' | null;
   input_request?: TaskNativeInputRequest | null;
+  root_run_id?: string; resume_checkpoint_sha256?: string | null; historical_only?: boolean;
+  can_pause?: boolean;
+  resume_candidate?: {run_id: string; output_token_bound: number; model_preset: TaskNativeQuoteRequest['model_preset']} | null;
 };
 export type TaskDispatchStatus = {
   task_id: string; state: string; error_code: string | null;
@@ -1587,6 +1593,11 @@ export const api = {
     {method: 'POST', body: JSON.stringify(body)}),
   taskNativeAdmit: (wid: string, mid: string, tid: string, body: TaskNativeConfirmation) => request<TaskNativeRun>(
     `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run`,
+    {method: 'POST', body: JSON.stringify(body)}),
+  taskNativePause: (wid: string, mid: string, tid: string, body: {
+    expected_task_version: number; run_id: string; confirm: true;
+  }) => request<TaskNativeRun>(
+    `/workspaces/${encodeURIComponent(wid)}/missions/${encodeURIComponent(mid)}/tasks/${encodeURIComponent(tid)}/native-run/pause`,
     {method: 'POST', body: JSON.stringify(body)}),
   taskNativeRework: (wid: string, mid: string, tid: string, body: {
     expected_task_version: number; run_id: string; note: string; confirm: true;

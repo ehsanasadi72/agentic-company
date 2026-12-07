@@ -255,7 +255,8 @@ def mark_model_pre_send_failure(session: Session, workspace_id: str, run_id: str
     return blocked_reason
 
 
-def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reason: str) -> bool:
+def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reason: str,
+                       task_root_pause: bool = False) -> bool:
     """Request a safe-boundary pause/cancel without pretending an in-flight send stopped."""
     if reason not in {"RUN_PAUSED", "RUN_CANCELLED"}:
         raise ModelRunError("CANCEL_REASON_INVALID")
@@ -269,9 +270,14 @@ def request_model_stop(session: Session, workspace_id: str, run_id: str, *, reas
     if run is None or run.workspace_id != workspace_id:
         raise ModelRunError("RUN_NOT_FOUND")
     if reason == "RUN_PAUSED":
-        from agentic_company.task_native_admission import task_native_run_bound
+        from agentic_company.task_native_admission import (
+            task_native_run_bound, task_native_root_for_run, _current_run_id,
+        )
         if task_native_run_bound(session, workspace_id, run_id):
-            raise ModelRunError("TASK_NATIVE_PAUSE_UNSUPPORTED")
+            root = task_native_root_for_run(session, run)
+            if (not task_root_pause or root is None or root.run_id != run_id or
+                    _current_run_id(session, root) != run_id):
+                raise ModelRunError("TASK_NATIVE_PAUSE_UNSUPPORTED")
     if run.state == "queued":
         if cancel_unstarted_model_run(session, workspace_id, run_id, reason=reason):
             return True
