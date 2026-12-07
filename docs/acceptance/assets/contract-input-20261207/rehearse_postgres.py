@@ -11,8 +11,8 @@ from agentic_company.db_role_config import DB_ROLE_FILES
 from agentic_company.db_role_provision import provision_roles
 from ci_postgres_roles import ROOT, command, database
 
-if len(sys.argv) != 2:
-    raise SystemExit("Pass a path for the disposable JUnit report.")
+if len(sys.argv) < 2:
+    raise SystemExit("Pass a JUnit path and optionally pytest selectors.")
 output = Path(sys.argv[1]).resolve()
 
 with database() as (owner, port), tempfile.TemporaryDirectory() as home:
@@ -31,7 +31,7 @@ with database() as (owner, port), tempfile.TemporaryDirectory() as home:
         for name, role in DB_ROLE_FILES.items()
     })
     environment["AGENTIC_COMPANY_TEST_QA_OWNER_URL"] = owner
-    suite = [
+    suite = sys.argv[2:] or [
         "apps/api/tests/test_contract_source_acceptance.py",
         "apps/api/tests/test_task_input_resolution_acceptance.py",
         "apps/api/tests/test_native_continuations.py",
