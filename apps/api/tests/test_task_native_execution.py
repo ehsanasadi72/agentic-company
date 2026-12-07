@@ -72,10 +72,19 @@ def native_task(tmp_path, master_key, monkeypatch, request):
             plan_hash = sha256(mission.proposal_json.encode()).hexdigest()
         documents = tasks.removesuffix("/tasks") + "/documents"
         contracts = tasks.removesuffix("/tasks") + "/contracts"
+        source_fields = {}
+        if scenario == "declared-input":
+            from test_managed_artifacts import upload
+
+            content = b"Reviewed native input."
+            uploaded = upload(client, wid, content, visibility="workspace")
+            assert uploaded.status_code == 201, uploaded.text
+            source_fields["source_refs"] = [{"kind": "artifact", "object_id": uploaded.json()["id"],
+                "revision": "1", "sha256": sha256(content).hexdigest()}]
         draft = client.post(contracts, json={
             "request_id": str(uuid4()), "expected_revision": 0, "source_plan_sha256": plan_hash,
             "change_summary": "Review the native execution contract.",
-            "contract": {"original_request": original, "objective": original,
+            "contract": {**source_fields, "original_request": original, "objective": original,
                 "requirements": [{"id": "REQ-TASK", "statement": "Return one scoped research result."}],
                 "criteria": [{"id": "CRIT-TASK", "requirement_id": "REQ-TASK", "check_id": "CHECK-TASK",
                     "description": "Review the actual scoped result.", "evidence_class": "artifact"}]},
