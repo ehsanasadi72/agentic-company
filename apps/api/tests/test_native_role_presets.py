@@ -13,7 +13,9 @@ from test_workspace_invitations import oidc_workspace  # noqa: F401
 @pytest.fixture
 def owner(oidc_workspace):
     client = oidc_workspace.admin
-    client.headers.update(oidc_workspace.bearer)
+    subject = "preset-owner-" + oidc_workspace.wid
+    grant(client, oidc_workspace.token, oidc_workspace.wid, subject, "admin")
+    client.headers.update({"Authorization": "Bearer " + oidc_workspace.token(subject)})
     return client, oidc_workspace.url
 
 
@@ -64,7 +66,7 @@ def model(api, root):
     connections = root + "/model-connections"
     provider = api.post(connections, json=body())
     assert provider.status_code == 201, provider.text
-    created = api.post(connections + "/" + provider.json()["id"] + "/models", json=profile())
+    created = api.post(connections + "/" + provider.json()["id"] + "/models", json={**profile(), "tool_calling_enabled": False})
     assert created.status_code == 201, created.text
     return created.json()["id"]
 
@@ -73,7 +75,9 @@ def test_suggested_preset_requires_scoped_authorized_explicit_binding(owner, oid
     api, root = owner
     _, _, _, team = reviewed_team(api, root, "research-writing-v1")
     binding = root + "/model-connections/agent-bindings/" + team["agent_ids"]["writer"]
-    other = "/api/workspaces/" + workspace(api, oidc_workspace.token, "Outside preset workspace")
+    other_id = workspace(api, oidc_workspace.token, "Outside preset workspace")
+    grant(api, oidc_workspace.token, other_id, "preset-owner-" + oidc_workspace.wid, "admin")
+    other = "/api/workspaces/" + other_id
     value = {"expected_version": 0, "expected_model_version": 1, "expected_connection_version": 1}
     for invalid in [str(uuid4()), model(api, other)]:
         assert api.put(binding, json={**value, "model_id": invalid}).status_code == 404

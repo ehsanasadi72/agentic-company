@@ -3,7 +3,7 @@ import pytest
 
 from test_model_connections import master_key  # noqa: F401
 from test_native_role_presets import model, owner, reviewed_team  # noqa: F401
-from test_security import signing_key, workspace  # noqa: F401
+from test_security import grant, signing_key, workspace  # noqa: F401
 from test_skills import activate, evaluate, propose
 from test_workspace_invitations import oidc_workspace  # noqa: F401
 
@@ -34,7 +34,9 @@ def test_template_preview_or_apply_identifies_unavailable_declared_skill(owner, 
     api, root = owner
     slug = "incident-diagnosis"
     if foreign:
-        other = "/api/workspaces/" + workspace(api, oidc_workspace.token, "Other Skill workspace")
+        other_id = workspace(api, oidc_workspace.token, "Other Skill workspace")
+        grant(api, oidc_workspace.token, other_id, "preset-owner-" + oidc_workspace.wid, "admin")
+        other = "/api/workspaces/" + other_id
         skills = other + "/skills"
         revision = propose(api, skills)
         assert revision.status_code == 201
