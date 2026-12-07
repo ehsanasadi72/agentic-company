@@ -244,3 +244,8 @@ Source repair for [#127](https://github.com/ehsanasadi72/agentic-company/issues/
 ## December 7 — Task missing-input resolution
 
 Source repair for [#131](https://github.com/ehsanasadi72/agentic-company/issues/131) binds new native decisions to exact admitted Task generations, removes question responses from attachable output status, and adds typed input confirmation via an explicitly quoted new bounded Task attempt. Prior receipt/history is retained. See [production scope and Codex validation](CODEX_TASK_INPUT_RESOLUTION_HANDOFF_20261207.md). Same-attempt Task checkpoint resume, broader typed DAG/Project support and acceptance remain open. No new acceptance is asserted.
+
+
+## December 7 — Integrated contract/input validation and production follow-up
+
+[PR #136](https://github.com/ehsanasadi72/agentic-company/pull/136) accepted DEL-03, RUN-04 and RUN-05. Official acceptance is 41/171, including 11/36 in M2. Preserve all prior evidence. [PR #138](https://github.com/ehsanasadi72/agentic-company/pull/138) integrates Workspace-first contract source mutation locking to address #137; the [Codex lock-order handoff](CODEX_CONTRACT_SOURCE_LOCK_HANDOFF_20261207.md) specifies repeated restricted PostgreSQL verification. A-03 remains in progress. [PR #139](https://github.com/ehsanasadi72/agentic-company/pull/139) addresses the separate UX-02 reflow failure, pending [browser evidence](CODEX_UX02_REFLOW_HANDOFF_20261207.md). RUN-06 remains in progress; the [same-attempt continuation development contract](RUN06_TASK_CHECKPOINT_CONTINUATION.md) records the current root-binding, worker-authority and delivery gaps. No same-attempt Task continuation implementation or new acceptance is claimed. Native Memory activation is paused by the owner.

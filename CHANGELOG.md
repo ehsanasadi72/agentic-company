@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Core program continuation scope
+
+- Record the owner-directed pause of the supplemental Native Memory program, preserve the original accepted ledger, and link the merged A-03/UX-02 source corrections and [remaining RUN-06 development contract](docs/plan/RUN06_TASK_CHECKPOINT_CONTINUATION.md). Planning for the remaining continuation is not source implementation or acceptance.
+
 ## 2026-12-07 — Component sheet zoom reflow
 
 - Remove the shared 320 px minimum body width and make the component sheet and task dependency controls shrink or wrap without hiding overflow. [Codex handoff](docs/plan/CODEX_UX02_REFLOW_HANDOFF_20261207.md). UX-02 remains unaccepted until the exact browser reflow and keyboard gates pass; broader #114 visual refinement remains open.
