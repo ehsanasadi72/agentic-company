@@ -1,0 +1,17 @@
+{
+  "sendReceivesPointer": true,
+  "sendBounds": {
+    "x": 226.59375,
+    "y": 387.46875,
+    "width": 134.40625,
+    "height": 44,
+    "top": 387.46875,
+    "right": 361,
+    "bottom": 431.46875,
+    "left": 226.59375
+  },
+  "elementAtCenter": "BUTTON",
+  "viewportHeight": 440,
+  "contentHeight": 418,
+  "transcriptHeight": 64
+}
