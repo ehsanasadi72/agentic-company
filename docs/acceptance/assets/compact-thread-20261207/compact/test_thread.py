@@ -2,7 +2,8 @@
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
+from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 import pytest
@@ -34,6 +35,20 @@ def supply(route, mode, writes):
     message = {"id": MESSAGE, "conversation_id": CHAT, "sequence": 1, "role": "user",
                "content": "Review the inventory evidence.", "created_at": STAMP}
     editable = mode != "denied"
+    if path == "/action-readiness":
+        query = parse_qs(url.query)
+        now = datetime.now(timezone.utc)
+        route.fulfill(json={"schema_version": 1, "action": query["action"][0], "checks": [],
+                            "scope": {"workspace_id": WORKSPACE, **{k: v[0] for k, v in query.items() if k != "action"}},
+                            "supported": True, "authorization": "allowed" if editable else "denied",
+                            "readiness": "ready" if editable else "blocked", "observed_at": now.isoformat(),
+                            "stale_after": (now + timedelta(seconds=30)).isoformat(), "preflight_kind": None})
+        return
+    if path.endswith("/readiness"):
+        route.fulfill(json={"ready": True, "history_state": "available", "context_sha256": "a" * 64,
+                            "capacity_revision": 1, "price_revision": 2, "max_reservation_microcredits": 1000,
+                            "reservation_currency": "codex_credit"})
+        return
     data = {
         "/api/auth/session": {"mode": "local", "authenticated": True, "platform_admin": editable, "identity_id": "review-fixture"},
         "/api/workspaces": [workspace], "/api/blueprints": [], "/missions": [],
