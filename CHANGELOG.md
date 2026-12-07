@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Mission contract source lock ordering
+
+- Acquire the native Workspace write fence before Knowledge, artifact and Skill source locks and before final queued import publication; preserve exact authority, expiry, archive-safe revocation and CAS. Correct the lock inversion reported in #137. [Codex handoff](docs/plan/CODEX_CONTRACT_SOURCE_LOCK_HANDOFF_20261207.md). Source correction only; A-03 remains unaccepted pending restricted PostgreSQL verification.
+
 ## 2026-12-07 — Contract and Task input validation
 
 - Accept DEL-03 typed dependencies, RUN-04 missing input and RUN-05 stopping. Record the mobile component-sheet overflow at 200% zoom (#114). Verify Task questions and explicit new-attempt confirmation on desktop and mobile. Record restricted PostgreSQL deadlock #137. [Validation report](docs/acceptance/contract-input-20261207.md).

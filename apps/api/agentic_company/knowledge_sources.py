@@ -176,6 +176,8 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
         actor = principal(request)
         key = str(payload.request_id)
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit")
             if not session.get(WorkspaceRow, workspace_id):
                 raise HTTPException(404, "Workspace not found")
             def existing():
@@ -207,6 +209,7 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
                 session.commit()
             except IntegrityError:
                 session.rollback()
+                actor = write_actor(session, request, workspace_id, "edit")
                 previous = existing()
                 if previous:
                     return previous
@@ -218,6 +221,8 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
         actor = principal(request)
         key = str(payload.request_id)
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit")
             if not session.get(WorkspaceRow, workspace_id):
                 raise HTTPException(404, "Workspace not found")
             artifact = visible_artifact(session, workspace_id, str(payload.artifact_id), actor,
@@ -233,6 +238,7 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
                 session.commit()
             except IntegrityError:
                 session.rollback()
+                actor = write_actor(session, request, workspace_id, "edit")
                 artifact = visible_artifact(session, workspace_id, str(payload.artifact_id), actor,
                                             owner_only=True, lock=True)
                 try:
@@ -259,6 +265,8 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
         actor = principal(request)
         key = str(payload.request_id)
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit")
             source = session.scalar(select(KnowledgeSourceRow).where(KnowledgeSourceRow.id == source_id,
                 KnowledgeSourceRow.workspace_id == workspace_id).with_for_update())
             if not source or source.status != "active" or source.owner_principal_id != actor:
@@ -284,6 +292,8 @@ def register_knowledge_source_routes(app: FastAPI, factory: sessionmaker):
                       expected_version: int = Query(ge=1)):
         actor = principal(request)
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit", active=False)
             source = session.scalar(select(KnowledgeSourceRow).where(KnowledgeSourceRow.id == source_id,
                 KnowledgeSourceRow.workspace_id == workspace_id).with_for_update())
             if not source or source.owner_principal_id != actor:

@@ -101,6 +101,8 @@ def register_managed_artifact_routes(app: FastAPI, factory: sessionmaker):
         digest = hashlib.sha256(data).hexdigest()
         key = str(request_id)
         with factory() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit")
             if not session.get(WorkspaceRow, workspace_id):
                 raise HTTPException(404, "Workspace not found")
             def existing():
@@ -123,6 +125,7 @@ def register_managed_artifact_routes(app: FastAPI, factory: sessionmaker):
                 session.commit()
             except IntegrityError:
                 session.rollback()
+                actor = write_actor(session, request, workspace_id, "edit")
                 row = existing()
                 if not row:
                     raise HTTPException(409, "Concurrent artifact creation") from None
@@ -154,6 +157,8 @@ def register_managed_artifact_routes(app: FastAPI, factory: sessionmaker):
     def revoke_artifact(workspace_id: str, artifact_id: UUID, request: Request):
         actor = principal(request)
         with factory.begin() as session:
+            from agentic_company.config_repository import write_actor
+            actor = write_actor(session, request, workspace_id, "edit", active=False)
             row = session.scalar(select(ManagedArtifactRow).where(
                 ManagedArtifactRow.id == str(artifact_id),
                 ManagedArtifactRow.workspace_id == workspace_id).with_for_update())
