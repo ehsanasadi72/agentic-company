@@ -1,7 +1,9 @@
 """Validate a native Task question and its explicit, separately priced answer attempt."""
+from dataclasses import replace
 from hashlib import sha256
 import json
 import os
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -17,11 +19,12 @@ from agentic_company.oidc import SecuritySettings
 from test_chat_tool_dispatch import answer
 from test_model_connections import master_key  # noqa: F401
 from test_native_decisions import ask_for_region, envelope
-from test_task_document_returns import attachment
+from test_security import grant, secured_client, signing_key  # noqa: F401
+from test_task_document_returns import attachment, review
 from test_task_native_execution import native_task, rework_body, start_task  # noqa: F401
 
 
-def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
+def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task, signing_key, monkeypatch):
     client, factory, models, wid, task_url, task, documents, model = native_task
     path = task_url + "/native-run"
     _, admitted = start_task(client, factory, wid, path, task)
@@ -67,6 +70,24 @@ def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
     ):
         rejected = client.post(path + "/quote", json=changed)
         assert rejected.status_code == 409, rejected.text
+    from agentic_company import task_native_admission
+    current_admission = task_native_admission.admission_for_agent
+    for field in ("config_sha256", "price_revision_id", "capacity_revision_id", "currency",
+                  "input_token_bound", "reservation_amount", "skill_pins_sha256"):
+        def changed_quote(*args, **kwargs):
+            result = current_admission(*args, **kwargs)
+            original = getattr(result, field)
+            changed = original + 1 if isinstance(original, int) else "changed"
+            return replace(result, **{field: changed})
+
+        with monkeypatch.context() as drift:
+            if field == "skill_pins_sha256":
+                drift.setattr(task_native_admission, "prompt_skills_for_agent",
+                              lambda *args: SimpleNamespace(revisions=[1], pin="changed"))
+            else:
+                drift.setattr(task_native_admission, "admission_for_agent", changed_quote)
+            rejected = client.post(path + "/quote", json=payload)
+            assert rejected.status_code == 409 and "reviewed model or budget envelope" in rejected.text, field
     quoted = client.post(path + "/quote", json=payload)
     assert quoted.status_code == 200, quoted.text
     quote = quoted.json()
@@ -76,6 +97,23 @@ def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
     body = {**payload, "request_id": str(uuid4()), "expected_quote_sha256": quote["quote_sha256"],
             "confirm_reservation_amount": quote["reservation_amount"], "budget_unit": quote["budget_unit"],
             "confirm_provider_send": True}
+    # Simulate refusal after preparing the linked Run and before publishing the admission.
+    from fastapi import HTTPException
+    from agentic_company import chat_run_preparation
+    prepare = chat_run_preparation.prepare_linked_chat_run
+
+    def refuse_after_preparation(*args, **kwargs):
+        prepare(*args, **kwargs)
+        raise HTTPException(409, "Injected admission failure")
+
+    with monkeypatch.context() as fault:
+        fault.setattr(chat_run_preparation, "prepare_linked_chat_run", refuse_after_preparation)
+        rejected = client.post(path, json=body)
+        assert rejected.status_code == 409 and "Injected admission failure" in rejected.text
+    assert client.get(task_url).json()["version"] == current["version"]
+    with factory() as session:
+        assert session.query(ModelBudgetReservationRow).filter_by(workspace_id=wid).count() == 1
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
     attempts = parallel(lambda: client.post(path, json=body), lambda: client.post(path, json=body))
     assert all(r.status_code in {202, 409} for r in attempts)
     confirmed = next(r for r in attempts if r.status_code == 202)
@@ -100,6 +138,15 @@ def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
                                                        "content": content}))
     assert attached.status_code == 201, attached.text
     assert attached.json()["source_refs"]["task_delivery"]["native_admission"]["quote_sha256"] == quote["quote_sha256"]
+    monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
+    db_url = factory.kw["bind"].url.render_as_string(hide_password=False)
+    with secured_client(db_url, signing_key) as (secured, _, token, _):
+        grant(secured, token, wid, "answer-reviewer", "reviewer")
+        secured.headers["Authorization"] = "Bearer " + token("answer-reviewer")
+        verdict = review(secured, documents, attached.json())
+        assert verdict.status_code == 201, verdict.text
+        assert verdict.json()["decision"] == "accepted"
+
 
 
 def test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit(native_task):
