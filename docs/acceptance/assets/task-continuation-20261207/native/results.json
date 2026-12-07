@@ -1,0 +1,53 @@
+{
+  "production_commit": "68f8423416ec81d581cfc3e6ba57b7b7ed39dce5",
+  "runs": [
+    {
+      "engine": "SQLite",
+      "fixture_commit": "8130a29a8c8119c359505e2becf7a771a09beb82",
+      "fixture_tree": "420d262fd196d3d1972f275573f7f7fdeae500b9",
+      "executed": 0,
+      "passed": 0,
+      "failed_tests": 0,
+      "skipped": 0,
+      "collection_errors": 1,
+      "exit_code": 2,
+      "junit_sha256": "21ee44ff62e623a40f479e3420422e09f2601d22bbabe999822f5295cb0ecdd8"
+    },
+    {
+      "engine": "PostgreSQL 17 (restricted roles)",
+      "fixture_commit": "8130a29a8c8119c359505e2becf7a771a09beb82",
+      "fixture_tree": "420d262fd196d3d1972f275573f7f7fdeae500b9",
+      "executed": 0,
+      "passed": 0,
+      "failed_tests": 0,
+      "skipped": 0,
+      "collection_errors": 1,
+      "exit_code": 2,
+      "junit_sha256": "8744d22bf0dff7e4fc6cd88f11565dce5f7f27aa852fd14fe1272b7844a9c3ff"
+    },
+    {
+      "engine": "SQLite",
+      "fixture_commit": "daa89784d1f3175b54affb9267affe3af4aad448",
+      "fixture_tree": "b194b2672d256590b07d988378b475f60a4be33a",
+      "executed": 0,
+      "passed": 0,
+      "failed_tests": 0,
+      "skipped": 0,
+      "collection_errors": 1,
+      "exit_code": 2,
+      "junit_sha256": "1067288f13a8960cbb7ddb08d4dda693cdb04366c585e7accecfc1874a3df387"
+    },
+    {
+      "engine": "PostgreSQL 17 (restricted roles)",
+      "fixture_commit": "daa89784d1f3175b54affb9267affe3af4aad448",
+      "fixture_tree": "b194b2672d256590b07d988378b475f60a4be33a",
+      "executed": 0,
+      "passed": 0,
+      "failed_tests": 0,
+      "skipped": 0,
+      "collection_errors": 1,
+      "exit_code": 2,
+      "junit_sha256": "49d0890dc4c3f2fd758b84ad5acb7af5a9d03e05d1a699cb984a3db301dab7cc"
+    }
+  ]
+}
