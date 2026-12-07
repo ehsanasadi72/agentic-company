@@ -12,11 +12,15 @@ from agentic_company.task_qa_registry import TaskQARecipeRow
 from test_task_delivery import setup_task, new_active_task, develop_body
 
 
-def setup_static_ready(tmp_path):
+def setup_static_ready(tmp_path, *, plan=None, participant_post=None):
     client, engine, factory, root, base, mid, tree_id, location, tasks, agent = setup_task(tmp_path)
+    if plan is not None:
+        with factory.begin() as session:
+            session.get(MissionRow, mid).proposal_json = plan.model_dump_json()
     task = new_active_task(client, base, mid, tasks, agent)
     endpoint = tasks + "/" + task["id"]
-    queued = client.post(endpoint + "/develop", json=develop_body(task, tree_id))
+    participant_post = participant_post or client.post
+    queued = participant_post(endpoint + "/develop", json=develop_body(task, tree_id))
     assert queued.status_code == 202, queued.text
     assert snapshot_one(factory, root)
     assert model_one(factory, "sqlite:///unused", suggest=lambda _draft, _state: {
@@ -27,7 +31,7 @@ def setup_static_ready(tmp_path):
     assert delivery_one(factory)
     proposed = client.get(base + "/" + mid + "/patch-draft").json()
     assert proposed["state"] == "proposed"
-    accepted = client.post(base + "/" + mid + "/patch-draft/accept", json={
+    accepted = participant_post(base + "/" + mid + "/patch-draft/accept", json={
         "proposal_id": proposed["id"],
         "expected_proposal_sha256": proposed["proposed_sha256"],
         "confirm": True,

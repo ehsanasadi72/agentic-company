@@ -1,0 +1,129 @@
+"""Validate a native Task question and its explicit, separately priced answer attempt."""
+from uuid import uuid4
+
+from agentic_company.db import ModelBudgetReservationRow, ModelRunCallRow
+from test_workspace_invitations import parallel
+
+from agentic_company.task_native_models import TaskNativeAdmissionRow
+from agentic_company.chat_dispatch import dispatch_reserved_chat_run
+from agentic_company.oidc import SecuritySettings
+from test_chat_tool_dispatch import answer
+from test_model_connections import master_key  # noqa: F401
+from test_native_decisions import ask_for_region, envelope
+from test_task_document_returns import attachment
+from test_task_native_execution import native_task, start_task  # noqa: F401
+
+
+def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
+    client, factory, models, wid, task_url, task, documents, model = native_task
+    path = task_url + "/native-run"
+    _, admitted = start_task(client, factory, wid, path, task)
+    missing = ask_for_region()
+    response = answer(model)
+    response["choices"][0]["message"]["content"] = envelope(missing)
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, admitted["run_id"],
+        send=lambda *_args, **_kwargs: response)
+    assert outcome.state == "completed", outcome
+    turns = f"/api/workspaces/{wid}/conversations/{admitted['conversation_id']}/turns"
+    turn = next(item for item in client.get(turns).json()["items"] if item["id"] == admitted["turn_id"])
+    assert turn["decision"]["kind"] == "input_required"
+    assert turn["decision"]["origin"]["task_id"] == task["id"]
+    current = client.get(task_url).json()
+    response = client.post(documents, json=attachment({"child": current, "turn_id": admitted["turn_id"],
+        "content": turn["response_text"]}))
+    assert response.status_code == 409, response.text
+    # The Work UI uses this digest as its condition for offering attachment.
+    assert client.get(path).json()["response_sha256"] is None
+    status = client.get(path).json()
+    question = status["input_request"]
+    assert question["task_version"] == turn["decision"]["origin"]["task_version"] == current["version"]
+    assert question["run_id"] == admitted["run_id"] and question["question"] == missing["question"]
+    expected_schema = missing["answer_schema"]
+    expected_schema["properties"]["region"].update(minLength=1, description="")
+    assert question["answer_schema"] == expected_schema and question["can_answer"]
+    resolution = {"run_id": admitted["run_id"], "decision_sha256": question["decision_sha256"],
+                  "answer": {"region": "North"}}
+    payload = {"expected_task_version": current["version"], "output_tokens": 128, "input_resolution": resolution}
+    for invalid in ({}, {"region": True}, {"region": "x" * 121}, {"region": "North", "other": 1}):
+        rejected = client.post(path + "/quote", json={**payload, "input_resolution": {**resolution, "answer": invalid}})
+        assert rejected.status_code in {409, 422}, rejected.text
+    for changed in (
+        {**payload, "expected_task_version": current["version"] - 1},
+        {**payload, "input_resolution": {**resolution, "run_id": str(uuid4())}},
+        {**payload, "input_resolution": {**resolution, "decision_sha256": "0" * 64}},
+        {**payload, "output_tokens": 129},
+    ):
+        rejected = client.post(path + "/quote", json=changed)
+        assert rejected.status_code == 409, rejected.text
+    quoted = client.post(path + "/quote", json=payload)
+    assert quoted.status_code == 200, quoted.text
+    quote = quoted.json()
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
+    assert client.get(task_url).json()["version"] == current["version"]
+    body = {**payload, "request_id": str(uuid4()), "expected_quote_sha256": quote["quote_sha256"],
+            "confirm_reservation_amount": quote["reservation_amount"], "budget_unit": quote["budget_unit"],
+            "confirm_provider_send": True}
+    attempts = parallel(lambda: client.post(path, json=body), lambda: client.post(path, json=body))
+    assert all(r.status_code in {202, 409} for r in attempts)
+    confirmed = next(r for r in attempts if r.status_code == 202)
+    assert confirmed.json()["run_id"] != admitted["run_id"]
+    replay = client.post(path, json=body)
+    assert replay.status_code == 202 and replay.json() == confirmed.json()
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 2
+        first = session.query(ModelBudgetReservationRow).filter_by(run_id=admitted["run_id"]).one()
+        second = session.query(ModelBudgetReservationRow).filter_by(run_id=confirmed.json()["run_id"]).one()
+        assert first.state == "settled" and second.state == "reserved"
+        assert session.query(ModelRunCallRow).filter_by(run_id=confirmed.json()["run_id"]).count() == 0
+    assert "North" in quote["prompt"]
+    next_run = confirmed.json()
+    complete = answer(model)
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, next_run["run_id"],
+                                         send=lambda *_args, **_kwargs: complete)
+    assert outcome.state == "completed"
+    content = complete["choices"][0]["message"]["content"]
+    updated = client.get(task_url).json()
+    attached = client.post(documents, json=attachment({"child": updated, "turn_id": next_run["turn_id"],
+                                                       "content": content}))
+    assert attached.status_code == 201, attached.text
+    assert attached.json()["source_refs"]["task_delivery"]["native_admission"]["quote_sha256"] == quote["quote_sha256"]
+
+
+def test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit(native_task):
+    import json
+
+    client, factory, models, wid, task_url, task, _, model = native_task
+    path = task_url + "/native-run"
+    _, admitted = start_task(client, factory, wid, path, task)
+    answers = []
+    for attempt in range(1, 4):
+        response = answer(model)
+        response["choices"][0]["message"]["content"] = envelope(ask_for_region())
+        outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, admitted["run_id"],
+                                              send=lambda *_args, **_kwargs: response)
+        assert outcome.state == "completed"
+        status = client.get(path).json()
+        question = status["input_request"]
+        assert question["task_attempt"] == attempt and question["can_answer"] == (attempt < 3)
+        payload = {"expected_task_version": question["task_version"], "output_tokens": 128,
+                   "input_resolution": {"run_id": admitted["run_id"], "decision_sha256": question["decision_sha256"],
+                                        "answer": {"region": f"Region {attempt}"}}}
+        quoted = client.post(path + "/quote", json=payload)
+        if attempt == 3:
+            assert quoted.status_code == 409, quoted.text
+            break
+        assert quoted.status_code == 200, quoted.text
+        quote = quoted.json()
+        answers.append(payload["input_resolution"]["answer"])
+        packet = json.loads(quote["prompt"].split("\n", 1)[1])
+        assert [item["answer"] for item in packet["input_resolutions"]] == answers
+        body = {**payload, "request_id": str(uuid4()), "expected_quote_sha256": quote["quote_sha256"],
+                "confirm_reservation_amount": quote["reservation_amount"], "budget_unit": quote["budget_unit"],
+                "confirm_provider_send": True}
+        result = client.post(path, json=body)
+        assert result.status_code == 202, result.text
+        admitted = result.json()
+    with factory() as session:
+        reservations = session.query(ModelBudgetReservationRow).filter_by(workspace_id=wid).all()
+        assert len(reservations) == 3 and all(row.state == "settled" for row in reservations)
