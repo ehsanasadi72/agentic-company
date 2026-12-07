@@ -1,7 +1,14 @@
 """Validate a native Task question and its explicit, separately priced answer attempt."""
+from hashlib import sha256
+import json
+import os
 from uuid import uuid4
 
-from agentic_company.db import ModelBudgetReservationRow, ModelRunCallRow
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from agentic_company.db import ModelBudgetReservationRow, ModelRunCallRow, NativeDecisionRow
 from test_workspace_invitations import parallel
 
 from agentic_company.task_native_models import TaskNativeAdmissionRow
@@ -91,8 +98,6 @@ def test_task_status_does_not_offer_missing_input_as_a_deliverable(native_task):
 
 
 def test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit(native_task):
-    import json
-
     client, factory, models, wid, task_url, task, _, model = native_task
     path = task_url + "/native-run"
     _, admitted = start_task(client, factory, wid, path, task)
@@ -127,3 +132,46 @@ def test_each_question_requires_a_new_confirmation_and_stops_at_attempt_limit(na
     with factory() as session:
         reservations = session.query(ModelBudgetReservationRow).filter_by(workspace_id=wid).all()
         assert len(reservations) == 3 and all(row.state == "settled" for row in reservations)
+
+
+@pytest.mark.parametrize("scenario", ["legacy-receipt", "unknown-settlement", "changed-manifest"])
+def test_input_continuation_rechecks_parent_history(native_task, scenario):
+    client, factory, models, wid, task_url, task, _, model = native_task
+    path = task_url + "/native-run"
+    _, parent = start_task(client, factory, wid, path, task)
+    response = answer(model)
+    response["choices"][0]["message"]["content"] = envelope(ask_for_region())
+    outcome = dispatch_reserved_chat_run(models, SecuritySettings(), wid, parent["run_id"],
+                                         send=lambda *_args, **_kwargs: response)
+    assert outcome.state == "completed"
+    question = client.get(path).json()["input_request"]
+    digest = question["decision_sha256"]
+    owner = os.getenv("AGENTIC_COMPANY_TEST_QA_OWNER_URL")
+    if os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL"):
+        assert owner
+    engine = create_engine(owner) if owner else factory.kw["bind"]
+    try:
+        with Session(engine) as session, session.begin():
+            if scenario == "legacy-receipt":
+                row = session.get(NativeDecisionRow, (wid, parent["turn_id"]))
+                packet = json.loads(row.decision_json)
+                packet["origin"].update(task_id=None, task_version=None)
+                legacy = json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                digest = sha256(legacy.encode()).hexdigest()
+                row.decision_json, row.decision_sha256 = legacy, digest
+            elif scenario == "unknown-settlement":
+                session.query(ModelBudgetReservationRow).filter_by(run_id=parent["run_id"]).one().state = "unknown"
+            else:
+                session.get(ModelRunCallRow, (parent["run_id"], 1)).context_manifest_sha256 = "0" * 64
+    finally:
+        if owner:
+            engine.dispose()
+    payload = {"expected_task_version": question["task_version"], "output_tokens": 128,
+               "input_resolution": {"run_id": parent["run_id"], "decision_sha256": digest, "answer": {"region": "West"}}}
+    quoted = client.post(path + "/quote", json=payload)
+    assert quoted.status_code == (200 if scenario == "legacy-receipt" else 409), quoted.text
+    with factory() as session:
+        assert session.query(TaskNativeAdmissionRow).filter_by(workspace_id=wid).count() == 1
+        if scenario == "legacy-receipt":
+            stored = session.get(NativeDecisionRow, (wid, parent["turn_id"]))
+            assert (stored.decision_json, stored.decision_sha256) == (legacy, digest)

@@ -64,9 +64,19 @@ def test_work_quotes_then_confirms_answer(native_task, width, height):
         confirm = panel.get_by_role("button", name="Confirm answer and queue next attempt")
         expect(confirm).to_be_disabled()
         assert writes == [path + "/quote"]
+        expected_writes = [path + "/quote"]
+        if width == 390:
+            page.evaluate("window.dispatchEvent(new Event('agentic_company:permissions-refresh'))")
+            expect(confirm).to_have_count(0)
+            assert writes == expected_writes
+            page.reload()
+            panel.get_by_role("textbox", name="Region").fill("North")
+            panel.get_by_role("button", name="Review answer and next attempt quote").click()
+            expect(confirm).to_be_disabled()
+            expected_writes.append(path + "/quote")
         panel.get_by_role("checkbox").check()
         confirm.click()
         expect(confirm).to_have_count(0)
-        assert writes == [path + "/quote", path]
+        assert writes == [*expected_writes, path]
         browser.close()
     assert client.get(path).json()["run_id"] != parent["run_id"]

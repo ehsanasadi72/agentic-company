@@ -1,11 +1,14 @@
 """Approve an exact source inventory and reject an invalid successor atomically."""
+from contextlib import ExitStack
 from hashlib import sha256
 import os
 from uuid import uuid4
 
 import pytest
 
-from agentic_company.db import MissionRow
+from agentic_company.db import MissionRow, SkillRevisionRow
+from test_security import secured_client, signing_key, grant  # noqa: F401
+from test_workspace_invitations import parallel
 from test_knowledge_sources import source
 from test_managed_artifacts import upload
 from test_mission_tasks import approve, close, new, setup
@@ -14,13 +17,15 @@ from test_model_connections import master_key  # noqa: F401
 from test_skills import activate, evaluate, propose
 
 
-@pytest.mark.parametrize("damage", ["digest", "revision", "foreign", "replaced", "repository", "decision", "backing-revoked", "inactive-skill"])
-def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkeypatch, damage):
+@pytest.mark.parametrize("damage", ["digest", "revision", "foreign", "replaced", "repository", "decision", "backing-revoked", "inactive-skill",
+                                    "invalid-manifest", "private-oidc", "archived-mission", "replace-race"])
+def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkeypatch, damage, signing_key):
     api_url = os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL")
     if api_url:
         monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
         monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
     client, engine, factory, wid, mid, tasks, _ = setup(tmp_path, database_url=api_url)
+    stack = ExitStack()
     try:
         approve(client, tasks)
         task = new(client, tasks, "source-review")
@@ -60,15 +65,42 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
         for number in (1, 2):
             request = {"request_id": str(uuid4()), "expected_revision": number - 1, "source_plan_sha256": plan_hash,
                        "change_summary": "Review declared sources.", "contract": {**contract, "source_refs": refs}}
+            author_client, author_headers = client, {}
+            if number == 2 and damage == "private-oidc":
+                monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
+                db_url = api_url or factory.kw["bind"].url.render_as_string(hide_password=False)
+                secured, _, token, _ = stack.enter_context(secured_client(db_url, signing_key))
+                grant(secured, token, wid, "source-author", "admin")
+                grant(secured, token, wid, "source-reviewer", "reviewer")
+                author_client = secured
+                author_headers = {"Authorization": "Bearer " + token("source-author")}
+                private = upload(secured, wid, data=content.encode(), headers=author_headers).json()
+                refs[0] = {**refs[0], "object_id": private["id"]}
             if number == 2:
                 request["parent_revision"] = 1
-            draft = client.post(contracts, json=request)
+            draft = author_client.post(contracts, json=request, headers=author_headers)
             assert draft.status_code == 201, draft.text
             pin = {"expected_contract_sha256": draft.json()["contract_sha256"]}
             url = f"{contracts}/{number}"
-            covered = client.post(url + "/coverage", json={**pin, "items": items})
+            covered = author_client.post(url + "/coverage", json={**pin, "items": items}, headers=author_headers)
             assert covered.status_code == 200, covered.text
-            verdict = client.post(url + "/approve", json=pin)
+            if number == 2 and damage == "private-oidc":
+                denied = secured.post(url + "/approve", json=pin, headers=author_headers)
+                assert denied.status_code == 403, denied.text
+                verdict = secured.post(url + "/approve", json=pin, headers={"Authorization": "Bearer " + token("source-reviewer")})
+            elif number == 2 and damage == "replace-race":
+                verdict, changed = parallel(lambda: client.post(url + "/approve", json=pin),
+                    lambda: client.post(f"{knowledge}/{text.json()['id']}/revisions", json={
+                        "request_id": str(uuid4()), "expected_version": 1, "content": "Replacement"}))
+                assert changed.status_code == 201, changed.text
+                assert verdict.status_code in {200, 409}, verdict.text
+                if verdict.status_code == 200:
+                    assert client.get(task_url).json()["contract_sha256"] == pin["expected_contract_sha256"]
+                    assert {c["revision"]: c["state"] for c in client.get(contracts).json()["items"]} == {
+                        1: "superseded", 2: "approved"}
+                    break
+            else:
+                verdict = client.post(url + "/approve", json=pin)
             if number == 2:
                 assert verdict.status_code == 409, verdict.text
                 assert client.get(task_url).json() == bound_task
@@ -95,9 +127,18 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
                 assert removed.status_code in {200, 204}, removed.text
             elif damage == "inactive-skill":
                 refs[-1]["revision"] = str(uuid4())
+            elif damage == "invalid-manifest":
+                with factory.begin() as session:
+                    session.get(SkillRevisionRow, revision["id"]).manifest_json = "{}"
+            elif damage == "archived-mission":
+                with factory.begin() as session:
+                    session.get(MissionRow, mid).state = "archived"
+            elif damage in {"private-oidc", "replace-race"}:
+                pass
             else:
                 refs[0]["kind"] = damage
     finally:
+        stack.close()
         close(client, engine)
 
 @pytest.mark.parametrize("native_task", ["declared-input"], indirect=True)
