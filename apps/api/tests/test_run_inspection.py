@@ -58,6 +58,7 @@ def test_private_run_inspection_scopes_owner_and_redacts_tool_data(secured):
                              'confirm_charge_full_reservation': True})
     assert closed.status_code == 200, closed.text
     after = client.get(path, headers=owner).json()
+    assert after['configuration_pin'] is None
     assert after['state'] == 'unknown' and after['turn_state'] == 'unknown'
     assert after['reservation']['source'] == 'conservative_declared_max'
     assert after['unknown_close']['charged_microusd'] == 42
