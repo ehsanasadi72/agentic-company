@@ -65,7 +65,9 @@ def draft(mission, statements):
         "contract": {"original_request": original, "objective": original,
                      "requirements": requirements, "criteria": criteria}})
     assert result.status_code == 201, result.text
-    return result.json()
+    saved = client.get(contracts).json()["items"][0]
+    assert saved["contract_sha256"] == result.json()["contract_sha256"]
+    return saved
 
 
 def cover(client, contracts, revision, ids):
