@@ -75,6 +75,7 @@ def test_0141_upgrade_restore_and_guard(migration_database, tmp_path):
             conn.exec_driver_sql("PRAGMA foreign_keys=ON")
         receipt = seed_root(conn)
     command.upgrade(cfg, REVISION)
+    engine.dispose()  # Alembic applied DDL through a separate connection.
     schema = inspect(engine)
     assert {tuple(i["column_names"]) for i in schema.get_unique_constraints(TABLE)} == {
         ("root_run_id",), ("workspace_id", "request_key")}

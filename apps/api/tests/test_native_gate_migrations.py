@@ -166,7 +166,6 @@ def test_native_task_admission_upgrade_preserves_workspace_and_prior_document_sc
     assert not inspect(engine).has_table(table)
 
     command.upgrade(config, "0140_task_native_admissions")
-    verify_schema(engine)
     workspace_preserved(engine)
     schema = inspect(engine)
     assert schema.get_pk_constraint(table)["constrained_columns"] == ["run_id"]
@@ -194,6 +193,8 @@ def test_native_task_admission_upgrade_preserves_workspace_and_prior_document_sc
                 "'public.agentic_company_task_native_current(text,text)'::regprocedure "
                 "AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE')"
             ))
+    command.upgrade(config, "head")
+    verify_schema(engine)
     command.downgrade(config, "0139_task_document_returns")
     workspace_preserved(engine)
     original_schema = inspect(engine)
