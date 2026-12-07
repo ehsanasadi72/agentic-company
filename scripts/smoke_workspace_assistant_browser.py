@@ -1,5 +1,7 @@
 """Exercise conversation-first Assistant and durable action links in a browser."""
 import argparse
+import json
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from base64 import b64decode
 from urllib.parse import parse_qs, urlsplit
@@ -21,7 +23,7 @@ PROMPT = "Create a checkout task and consult a specialist."
 PNG = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7bUAAAAASUVORK5CYII=")
 
 
-def run(base_url, chrome):
+def run(base_url, chrome, evidence_dir=None):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=chrome)
         for width in (1360, 390):
@@ -239,6 +241,10 @@ def run(base_url, chrome):
                 assert geometry["sendReceivesPointer"], ("Send button is obscured or offscreen", geometry)
                 assert geometry["contentHeight"] <= geometry["viewportHeight"], ("Conversation exceeds viewport", geometry)
                 assert geometry["transcriptHeight"] > 0, ("Transcript has collapsed", geometry)
+                if evidence_dir:
+                    evidence_dir.mkdir(parents=True, exist_ok=True)
+                    (evidence_dir / "assistant-390x440.json").write_text(json.dumps(geometry, indent=2) + "\n")
+                    page.screenshot(path=evidence_dir / "assistant-390x440.png")
                 page.get_by_role("button",name="Remove order.png").click()
                 page.set_viewport_size({"width":390,"height":900})
                 composer.fill("Follow up on the work")
@@ -327,5 +333,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:5173")
     parser.add_argument("--chrome", default="/usr/bin/google-chrome")
+    parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args()
-    run(args.base_url.rstrip("/"), args.chrome)
+    run(args.base_url.rstrip("/"), args.chrome, args.evidence_dir)
