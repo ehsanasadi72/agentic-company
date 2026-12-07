@@ -1,0 +1,269 @@
+{
+  "production_source": "68f8423416ec81d581cfc3e6ba57b7b7ed39dce5",
+  "frontend_tree": "12d401b9b718f958974f854630b0e232e088b5e6",
+  "checks": [
+    {
+      "suite": "mig-s",
+      "test_commit": "528a398bcd0401affd14fac97d7e13d517c5fd5a",
+      "junit_sha256": "fa10f5c717e0bc5cd358c94374a9186ed4056dbc059c2d04818b2684b22b542e",
+      "log_sha256": "15ebea744a0db9ad1beac0013e12dadde733b7807abad302781aebccb4cb052f",
+      "tests": 3,
+      "errors": 0,
+      "failures": 2,
+      "skipped": 1,
+      "duration_seconds": 10.096,
+      "exceptions": [
+        {
+          "case": "test_0141_upgrade_restore_and_guard",
+          "outcome": "failure",
+          "reason": "AssertionError: assert set() == {('root_run_i...request_key')}"
+        },
+        {
+          "case": "test_0141_restricted_role_access",
+          "outcome": "skipped",
+          "reason": "Restricted PostgreSQL login required"
+        },
+        {
+          "case": "test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database tables differ from packaged metadata"
+        }
+      ]
+    },
+    {
+      "suite": "mig-p",
+      "test_commit": "528a398bcd0401affd14fac97d7e13d517c5fd5a",
+      "junit_sha256": "c1d361cb69876db0f115f5f6c6c25497c2430a60a03abe8513563e3cc8f41989",
+      "log_sha256": "48b077cde4861f8d2bfd12b60c70569638547a84394509fbf075aa40ceb65143",
+      "tests": 3,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "duration_seconds": 14.854,
+      "exceptions": [
+        {
+          "case": "test_native_task_admission_upgrade_preserves_workspace_and_prior_document_schema",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database tables differ from packaged metadata"
+        }
+      ]
+    },
+    {
+      "suite": "mig2-s",
+      "test_commit": "4bb338c87c3898f312eb1e8c296eb01523c79ed7",
+      "junit_sha256": "3a449d495e779c564160e75fd00fc265a1857cb5bd5f7fbb69bd60eaded38201",
+      "log_sha256": "0577ee68bf4fe87008b1dd6b01eb756c7f08f1797b5e22ede5c4ab7c0b6649eb",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1,
+      "duration_seconds": 28.436,
+      "exceptions": [
+        {
+          "case": "test_0141_restricted_role_access",
+          "outcome": "skipped",
+          "reason": "Restricted PostgreSQL login required"
+        }
+      ]
+    },
+    {
+      "suite": "mig2-p",
+      "test_commit": "4bb338c87c3898f312eb1e8c296eb01523c79ed7",
+      "junit_sha256": "9d5afb68cb35aa51899da2547af363e4cecc01ee3864542ef17a9886b18fb3e6",
+      "log_sha256": "c8c26e300cfe06252a0a4bb33618475449c8d2b09acb5f875df7f2d7f101f9e1",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "duration_seconds": 26.383,
+      "exceptions": []
+    },
+    {
+      "suite": "reg-s",
+      "test_commit": "68f8423416ec81d581cfc3e6ba57b7b7ed39dce5",
+      "junit_sha256": "86b13b885403fee00f418f55b971df9247ed69a8400f71921d17d6c4273bc004",
+      "log_sha256": "40d3d2b3c50f23a0709022133d1416c41f1444c8555ba4aa3eb23430676c32c2",
+      "tests": 6,
+      "errors": 6,
+      "failures": 0,
+      "skipped": 0,
+      "duration_seconds": 2.765,
+      "exceptions": [
+        {
+          "case": "tests.test_contract_source_acceptance",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_input_resolution_acceptance",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_native_stop_boundaries",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_native_continuations",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_document_returns",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_native_execution",
+          "outcome": "error",
+          "reason": "collection failure"
+        }
+      ]
+    },
+    {
+      "suite": "reg-p",
+      "test_commit": "68f8423416ec81d581cfc3e6ba57b7b7ed39dce5",
+      "junit_sha256": "1de6b92e6a612045f5984a9ae7d2dcf6f668a97a5929096a662814ab1d1af4da",
+      "log_sha256": "c228e7a72c745165cdddb91ec3cf34ae35c9cd0ddf370ec6250fc4a0e99f66a2",
+      "tests": 6,
+      "errors": 6,
+      "failures": 0,
+      "skipped": 0,
+      "duration_seconds": 3.259,
+      "exceptions": [
+        {
+          "case": "tests.test_contract_source_acceptance",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_input_resolution_acceptance",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_native_stop_boundaries",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_native_continuations",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_document_returns",
+          "outcome": "error",
+          "reason": "collection failure"
+        },
+        {
+          "case": "tests.test_task_native_execution",
+          "outcome": "error",
+          "reason": "collection failure"
+        }
+      ]
+    },
+    {
+      "suite": "p1",
+      "test_commit": "24632e13056d3ead5830bbc9e975f8a04d836908",
+      "junit_sha256": "3b28cd891f87e03aa8bd86c9cef1127ffcebd61cd8646a6e7c31b3e90ac016a8",
+      "log_sha256": "30621662ffef372062e9ee8fd25a6f43c36d954787f7bc2588ca25632ed4eb92",
+      "tests": 110,
+      "errors": 0,
+      "failures": 13,
+      "skipped": 1,
+      "duration_seconds": 5.375,
+      "exceptions": [
+        {
+          "case": "test_runtime_copy_is_private_idempotent_and_detects_drift",
+          "outcome": "skipped",
+          "reason": "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install"
+        },
+        {
+          "case": "test_model_role_denies_missing_read_or_extra_write",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_native_task_scope_is_reserved_for_the_model_worker",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_executor_role_rejects_schema_create_or_model_secret_read",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_git_role_rejects_model_read_and_unowned_job_creation",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_qa_role_cannot_approve_or_modify_mission",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_snapshot_role_cannot_read_model_secrets_or_create_drafts",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_dispatcher]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_coordinator]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_task_delivery]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_task_coordinator_roles_reject_model_read_and_approval_write[agentic_company_interactions]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_planner_worker]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_advisory_worker]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        },
+        {
+          "case": "test_model_workflow_roles_reject_ddl_and_checkpoint_migration_write[agentic_company_patch_model_worker]",
+          "outcome": "failure",
+          "reason": "RuntimeError: Database role privileges do not match process policy"
+        }
+      ]
+    },
+    {
+      "suite": "p1-final",
+      "test_commit": "d13e0758689e72fec5a2b97b748261f47cdc25b1",
+      "junit_sha256": "7a78b842cc39cdeaa21f80111a340986fbea353b75a363b87d2e8cae616aa394",
+      "log_sha256": "9c90e8409605870dec90caa40eb2fc0db8aa195feff99128ffcb732557e17b1b",
+      "tests": 110,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1,
+      "duration_seconds": 5.328,
+      "exceptions": [
+        {
+          "case": "test_runtime_copy_is_private_idempotent_and_detects_drift",
+          "outcome": "skipped",
+          "reason": "Run the Docker integration with AGENTIC_COMPANY_TEST_DOCKER=1 after Local install"
+        }
+      ]
+    }
+  ]
+}
