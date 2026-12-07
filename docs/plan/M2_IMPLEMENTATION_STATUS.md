@@ -240,3 +240,7 @@ PR #128 adds an explicitly confirmed leaf profile with exact Task and attempt au
 ## December 7 — A-03 declared input eligibility
 
 Source repair for [#127](https://github.com/ehsanasadi72/agentic-company/issues/127) resolves exact current artifact, Knowledge and Skill references before contract approval and Task binding, and rechecks them at native Task quote. Unsupported source identity profiles remain fail-closed. See [production scope and Codex validation](CODEX_CONTRACT_SOURCE_ELIGIBILITY_HANDOFF_20261207.md). No new acceptance is asserted.
+
+## December 7 — Task missing-input resolution
+
+Source repair for [#131](https://github.com/ehsanasadi72/agentic-company/issues/131) binds new native decisions to exact admitted Task generations, removes question responses from attachable output status, and adds typed input confirmation via an explicitly quoted new bounded Task attempt. Prior receipt/history is retained. See [production scope and Codex validation](CODEX_TASK_INPUT_RESOLUTION_HANDOFF_20261207.md). Same-attempt Task checkpoint resume, broader typed DAG/Project support and acceptance remain open. No new acceptance is asserted.

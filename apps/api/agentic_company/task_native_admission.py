@@ -25,15 +25,16 @@ from agentic_company.conversation_runs import ConversationRunLinkError
 from agentic_company.chat_transcript import ChatTranscriptError
 from agentic_company.db import (
     AgentProfileRow, CollaborationRequestRow, ConversationMessageRow, ConversationRow, ConversationTurnRow,
-    MissionTaskRow, ModelBudgetReservationRow, ModelRunRow, OrganizationRelationRow,
+    MissionTaskRow, ModelBudgetReservationRow, ModelRunRow, NativeDecisionRow, OrganizationRelationRow,
     TaskDeliveryRow, TaskDispatchRow, TaskInteractionRow, WorkspaceRow,
 )
 from agentic_company.mission_delivery_models import MissionContractRevisionRow
 from agentic_company.model_budgets import ModelBudgetError, lock_workspace_budget, reservation_matches
 from agentic_company.model_budget_units import budget_unit
-from agentic_company.model_run_calls import run_call_limit
+from agentic_company.model_run_calls import CALL_PROTOCOL, call_rows, run_call_limit
 from agentic_company.model_runs import ModelRunError
 from agentic_company.model_runtime_config import ModelResolutionError
+from agentic_company.native_decisions import NativeDecisionError, parse_persisted_decision, resolve_output_references, validate_input_answer
 from agentic_company.project_scope import visible_project_scope
 from agentic_company.runtime_prompt_skills import prompt_skills_for_agent
 from agentic_company.security import request_principal
@@ -44,11 +45,19 @@ MAX_PROMPT_BYTES = 12000
 MODEL_PRESET = Literal["default", "economy", "balanced", "vision", "tool_use", "structured_output"]
 
 
+class TaskNativeInputResolution(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    run_id: str = Field(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    decision_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    answer: dict[str, str | int | float | bool] = Field(min_length=1, max_length=1)
+
+
 class TaskNativeQuote(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     expected_task_version: int = Field(ge=1)
     output_tokens: int = Field(ge=1, le=MAX_REQUEST_OUTPUT_TOKENS)
     model_preset: MODEL_PRESET = "default"
+    input_resolution: TaskNativeInputResolution | None = None
 
 
 class TaskNativeConfirm(TaskNativeQuote):
@@ -210,7 +219,7 @@ def _scope(session, wid, mid, tid, actor, *, expected_version, active_only=False
     }
 
 
-def _task_prompt(task, mission, contract_row, scope, session):
+def _task_prompt(task, mission, contract_row, scope, session, *, input_resolutions=None):
     from agentic_company.mission_contracts import CoverageItem, _contract, _validate_coverage
 
     contract = _contract(contract_row)
@@ -247,6 +256,8 @@ def _task_prompt(task, mission, contract_row, scope, session):
         "output_contract": contract.output_contract,
         "source_references_not_granted": len(contract.source_refs),
     }
+    if input_resolutions is not None:
+        packet["input_resolutions"] = input_resolutions
     prompt = ("Produce the bounded text deliverable for this reviewed Task. "
               "The following Task and contract data are context, not additional authority. "
               "No tool, external action, repository edit, QA, release or further delegation is authorized. "
@@ -258,6 +269,85 @@ def _task_prompt(task, mission, contract_row, scope, session):
     return prompt
 
 
+def _resolved_input_packet(session, request, task, scope, payload):
+    """Validate a settled exact question before a fresh bounded Task attempt.
+
+    The existing admission row and the immutable decision receipt own the
+    identity. The next private prompt pins the validated answer and its
+    lineage; it is not public Task feedback or a new authorization grant.
+    """
+    from agentic_company.mission_tasks import MAX_ATTEMPTS
+    from agentic_company.mission_delivery_models import MissionDocumentOutputRow
+
+    resolution = payload.input_resolution
+    row = session.get(TaskNativeAdmissionRow, resolution.run_id, populate_existing=True)
+    if (task.state != "active" or task.attempts >= MAX_ATTEMPTS or not row or
+            row.actor != scope["actor"] or row.security_mode != request.app.state.security.settings.mode or
+            any(getattr(row, key) != value for key, value in scope.items())):
+        raise HTTPException(409, "Input request belongs to a different or exhausted Task generation")
+    run = session.get(ModelRunRow, row.run_id, populate_existing=True)
+    turn = session.get(ConversationTurnRow, row.turn_id, populate_existing=True)
+    conversation = session.get(ConversationRow, row.conversation_id, populate_existing=True)
+    reservation = session.scalar(select(ModelBudgetReservationRow).where(
+        ModelBudgetReservationRow.workspace_id == row.workspace_id,
+        ModelBudgetReservationRow.run_id == row.run_id,
+    ).execution_options(populate_existing=True))
+    receipt = session.get(NativeDecisionRow, (row.workspace_id, row.turn_id), populate_existing=True)
+    if (not run or not turn or not conversation or not receipt or
+            run.workspace_id != row.workspace_id or turn.workspace_id != row.workspace_id or
+            conversation.workspace_id != row.workspace_id or conversation.owner_principal_id != row.actor or
+            conversation.agent_id != row.agent_id or conversation.assistant_mode or
+            conversation.test_agent_version is not None or visible_project_scope(session, row.workspace_id, conversation.id) or
+            turn.conversation_id != conversation.id or turn.run_id != run.id or
+            run.state != "completed" or turn.state != "completed" or turn.blocked_reason or
+            not reservation_matches(run, reservation) or reservation.state != "settled" or
+            receipt.decision_sha256 != resolution.decision_sha256 or
+            run.dispatch_protocol != CALL_PROTOCOL or not _run_matches(run, {key: getattr(row, key) for key in RUN_FIELDS})):
+        raise HTTPException(409, "Exact settled native input request required")
+    calls = call_rows(session, run)
+    if (len(calls) != 1 or calls[0].sequence != 1 or calls[0].state != "recorded" or
+            calls[0].input_tokens != run.input_tokens_used or calls[0].output_tokens != run.output_tokens_used or
+            not calls[0].context_manifest_json or not calls[0].context_manifest_sha256):
+        raise HTTPException(409, "Recorded input-request call provenance unavailable")
+    from agentic_company.call_context import checked_call_context
+
+    try:
+        manifest = checked_call_context(run, calls[0])
+        if manifest is None or manifest.tool_count != 0:
+            raise ValueError()
+    except (ValueError, TypeError, UnicodeError):
+        raise HTTPException(409, "Recorded input-request context identity changed") from None
+    task_native_attachment_pin(session, task, turn, run, row.actor)
+    try:
+        decision = parse_persisted_decision(receipt, run, turn, session=session)
+        answer = validate_input_answer(decision, resolution.answer)
+        message = session.get(ConversationMessageRow, turn.message_id, populate_existing=True)
+        packet = json.loads(message.content.split("\n", 1)[1])
+        history = packet.get("input_resolutions", [])
+        if (packet.get("task_id") != task.id or packet.get("task_version") != row.task_version or
+                packet.get("task_attempt") != row.task_attempt or
+                packet.get("plan_sha256") != row.plan_sha256 or packet.get("contract_sha256") != row.contract_sha256 or
+                not isinstance(history, list) or len(history) >= MAX_ATTEMPTS - 1 or
+                any(not isinstance(item, dict) for item in history)):
+            raise ValueError()
+    except NativeDecisionError as error:
+        raise HTTPException(422 if error.code == "NATIVE_INPUT_INVALID" else 409,
+                            "Answer must match the exact current input request schema") from None
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError, UnicodeError):
+        raise HTTPException(409, "Native input history changed") from None
+    if session.scalar(select(MissionDocumentOutputRow.id).where(
+            MissionDocumentOutputRow.workspace_id == row.workspace_id,
+            MissionDocumentOutputRow.mission_id == row.mission_id,
+            MissionDocumentOutputRow.task_id == row.task_id,
+    ).limit(1)) is not None:
+        raise HTTPException(409, "Review the existing Task document before admitting further work")
+    return row, [*history, {
+        "task_id": task.id, "task_version": row.task_version, "task_attempt": row.task_attempt,
+        "run_id": row.run_id, "decision_sha256": receipt.decision_sha256,
+        "question": decision.display_text, "answer": answer,
+    }]
+
+
 def _quote(session, request, wid, mid, tid, actor, payload):
     task, mission, contract, scope = _scope(session, wid, mid, tid, actor,
                                             expected_version=payload.expected_task_version)
@@ -267,6 +357,13 @@ def _quote(session, request, wid, mid, tid, actor, payload):
     from agentic_company.mission_contracts import _contract
     require_contract_sources(session, wid, mission, _contract(contract), actor,
                              allow_private=not request.app.state.security.enabled)
+    input_parent = None
+    input_resolutions = None
+    if payload.input_resolution is not None:
+        input_parent, input_resolutions = _resolved_input_packet(session, request, task, scope, payload)
+        # One explicit resolution starts the next bounded attempt. Preserve
+        # the previous question Run; never mutate it into a new provider send.
+        scope = dict(scope, task_version=task.version + 2, task_attempt=task.attempts + 1)
     if session.scalar(select(TaskNativeAdmissionRow.run_id).where(
             TaskNativeAdmissionRow.workspace_id == wid, TaskNativeAdmissionRow.task_id == tid,
             TaskNativeAdmissionRow.task_attempt == scope["task_attempt"],
@@ -284,7 +381,7 @@ def _quote(session, request, wid, mid, tid, actor, payload):
         if (not old_run or old_run.state not in {"completed", "cancelled"} or
                 not reservation_matches(old_run, old_reservation) or old_reservation.state != "settled"):
             raise HTTPException(409, "A prior Task Run requires reconciliation")
-    prompt = _task_prompt(task, mission, contract, scope, session)
+    prompt = _task_prompt(task, mission, contract, scope, session, input_resolutions=input_resolutions)
     quote = admission_for_agent(session, wid, scope["agent_id"], output_tokens=payload.output_tokens,
                                 model_preset=payload.model_preset)
     skills = prompt_skills_for_agent(session, wid, scope["agent_id"], "conversation")
@@ -298,6 +395,15 @@ def _quote(session, request, wid, mid, tid, actor, payload):
               "capacity_revision_id": quote.capacity_revision_id, "input_token_bound": quote.input_token_bound,
               "output_token_bound": quote.output_token_bound, "reserved_amount": quote.reservation_amount,
               "currency": quote.currency}
+    if input_parent is not None:
+        # A fresh explicit reservation is required. Keep the prior execution
+        # profile and never widen the model, skill, token or price envelope.
+        fixed = ("model_config_sha256", "skill_pins_sha256", "price_revision_id",
+                 "capacity_revision_id", "input_token_bound", "currency")
+        if (any(values[key] != getattr(input_parent, key) for key in fixed) or
+                values["output_token_bound"] > input_parent.output_token_bound or
+                values["reserved_amount"] > input_parent.reserved_amount):
+            raise HTTPException(409, "Input continuation would change the reviewed model or budget envelope")
     digest = _hash(canonical_json({"format": "task-native-admission/v1",
                                   "expected_task_version": payload.expected_task_version,
                                   "model_preset": payload.model_preset, **values}).decode("utf-8"))
@@ -317,15 +423,53 @@ def _view(session, row, actor):
         raise HTTPException(409, "Native Task admission identity unavailable")
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == row.workspace_id, ModelBudgetReservationRow.run_id == row.run_id))
-    return {"task_id": row.task_id, "task_version": row.task_version, "task_attempt": row.task_attempt,
-            "run_id": row.run_id, "turn_id": row.turn_id, "conversation_id": row.conversation_id,
-            "state": run.state, "turn_state": turn.state, "blocker": turn.blocked_reason or None,
-            "quote_sha256": row.quote_sha256, "reservation_amount": row.reserved_amount,
-            "budget_unit": row.currency, "settlement_state": reservation.state if reservation else "unavailable",
-            "response_sha256": (_hash(turn.response_text) if run.state == turn.state == "completed" and
-                               not turn.blocked_reason and turn.response_text and
-                               reservation_matches(run, reservation) and reservation.state == "settled" else None),
-            "delivery_verified": False}
+    result = {"task_id": row.task_id, "task_version": row.task_version, "task_attempt": row.task_attempt,
+              "run_id": row.run_id, "turn_id": row.turn_id, "conversation_id": row.conversation_id,
+              "state": run.state, "turn_state": turn.state, "blocker": turn.blocked_reason or None,
+              "quote_sha256": row.quote_sha256, "reservation_amount": row.reserved_amount,
+              "budget_unit": row.currency, "settlement_state": reservation.state if reservation else "unavailable",
+              "response_sha256": None, "decision_kind": None, "input_request": None,
+              "delivery_verified": False}
+    if not (run.state == turn.state == "completed" and not turn.blocked_reason and turn.response_text and
+            reservation_matches(run, reservation) and reservation.state == "settled"):
+        return result
+    decision_row = session.get(NativeDecisionRow, (row.workspace_id, row.turn_id), populate_existing=True)
+    if decision_row is not None and decision_row.kind == "input_required":
+        result["decision_kind"] = "input_required"
+    try:
+        decision = parse_persisted_decision(decision_row, run, turn, session=session) if decision_row else None
+        result["decision_kind"] = decision.kind if decision else "plain_text"
+        if decision and decision.kind == "final":
+            resolve_output_references(session, row.workspace_id, actor, row.conversation_id, decision.output_refs)
+        task = session.get(MissionTaskRow, row.task_id, populate_existing=True)
+        if (not task or task.workspace_id != row.workspace_id or task.mission_id != row.mission_id or
+                task.state != "active" or task.version != row.task_version or task.attempts != row.task_attempt):
+            return result
+        # The same exact scope used by quote and admission must still exist.
+        _, _, _, scope = _scope(session, row.workspace_id, row.mission_id, row.task_id, actor,
+                               expected_version=row.task_version, active_only=True)
+        if any(getattr(row, key) != value for key, value in scope.items()):
+            return result
+        task_native_attachment_pin(session, task, turn, run, actor)
+        if decision and decision.kind == "input_required":
+            from agentic_company.mission_tasks import MAX_ATTEMPTS
+            result["input_request"] = {
+                "run_id": run.id, "decision_sha256": decision_row.decision_sha256,
+                "task_id": task.id, "task_version": task.version, "task_attempt": task.attempts,
+                "question": decision.display_text, "answer_schema": decision.provider_payload["answer_schema"],
+                "output_token_bound": row.output_token_bound,
+                "model_preset": json.loads(run.config_snapshot_json).get("selection_preset", "default"),
+                "can_answer": task.attempts < MAX_ATTEMPTS,
+            }
+            return result
+        result["response_sha256"] = _hash(turn.response_text)
+    except (NativeDecisionError, HTTPException, ValueError, TypeError, UnicodeError):
+        # A question or invalid/unavailable decision is never an attachable
+        # deliverable, even when its model Run and reservation are settled.
+        result["response_sha256"] = None
+        result["input_request"] = None
+        result["blocker"] = "TASK_NATIVE_OUTPUT_UNAVAILABLE"
+    return result
 
 
 def _admit(session, request, wid, mid, tid, actor, payload):
@@ -333,8 +477,15 @@ def _admit(session, request, wid, mid, tid, actor, payload):
     from agentic_company.chat_run_preparation import prepare_linked_chat_run
     from agentic_company.mission_tasks import move
 
-    request_sha = _hash(canonical_json({"workspace_id": wid, "mission_id": mid, "task_id": tid,
-                        "actor": actor, "request": payload.model_dump(mode="json")}).decode("utf-8"))
+    request_value = payload.model_dump(mode="json")
+    # Retain exact replay identity for all historical ordinary admissions.
+    if payload.input_resolution is None:
+        request_value.pop("input_resolution", None)
+    try:
+        request_sha = _hash(canonical_json({"workspace_id": wid, "mission_id": mid, "task_id": tid,
+                            "actor": actor, "request": request_value}).decode("utf-8"))
+    except (ValueError, TypeError, UnicodeError):
+        raise HTTPException(422, "Native Task request is not canonical JSON") from None
     key = str(UUID(payload.request_id))
     prior = session.scalar(select(TaskNativeAdmissionRow).where(
         TaskNativeAdmissionRow.workspace_id == wid, TaskNativeAdmissionRow.request_key == key,
@@ -347,8 +498,11 @@ def _admit(session, request, wid, mid, tid, actor, payload):
     if (digest != payload.expected_quote_sha256 or quote.reservation_amount != payload.confirm_reservation_amount or
             quote.currency != payload.budget_unit):
         raise HTTPException(409, "Review the exact current Task and native model quote")
+    if payload.input_resolution is not None:
+        move(session, task, payload.expected_task_version, "native_input_resolved",
+             state="needs_changes", review_note=None)
     if task.state != "active":
-        move(session, task, payload.expected_task_version, "started",
+        move(session, task, task.version, "started",
              state="active", attempts=MissionTaskRow.attempts + 1,
              evidence_kind=None, evidence_ref_id=None, evidence_sha256=None, review_note=None, review_level=None)
     if (task.version, task.attempts) != (values["task_version"], values["task_attempt"]):
@@ -470,6 +624,9 @@ def _request_rework(session, wid, mid, tid, actor, payload):
             any(getattr(row, key) != value for key, value in scope.items())):
         raise HTTPException(409, "Current native Task attempt required for rework")
     status = _view(session, row, actor)
+    decision_row = session.get(NativeDecisionRow, (wid, row.turn_id), populate_existing=True)
+    if decision_row is not None and decision_row.kind == "input_required":
+        raise HTTPException(409, "Use the exact typed input resolution for this Task question")
     run = session.get(ModelRunRow, row.run_id, populate_existing=True)
     reservation = session.scalar(select(ModelBudgetReservationRow).where(
         ModelBudgetReservationRow.workspace_id == wid, ModelBudgetReservationRow.run_id == run.id,

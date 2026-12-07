@@ -253,10 +253,55 @@ def parse_native_decision(content: str) -> NativeDecision | None:
     return _parse_payload(_load_json(raw))
 
 
-def persist_native_decision(decision: NativeDecision, run, turn) -> tuple[str, str]:
+def task_decision_binding(session, run, turn):
+    """Resolve the server-owned immutable Task origin, never model-provided IDs."""
+    if session is None:
+        return None
+    from agentic_company.task_native_models import TaskNativeAdmissionRow
+
+    row = session.get(TaskNativeAdmissionRow, run.id, populate_existing=True)
+    if row is None:
+        return None
+    if (row.workspace_id != run.workspace_id or row.workspace_id != turn.workspace_id or
+            row.turn_id != turn.id or row.conversation_id != turn.conversation_id or
+            turn.run_id != run.id or row.agent_id != run.agent_id or row.task_version < 1):
+        raise NativeDecisionError()
+    return row
+
+
+def validate_input_answer(decision: NativeDecision, answer: dict) -> dict:
+    """Check the exact persisted, single-field schema without type coercion."""
+    if decision.kind != "input_required" or not decision.input_key:
+        raise NativeDecisionError("NATIVE_INPUT_INVALID")
+    schema, key = _parse_answer_schema(decision.provider_payload["answer_schema"])
+    if not isinstance(answer, dict) or set(answer) != {key}:
+        raise NativeDecisionError("NATIVE_INPUT_INVALID")
+    value = answer[key]
+    field = schema["properties"][key]
+    kind = field["type"]
+    try:
+        if kind == "string":
+            if (not isinstance(value, str) or not field["minLength"] <= len(value) <= field["maxLength"] or
+                    "\x00" in value or (field["minLength"] > 0 and not value.strip()) or
+                    ("enum" in field and value not in field["enum"])):
+                raise ValueError()
+            value.encode("utf-8")
+        elif kind == "boolean":
+            if type(value) is not bool:
+                raise ValueError()
+        elif (kind == "integer" and type(value) is not int) or type(value) not in {int, float} or (
+                not math.isfinite(value) or not field["minimum"] <= value <= field["maximum"]):
+            raise ValueError()
+    except (TypeError, ValueError, UnicodeError, OverflowError):
+        raise NativeDecisionError("NATIVE_INPUT_INVALID") from None
+    return {key: value}
+
+
+def persist_native_decision(decision: NativeDecision, run, turn, *, session=None) -> tuple[str, str]:
     """Bind the model decision to the exact completed Run and source context."""
     if decision.kind not in {"final", "input_required"} or run.context_sha256 is None:
         raise NativeDecisionError()
+    task = task_decision_binding(session, run, turn)
     origin = {
         "workspace_id": run.workspace_id,
         "conversation_id": turn.conversation_id,
@@ -265,8 +310,8 @@ def persist_native_decision(decision: NativeDecision, run, turn) -> tuple[str, s
         "run_id": run.id,
         "run_version": run.version + 1,
         "context_sha256": run.context_sha256,
-        "task_id": None,
-        "task_version": None,
+        "task_id": task.task_id if task else None,
+        "task_version": task.task_version if task else None,
     }
     payload = dict(decision.provider_payload)
     payload["origin"] = origin
@@ -276,7 +321,8 @@ def persist_native_decision(decision: NativeDecision, run, turn) -> tuple[str, s
     return encoded, hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def parse_persisted_decision(row: NativeDecisionRow, run: ModelRunRow, turn: ConversationTurnRow) -> NativeDecision:
+def parse_persisted_decision(row: NativeDecisionRow, run: ModelRunRow, turn: ConversationTurnRow,
+                             *, session=None) -> NativeDecision:
     """Verify the immutable decision receipt and its exact Run/turn binding."""
     if (row.workspace_id != turn.workspace_id or row.workspace_id != run.workspace_id or
             row.turn_id != turn.id or row.run_id != run.id or row.kind not in {"final", "input_required"} or
@@ -295,9 +341,15 @@ def parse_persisted_decision(row: NativeDecisionRow, run: ModelRunRow, turn: Con
             origin.get("conversation_id") != turn.conversation_id or
             origin.get("turn_id") != turn.id or origin.get("message_id") != turn.message_id or
             origin.get("run_id") != run.id or origin.get("context_sha256") != run.context_sha256 or
-            type(origin.get("run_version")) is not int or origin["run_version"] != run.version or
-            origin.get("task_id") is not None or origin.get("task_version") is not None):
+            type(origin.get("run_version")) is not int or origin["run_version"] != run.version):
         raise NativeDecisionError()
+    binding = task_decision_binding(session, run, turn)
+    # Legacy receipts retain their original null origin and digest. A newer
+    # Task origin is valid only against its exact immutable admission.
+    if origin["task_id"] is not None or origin["task_version"] is not None:
+        if (binding is None or origin["task_id"] != binding.task_id or
+                type(origin["task_version"]) is not int or origin["task_version"] != binding.task_version):
+            raise NativeDecisionError()
     decision = _parse_payload(payload)
     if decision.kind != row.kind or decision.display_text != turn.response_text:
         raise NativeDecisionError()
@@ -306,11 +358,11 @@ def parse_persisted_decision(row: NativeDecisionRow, run: ModelRunRow, turn: Con
 
 
 def same_native_decision(row: NativeDecisionRow | None, decision: NativeDecision | None,
-                         run, turn) -> bool:
+                         run, turn, *, session=None) -> bool:
     if row is None or decision is None:
         return row is None and decision is None
     try:
-        existing = parse_persisted_decision(row, run, turn)
+        existing = parse_persisted_decision(row, run, turn, session=session)
     except NativeDecisionError:
         return False
     return existing.provider_payload == decision.provider_payload

@@ -173,6 +173,8 @@ export type ConversationTurn = {id: string; conversation_id: string; message_id:
   state: 'blocked' | 'queued' | 'completed' | 'unknown'; blocked_reason: string;
   run_id: string | null; response_available: boolean; response_text: string | null;
   decision?: NativeDecision | null; waiting_reason?: {code:'INPUT_REQUIRED';resumable:boolean};
+  task_input_target?: {mission_id:string;task_id:string;task_version:number};
+  task_native_target?: {mission_id:string;task_id:string;task_version:number};
   saved_task_id?: string;
   response_origin?: 'workspace';
   grounding_state: 'cited' | 'conflicting_sources' | 'no_answer' | 'unverified' | null;
@@ -626,9 +628,20 @@ export type TaskInteraction = {
     document_revision?: number; child_task_version?: number; generation?: number;
   } | null;
 };
+export type TaskNativeInputResolution = {
+  run_id: string; decision_sha256: string;
+  answer: Record<string, string | number | boolean>;
+};
+export type TaskNativeInputRequest = {
+  run_id: string; decision_sha256: string; task_id: string; task_version: number; task_attempt: number;
+  question: string;
+  answer_schema: Extract<NativeDecision, {kind: 'input_required'}>['answer_schema'];
+  output_token_bound: number; model_preset: TaskNativeQuoteRequest['model_preset']; can_answer: boolean;
+};
 export type TaskNativeQuoteRequest = {
   expected_task_version: number; output_tokens: number;
   model_preset: 'default' | 'economy' | 'balanced' | 'vision' | 'tool_use' | 'structured_output';
+  input_resolution?: TaskNativeInputResolution;
 };
 export type TaskNativeQuote = {
   quote_sha256: string; task_version: number; task_attempt: number; agent_id: string;
@@ -646,6 +659,8 @@ export type TaskNativeRun = {
   blocker: string | null; quote_sha256: string; reservation_amount: number;
   budget_unit: 'USD' | 'codex_credit'; settlement_state: string;
   response_sha256: string | null; delivery_verified: false;
+  decision_kind?: 'input_required' | 'final' | 'plain_text' | null;
+  input_request?: TaskNativeInputRequest | null;
 };
 export type TaskDispatchStatus = {
   task_id: string; state: string; error_code: string | null;

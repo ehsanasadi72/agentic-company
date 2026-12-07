@@ -152,7 +152,7 @@ def _build_raw_transcript(session: Session, workspace_id: str, conversation_id: 
             raise ChatTranscriptError("PRIOR_RESPONSE_UNVERIFIED") from None
         if decision_row is not None:
             try:
-                decision = parse_persisted_decision(decision_row, run, turn)
+                decision = parse_persisted_decision(decision_row, run, turn, session=session)
                 if decision.kind == "final":
                     resolve_output_references(
                         session, workspace_id, owner_principal_id, conversation_id, decision.output_refs,

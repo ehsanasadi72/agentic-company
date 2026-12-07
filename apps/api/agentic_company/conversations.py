@@ -300,6 +300,9 @@ def register_conversation_routes(app: FastAPI, factory: sessionmaker):
             row = existing()
             if row:
                 return message_views(session, workspace_id, owner, [row])[0]
+            from agentic_company.task_native_admission import task_native_conversation_bound
+            if task_native_conversation_bound(session, workspace_id, conversation_id):
+                raise HTTPException(409, "Answer Task-native input from the exact Task detail")
             if conversation.test_agent_version is not None and (attachments or payload.content != AGENT_TEST_PROMPT):
                 raise HTTPException(422, "Agent test accepts only the fixed synthetic prompt without attachments")
             validate_private_attachments(session, workspace_id, owner, payload.attachments)
