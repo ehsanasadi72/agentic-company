@@ -46,6 +46,9 @@ def test_review_resume_payload_and_lost_ack(width):
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE"))
         page = browser.new_page(viewport={"width": width, "height": 844})
         records = recovery_records()
+        records["capabilities"]["operations"] = [
+            {"method": "POST", "route": api_path + suffix} for suffix in ("", "/pause", "/quote")
+        ]
         task = records[MISSION_KEY + "/tasks"][0]
         task.update(state="active", attempts=1, version=4, attempt_limit=3)
         status = dict(state="queued", run_id=TURN, task_version=4, task_attempt=1,
