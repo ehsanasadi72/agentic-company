@@ -56,12 +56,30 @@ def view(row, *, session=None, actor: str | None = None):
             if row.state == 'completed' and row.response_evidence_json else [],
         'created_at': row.created_at,
     }
-    if session is None or row.state != 'completed':
+    if session is None:
+        return result
+    run = session.get(ModelRunRow, row.run_id) if row.run_id else None
+    binding = None
+    if run is not None and actor is not None:
+        try:
+            binding = task_decision_binding(session, run, row)
+            if binding is not None and binding.actor == actor:
+                result['task_native_target'] = {
+                    'mission_id': binding.mission_id, 'task_id': binding.task_id,
+                    'task_version': binding.task_version,
+                }
+            elif binding is not None:
+                raise NativeDecisionError()
+        except NativeDecisionError:
+            result['response_available'] = False
+            result['response_text'] = None
+            result['blocked_reason'] = 'TASK_NATIVE_CHANGED'
+            return result
+    if row.state != 'completed':
         return result
     decision_row = session.get(NativeDecisionRow, (row.workspace_id, row.id))
     if decision_row is None:
         return result
-    run = session.get(ModelRunRow, row.run_id) if row.run_id else None
     try:
         if run is None or actor is None:
             raise NativeDecisionError()
@@ -85,7 +103,6 @@ def view(row, *, session=None, actor: str | None = None):
                 'origin': decision.origin,
             }
             result['waiting_reason'] = {'code': 'INPUT_REQUIRED', 'resumable': True}
-            binding = task_decision_binding(session, run, row)
             if binding is not None:
                 # A Task question belongs to its Work detail. The ordinary
                 # conversation start route cannot admit another Task Run.

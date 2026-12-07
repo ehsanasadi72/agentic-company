@@ -46,7 +46,7 @@ MODEL_PRESET = Literal["default", "economy", "balanced", "vision", "tool_use", "
 
 
 class TaskNativeInputResolution(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     run_id: str = Field(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
     decision_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     answer: dict[str, str | int | float | bool] = Field(min_length=1, max_length=1)
@@ -307,9 +307,16 @@ def _resolved_input_packet(session, request, task, scope, payload):
     calls = call_rows(session, run)
     if (len(calls) != 1 or calls[0].sequence != 1 or calls[0].state != "recorded" or
             calls[0].input_tokens != run.input_tokens_used or calls[0].output_tokens != run.output_tokens_used or
-            not calls[0].context_manifest_json or not calls[0].context_manifest_sha256 or
-            _hash(calls[0].context_manifest_json) != calls[0].context_manifest_sha256):
+            not calls[0].context_manifest_json or not calls[0].context_manifest_sha256):
         raise HTTPException(409, "Recorded input-request call provenance unavailable")
+    from agentic_company.call_context import checked_call_context
+
+    try:
+        manifest = checked_call_context(run, calls[0])
+        if manifest is None or manifest.tool_count != 0:
+            raise ValueError()
+    except (ValueError, TypeError, UnicodeError):
+        raise HTTPException(409, "Recorded input-request context identity changed") from None
     task_native_attachment_pin(session, task, turn, run, row.actor)
     try:
         decision = parse_persisted_decision(receipt, run, turn, session=session)
@@ -427,6 +434,8 @@ def _view(session, row, actor):
             reservation_matches(run, reservation) and reservation.state == "settled"):
         return result
     decision_row = session.get(NativeDecisionRow, (row.workspace_id, row.turn_id), populate_existing=True)
+    if decision_row is not None and decision_row.kind == "input_required":
+        result["decision_kind"] = "input_required"
     try:
         decision = parse_persisted_decision(decision_row, run, turn, session=session) if decision_row else None
         result["decision_kind"] = decision.kind if decision else "plain_text"
@@ -472,8 +481,11 @@ def _admit(session, request, wid, mid, tid, actor, payload):
     # Retain exact replay identity for all historical ordinary admissions.
     if payload.input_resolution is None:
         request_value.pop("input_resolution", None)
-    request_sha = _hash(canonical_json({"workspace_id": wid, "mission_id": mid, "task_id": tid,
-                        "actor": actor, "request": request_value}).decode("utf-8"))
+    try:
+        request_sha = _hash(canonical_json({"workspace_id": wid, "mission_id": mid, "task_id": tid,
+                            "actor": actor, "request": request_value}).decode("utf-8"))
+    except (ValueError, TypeError, UnicodeError):
+        raise HTTPException(422, "Native Task request is not canonical JSON") from None
     key = str(UUID(payload.request_id))
     prior = session.scalar(select(TaskNativeAdmissionRow).where(
         TaskNativeAdmissionRow.workspace_id == wid, TaskNativeAdmissionRow.request_key == key,

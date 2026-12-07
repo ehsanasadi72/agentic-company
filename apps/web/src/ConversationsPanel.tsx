@@ -736,7 +736,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       notice={sharedFiles?.notice ?? attachmentNotice} onSelect={addAttachments} onRemove={removeAttachment}/>;
     const latestMessage = selected && !startNew && !messageCursor ? messages.at(-1) : undefined;
     const latestTurn = latestMessage && turns.find(turn => turn.message_id === latestMessage.id);
-    const taskInputTarget = turns.find(turn => turn.conversation_id === selected?.id && turn.task_input_target)?.task_input_target;
+    const taskNativeTarget = turns.find(turn => turn.conversation_id === selected?.id && turn.task_native_target)?.task_native_target;
     const linkedTurn = turns.find(turn => window.location.hash === '#assistant-turn-' + turn.id);
     useLinkedSection('assistant-turn-', !!assistantDesk && !!linkedTurn &&
         messages.some(item => item.id === linkedTurn.message_id), linkedTurn?.id);
@@ -924,7 +924,7 @@ export default function ConversationsPanel({ workspaceId, startNew, taskAssistan
       {turnCursor && <button type="button" onClick={() => void loadTurns(selected, turnCursor)}>Load more response requests</button>}
       {pendingTurn && !busy && <p>Refresh response requests before starting a new request. <button type="button" onClick={() => void loadTurns(selected)}>Refresh requests</button> <button type="button" onClick={() => { turnId.current = crypto.randomUUID(); setPendingTurn(null); }}>Start a new request</button></p>}
       </div>
-      {taskInputTarget ? <p role="status">Continue this Task-bound question in its <a href={taskPath(workspaceId, taskInputTarget.mission_id, taskInputTarget.task_id)}>Task detail</a>, not ordinary chat.</p> : assistantDesk ? assistantComposer : <ActionForm permission="edit" className="conversation-form conversation-composer" onPaste={pasteAttachments} onSubmit={event => { event.preventDefault(); void send(); }}>
+      {taskNativeTarget ? <p role="status">This Run belongs to a Task. Open its <a href={taskPath(workspaceId, taskNativeTarget.mission_id, taskNativeTarget.task_id)}>Task detail</a> for further work.</p> : assistantDesk ? assistantComposer : <ActionForm permission="edit" className="conversation-form conversation-composer" onPaste={pasteAttachments} onSubmit={event => { event.preventDefault(); void send(); }}>
         <RequestComposerLabel htmlFor="conversation-message-input">{drafting ? 'Describe the task' : 'Your message'}</RequestComposerLabel><RequestComposerInput textareaRef={composer} id="conversation-message-input" dir="auto" required maxLength={messageLimit} value={content} disabled={pendingMessage} placeholder={drafting ? 'Describe the work and the expected result…' : 'Describe a goal, question, or decision…'} onChange={setContent}/>
         {drafting && <details className="conversation-task-format"><summary>Task draft instructions</summary><p>These instructions are appended to this saved message and will be sent if you confirm a model response.</p><pre>{taskDraftInstructions.trim()}</pre></details>}
         {attachmentPicker}

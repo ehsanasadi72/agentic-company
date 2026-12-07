@@ -174,6 +174,7 @@ export type ConversationTurn = {id: string; conversation_id: string; message_id:
   run_id: string | null; response_available: boolean; response_text: string | null;
   decision?: NativeDecision | null; waiting_reason?: {code:'INPUT_REQUIRED';resumable:boolean};
   task_input_target?: {mission_id:string;task_id:string;task_version:number};
+  task_native_target?: {mission_id:string;task_id:string;task_version:number};
   saved_task_id?: string;
   response_origin?: 'workspace';
   grounding_state: 'cited' | 'conflicting_sources' | 'no_answer' | 'unverified' | null;

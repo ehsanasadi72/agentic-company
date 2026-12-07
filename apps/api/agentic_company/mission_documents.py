@@ -183,14 +183,15 @@ def _task_delivery_pin(session, task, turn, run, actor, *, attached_version=None
             (task.owner_principal_id is not None and task.owner_principal_id != actor) or
             _utc(turn.created_at) < _utc(start.created_at) or _utc(run.created_at) < _utc(start.created_at)):
         raise HTTPException(409, "Response is not eligible for the current Task attempt")
-    if attached_version is None:
+    creating = attached_version is None
+    if creating:
         if task.state != "active":
             raise HTTPException(409, "Start the assigned Task before attaching a response")
         attached_version = task.version
     elif (type(attached_version) is not int or
             not start.version <= attached_version <= task.version):
         raise HTTPException(409, "Task attachment generation changed")
-    if native_admission is not None and native_admission["task_version"] != attached_version:
+    if creating and native_admission is not None and native_admission["task_version"] != attached_version:
         raise HTTPException(409, "Task-native response belongs to a different admitted generation")
     require_task_contract(session, task, task.plan_sha256)
     agent_or_409(session, task.workspace_id, task.owner_agent_id)
