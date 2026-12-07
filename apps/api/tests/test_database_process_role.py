@@ -61,6 +61,7 @@ class PrivilegeCursor:
                 return ((table, permission) in self.extra,)
             if self.role != "agentic_company_api" and table in {
                 "conversation_compactions", "routine_run_admissions", "mission_task_native_admissions",
+                "mission_task_native_continuations",
             }:
                 grant = (table, permission)
                 return (grant in self.extra or (grant not in self.denied and permission == "SELECT"
@@ -269,7 +270,11 @@ def test_native_task_scope_is_reserved_for_the_model_worker():
     unrelated = "agentic_company_interactions"
     check_process_role_privileges(PrivilegeCursor(model), model)
     check_process_role_privileges(PrivilegeCursor(unrelated), unrelated)
-    for grant in ((NATIVE_TASK_SCOPE_FUNCTION, "EXECUTE"), ("mission_task_native_admissions", "SELECT")):
+    for grant in (
+        (NATIVE_TASK_SCOPE_FUNCTION, "EXECUTE"),
+        ("mission_task_native_admissions", "SELECT"),
+        ("mission_task_native_continuations", "SELECT"),
+    ):
         with pytest.raises(RuntimeError, match="privileges"):
             check_process_role_privileges(PrivilegeCursor(model, denied={grant}), model)
         with pytest.raises(RuntimeError, match="privileges"):
