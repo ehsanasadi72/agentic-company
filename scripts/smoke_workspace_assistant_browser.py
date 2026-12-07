@@ -141,7 +141,7 @@ def run(base_url, chrome):
             page.goto(overview, wait_until="networkidle")
             page.locator('.overview-other-starts > summary').click()
             quick_start = page.get_by_role("navigation", name="Other ways to start")
-            expect(page.get_by_role("link", name="Create a task manually")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
+            expect(page.get_by_role("link", name="Create a task", exact=True)).to_have_attribute("href", f"/workspaces/{WORKSPACE}/tasks/new")
             expect(quick_start.get_by_role("link", name="Plan a mission")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/missions/new")
             expect(quick_start.get_by_role("link", name="Chat with an agent")).to_have_attribute("href", f"/workspaces/{WORKSPACE}/conversations/new")
             page.get_by_role("button", name="Open Assistant").click()

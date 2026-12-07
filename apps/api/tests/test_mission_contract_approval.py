@@ -40,6 +40,19 @@ def test_approved_contract_binds_exact_current_task(tmp_path, monkeypatch):
             {"target_kind": "requirement", "target_id": "REQ-SOURCE"},
             {"target_kind": "criterion", "target_id": "CRIT-SOURCE"},
         )]
+        before = client.get(f"{tasks}/{task['id']}").json()
+        for invalid in (
+            items[:1],
+            items + [items[0]],
+            [{**items[0], "target_id": "REQ-INVENTED"}, items[1]],
+            [items[0], {**items[1], "task_ids": [str(uuid4())]}],
+            [items[0], {**items[1], "check_ids": ["CHECK-INVENTED"]}],
+        ):
+            rejected = client.post(contracts + "/1/coverage", json={"expected_contract_sha256": digest, "items": invalid})
+            assert rejected.status_code in {404, 409, 422}, rejected.text
+            assert client.post(contracts + "/1/approve", json={"expected_contract_sha256": digest}).status_code == 409
+            assert client.get(f"{tasks}/{task['id']}").json() == before
+            assert client.get(contracts).json()["items"][0]["coverage"] is None
         coverage = client.post(contracts + "/1/coverage", json={"expected_contract_sha256": digest, "items": items})
         assert coverage.status_code == 200, coverage.text
         decided = client.post(contracts + "/1/approve", json={"expected_contract_sha256": digest})
