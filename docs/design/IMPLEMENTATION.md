@@ -1,5 +1,7 @@
 # Redesign implementation record
 
+> Historical implementation/evidence record. The [2026-12-07 design program](next/README.md) separately tracks future redesign work and does not change any acceptance recorded below.
+
 **Current integration status:** the workspace recovery and M0/M1 implementation batches are integrated into develop. The implementation branch is not an active base. The M0/M1 code-completion pass now closes the remaining project-scoped Work summary, session-safe draft, archived command-action and readiness-remediation gaps. The same-fixture visual review and evidence required by FND-05 remain open; source integration does not close that gate.
 
 The [ecosystem reference record](ECOSYSTEM.md) and [branch integration checkpoint](../plan/INTEGRATION.md) preserve the design-only research alongside the subsequent recovery evidence. These records are distinct from production runtime and same-fixture visual acceptance.
@@ -200,3 +202,4 @@ The Local journey uses the real public API, disposable SQLite and the platform's
 Automated-agent visual inspection additionally covered six Local frames: desktop Home; desktop and narrow task details after API restart; desktop native reply; and desktop and narrow conversation readback after API restart. Task ownership, saved content and primary controls are legible in the inspected captures. The narrow conversation shows the persisted formatted reply and composer. At 1366x768, the existing conversation header/status/composer consume substantial vertical space and the post-restart reply requires internal scrolling. The immediate desktop reply capture also shows an unformatted Markdown heading. These are recorded baseline observations for the planned Assistant work, not silently accepted new design rules or resolved UX issues.
 
 This completes the reproducible baseline-capture card UX-01. It does not complete the broader redesign, a milestone acceptance gate or human comparison with the approved design. Live model providers, PostgreSQL, real OIDC, host restore, real browser zoom and representative-user acceptance are not claimed by these captures. The accepted design branch remains the authority for subsequent product work.
+

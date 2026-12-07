@@ -1,8 +1,10 @@
 # Product and UX execution specification
 
+> The owner requested a complete new product redesign plan on 2026-12-07. [The detailed design program](../design/next/README.md) supersedes this document's recovery-only presentation freeze for assigned redesign work. Preserve its domain contracts and historical evidence; use the new screen/journey contracts for future slices.
+
 ## Quality bar
 
-The latest user direction fixes the workspace-experience-v2 reference and supplied target screenshot as the implementation baseline. The earlier permission to explore a fundamental redesign does not authorize implementers to substitute a new visual direction. Restore its hierarchy, composition, spacing, surface roles and connected journeys while displaying authoritative production records. A palette match alone does not meet this brief. Further visual exploration needs a separately scoped design decision.
+The historical recovery direction fixed the workspace-experience-v2 reference and supplied target screenshot as its implementation baseline. The earlier permission to explore a fundamental redesign does not authorize implementers to substitute a new visual direction. Restore its hierarchy, composition, spacing, surface roles and connected journeys while displaying authoritative production records. A palette match alone does not meet this brief. Further visual exploration needs a separately scoped design decision.
 
 Use the existing [redesign specification](../design/REDESIGN.md), reference prototype and root `DESIGN.md` for shared visual roles. FND-05 compares populated Home, Work and Mission with that reference at the same viewport and documents necessary production-data substitutions. Do not produce alternate compositions or silently restyle the product. Keep the seven destinations and established geometry; correct an observable accessibility or responsive defect with a narrowly documented adjustment. Prototype-only output/activity must be replaced by accurately labeled existing records until its backend contract exists.
 
@@ -65,3 +67,4 @@ Usability checks are proposed acceptance targets, not results: a first-time test
 ## Production migration rule
 
 Apply shared primitives first, then migrate complete screen journeys. Keep old URLs and effect APIs working. Where the prototype assumes a missing backend contract, ship an honest existing-data presentation until that contract is implemented. Production acceptance requires actual records and actions; a synthetic interactive reference and a screenshot alone are insufficient.
+

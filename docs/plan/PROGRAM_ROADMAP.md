@@ -6,6 +6,10 @@ This is the program-level execution index, not a rewrite of the original backlog
 
 ![Target program roadmap, M0 through M9](../assets/program-roadmap.svg)
 
+## Product design program — planned 2026-12-07
+
+The owner identifies UI/UX clarity and professional brand presentation as a top product priority and requests a complete redesign plan after expressing dissatisfaction with the previous overall result. The [supplemental product design program](../design/next/README.md) defines 12 phases, 64 source-development cards and 12 separate Codex gates, with 32 screen contracts, 16 journeys, 24 component contracts, proposed tokens, four visual blueprints and updated repository design skills. All future entries are planned / NOT_RUN. The [source mapping](../design/next/BASELINE_AUDIT.md#canonical-program-mapping) preserves the original 171-card denominator, existing acceptance, historical FND-05 records and open #114 follow-up. This plan is not a production redesign, a new milestone or an activation of the paused Memory program. Read [the detailed roadmap](../design/next/ROADMAP.md) before future assignments.
+
 ## Milestones
 
 ### Planned Native Memory expansion
@@ -60,7 +64,7 @@ The program validator checks coverage, unique IDs, cross-catalog dependency inte
 
 ## Delivery sequence
 
-- Keep the approved workspace reference. FND-05 source mapping is implemented; complete the same-fixture visual review before accepting the design gate. Preserve actual native run and readiness behavior.
+- Preserve the historical FND-05 reference/acceptance and current native Run/readiness contracts. The owner-requested new product design program defines future presentation through concrete shared references and bounded screen migrations; its visual acceptance remains separate.
 - Start the assurance contract freeze and the original dependency-ready native cards. Use one reviewed mission contract, two native specialists, pinned sources, an immutable Markdown output, interruption and exact revision review as the first vertical result.
 - Add native configuration history, reviewed changes, atomic releases and scoped activation. Keep live grants, credentials, cost, work history and irreversible effects outside rollback.
 - Expose selected native capabilities via MCP/A2A/ACP and the other reviewed adapters. Keycloak is an optional supported identity provider, not a replacement for native authorization. Protocols and model endpoints do not own the native work state.
@@ -159,4 +163,5 @@ Actual remaining product gaps continue to be tracked in the individual milestone
 2026-12-06 source follow-up: [PR #108](https://github.com/ehsanasadi72/agentic-company/pull/108) adds bounded routine publication/withdrawal, historical configuration and memory provenance, signed archive metadata and restore authority fencing. See [all-milestone source audit](SOURCE_COMPLETION_AUDIT_20261206.md) and [Codex validation handoff](CODEX_PR108_HANDOFF.md). All canonical counts are unchanged; new implementation is unverified.
 
 2026-12-06 source follow-up: [PR #109](https://github.com/ehsanasadi72/agentic-company/pull/109) extends M2 with explicit exact settled native response attachment to a current assigned Task attempt, immutable reviewed-document delegation returns, and the corresponding Task review/Relations UI. Migration 0139 adds API-only receipt history. See [M2 implementation status](M2_IMPLEMENTATION_STATUS.md) and [Codex validation handoff](CODEX_PR109_HANDOFF.md). Canonical counts are unchanged; no autonomous Task dispatch, automatic model-context injection, functional QA, release or new acceptance is claimed.
+
 

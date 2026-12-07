@@ -1,5 +1,9 @@
 # M0/M1 implementation status
 
+## Product design planning follow-up — 2026-12-07
+
+The owner requested a full future UI/UX redesign and upgraded design skills. [The detailed design program](../design/next/README.md) adds planning, screen/journey/component contracts, proposed visual references and source/validation ownership guidance. No production UI, test source, build or acceptance is supplied by this planning package. Historical M0/M1 implementation and FND-05 evidence below remain unchanged. Future DSN cards have a separate planned / NOT_RUN ledger and do not alter the original 171-card denominator.
+
 **Source candidate:** `eac338aecd831322da29cca4bcfe77c968e29977` on `feat/m0-m1-code-completion`  
 **Scope:** M0 Foundation and M1 Workspace UX  
 **Implementation status:** 100% of the scoped coding and contract-documentation deliverables are implemented on this candidate.  
@@ -67,3 +71,4 @@ The implementation owner has not run tests, builds, CI/CD, browser suites, Postg
 ## Generated task view handoff
 
 `docs/plan/TASKS.md` is a generated view of `backlog.json` and `progress.json`; it is not edited by hand. Its last rendered status snapshot predates this implementation pass. Codex should run `python scripts/implementation_plan.py render` when updating the evidence/status handoff so the generated P0/P1 index matches the canonical JSON ledger.
+

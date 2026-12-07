@@ -1,5 +1,7 @@
 # Local acceptance: test and build only
 
+> Current ownership: ChatGPT owns design/production source and Git; Codex owns tests, builds, browser acceptance and isolated deployment. For the owner-requested new redesign use [the design program](next/README.md) and [Codex handoff](next/CODEX_HANDOFF.md). The earlier scope/reference directions below retain their historical context.
+
 ## Assignment for Codex
 
 ```text
@@ -87,3 +89,4 @@ Use the normal Local profile with disposable fictional records. Do not reset the
 ## Return packet
 
 Return the full source SHA and clean/dirty status, commands and exit codes, executed/passed/failed/skipped case counts, sanitized report paths, implementation screenshots with route/role/viewport/theme, defect reproductions and explicit BLOCKED/NOT_RUN items. Separate fixture, real service, model and human visual evidence. No implementation changes accompany the validation report.
+

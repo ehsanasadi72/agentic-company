@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 — Product design and redesign program
+
+- Record the owner's explicit whole-product redesign direction and preserve earlier recovery/FND-05 evidence as historical, scoped records.
+- Add `docs/design/next/`: 12 phases, 64 future source-development cards, 12 Codex gates, 32 screen contracts, 16 complete journeys, 24 shared component contracts, proposed semantic tokens, source/visual audit, content/state language, four static composition diagrams, accessibility/usability criteria, machine-readable catalog/ledger and precise agent/Codex handoffs.
+- Update the repository journey, UI implementation and UI review skills with progressive reading, bounded work packets, current authority and role-aware validation instructions.
+- Reconcile DESIGN, AGENTS, roadmap and design-entry guidance without changing production UI, historical ledgers or the paused Memory implementation.
+- No tests, validators, builds, browser execution, migration execution, provider calls, deployments or new acceptance. Original program remains 41/171 accepted at the planning baseline; all new implementation entries are planned / NOT_RUN.
+
 ## 2026-12-07 — Core program continuation scope
 
 - Record the owner-directed pause of the supplemental Native Memory program, preserve the original accepted ledger, and link the merged A-03/UX-02 source corrections and [remaining RUN-06 development contract](docs/plan/RUN06_TASK_CHECKPOINT_CONTINUATION.md). Planning for the remaining continuation is not source implementation or acceptance.
@@ -422,4 +430,5 @@
 - M5: native Agent/Skill configuration repository, immutable commit trees, exact declared Skill locks, branch CAS/history, conflict preview, reviewed merge and Settings workflow ([#61](https://github.com/ehsanasadi72/agentic-company/pull/61)). No live activation or external Git bridge.
 
 - M4: native versioned routine definitions, exact model/capacity/price and budget limits, append-only owner/reviewer lifecycle and IANA-zone schedule preview, contextual Goals builder ([#62](https://github.com/ehsanasadi72/agentic-company/pull/62)). Execution remains disabled until occurrence admission is implemented.
+
 
