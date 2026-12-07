@@ -9,6 +9,7 @@ import pytest
 from agentic_company.db import MissionRow, SkillRevisionRow
 from test_security import secured_client, signing_key, grant  # noqa: F401
 from test_workspace_invitations import parallel
+from test_knowledge_improvements import claim, create, decision, draft as improvement_draft, review_draft
 from test_knowledge_sources import source
 from test_managed_artifacts import upload
 from test_mission_tasks import approve, close, new, setup
@@ -18,12 +19,19 @@ from test_skills import activate, evaluate, propose
 
 
 @pytest.mark.parametrize("damage", ["digest", "revision", "foreign", "replaced", "repository", "decision", "backing-revoked", "inactive-skill",
-                                    "invalid-manifest", "private-oidc", "archived-mission", "replace-race"])
+                                    "invalid-manifest", "private-oidc", "archived-mission", "replace-race",
+                                    "replace-race-repeat", "approval-first", "replacement-first", "source-revoke-race",
+                                    "artifact-revoke-race", "skill-deactivate-race", "evaluate-race", "reindex-race",
+                                    "apply-race", "revert-race", "publication-race"])
 def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkeypatch, damage, signing_key):
     api_url = os.getenv("AGENTIC_COMPANY_TEST_DB_API_URL")
     if api_url:
         monkeypatch.setenv("AGENTIC_COMPANY_DB_BOOTSTRAP", "false")
         monkeypatch.setenv("AGENTIC_COMPANY_EXPECTED_DB_ROLE", "agentic_company_api")
+    if damage == "publication-race":
+        async def hold_imports(factory, settings, stop):
+            await stop.wait()
+        monkeypatch.setattr("agentic_company.main.run_knowledge_imports", hold_imports)
     client, engine, factory, wid, mid, tasks, _ = setup(tmp_path, database_url=api_url)
     stack = ExitStack()
     try:
@@ -62,6 +70,44 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
                                   "description": "Review the exact source.", "evidence_class": "artifact"}]}
         items = [{"target_kind": kind, "target_id": target, "task_ids": [task["id"]], "check_ids": ["CHECK-A"]}
                  for kind, target in [("requirement", "REQ-A"), ("criterion", "CRIT-A")]]
+        target = f"{knowledge}/{text.json()['id']}"
+        if damage in {"apply-race", "revert-race"}:
+            _, proof = create(client, base + "/knowledge", "Confirmed guidance", "Reviewed evidence")
+            improvement, view = review_draft(client, target, improvement_draft(claim(proof)))
+        if damage == "publication-race":
+            from agentic_company.knowledge_import_jobs import process_one_import
+            payload = upload(client, wid, b"Replacement bytes", visibility="workspace").json()
+            job = client.post(base + "/knowledge/import-jobs", json={
+                "request_id": str(uuid4()), "title": "Replacement", "artifact_id": payload["id"],
+                "target_source_id": text.json()["id"], "expected_source_version": 1})
+            assert job.status_code == 202, job.text
+
+        def mutate():
+            if damage == "publication-race":
+                assert process_one_import(factory, client.app.state.security.settings)
+                job_status = client.get(base + "/knowledge/import-jobs").json()["items"]
+                assert next(item for item in job_status if item["id"] == job.json()["id"])["state"] == "completed"
+            elif damage in {"apply-race", "revert-race"}:
+                action = "apply" if damage == "apply-race" else "revert"
+                result = client.post(improvement + "/" + action, json=decision(view))
+                assert result.status_code in {200, 201}, result.text
+            elif damage == "evaluate-race":
+                assert evaluate(client, skills, revision).status_code == 200
+            elif damage == "skill-deactivate-race":
+                result = client.post(skills + "/" + revision["slug"] + "/deactivate",
+                                     json={"expected_generation": 1, "confirm": True})
+                assert result.status_code == 200, result.text
+            elif damage == "artifact-revoke-race":
+                assert client.delete(base + "/artifacts/" + artifact_id).status_code == 204
+            elif damage == "source-revoke-race":
+                assert client.delete(target, params={"expected_version": 1}).status_code == 204
+            elif damage == "reindex-race":
+                assert client.post(target + "/reindex", json={"expected_version": 1, "expected_revision": 1}).status_code == 200
+            else:
+                changed = client.post(target + "/revisions", json={"request_id": str(uuid4()), "expected_version": 1,
+                                                                  "content": "Replacement"})
+                assert changed.status_code == 201, changed.text
+
         for number in (1, 2):
             request = {"request_id": str(uuid4()), "expected_revision": number - 1, "source_plan_sha256": plan_hash,
                        "change_summary": "Review declared sources.", "contract": {**contract, "source_refs": refs}}
@@ -88,11 +134,22 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
                 denied = secured.post(url + "/approve", json=pin, headers=author_headers)
                 assert denied.status_code == 403, denied.text
                 verdict = secured.post(url + "/approve", json=pin, headers={"Authorization": "Bearer " + token("source-reviewer")})
-            elif number == 2 and damage == "replace-race":
-                verdict, changed = parallel(lambda: client.post(url + "/approve", json=pin),
-                    lambda: client.post(f"{knowledge}/{text.json()['id']}/revisions", json={
-                        "request_id": str(uuid4()), "expected_version": 1, "content": "Replacement"}))
-                assert changed.status_code == 201, changed.text
+            elif number == 2 and (damage.endswith("-race") or damage in {"replace-race-repeat", "approval-first", "replacement-first"}):
+                def approve_successor():
+                    return client.post(url + "/approve", json=pin)
+
+                if damage == "approval-first":
+                    verdict = approve_successor()
+                    mutate()
+                    assert verdict.status_code == 200, verdict.text
+                elif damage == "replacement-first":
+                    mutate()
+                    verdict = approve_successor()
+                    assert verdict.status_code == 409, verdict.text
+                else:
+                    verdict, _ = parallel(approve_successor, mutate)
+                if damage in {"reindex-race", "evaluate-race"}:
+                    assert verdict.status_code == 200, verdict.text
                 assert verdict.status_code in {200, 409}, verdict.text
                 if verdict.status_code == 200:
                     assert client.get(task_url).json()["contract_sha256"] == pin["expected_contract_sha256"]
@@ -133,7 +190,11 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
             elif damage == "archived-mission":
                 with factory.begin() as session:
                     session.get(MissionRow, mid).state = "archived"
-            elif damage in {"private-oidc", "replace-race"}:
+            elif damage == "revert-race":
+                assert client.post(improvement + "/apply", json=decision(view)).status_code == 201
+                updated = client.get(target).json()
+                refs[1] = {**refs[1], "revision": "2", "sha256": updated["content_sha256"]}
+            elif damage.endswith("-race") or damage in {"private-oidc", "approval-first", "replacement-first", "replace-race-repeat"}:
                 pass
             else:
                 refs[0]["kind"] = damage
