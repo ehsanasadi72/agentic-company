@@ -78,8 +78,8 @@ def test_invalid_successor_preserves_approved_contract_and_task(tmp_path, monkey
             from agentic_company.knowledge_import_jobs import process_one_import
             payload = upload(client, wid, b"Replacement bytes", visibility="workspace").json()
             job = client.post(base + "/knowledge/import-jobs", json={
-                "request_id": str(uuid4()), "title": "Replacement", "artifact_id": payload["id"],
-                "target_source_id": text.json()["id"], "expected_source_version": 1})
+                "request_id": str(uuid4()), "title": "Imported inventory", "artifact_id": payload["id"],
+                "target_source_id": imported.json()["id"], "expected_source_version": 1})
             assert job.status_code == 202, job.text
 
         def mutate():
