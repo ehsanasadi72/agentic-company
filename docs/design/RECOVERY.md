@@ -1,10 +1,12 @@
 # Workspace design recovery
 
+> Current planning authority: the owner requested a new whole-product redesign on 2026-12-07. See [the design program](next/README.md) and [scope/precedence](next/AUTHORITY.md). The recovery-only direction below is historical; preserve its source/evidence while using the new program for assigned redesign slices.
+
 **Integration status:** the workspace recovery implementation and native foundation are now part of the canonical develop history. The old recovery/native branch names are historical aliases, not active bases for new work. This document preserves the original reference contract, production substitutions and acceptance boundaries; remaining same-fixture visual acceptance is tracked by FND-05.
 
-## Authority and source boundary
+## Historical authority and source boundary
 
-The current task is to restore the supplied workspace-experience-v2 design faithfully and continue the native-platform plan. The owner explicitly rejected autonomous visual changes made during implementation. Earlier permission to explore a fundamental redesign does not authorize a new visual direction in this recovery.
+The historical recovery task was to restore the supplied workspace-experience-v2 design faithfully and continue the native-platform plan. The owner explicitly rejected autonomous visual changes made during implementation. Earlier permission to explore a fundamental redesign does not authorize a new visual direction in this recovery.
 
 | Reference | Exact source |
 | --- | --- |
@@ -61,3 +63,4 @@ See the current [implementation evidence](IMPLEMENTATION.md#workspace-recovery-b
 The recovery environment did not contain a runnable Chromium binary; the browser installer was blocked by the network. The new browser scenario was therefore not executed here. Its Python syntax and fixture shape can be checked, but visual fidelity, browser interactions, zoom and real-service acceptance remain pending on the user's Local installation. This batch stays a draft until the relevant checks are recorded.
 
 The [native-platform plan](../plan/README.md) continues from this recovery. It retains native agent execution, versioned deliverables, recovery, scoped tools, collaboration, automation, capability evaluation and dependable operation as explicit implementation work. None is implied by a corrected Home page. Foundation task completion is now recorded independently in the [task index](../plan/TASKS.md); the original REC-05 row describes the initial planning snapshot.
+

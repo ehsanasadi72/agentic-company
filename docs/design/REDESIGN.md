@@ -1,8 +1,10 @@
 # Workspace redesign specification
 
+> The owner-authorized [2026-12-07 product design program](next/README.md) now defines the detailed future redesign. The specification below is retained as historical design input. Its recovery-only freeze does not override the new request; current backend authority and historical evidence remain binding.
+
 The [ecosystem reference record](ECOSYSTEM.md) retains the design-only research and proposed adaptations. Use it as inspiration tied to an observable journey, not evidence that third-party runtimes or adapters are implemented.
 
-**Current implementation authority:** the supplied workspace-experience-v2 target is fixed for this recovery. Follow [RECOVERY.md](RECOVERY.md) before applying the general redesign options below. Production content and permissions remain authoritative.
+**Historical recovery implementation authority:** the supplied workspace-experience-v2 target was fixed for this recovery. Follow [RECOVERY.md](RECOVERY.md) before applying the general redesign options below. Production content and permissions remain authoritative.
 
 
 Status: proposed design direction for product evaluation and incremental implementation. Fundamental presentation changes are in scope. This specification does not claim user acceptance, production migration or real-agent execution.
@@ -213,3 +215,4 @@ Presentation changes can reuse current records, routes, authorization and compon
 Global record search, authoritative workspace aggregates, live activity, trustworthy completion estimates and atomic setup across multiple records may require backend capabilities. Check those contracts before presenting the feature as available. Remote MCP tool invocation remains planned in the current alpha; a redesigned integrations page must preserve that readiness boundary.
 
 Migrate by complete journeys using the [implementation plan](IMPLEMENTATION.md). Keep the reference's fake data and local persistence outside the production API path. Convert demonstrated patterns into shared React components and production semantic tokens rather than importing the reference as a second application.
+

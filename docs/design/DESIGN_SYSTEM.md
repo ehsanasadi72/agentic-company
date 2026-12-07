@@ -1,5 +1,7 @@
 # Design system and semantic contrast
 
+> Historical current-token/contrast record. The [new design-system proposal](next/DESIGN_SYSTEM.md) and [proposed token data](next/tokens.proposed.json) are separate, unverified future inputs. Do not apply these historical ratios to changed colors.
+
 The shared visual system lives in `apps/web/src/ui/tokens.css`, `Primitives.tsx` and the component sheet at `/__design/components`. The component sheet is synthetic and read-only; it does not inspect workspace data or perform mutations.
 
 ## Contrast method
@@ -21,3 +23,4 @@ Semantic success, warning, danger, info, orange and research colors also pass 4.
 ## Acceptance boundaries
 
 Text contrast does not prove non-text contrast, focus visibility, keyboard order, screen-reader semantics or zoom behavior. The browser acceptance separately captures light/dark, 320px and 390px layouts, 200% zoom, empty/loading/error/forbidden states, mixed-direction content, the Work Board, responsive navigation and the workspace command menu. Manual representative-user review remains a separate evidence class.
+

@@ -5,7 +5,7 @@
 | D01 | Native agents and native lifecycle are the core | Explicit user requirement for a complete platform; no mandatory third-party agent runtime | The user explicitly changes product direction |
 | D02 | Extend the current stack and durable workers | Substantial execution, security and operations already exist | A bounded experiment demonstrates a concrete unsolved constraint |
 | D03 | Ship a complete vertical journey early | UX and runtime quality are jointly visible in actual results | Never replace this with an unbounded infrastructure-first rewrite |
-| D04 | Implement the supplied workspace-experience-v2 target faithfully | The latest user steering rejects autonomous design drift; the target screenshot governs composition, while production contracts govern data and actions | A separately scoped user-directed design revision |
+| D04 | Preserve historical recovery evidence; use the owner-authorized 2026-12-07 product design program for future assigned redesign | The owner requested a complete new plan and better design skills after expressing dissatisfaction. Freeze concrete shared references before migration; native contracts remain authoritative | A concrete owner-directed design decision recorded in docs/design/next/AUTHORITY.md |
 | D05 | Keep the current seven main destinations for initial migration | Avoid simultaneous route/model churn; their composition and navigation geometry may change | Recorded task testing shows a better structure worth a separate migration |
 | D06 | Delivery revisions and effect-specific decisions are authoritative | A completion claim, document review, QA acceptance and publication authorization mean different things | A reviewed domain contract defines a safe new decision type |
 | D07 | Readiness is action-specific and redacted | A heartbeat, enabled profile or catalog does not prove usable execution | Never collapse support, permission and prerequisites into one false badge |
@@ -42,3 +42,4 @@ Deferred does not mean impossible. It keeps the native workspace deliverable and
 ## Contract-change procedure
 
 A cheaper implementing model may refactor within a card's stated scope and preserve contracts. If it needs a new status meaning, broader grant, changed API field, dependency, migration ordering or irreversible action, record the exact conflict and proposed patch. Continue independent safe work, then obtain an architectural review of that concrete change. Ordinary reversible implementation and read-only inspection do not require repeated user confirmation.
+
